@@ -32,6 +32,8 @@ Item {
   // Injected by the host shell. Used for shell-wide actions such as opening
   // settings and persisting inline widget state.
   property var shell: null
+  // Whether the session is locked, for bar widgets that pause while it is.
+  readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
   // Manifest for the active bar option. Present for custom bars and useful for
   // diagnostics; the built-in bar does not otherwise need it.
   property var manifest: null
@@ -239,12 +241,25 @@ Item {
     api.foregroundAnimationEnabled = Qt.binding(function () {
       return root.foregroundAnimationEnabled
     })
-    api.centerSectionRevealHeld = Qt.binding(function () {
-      return root.centerSectionRevealHeld
-    })
-    api._centerHoverRevealSuppressed = Qt.binding(function () {
-      return root.centerHoverRevealSuppressed
-    })
+    // Omarchy 4.5's API carries the center reveal hold; 4.6 dropped it (its
+    // Indicators widget holds its own reveal) and added barHidden and
+    // sessionLocked. Bind only what this Omarchy's PluginBarApi declares.
+    if ("centerSectionRevealHeld" in api)
+      api.centerSectionRevealHeld = Qt.binding(function () {
+        return root.centerSectionRevealHeld
+      })
+    if ("_centerHoverRevealSuppressed" in api)
+      api._centerHoverRevealSuppressed = Qt.binding(function () {
+        return root.centerHoverRevealSuppressed
+      })
+    if ("barHidden" in api)
+      api.barHidden = Qt.binding(function () {
+        return root.barHidden
+      })
+    if ("sessionLocked" in api)
+      api.sessionLocked = Qt.binding(function () {
+        return root.sessionLocked
+      })
     root.syncPluginBarApiObjects(api)
   }
 
