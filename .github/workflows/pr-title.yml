@@ -18,7 +18,8 @@ permissions:
 jobs:
   conventional-title:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # The full-history checkout alone has taken 5 minutes on a slow download.
+    timeout-minutes: 15
     steps:
       # The base BRANCH at full depth, not the pull request's pinned base
       # commit: a pull request opened before this check existed pins a base
