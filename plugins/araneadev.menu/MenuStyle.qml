@@ -133,7 +133,7 @@ QtObject {
   // HH:mm time shown in the root context band; ticks every minute.
   readonly property string clockContext: Qt.formatDateTime(menuClockObject.date, "HH:mm")
 
-  // Fixed tiles (Files, Terminal, Projects) shown on the root menu.
+  // Fixed tiles (Files, Terminal) shown on the root menu.
   readonly property var rootTiles: [({
         id: "tile.files",
         label: "Files",
@@ -145,12 +145,6 @@ QtObject {
         label: "Terminal",
         detail: "EXECUTE  ·  ^2",
         icon: String.fromCodePoint(0xf489),
-        source: "fixed"
-      }), ({
-        id: "tile.projects",
-        label: "Projects",
-        detail: "WORKSPACES  ·  ^3",
-        icon: String.fromCodePoint(0xf024b),
         source: "fixed"
       })]
 

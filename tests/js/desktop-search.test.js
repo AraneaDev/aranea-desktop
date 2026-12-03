@@ -232,62 +232,19 @@ test("Display survives settings normalization and typed scale searches", () => {
   assert.equal(ranking.normalizeRecord(row)?.key, "setting:display")
 })
 
-test("project prefix selects projects while preserving canonical keys", () => {
-  const project = {
-    type: "project",
-    label: "Open Aranea",
-    detail: "/tmp/dev/aranea",
-    target: { projectId: "p-aranea", checkoutId: "c-main" }
-  }
-  assert.deepEqual(plain(search.parseQuery("project: aranea")), { type: "project", text: "aranea" })
-  assert.deepEqual(keys([project], "project: aranea"), ["project:p-aranea"])
-  assert.deepEqual(plain(search.normalizeRecord(project)).target, {
-    projectId: "p-aranea",
-    checkoutId: "c-main"
+test("project: is plain text, not a filter", () => {
+  assert.deepEqual(plain(search.parseQuery("project: foo")), { type: null, text: "project: foo" })
+  assert.deepEqual(plain(search.parseQuery("project-agent:foo")), {
+    type: null,
+    text: "project-agent:foo"
   })
-  assert.equal(search.normalizeRecord({ ...project, target: { projectId: "p-aranea" } }), null)
-})
-
-test("projects use matching tiers without a blanket project preference", () => {
-  const project = {
-    type: "project",
-    label: "Open Aranea",
-    detail: "/tmp/dev/aranea",
-    aliases: ["aranea"],
-    target: { projectId: "p-aranea", checkoutId: "c-main" },
-    pinned: true,
-    recentRank: 0,
-    activeWorkspace: true
-  }
-  assert.deepEqual(keys([project, record("app", "aranea", "Aranea")], "aranea"), [
-    "app:aranea",
-    "project:p-aranea"
-  ])
-  assert.deepEqual(keys([project, record("command", "aranea", "Open Aranea")], "open aranea"), [
-    "command:aranea",
-    "project:p-aranea"
-  ])
-  assert.deepEqual(keys([record("setting", "projects", "Projects")], "setting: projects"), [
-    "setting:projects"
-  ])
-})
-
-test("agent normalization rejects unknown or padded provider IDs and retains the provider in canonical keys", () => {
-  const row = {
-    type: "project-agent",
-    label: "Start Codex",
-    target: { projectId: "p-1", checkoutId: "c-1", agentId: "codex" }
-  }
-  assert.equal(search.normalizeRecord(row)?.key, "project-agent:p-1:codex")
-  assert.deepEqual(plain(search.normalizeRecord(row)?.target), {
-    projectId: "p-1",
-    checkoutId: "c-1",
-    agentId: "codex"
-  })
-  for (const agentId of [undefined, null, "", "other", "Codex", "codex ", 1])
-    assert.equal(search.normalizeRecord({ ...row, target: { ...row.target, agentId } }), null)
   assert.equal(
-    search.normalizeRecord({ ...row, target: { projectId: "p-1", agentId: "codex" } }),
+    search.normalizeRecord({
+      type: "project",
+      label: "Open Aranea",
+      target: { projectId: "p-1", checkoutId: "c-1" }
+    }),
     null
   )
+  assert.equal(search.normalizeRecord(record("setting", "projects", "Projects")), null)
 })

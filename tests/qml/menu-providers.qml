@@ -117,7 +117,7 @@ ShellRoot {
         return fixture.commandMenu.menuSourcesReady
       }, 10000, "target shipped menu loads", function () {
         var roots = fixture.commandMenu.itemOrder.filter(function (id) {
-          return fixture.commandMenu.items[id].parent === "root" && id !== "aranea.projects"
+          return fixture.commandMenu.items[id].parent === "root"
         })
         t.equal(roots.join(","), "apps,trigger,software,settings,learn,system", "shipped command center retains the consolidated root groups")
         t.equal(fixture.commandMenu.items.appearance.parent, "settings", "shipped Appearance belongs under Settings")

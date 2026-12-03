@@ -309,8 +309,7 @@ for (const [name, model] of [
       "update",
       "about",
       "install.package",
-      "aranea.settings",
-      "aranea.projects"
+      "aranea.settings"
     ])
     for (const item of user) {
       assert.equal(result.items[item.id].label, item.label)
@@ -323,29 +322,10 @@ for (const [name, model] of [
       assert.equal(result.items[id].order, index)
   })
 
-  test(`${name} injects missing plugin destinations and preserves existing Projects`, () => {
+  test(`${name} injects Settings and never adds a Projects destination`, () => {
     const result = model.mergeMenuSources([], [], true, true)
-    assert.deepEqual(plain(result.itemOrder), ["root", "aranea.settings", "aranea.projects"])
-    assert.equal(result.items["aranea.projects"].parent, "root")
-    assert.equal(
-      result.items["aranea.projects"].action,
-      "omarchy-shell shell summon araneadev.projects"
-    )
-    assert.equal(
-      result.items["aranea.projects"].when,
-      'test -f "$HOME/.config/omarchy/plugins/araneadev.projects/manifest.json"'
-    )
+    assert.deepEqual(plain(result.itemOrder), ["root", "aranea.settings"])
+    assert.equal(result.items["aranea.projects"], undefined)
     assert.deepEqual(plain(model.mergeMenuSources([], []).itemOrder), ["root"])
-    const custom = [{ id: "aranea.projects", parent: "apps", action: "my-projects" }]
-    const overridden = model.mergeMenuSources(
-      custom,
-      [{ id: "aranea.projects", label: "Mine" }],
-      false,
-      true
-    )
-    assert.deepEqual(plain(overridden.itemOrder), ["root", "aranea.projects"])
-    assert.equal(overridden.items["aranea.projects"].action, "my-projects")
-    assert.equal(overridden.items["aranea.projects"].label, "Mine")
-    assert.equal(overridden.items["aranea.projects"].parent, "apps")
   })
 }

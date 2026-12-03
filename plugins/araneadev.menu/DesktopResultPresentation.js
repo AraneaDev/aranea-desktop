@@ -13,9 +13,7 @@ function typeLabel(type) {
       window: "Window",
       workspace: "Workspace",
       setting: "Setting",
-      action: "Action",
-      project: "Project",
-      "project-agent": "Project"
+      action: "Action"
     }[type] || ""
   )
 }
@@ -33,9 +31,7 @@ function fallbackIcon(type) {
     window: 0xf02d1,
     workspace: 0xf0099,
     setting: 0xf0493,
-    action: 0xf0e7,
-    project: 0xf024b,
-    "project-agent": 0xf024b
+    action: 0xf0e7
   }
   return codes[type] ? String.fromCodePoint(codes[type]) : ""
 }
