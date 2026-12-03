@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v2.40.1...v3.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* focus on the desktop theme ([#249](https://github.com/AraneaDev/aranea-desktop/issues/249))
+
+### Features
+
+* focus on the desktop theme ([#249](https://github.com/AraneaDev/aranea-desktop/issues/249)) ([cd90be1](https://github.com/AraneaDev/aranea-desktop/commit/cd90be13b70a1e594c1f68a1eeb86b2689a03fc4))
+
 ## [2.40.1](https://github.com/AraneaDev/aranea-desktop/compare/v2.40.0...v2.40.1) (2026-11-10)
 
 
