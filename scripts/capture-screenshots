@@ -49,12 +49,6 @@ set -euo pipefail
 # menu-search-no-compositor and menu-search-vanished render production MenuSurface
 # offscreen with inert sources and dispatch.
 # Appearance, Display, Schedule and Screensavers use the normal Settings window in full-desktop frames.
-# The Projects README views (projects, project-overview, project-problem,
-# project-switcher, project-review, project-actions, project-preferences) use the normal Projects
-# window, or its quick switcher, over the desktop the same way, with stand-in
-# projects from tools/project-capture-fixture.mjs (the offscreen renderers'
-# fixtures) and every owner read, launch and write refused while shown; no
-# capture IPC or an unready window fails the surface with no screenshot.
 # Diagnostic variants settings-narrow, settings-dirty, settings-unavailable,
 # settings-integration-failed and settings-notifications use offscreen fixtures.
 # All fixture mutation controls and controller requests refuse changes.
@@ -192,7 +186,7 @@ default_audio_showcase='{"outputs":["Studio Monitors","WH-1000XM5"],"inputs":["D
 default_agents_showcase='{"agents":[{"id":"codex","name":"Codex","plan":"Plus","updatedMinutesAgo":3,"todayPrompts":18,"todaySessions":2,"limits":[{"label":"5h window","percent":0.12,"resetsInMinutes":251},{"label":"Weekly (7-day)","percent":0.86,"resetsInMinutes":1490}],"days":[42100000,0,63800000,51200000,88900000,37400000,22600000],"models":[{"id":"gpt-5.6-sol","input":2100000,"output":3900000,"cacheRead":241000000,"cacheWrite":0},{"id":"gpt-5.6-mini","input":600000,"output":900000,"cacheRead":38000000,"cacheWrite":0}]},{"id":"claude","name":"Claude Code","plan":"Pro","updatedMinutesAgo":3,"todayPrompts":46,"todaySessions":5,"limits":[{"label":"Session (5-hour)","percent":0.42,"resetsInMinutes":134},{"label":"Weekly (7-day)","percent":0.63,"resetsInMinutes":3720}],"days":[182400000,241700000,96300000,318900000,275200000,204600000,128300000],"models":[{"id":"claude-sonnet-5","input":4200000,"output":9800000,"cacheRead":1186000000,"cacheWrite":52000000},{"id":"claude-opus-5","input":1900000,"output":4100000,"cacheRead":512000000,"cacheWrite":23000000},{"id":"claude-haiku-4-5","input":800000,"output":1200000,"cacheRead":64000000,"cacheWrite":3100000}]},{"id":"fireworks","name":"Fireworks","plan":"Prepaid","updatedMinutesAgo":3,"todayPrompts":12,"todaySessions":2,"limits":[],"days":[3100000,4800000,0,6200000,2900000,5400000,1700000],"models":[{"id":"deepseek-v4","input":5200000,"output":2600000,"cacheRead":0,"cacheWrite":0},{"id":"llama-4-maverick","input":1800000,"output":900000,"cacheRead":0,"cacheWrite":0}],"balance":{"remaining":18.4,"funded":50,"spent":31.6,"currency":"USD"}}]}'
 
 # The surfaces --all captures.
-all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock plymouth btop file-manager neovim notifications notifications-empty clipboard emojis polkit network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates projects project-overview project-actions project-problem project-switcher project-review project-preferences screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
+all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock plymouth btop file-manager neovim notifications notifications-empty clipboard emojis polkit network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
 
 # Builds $output/hero-showcase.gif from the listed frame PNGs; exits 3 when
 # magick or a frame is missing.
@@ -205,7 +199,7 @@ build_hero_showcase() {
   # application launchers, notifications and panels, then system controls and
   # the workspace/update finish. Terminal-heavy captures stay in the gallery
   # but are omitted from the short showcase loop.
-  local frames=(desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent notifications notifications-empty health updates workspaces clipboard emojis image-picker network vpn audio bluetooth agents projects project-overview project-actions project-switcher project-review power monitor tray tray-manage clock worldclock weather lock osd)
+  local frames=(desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent notifications notifications-empty health updates workspaces clipboard emojis image-picker network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather lock osd)
   local frame
   local frame_paths=()
   for frame in "${frames[@]}"; do
@@ -406,8 +400,7 @@ fi
 showcase_surface="$surface"
 case "$surface" in
   settings | settings-scaling | settings-schedule | settings-screensavers | settings-narrow | settings-dirty | settings-unavailable | settings-integration-failed | settings-notifications) showcase_surface=settings ;;
-  menu-search-mixed | menu-search-no-match | menu-search-no-compositor | menu-search-vanished | menu-search-actions | menu-search-action-pending | menu-search-action-error | menu-search-action-long-label | menu-search-project-search) showcase_surface=menu ;;
-  projects | project-overview | project-actions | project-problem | project-switcher | project-review | project-preferences) showcase_surface=project-details ;;
+  menu-search-mixed | menu-search-no-match | menu-search-no-compositor | menu-search-vanished | menu-search-actions | menu-search-action-pending | menu-search-action-error | menu-search-action-long-label) showcase_surface=menu ;;
   screensaver-silk-journey | screensaver-neon-weaver | screensaver-spiderfall | screensaver-kanji-drift | screensaver-silken-flow | screensaver-neon-depths | screensaver-orbital-loom | screensaver-blackglass-foundry | screensaver-crystal-bloom) showcase_surface=idle ;;
   plymouth) showcase_surface=boot ;;
   btop) showcase_surface=about ;;
@@ -419,7 +412,7 @@ focus_capture_workspace
 mkdir -p "$output"
 
 # Screensavers use owned native previews. Workspace captures receive the
-# selected artwork explicitly; project fixtures remain fully isolated.
+# selected artwork explicitly.
 case "$surface" in
   screensaver-silk-journey | screensaver-neon-weaver | screensaver-spiderfall | screensaver-kanji-drift | screensaver-silken-flow | screensaver-neon-depths | screensaver-orbital-loom | screensaver-blackglass-foundry | screensaver-crystal-bloom)
     python3 "$repo_root/tools/capture-screensaver.py" --scene "${surface#screensaver-}" --output "$output/$surface.png"
@@ -427,14 +420,6 @@ case "$surface" in
     ;;
   workspaces)
     "$repo_root/tools/render-settings-preview" --output "$output/$surface.png" --fixture "$surface"
-    exit 0
-    ;;
-  projects-empty | projects-discovery | projects-grouped | projects-partial | project-details | project-launch-partial)
-    "$repo_root/tools/render-settings-preview" --output "$output/$surface.png" --fixture "$surface"
-    exit 0
-    ;;
-  project-search | menu-search-project-search)
-    "$repo_root/tools/render-menu-preview" --output "$output/$surface.png" --fixture project-search
     exit 0
     ;;
 esac
@@ -456,7 +441,7 @@ esac
 # Captures a production window over the desktop with acknowledged inert owner
 # state: snapshot, begin with the fixture PAYLOAD (a JSON object; the snapshot
 # is added here), wait for read-only readiness, grab, restore. TARGET is the
-# owner's capture IPC (aranea.settings.capture, aranea.projects.capture) and
+# owner's capture IPC (aranea.settings.capture) and
 # LABEL names it in messages. The private transaction restores UI/showcase;
 # the shell restores workspace/focus. Any failure exits 3 after restoring, and
 # the previous screenshot is kept.
@@ -582,19 +567,6 @@ capture_settings_surface() {
       notifications:{dnd:"off",dndAvailability:"available",quiet:"scheduled",quietAvailability:"available",window:"22:00-07:00",windowAvailability:"available"},
       results:(if $section == "display" then {"display-scale":"Applied · 2.666667 · saved"} else {} end), itemErrors:{}}}')" || exit 3
   capture_inert_surface aranea.settings.capture Settings "$payload"
-}
-
-# Capture the production Projects window (or its quick switcher) with inert
-# fixture projects from tools/project-capture-fixture.mjs: never the user's
-# registry, no launch, no Git read, nothing written.
-capture_projects_surface() {
-  local payload
-  command -v node >/dev/null 2>&1 || {
-    echo "node is required to build the $surface capture fixture" >&2
-    exit 3
-  }
-  payload="$(node "$repo_root/tools/project-capture-fixture.mjs" "$surface")" || exit 3
-  capture_inert_surface aranea.projects.capture Projects "$payload"
 }
 
 # Read the native app grid's exact layer identity; unknown compositor state fails closed.
@@ -1139,11 +1111,6 @@ capture_osd_surface() {
 case "$surface" in
   settings | settings-scaling | settings-schedule | settings-screensavers)
     capture_settings_surface
-    exit 0
-    ;;
-  # Projects README views: the production window over the desktop, inert fixtures only.
-  projects | project-overview | project-problem | project-switcher | project-review | project-actions | project-preferences)
-    capture_projects_surface
     exit 0
     ;;
   menu | menu-submenu | menu-search | menu-input | apps | favorites | recent)

@@ -117,7 +117,6 @@ ShellRoot {
         }
       ]
       source.settingsAvailable = true
-      source.projectsAvailable = true
       source.fixtureFocusedWorkspaceId = 2
       source.runner = function (argv) {
         host.ran = host.ran.concat([argv])
@@ -152,7 +151,7 @@ ShellRoot {
       t.equal(menu.displayModel.get(0).resultType, "command", "global result has controlled type badge")
       source.refreshNow()
       menu.setFilter("Project")
-      t.equal(menu.displayModel.count, 5, "mixed app window workspace and project settings results share existing model")
+      t.equal(menu.displayModel.count, 4, "mixed app window and workspace results share existing model")
       menu.selectedIndex = find("window:0xabc")
       menu.cursorActive = true
       var selected = menu.selectedIndex

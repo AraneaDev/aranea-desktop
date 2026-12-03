@@ -83,18 +83,11 @@ done
 grep -Fq 'scripts/uninstall.sh' "$repo_root/docs/getting-started.md"
 grep -Fq '.config/omarchy/themes/aranea/scripts/' "$repo_root/README.md"
 
-# Scripts links are not general integration ownership: only the stable
-# installed project's exact executable may be removed/restored as managed.
+# Scripts links are never managed: only integrations and theme links are.
 source "$repo_root/scripts/lib/ownership.sh"
-mkdir -p "$HOME/.local/bin" "$HOME/.config/omarchy/themes/aranea"
-cp -a "$repo_root/scripts" "$HOME/.config/omarchy/themes/aranea/scripts"
-ln -s "$HOME/.config/omarchy/themes/aranea/scripts/aranea" "$HOME/.local/bin/aranea"
-"$HOME/.local/bin/aranea" projects list --json | jq -se 'last | .data.projects == []' >/dev/null
-is_aranea_target "$HOME/.local/bin/aranea" || {
-  echo 'stable installed project command was not recognized as owned' >&2
-  exit 1
-}
+mkdir -p "$HOME/.local/bin"
 for destination in \
+  "$HOME/.config/omarchy/themes/aranea/scripts/aranea" \
   "$HOME/.config/omarchy/themes/aranea/scripts/aranea-doctor" \
   "$HOME/.local/state/omarchy/current/theme/scripts/aranea" \
   "$repo_root/scripts/aranea" \

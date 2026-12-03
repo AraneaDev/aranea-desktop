@@ -313,7 +313,7 @@ Item {
         delegate: MenuRootTile {
           required property var modelData
           required property int index
-          width: (parent.width - Style.spacing.xs * 2) / 3
+          width: (parent.width - Style.spacing.xs * (rootTiles.length - 1)) / Math.max(1, rootTiles.length)
           height: rootTileHeight
           tileData: modelData
           compact: chrome.compactDeck

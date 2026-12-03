@@ -27,34 +27,6 @@ function normalizeSection(value) {
     ? value
     : "appearance"
 }
-/** Validate an optional opaque project details destination.
- * @param {unknown} value Requested identity.
- * @returns {string} Safe identity or the empty overview destination.
- */
-function normalizeProjectId(value) {
-  return typeof value === "string" && /^p-[A-Za-z0-9-]+$/.test(value) ? value : ""
-}
-/** Normalize a local file URL or an absolute editable folder path.
- * @param {string} value User-selected folder.
- * @returns {string} Absolute path or an empty invalid result.
- */
-function normalizeFolder(value) {
-  if (typeof value !== "string") return ""
-  if (value.indexOf("file://") === 0) {
-    if (!/^file:\/\/(localhost)?\//.test(value) || /[?#]/.test(value)) return ""
-    try {
-      value = decodeURIComponent(value.replace(/^file:\/\/(localhost)?/, ""))
-    } catch (e) {
-      return ""
-    }
-  }
-  if (value.charAt(0) !== "/") return ""
-  for (var i = 0; i < value.length; i++) {
-    var code = value.charCodeAt(i)
-    if (code <= 31 || code === 127) return ""
-  }
-  return value
-}
 /** Validate four strictly ascending phase times without evaluating user text.
  * @param {Array<string>} times Phase times.
  * @returns {{ok:boolean,message:string}} Validation result.
@@ -479,8 +451,6 @@ function geometry(screenWidth, screenHeight, scale, desiredHeight) {
 if (typeof module !== "undefined")
   module.exports = {
     normalizeSection: normalizeSection,
-    normalizeProjectId: normalizeProjectId,
-    normalizeFolder: normalizeFolder,
     validateSchedule: validateSchedule,
     normalizeScheduleEntries: normalizeScheduleEntries,
     scheduleEntries: scheduleEntries,

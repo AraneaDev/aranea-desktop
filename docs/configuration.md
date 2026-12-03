@@ -2,8 +2,7 @@
 
 Most everyday preferences are in **Command center → Settings → Aranea**. Use
 this guide to change the desktop, choose integrations, and understand which
-settings take effect immediately. Commands below run from a repository checkout;
-`aranea` is the installed command used for projects and agents.
+settings take effect immediately. Commands below run from a repository checkout.
 
 ## Aranea settings
 
@@ -127,7 +126,7 @@ scripts/aranea-settings set display-scale 2.667 --json
 ```
 
 This uses Omarchy's existing scaling helper. Other monitor controls remain in
-**System → Display**. See the [settings CLI](agent-interface.md) for machine
+**System → Display**. See the [settings helper](automation.md#desktop-state-and-panel-routes) for machine
 readback and automation details.
 
 ### Notifications and quiet hours
@@ -157,9 +156,8 @@ Standalone child controls remain available when their host panel is absent.
 Use the [doctor](troubleshooting.md#hooks-or-plugins-are-stale) to repair stale
 plugin deployment after an update.
 
-Selecting a provider in **Agents → Usage** saves the selection across shell
-restarts. This preference is separate from the agent you launch for a project
-and from optional task reporting. The installed shell also exposes:
+Selecting a provider in **Agents** saves the selection across shell
+restarts. The installed shell also exposes:
 
 ```bash
 omarchy-shell omarchy.agents selection
@@ -299,52 +297,18 @@ before theme content is linked. Restoration preserves files you customized
 after installation. Some integrations supply assets or instructions for manual
 use; browser profiles, for example, are not edited automatically.
 
-## Projects
-
-**Command center → Projects** manages registered Git checkouts, saved editor and
-terminal choices, and workspace behavior. **Preferences** changes the selected
-project; **Save preferences** commits changes. **Use checkout** selects its
-preferred working copy. Dedicated workspaces are the default; using the current
-workspace is an explicit preference.
-
-Supported editors are VS Code (`code`) and Neovim (`nvim`); terminals are
-Alacritty, Kitty, Foot, and Ghostty. Neovim opens in the selected terminal.
-Choose installed supported tools; profile installation does not install them.
-
-**Manage profiles** opens saved tool combinations. **Add profile** reveals usable
-presets and custom tool selection; agents are optional. New UI registrations save
-available presets after registration. Projects added through the CLI can use
-**Set up a profile** whenever convenient. Editor-only and terminal-only profiles
-work without an agent; Neovim and agent providers require a supported terminal.
-**Refresh tools** rereads installed tools while retaining the current draft.
-
-Profile edits and removals use saved revisions and leave running environments
-unchanged. Leaving a profile editor offers **Save**, **Discard**, or **Keep
-editing**; closing Projects retains the draft. Saving a profile configures tools
-without launching them.
-
-**Manage development folders** controls discovery. Removing a development
-folder keeps existing registrations. **Locate folder** updates a moved checkout
-while checking its Git identity. **Remove registration** removes saved metadata
-and leaves repository files and running applications in place.
-
-Follow [Workflows](workflows.md) for setup, actions, and agent reporting; use the
-[project CLI reference](agent-interface.md#public-project-commands) for automation.
-
 ## State and backups
 
 Default locations are:
 
-| Location                 | Contents                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------ |
-| `~/.config/aranea/`      | User preferences, including fonts and wallpaper schedule.                      |
-| `~/.local/state/aranea/` | Profile, project registrations, retained runs, ownership records, and backups. |
-| `~/.config/omarchy/`     | Installed theme, hooks, shell configuration, and plugins.                      |
+| Location                 | Contents                                                  |
+| ------------------------ | --------------------------------------------------------- |
+| `~/.config/aranea/`      | User preferences, including fonts and wallpaper schedule. |
+| `~/.local/state/aranea/` | Profile, ownership records, and backups.                  |
+| `~/.config/omarchy/`     | Installed theme, hooks, shell configuration, and plugins. |
 
 XDG overrides can change these locations. Keep ownership records while
 integrations are installed, and use the uninstall command for restoration.
-Keep retained run state and lock files intact when troubleshooting interrupted
-project actions; see [action recovery](troubleshooting.md#project-actions-unavailable-or-unconfirmed).
 
 ## Environment variables
 

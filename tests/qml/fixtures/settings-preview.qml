@@ -1,34 +1,19 @@
 // Inert offscreen host of the production settings content, never the desktop.
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import qs.Commons
 import "plugins/araneadev.settings" as Settings
-import "plugins/araneadev.projects" as Projects
-import "ProjectPreview.js" as ProjectPreview
 
 ShellRoot {
   id: harness
   // Capture variant supplied by the renderer.
   readonly property string fixture: Quickshell.env('ARANEA_SETTINGS_RENDER_FIXTURE')
-  // Legacy project fixture names render the independent Projects component.
-  readonly property bool isProject: fixture.indexOf('projects-') === 0 || fixture.indexOf('project-') === 0
-  // Select the real presentation entry belonging to the requested fixture.
-  readonly property var entry: isProject ? projectEntry : settingsEntry
-  // Select the real production surface belonging to the requested fixture.
-  readonly property var surface: isProject ? projectSurface : settingsSurface
   // Repository artwork, independent of live preferences.
   readonly property string artwork: Quickshell.env('ARANEA_SETTINGS_RENDER_ROOT') + '/backgrounds/'
   // Wait for images and fonts before grabbing.
   property int polls: 0
   // Font overrides apply after the theme singleton finishes loading.
   property bool fontPrepared: false
-  // Scroll detail/recovery captures after the actual production layout settles.
-  property bool positioned: false
-  // Menu captures change only inert presentation state, never activate a row.
-  property bool menuPrepared: false
-  // Both legacy menu aliases and current chooser captures use the production profile popup.
-  readonly property bool profileMenu: Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'daily-chooser' || /^agents.*menu$/.test(Quickshell.env('ARANEA_PROJECT_RENDER_STATE'))
   // Report the offscreen render outcome to the parent process.
   function finish(ok, message) {
     console.log((ok ? 'SETTINGSRENDER OK ' : 'SETTINGSRENDER FAIL ') + message)
@@ -52,57 +37,22 @@ ShellRoot {
       harness.finish(false, 'unexpected process request: ' + argv[0])
     }
   }
-  Projects.ProjectsPresentation {
-    id: projectEntry
-    windowEnabled: false
-  }
   FloatingWindow {
     id: previewWindow
     implicitWidth: Number(Quickshell.env('ARANEA_SETTINGS_RENDER_WIDTH'))
     implicitHeight: Number(Quickshell.env('ARANEA_SETTINGS_RENDER_HEIGHT'))
     color: 'transparent'
     visible: true
-    Item {
-      id: captureFrame
+    Settings.SettingsSurface {
+      id: settingsSurface
       anchors.fill: parent
-      // Include the actual popup overlay in this QML-owned capture item.
-      property Item popupOverlay: Overlay.overlay
-      // The compact switcher floats over the desktop, so its capture gets the repository wallpaper behind it.
-      Image {
-        anchors.fill: parent
-        visible: Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'switcher'
-        source: visible ? harness.artwork + 'background-night.png' : ''
-        fillMode: Image.PreserveAspectCrop
-      }
-      Settings.SettingsSurface {
-        id: settingsSurface
-        visible: !harness.isProject
-        anchors.fill: parent
-        root: settingsEntry
-      }
-      Projects.ProjectsSurface {
-        id: projectSurface
-        visible: harness.isProject
-        anchors.fill: parent
-        root: projectEntry
-      }
+      root: settingsEntry
     }
   }
   Component.onCompleted: {
     Style.spacingScale = 1
     Style.spacingScaleWithFont = false
-    entry.view = surface
-    if (isProject) {
-      entry.projectController.runner = function (argv, done) {
-        harness.finish(false, 'unexpected registry process')
-      }
-      entry.projectClient.runner = function (argv, done) {
-        harness.finish(false, 'unexpected project owner process')
-      }
-      entry.discoveryClient.runner = function (argv) {
-        harness.finish(false, 'unexpected scan process')
-      }
-    }
+    settingsEntry.view = settingsSurface
     var state = {
       screensaver: {
         availability: 'available',
@@ -245,37 +195,15 @@ ShellRoot {
       sample.state = {}
       sample.error = 'Desktop settings are unavailable. Check that the settings helper is installed, then Retry.'
     }
-    if (fixture.indexOf('projects-') === 0 || fixture.indexOf('project-') === 0) {
-      var projects = ProjectPreview.sample(fixture, Quickshell.env('ARANEA_PROJECT_RENDER_STATE'), Quickshell.env('ARANEA_PROJECT_RENDER_COUNT'))
-      if ((Quickshell.env('ARANEA_PROJECT_RENDER_STATE') || '').indexOf('daily') === 0 && projects.projectsState.projects.length > 0 && projects.projectsState.projects[0].profiles.length < 3) {
-        finish(false, 'daily fixture requires several selectable profiles')
-        return
-      }
-      Object.keys(projects).forEach(function (key) {
-        sample[key] = projects[key]
-      })
-      var detailsId = fixture === 'project-details' || fixture === 'project-launch-partial' ? projects.projectId : ''
-      if (entry.captureBegin(JSON.stringify({
-        snapshot: entry.captureSnapshot(),
-        section: 'projects',
-        projectId: detailsId,
-        // The quick switcher capture opens the real compact switcher over the same inert fixture.
-        mode: Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'switcher' ? 'switcher' : '',
-        fixture: sample
-      })) !== 'ok')
-        finish(false, 'project fixture refused')
-
-      return
-    }
-    if (entry.showcase(JSON.stringify(sample)) !== 'ok') {
+    if (settingsEntry.showcase(JSON.stringify(sample)) !== 'ok') {
       finish(false, 'fixture refused')
       return
     }
-    entry.open(JSON.stringify({
+    settingsEntry.open(JSON.stringify({
       section: section
     }))
     if (fixture === 'dirty' || fixture === 'scaling') {
-      var objects = collect(surface, [])
+      var objects = collect(settingsSurface, [])
       for (var i = 0; i < objects.length; i++)
         if (fixture === 'scaling' && typeof objects[i].setScaleDraft === 'function')
           objects[i].setScaleDraft('2.667')
@@ -289,7 +217,7 @@ ShellRoot {
     running: true
     onTriggered: {
       harness.polls++
-      var objects = harness.collect(surface, [])
+      var objects = harness.collect(settingsSurface, [])
       if (!harness.fontPrepared && harness.polls >= 3) {
         harness.fontPrepared = true
         var fontScale = Number(Quickshell.env('ARANEA_SETTINGS_RENDER_FONT_SCALE') || 1)
@@ -299,47 +227,6 @@ ShellRoot {
           fonts[key] = Math.round(Number(fonts[key]) * fontScale)
         })
         Style.fontOverrides = fonts
-      }
-      if (!harness.positioned && harness.polls >= 6) {
-        harness.positioned = true
-        var dailyMode = Quickshell.env('ARANEA_PROJECT_RENDER_STATE')
-        if (dailyMode === 'daily-details' && entry.inert) {
-          for (var d = 0; d < objects.length; d++)
-            if (objects[d].objectName === 'projectOverview')
-              objects[d].inspectedEnvironmentId = 'e-agent'
-        }
-        if (harness.profileMenu && entry.inert) {
-          if (captureFrame.popupOverlay)
-            captureFrame.popupOverlay.parent = captureFrame
-          for (var c = 0; c < objects.length; c++)
-            if (objects[c].objectName === 'profilePicker') {
-              objects[c].displayOnly = false
-              objects[c].open()
-            }
-        }
-        if (Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'changes') {
-          if (!entry.inert) {
-            stop()
-            harness.finish(false, 'expanded path capture requires inert state')
-            return
-          }
-          for (var g = 0; g < objects.length; g++)
-            if (objects[g].expanded !== undefined && objects[g].git !== undefined)
-              objects[g].expanded = true
-        }
-        if (harness.fixture === 'project-details' || harness.fixture === 'project-launch-partial' || harness.fixture === 'project-setup-bulk') {
-          for (var j = 0; j < objects.length; j++) {
-            var scroll = objects[j]
-            if (scroll.objectName !== 'projectsContentViewport' || !scroll.contentItem || scroll.height < 100)
-              continue
-            scroll.contentY = Quickshell.env('ARANEA_SETTINGS_RENDER_SCROLL') === 'bottom' ? Math.max(0, scroll.contentHeight - scroll.height) : 0
-          }
-        }
-      }
-      if (harness.polls === 9 && Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'daily-details') {
-        for (var r = 0; r < objects.length; r++)
-          if (objects[r].objectName === 'projectsContentViewport')
-            objects[r].contentY = Math.max(0, objects[r].contentHeight - objects[r].height)
       }
       var loading = false
       for (var i = 0; i < objects.length; i++) {
@@ -356,22 +243,9 @@ ShellRoot {
       }
       if (!loading && harness.polls >= 10) {
         stop()
-        var captureItem = harness.profileMenu || Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'switcher' ? captureFrame : surface
-        if (harness.profileMenu && !objects.some(function (item) {
-          return item.objectName === 'profilePicker' && item.opened
-        })) {
-          harness.finish(false, 'profile chooser was not opened')
-          return
-        }
-        if (Quickshell.env('ARANEA_PROJECT_RENDER_STATE') === 'daily-details' && !objects.some(function (item) {
-          return item.objectName === 'projectOverview' && !!item.inspectedEnvironment
-        })) {
-          harness.finish(false, 'environment details were not expanded')
-          return
-        }
-        if (!captureItem.grabToImage(function (result) {
+        if (!settingsSurface.grabToImage(function (result) {
           harness.finish(result.saveToFile(Quickshell.env('ARANEA_SETTINGS_RENDER_OUTPUT')), result.image.width + 'x' + result.image.height)
-        }, Qt.size(surface.width, surface.height)))
+        }, Qt.size(settingsSurface.width, settingsSurface.height)))
           harness.finish(false, 'grabToImage refused')
       } else if (harness.polls > 300) {
         stop()

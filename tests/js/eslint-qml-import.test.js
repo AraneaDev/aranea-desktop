@@ -4,7 +4,8 @@ const { ESLint } = require("eslint")
 const jsdoc = require("eslint-plugin-jsdoc")
 const { Script } = require("node:vm")
 const lint = new ESLint()
-const filePath = "plugins/araneadev.projects/AgentSuggestion.js"
+// Inline source linted as if it were a plugin file; no such file exists.
+const filePath = "plugins/araneadev.agents/ImportFixture.js"
 
 test("QML import aliases pass lint while their JS consumers remain checked", async () => {
   const [result] = await lint.lintText(

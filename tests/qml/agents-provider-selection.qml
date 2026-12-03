@@ -8,35 +8,12 @@ ShellRoot {
   id: host
   // Instance reconstructed from the saved inline settings during this test.
   property var panel: null
-  QtObject {
-    id: activity
-    property var snapshot: ({
-        tasks: []
-      })
-    property bool pending: false
-    property var error: null
-    property var currentOperation: null
-    property string operationId: ''
-    property string ownerId: ''
-    function refresh() {
-    }
-  }
-  QtObject {
-    id: projects
-    property var snapshot: ({
-        projects: []
-      })
-    function refresh() {
-    }
-  }
   QmlTest {
     id: t
   }
   Component {
     id: panelFactory
     Agents.Panel {
-      activityClient: activity
-      projectClient: projects
       usageClient: ({
           enabledProviders: [
             {
@@ -93,6 +70,17 @@ ShellRoot {
       host.panel.captureActive = true
       host.panel.selectProvider(0)
       t.equal(host.panel.settings.selectedProviderId, 'codex', 'inert capture navigation never writes preferences')
+      t.check(!t.findChild(host.panel, 'agentTasks'), 'the panel holds no task list')
+      t.check(!t.findChild(host.panel, 'agentNavigation'), 'the panel has no Tasks/Usage switch')
+      t.check(host.panel.visible, 'agents with usage show the bar widget')
+      host.panel.usageClient = {
+        enabledProviders: [],
+        agents: [],
+        dataRevision: 0,
+        pendingUpdateKind: '',
+        syncStatusText: ''
+      }
+      t.check(!host.panel.visible, 'no usage keeps the bar widget hidden')
       t.done()
     })
   })

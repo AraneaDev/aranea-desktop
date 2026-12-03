@@ -5,14 +5,14 @@ quiet working center. Signal Shrine places the spider in a rain-soaked alley;
 Neural Deck depicts a physical command room. The thirteen wallpapers vary their
 setting and contrast while leaving room for readable desktop controls.
 
-The launcher leads with identity, search, and Files, Terminal, and Projects.
+The launcher leads with identity, search, and Files and Terminal.
 Its commands form a compact single column of six groups. Search and submenus
 use smaller headers, and short screens compress the opening composition to
-preserve useful result space. Settings, Projects, and dropdowns share the same
+preserve useful result space. Settings and dropdowns share the same
 shaded material. The bar's obsidian shelf keeps controls legible over bright
 wallpapers. Status graphics represent available system evidence.
 
-Settings, Projects, and popup reading surfaces use opaque fills. Decorative
+Settings and popup reading surfaces use opaque fills. Decorative
 corner traces and header gradients stay dimmer than the keyboard focus reticle.
 Ordinary popups use neutral borders, preserving configured edge widths.
 
@@ -51,7 +51,7 @@ components draw that treatment; hosts own cursor identity and activation.
 
 ## Motion
 
-Dropdowns, modal cards, pickers, Projects, Settings, notifications, and OSD use a
+Dropdowns, modal cards, pickers, Settings, notifications, and OSD use a
 spring from 94% scale to full size. Opacity remains monotonic: 220 ms on opening
 and 120 ms on closing. Hover and selection feedback takes 120 ms. The permanent
 bar and lock screen do not spring; the workspace selection filament slides

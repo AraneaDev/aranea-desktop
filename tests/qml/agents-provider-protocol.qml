@@ -20,32 +20,9 @@ ShellRoot {
   Agents.Agent {
     id: record
   }
-  QtObject {
-    id: activity
-    property var snapshot: ({
-        tasks: []
-      })
-    property bool pending: false
-    property var error: null
-    property var currentOperation: null
-    property string operationId: ""
-    property string ownerId: ""
-    function refresh() {
-    }
-  }
-  QtObject {
-    id: projects
-    property var snapshot: ({
-        projects: []
-      })
-    function refresh() {
-    }
-  }
   Agents.Panel {
     id: panel
     usageClient: usage
-    activityClient: activity
-    projectClient: projects
   }
   // Feed the real JSON parser and normalization, including settings discovery.
   function apply(value) {

@@ -3,7 +3,6 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import "plugins/araneadev.workspaces" as Workspaces
-import "ProjectPreview.js" as Projects
 import "plugins/araneadev.shared" as Aranea
 
 ShellRoot {
@@ -41,7 +40,6 @@ ShellRoot {
           height: implicitHeight
           maxContentHeight: 500
           cursorIndex: 0
-          projectSnapshot: Projects.sample('projects-grouped').projectSnapshot
           workspaceStates: [
             {
               id: 3,

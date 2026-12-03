@@ -2,8 +2,8 @@
 
 Use this guide when changing the repository through automation. Establish the
 editing boundary, preserve existing work, verify the relevant contract, and
-hand off the exact remaining state. [Agent interface](agent-interface.md)
-documents the installed command protocol.
+hand off the exact remaining state. [Automation](automation.md)
+documents the script output.
 
 ## Start with repository state
 
@@ -46,11 +46,6 @@ Pure JavaScript modules normalize or calculate. Extract one domain at a time,
 preserve exported facade names, add direct tests, and regenerate. Do not move
 window lifecycle or I/O into those modules.
 
-For project and activity work, distinguish accepted submission, observed runtime
-identity, reported state, and verification. A closed window or disconnected
-observer does not cancel an accepted operation. Review recovery paths for stale
-sessions and partial outcomes before adding automatic retry.
-
 ## Test-driven change loop
 
 1. Identify the behavior and stable contract.
@@ -88,7 +83,7 @@ real provider. See [capture details](development.md#showcase-captures), includin
 notification arrival handling and rendered surfaces.
 
 The batch includes all nine screensaver scenes as `screensaver-ID.png`, while
-keeping the hero loop at 39 frames. Capture one scene with:
+keeping the hero loop at 34 frames. Capture one scene with:
 
 ```bash
 scripts/capture-screenshots --surface screensaver-neon-weaver --output screenshots

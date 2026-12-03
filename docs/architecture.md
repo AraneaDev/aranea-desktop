@@ -1,7 +1,7 @@
 # Architecture
 
 Aranea has three main responsibilities: generate a consistent desktop style,
-compose Omarchy shell surfaces, and manage local integration and project state.
+compose Omarchy shell surfaces, and manage local integrations.
 Those responsibilities have separate editing and runtime boundaries.
 
 ## System shape
@@ -149,7 +149,7 @@ claimed before its native screenshot exists.
 ## Desktop search and actions
 
 The menu's root is a compact grouped single column. Root search combines apps,
-commands, Settings, projects, windows/workspaces, and supported desktop actions;
+commands, Settings, windows/workspaces, and supported desktop actions;
 submenus and dmenu retain their scoped list behavior.
 
 `DesktopSearchSources.qml` adapts existing app/menu/history state and live
@@ -174,68 +174,6 @@ dispatch and cannot replace outstanding requests.
 
 `MenuSurface.qml` supplies production content to both the live window and inert
 renderer. Placement, pointer gates, cursor state, and lifecycle stay in hosts.
-
-## Project ownership
-
-| Component                  | Authority                                                         |
-| -------------------------- | ----------------------------------------------------------------- |
-| `aranea-project-store`     | Locked, revision-aware atomic registry                            |
-| `aranea-project-discover`  | Bounded read-only Git discovery and fresh checkout validation     |
-| `aranea-project-tools`     | Fixed supported tool/provider probes                              |
-| `ProjectsController.qml`   | Live workspace allocation, launch queue, and per-role observation |
-| `ProjectRuntime.qml`       | Compositor snapshots, process identity, exact focus readback      |
-| Project-action backend     | Headless definitions, transient services, retained run evidence   |
-| Agent activity store/owner | Reported task state, provider evidence, serialized navigation     |
-
-The public CLI keeps syntax validation, discovery, Open submission, and details
-readback in private helpers within `scripts/lib/projects-cli.sh`.
-`projects_cli_main` and `projects_cli_profiles_main` own command state shared
-through Bash dynamic scope and sequence dependencies, registry reads, and dispatch.
-Profile syntax and exact Start/Return payload construction stay in private helpers
-in the same library. The persistent owner retains launch and observation authority.
-
-Discovery and ordinary Open do not execute repository scripts. Registered IDs
-and canonical paths are shared across CLI, search, details, and workspace views.
-Project associations persist; process/window ownership bindings remain in memory
-and expire with the owner session. Accepted launches get a ten-second observation
-period. Submission alone cannot produce an observed window outcome.
-
-Generation/session guards reject stale results. Matching pending requests coalesce;
-retained accepted identities prevent duplicate ordinary launches after observation
-loss. Failed-role retry, explicit New window, and read-only re-observation have
-different contracts. Re-observation preserves the original launch identity and
-baseline and leaves its completed outcome unchanged. Lost ownership evidence on
-an occupied association stays uncertain until an explicit per-role choice.
-
-`ProjectRoleEvidence.js` selects pure per-role ownership evidence and resolves
-launch/focus/hold policy from explicit snapshots, reusing exact environment keys
-and operation decisions. `ProjectsController.qml` retains mutation, queue, timer,
-native dispatch, observation, and generation/session authority.
-
-`ProjectsPresentation.qml` retains drafts and clients outside window visibility.
-`ProjectsSurface.qml` presents Overview, Actions, Agents, Preferences, and Help.
-Settings owns desktop preferences. Search's `ProjectClient.qml` observer survives
-menu closure; the visible workspace bar and overview share serialized read-only
-project context and own no launch queue. Capture hosts render production content but refuse registry,
-chooser, owner, and launch requests.
-
-Configured actions use the headless backend independently of the workspace
-owner. A saved argument array is inert until explicit Start. Runs retain immutable
-command snapshots and exact systemd ownership evidence. Agent task reports are
-separate from usage limits and from action execution: neither a reported finish
-nor a successful command supplies independent verification of a task.
-
-Native activity hooks keep the provider's two-second advisory timeout. Their
-synchronous worker has a 1.4-second deadline and a 0.3-second termination grace,
-and the wrapper stops waiting at 1.75 seconds, so a hook ends within about
-1.8 seconds. That gives a store cut off by the deadline time to remove its scratch files; a
-second signal cannot interrupt that cleanup. Under the lock, the store also
-removes scratch files more than ten minutes old, which only a run that died
-can leave. The locked store validates the loaded state and the complete
-reduced result, then atomically publishes it. Exact serialized session identities and retained
-task/receipt indexes bound history lookups without changing replay or retention
-rules. Mutation, final validation, and response projection share one in-memory
-reducer result; raw native prompts remain outside scratch storage.
 
 ## Logic and facade decomposition
 
@@ -265,5 +203,5 @@ handoff; offscreen fixtures do not prove live portal, focus, or application reus
 
 - [Development](development.md): source edits, checks, captures, and upstream tracking.
 - [Agent development guide](agent-development.md): automated editing and handoff.
-- [Agent interface](agent-interface.md): CLI envelopes, schemas, and recovery.
+- [Automation](automation.md): script output, schemas, and recovery.
 - [Visual language](visual-language.md): design decisions and shared treatments.

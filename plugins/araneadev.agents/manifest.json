@@ -4,14 +4,14 @@
   "name": "Aranea Agents",
   "version": "1.0.0",
   "author": "AraneaDev",
-  "description": "Local agent Tasks alongside Claude Code, Codex, and Fireworks Usage, limits, and pace.",
+  "description": "Claude Code, Codex, and Fireworks usage, limits, and pace.",
   "kinds": ["bar-widget"],
   "entryPoints": {
     "barWidget": "Panel.qml"
   },
   "barWidget": {
     "displayName": "Aranea Agents",
-    "description": "Tasks and Usage in one panel: local task activity, exact checkouts, session actions, and subscription rate-limit meters.",
+    "description": "Subscription rate-limit meters, usage history, and models in one panel.",
     "category": "AI",
     "aliases": ["agents", "model-usage"],
     "allowMultiple": false,

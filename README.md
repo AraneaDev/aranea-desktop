@@ -4,10 +4,9 @@
 
 **A cyberpunk desktop for Omarchy.**
 
-Launch apps, manage your projects, and customize your workspace from one
-coordinated desktop. A command center, grouped system controls, project
-workspaces, and application integrations share an obsidian, mint, and violet
-palette.
+Launch apps, control your system, and customize your desktop from one
+coordinated look. A command center, grouped system controls, and application
+integrations share an obsidian, mint, and violet palette.
 
 [![Release](https://img.shields.io/github/v/release/AraneaDev/aranea-desktop?label=release)](https://github.com/AraneaDev/aranea-desktop/releases)
 [![Desktop page](https://img.shields.io/badge/desktop%20page-aranea.dev-0b7285)](https://aranea.dev/desktop)
@@ -58,8 +57,8 @@ sources, the optional boot splash, and removal.
 ## Explore the desktop
 
 Click the **spider on the bar** to open the command center. Launch an app, open a
-terminal or folder, or search with prefixes such as `app:`, `window:`, and
-`project:`. Keyboard hints appear inside the menu and panels.
+terminal or folder, or search with prefixes such as `app:` and `window:`.
+Keyboard hints appear inside the menu and panels.
 
 | Surface               | What you can do                                                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,6 +67,7 @@ terminal or folder, or search with prefixes such as `app:`, `window:`, and
 | **Audio**             | Adjust outputs, microphones, and individual application streams.                                                                   |
 | **System**            | Control power and displays, inspect resource usage, and open health diagnostics.                                                   |
 | **Notifications**     | Read notification history and toggle Do Not Disturb.                                                                               |
+| **Agents**            | See Claude Code, Codex, and Fireworks usage and limits.                                                                            |
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
@@ -84,19 +84,6 @@ The collection includes thirty cyberpunk wallpapers, from city streets and
 command rooms to ocean, orbit, and spider artwork. Browse them in the
 [wallpaper gallery](docs/gallery.md#wallpapers) and use the
 [configuration guide](docs/configuration.md) for preferences and schedules.
-
-### Projects and agents
-
-Open **Command center → Projects → Add project** to register a folder, discover
-repositories and worktrees, and choose your tools. Return with **Open** or
-**Resume**, or search with `project:`. Task checkouts provide separate working
-copies. Project actions are commands and services you explicitly start, with
-status, local logs, and Stop/Restart controls.
-
-**Agents → Usage** shows provider usage; **Tasks** shows opt-in local Claude Code
-and Codex activity. The [workflow guide](docs/workflows.md) covers projects,
-actions, and agent adapters. The [agent interface](docs/agent-interface.md)
-documents the public `aranea` CLI and structured output.
 
 ## Screensavers
 
@@ -129,7 +116,7 @@ for standalone previews and asset development.
 ## Gallery
 
 The hero above tours the desktop. Browse the [complete gallery](docs/gallery.md)
-for panels, settings, projects, applications, the lock screen, boot splash,
+for panels, settings, applications, the lock screen, boot splash,
 [all nine screensavers](docs/gallery.md#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
 captures use demonstration data.
 
@@ -142,16 +129,15 @@ Start at the [documentation hub](docs/README.md), or go directly to your task:
 | Task                                            | Guide                                                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Install, update, activate, or remove            | [Getting started](docs/getting-started.md)                                                                  |
-| Learn controls and everyday workflows           | [Features](docs/features.md) · [Workflows](docs/workflows.md)                                               |
+| Learn the controls                              | [Features](docs/features.md)                                                                                |
 | Change settings, screensavers, and integrations | [Configuration](docs/configuration.md)                                                                      |
 | Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting.md)                                                                  |
-| Automate projects and local agent activity      | [Agent interface](docs/agent-interface.md)                                                                  |
+| Drive the scripts from other tools              | [Automation](docs/automation.md)                                                                            |
 | Browse the visual system and assets             | [Visual language](docs/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/icons.md)              |
 | Develop, test, capture, or release              | [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) |
 
 Helpers run from the checkout's `scripts/` directory or from the installed
-`~/.config/omarchy/themes/aranea/scripts/` directory. The installed `aranea`
-command manages projects, actions, and opt-in local agent reporting.
+`~/.config/omarchy/themes/aranea/scripts/` directory.
 
 ### Get help
 
