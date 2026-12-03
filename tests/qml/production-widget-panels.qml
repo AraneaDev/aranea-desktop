@@ -100,21 +100,7 @@ ShellRoot {
       }
     ]
     t.equal(panel.workspaceStates, workspaces.visibleStates, "production workspace rows remain bound after a change")
-    workspaces.projectClient.runner = function (argv, done) {}
     workspaces.captureActive = false
-    workspaces.projectClient.available = true
-    workspaces.projectClient.snapshot = {
-      sessionId: "fixture",
-      projects: [],
-      bindings: []
-    }
-    t.equal(panel.projectSnapshot, workspaces.projectSnapshot, "production workspace project snapshot is bound")
-    workspaces.projectClient.snapshot = {
-      sessionId: "updated",
-      projects: [],
-      bindings: []
-    }
-    t.equal(panel.projectSnapshot.sessionId, "updated", "production workspace snapshot follows replacements")
     var host = panel.parent
     while (host && !(host as Workspace.WorkspacePanelHost))
       host = host.parent

@@ -8,7 +8,6 @@ import qs.Commons as Commons
 import qs.Ui
 import "WorkspaceModel.js" as WorkspaceModel
 import "../araneadev.shared" as Aranea
-import "../araneadev.projects" as Projects
 
 Item {
   id: root
@@ -28,39 +27,6 @@ Item {
   property bool panelOpen: false
   // Open state exposed to the panel host.
   readonly property bool opened: panelOpen
-  // Visible bar and overview share a read-only owner projection.
-  readonly property var projectSnapshot: visible && !captureActive && projectClientObject.available ? projectClientObject.snapshot : null
-  // Project context requires windows on the focused workspace, even for retained launches.
-  readonly property var activeProjectContext: {
-    for (let i = 0; i < workspaceStates.length; i++) {
-      let workspace = workspaceStates[i]
-      if (workspace.id === activeWorkspaceId)
-        return workspace.occupied ? WorkspaceModel.barContext(activeWorkspaceId, projectSnapshot) : null
-    }
-    return null
-  }
-  // Read-only boundary exposed to inert fixtures for transport replacement.
-  readonly property alias projectClient: projectClientObject
-
-  Projects.ProjectClient {
-    id: projectClientObject
-    captureActive: root.captureActive || !root.visible
-    serializeSnapshotReads: true
-    onCaptureActiveChanged: if (!captureActive)
-      root.refreshProjects()
-  }
-  // Observe workspace context without launching or focusing project tools.
-  function refreshProjects() {
-    if (root.visible && !root.captureActive)
-      projectClientObject.refresh()
-  }
-  Timer {
-    interval: 5000
-    repeat: true
-    running: root.visible && !root.captureActive
-    triggeredOnStart: true
-    onTriggered: root.refreshProjects()
-  }
   // Read live workspace rows without indexing unstable toplevel objects.
   function liveWorkspaceRows() {
     var values = Hyprland.workspaces ? Hyprland.workspaces.values : []
@@ -134,7 +100,7 @@ Item {
     }
   }
 
-  implicitWidth: root.vertical ? Math.max(button.implicitWidth, indicators.implicitWidth) : button.implicitWidth + indicators.implicitWidth + (projectButton.visible ? projectButton.implicitWidth : 0)
+  implicitWidth: root.vertical ? Math.max(button.implicitWidth, indicators.implicitWidth) : button.implicitWidth + indicators.implicitWidth
   implicitHeight: root.vertical ? button.implicitHeight + indicators.implicitHeight : Math.max(button.implicitHeight, indicators.implicitHeight)
   // Open the overview panel.
   function open() {
@@ -276,57 +242,9 @@ Item {
     }
   }
 
-  // The host supplies runtime typography token properties.
-  // qmllint disable missing-property
-  TextMetrics {
-    id: projectLabelMetrics
-    text: root.activeProjectContext ? root.activeProjectContext.label : ''
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.body
-  }
-  WidgetButton {
-    id: projectButton
-    objectName: 'workspaceProjectContext'
-    anchors.left: indicators.right
-    anchors.top: parent.top
-    anchors.bottom: parent.bottom
-    bar: root.bar
-    visible: !!root.activeProjectContext && !!root.bar && !root.bar.vertical
-    text: root.activeProjectContext ? root.activeProjectContext.label : ''
-    labelVisible: false
-    fixedWidth: Math.min(Style.space(200), projectLabelMetrics.width + Style.space(20))
-    fixedHeight: root.bar ? root.bar.barSize : Style.space(32)
-    tooltipText: root.activeProjectContext ? root.activeProjectContext.label + '\n' + root.activeProjectContext.detail + '\nOpen project overview' : ''
-    Text {
-      anchors.fill: parent
-      anchors.leftMargin: Style.space(10)
-      anchors.rightMargin: Style.space(10)
-      text: projectButton.text
-      textFormat: Text.PlainText
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.body
-      color: root.bar ? root.bar.foreground : Commons.Color.foreground
-      verticalAlignment: Text.AlignVCenter
-      elide: Text.ElideRight
-    }
-    onPressed: function (mouseButton) {
-      var context = root.activeProjectContext
-      if (root.captureActive || mouseButton !== Qt.LeftButton || !context || !root.bar)
-        return
-      var payload = JSON.stringify({
-        projectId: context.projectId,
-        checkoutId: context.checkoutId
-      })
-      root.bar.run('omarchy-shell shell summon araneadev.projects ' + Util.shellQuote(payload))
-    }
-  }
-
-  // qmllint enable missing-property
   component PanelContent: Item {
     // The normalized workspace rows rendered by the panel.
     property var workspaceStates: []
-    // Informational context from the current read-only owner projection.
-    property var projectSnapshot: null
     // Row index of the keyboard cursor, -1 for none.
     property int cursorIndex: -1
     // Emitted to focus a workspace.
@@ -344,7 +262,6 @@ Item {
       id: contentObject
       anchors.fill: parent
       workspaceStates: parent.workspaceStates
-      projectSnapshot: parent.projectSnapshot
       cursorIndex: parent.cursorIndex
       onFocusWorkspace: function (id) {
         parent.focusWorkspace(id)
@@ -359,8 +276,6 @@ Item {
     id: testHost
     // The normalized workspace rows rendered by the panel.
     property var workspaceStates: []
-    // Current owner snapshot, separate from the workspace identities.
-    property var projectSnapshot: null
     // Key of the cursor's workspace (WorkspaceModel.workspaceKey, "" for
     // none); only the keyboard places it, hover never does.
     property string cursorKey: ""
@@ -424,7 +339,6 @@ Item {
         id: contentObject
         anchors.fill: parent
         workspaceStates: testHost.workspaceStates
-        projectSnapshot: testHost.projectSnapshot
         cursorIndex: testHost.cursorIndex
         onFocusWorkspace: function (id) {
           testHost.focusWorkspace(id)
@@ -447,9 +361,6 @@ Item {
     onLoaded: {
       loadedItem.workspaceStates = Qt.binding(function () {
         return root.visibleStates
-      })
-      loadedItem.projectSnapshot = Qt.binding(function () {
-        return root.projectSnapshot
       })
       loadedItem.open = Qt.binding(function () {
         return root.panelOpen
