@@ -115,7 +115,7 @@ refuses tray captures with real registered tray apps.
 ## Documentation and review handoff
 
 Update the closest guide for changed behavior, ownership, commands, or recovery.
-Use Architecture for ownership and Agent interface for protocol changes. Verify:
+Use Architecture for ownership and Automation for script and IPC changes. Verify:
 
 ```bash
 git diff --check

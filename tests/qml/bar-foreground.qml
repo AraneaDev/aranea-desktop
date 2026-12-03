@@ -45,23 +45,35 @@ ShellRoot {
         t.check(!owner.foregroundAnimationEnabled, "foreground animation stays disabled through the first deferred turn")
         Qt.callLater(function () {
           t.check(owner.foregroundAnimationEnabled && api.foregroundAnimationEnabled, "foreground animation returns on the second deferred turn")
-          owner.setRequestedTransparency(true)
-          t.waitFor(function () {
-            return fixture.state.finished === 2
-          }, 2000, "second transparent probe finishes", function () {
-            owner.barConfig = {
-              transparent: true,
-              unrelatedSetting: "changed"
-            }
-            t.step(350, function () {
-              t.equal(fixture.state.started, 2, "unrelated persisted setting does not probe contrast")
-              fixture.changeWallpaper(function () {
+          // An opaque request one turn after another: the first one's pending
+          // restore must not end the second one's suppression early.
+          owner.setRequestedTransparency(false)
+          Qt.callLater(function () {
+            owner.setRequestedTransparency(false)
+            Qt.callLater(function () {
+              t.check(!owner.foregroundAnimationEnabled, "an older restore does not re-enable animation during a newer jump")
+              Qt.callLater(function () {
+                t.check(owner.foregroundAnimationEnabled, "the newest restore still re-enables animation")
+                owner.setRequestedTransparency(true)
                 t.waitFor(function () {
-                  return fixture.state.finished === 3
-                }, 2000, "wallpaper refresh completes", function () {
-                  t.step(250, function () {
-                    t.equal(fixture.state.started, 3, "wallpaper change schedules one debounced probe")
-                    t.done()
+                  return fixture.state.finished === 2
+                }, 2000, "second transparent probe finishes", function () {
+                  owner.barConfig = {
+                    transparent: true,
+                    unrelatedSetting: "changed"
+                  }
+                  t.step(350, function () {
+                    t.equal(fixture.state.started, 2, "unrelated persisted setting does not probe contrast")
+                    fixture.changeWallpaper(function () {
+                      t.waitFor(function () {
+                        return fixture.state.finished === 3
+                      }, 2000, "wallpaper refresh completes", function () {
+                        t.step(250, function () {
+                          t.equal(fixture.state.started, 3, "wallpaper change schedules one debounced probe")
+                          t.done()
+                        })
+                      })
+                    })
                   })
                 })
               })

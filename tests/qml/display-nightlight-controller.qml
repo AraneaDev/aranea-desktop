@@ -42,7 +42,8 @@ ShellRoot {
         }, 3000, "opposite queued intent receives a second toggle", function () {
           t.equal(owner.nightCaption, "4000 K", "confirmed temperature updates the caption")
           fixture.configure({
-            nightFail: true
+            nightFail: true,
+            nightReadDelay: 0.6
           }, function () {
             owner.toggleNightlight()
             t.waitFor(function () {
@@ -54,8 +55,10 @@ ShellRoot {
                 nightReadDelay: 0.45
               }, function () {
                 var before = fixture.state.nightReadCount
-                owner.readNight()
+                // The failed toggle's own slow read may still be running, and
+                // readNight() skips while it is: ask until a read starts.
                 t.waitFor(function () {
+                  owner.readNight()
                   return fixture.state.nightReadCount > before
                 }, 2000, "pre-toggle status read is captured", function () {
                   owner.toggleNightlight()
