@@ -27,6 +27,8 @@ Item {
   property color transparentForeground: themeForeground
   // Color jumps suppress animation until two deferred turns have elapsed.
   property bool foregroundAnimationEnabled: true
+  // Newest color jump; a pending restore from an older jump is ignored.
+  property int foregroundJump: 0
 
   // Format a color (or color string) as #rrggbb.
   function colorHex(colorValue) {
@@ -63,9 +65,11 @@ Item {
 
   // Re-enable foreground animation two event-loop turns later, after the color jump has settled.
   function restoreForegroundAnimation(): void {
+    var jump = ++root.foregroundJump
     Qt.callLater(function () {
       Qt.callLater(function () {
-        root.foregroundAnimationEnabled = true
+        if (jump === root.foregroundJump)
+          root.foregroundAnimationEnabled = true
       })
     })
   }
