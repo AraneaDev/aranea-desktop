@@ -3,6 +3,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitepress"
 
+import { prepareImages, smallImages } from "./images.mjs"
 import { REPOSITORY, repositoryLinks } from "./links.mjs"
 import { SITE_URL, absoluteUrl, describe, routeOfPage } from "./meta.mjs"
 import {
@@ -49,6 +50,8 @@ const nav = ["Get started", "Using the desktop", "Customize", "Troubleshooting"]
   }
   return { text: title, link: routeOf(group.items[0].page) }
 })
+
+const images = await prepareImages({ docsDir, outDir: path.join(here, "images") })
 
 // The pages live outside this package, so a bare import that VitePress writes
 // into a compiled page (vue, vitepress) would be looked up from docs/ upwards,
@@ -132,6 +135,7 @@ export default defineConfig({
     image: { lazyLoading: true },
     config: (md) => {
       md.use(repositoryLinks({ docsDir, ref }))
+      md.use(smallImages({ docsDir, images, ref }))
       // Vue reads {{ }} in a page as an expression. Fenced code is exempt
       // already; inline code is not.
       const inlineCode = md.renderer.rules.code_inline
