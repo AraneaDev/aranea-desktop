@@ -9,6 +9,7 @@ import fs from "node:fs"
 import path from "node:path"
 import sharp from "sharp"
 
+import { prose } from "./check-helpers.mjs"
 import { repositoryLink } from "./links.mjs"
 import { allPages } from "./navigation.mjs"
 
@@ -28,10 +29,7 @@ function sourceOf(src, fromFile) {
 export function imageReferences(docsDir) {
   return allPages(docsDir).flatMap((page) => {
     const file = path.join(docsDir, page)
-    const text = fs
-      .readFileSync(file, "utf8")
-      .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "")
-    return [...text.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)]
+    return [...prose(fs.readFileSync(file, "utf8")).matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)]
       .map((match) => sourceOf(match[1], file))
       .filter((source) => source !== null)
       .map((source) => ({ page, source }))

@@ -8,7 +8,8 @@
     "test": "node --test \".vitepress/*.spec.mjs\"",
     "build": "vitepress build",
     "dev": "vitepress dev",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "check": "node check.mjs"
   },
   "devDependencies": {
     "sharp": "0.35.6",
