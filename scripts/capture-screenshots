@@ -52,12 +52,10 @@ set -euo pipefail
 # Diagnostic variants settings-narrow, settings-dirty, settings-unavailable,
 # settings-integration-failed and settings-notifications use offscreen fixtures.
 # All fixture mutation controls and controller requests refuse changes.
-# Lock and Plymouth are rendered, not grabbed from the screen: lock runs the
-# plugin's real LockView offscreen with a stand-in clock
-# (tools/render-lock-preview; the session is never locked) and plymouth
-# composes the disk-unlock prompt from the boot theme's own assets and
-# omarchy.script geometry (tools/render-plymouth-preview; no plymouthd, sudo
-# or reboot). A render that fails exits non-zero with no screenshot written.
+# Lock is rendered, not grabbed from the screen: it runs the plugin's real
+# LockView offscreen with a stand-in clock (tools/render-lock-preview; the
+# session is never locked). A render that fails exits non-zero with no
+# screenshot written.
 # All screenshot backgrounds use Silken Vault; live frames restore the saved background afterwards.
 #   ARANEA_CAPTURE_WIFI_NAMES    JSON array of Wi-Fi names (default below)
 #   ARANEA_CAPTURE_BT_NAMES      JSON array of Bluetooth names (default below)
@@ -186,7 +184,7 @@ default_audio_showcase='{"outputs":["Studio Monitors","WH-1000XM5"],"inputs":["D
 default_agents_showcase='{"agents":[{"id":"codex","name":"Codex","plan":"Plus","updatedMinutesAgo":3,"todayPrompts":18,"todaySessions":2,"limits":[{"label":"5h window","percent":0.12,"resetsInMinutes":251},{"label":"Weekly (7-day)","percent":0.86,"resetsInMinutes":1490}],"days":[42100000,0,63800000,51200000,88900000,37400000,22600000],"models":[{"id":"gpt-5.6-sol","input":2100000,"output":3900000,"cacheRead":241000000,"cacheWrite":0},{"id":"gpt-5.6-mini","input":600000,"output":900000,"cacheRead":38000000,"cacheWrite":0}]},{"id":"claude","name":"Claude Code","plan":"Pro","updatedMinutesAgo":3,"todayPrompts":46,"todaySessions":5,"limits":[{"label":"Session (5-hour)","percent":0.42,"resetsInMinutes":134},{"label":"Weekly (7-day)","percent":0.63,"resetsInMinutes":3720}],"days":[182400000,241700000,96300000,318900000,275200000,204600000,128300000],"models":[{"id":"claude-sonnet-5","input":4200000,"output":9800000,"cacheRead":1186000000,"cacheWrite":52000000},{"id":"claude-opus-5","input":1900000,"output":4100000,"cacheRead":512000000,"cacheWrite":23000000},{"id":"claude-haiku-4-5","input":800000,"output":1200000,"cacheRead":64000000,"cacheWrite":3100000}]},{"id":"fireworks","name":"Fireworks","plan":"Prepaid","updatedMinutesAgo":3,"todayPrompts":12,"todaySessions":2,"limits":[],"days":[3100000,4800000,0,6200000,2900000,5400000,1700000],"models":[{"id":"deepseek-v4","input":5200000,"output":2600000,"cacheRead":0,"cacheWrite":0},{"id":"llama-4-maverick","input":1800000,"output":900000,"cacheRead":0,"cacheWrite":0}],"balance":{"remaining":18.4,"funded":50,"spent":31.6,"currency":"USD"}}]}'
 
 # The surfaces --all captures.
-all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock plymouth btop file-manager neovim notifications notifications-empty clipboard emojis polkit network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
+all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock btop file-manager neovim notifications notifications-empty clipboard emojis polkit network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
 
 # Builds $output/hero-showcase.gif from the listed frame PNGs; exits 3 when
 # magick or a frame is missing.
@@ -402,7 +400,6 @@ case "$surface" in
   settings | settings-scaling | settings-schedule | settings-screensavers | settings-narrow | settings-dirty | settings-unavailable | settings-integration-failed | settings-notifications) showcase_surface=settings ;;
   menu-search-mixed | menu-search-no-match | menu-search-no-compositor | menu-search-vanished | menu-search-actions | menu-search-action-pending | menu-search-action-error | menu-search-action-long-label) showcase_surface=menu ;;
   screensaver-silk-journey | screensaver-neon-weaver | screensaver-spiderfall | screensaver-kanji-drift | screensaver-silken-flow | screensaver-neon-depths | screensaver-orbital-loom | screensaver-blackglass-foundry | screensaver-crystal-bloom) showcase_surface=idle ;;
-  plymouth) showcase_surface=boot ;;
   btop) showcase_surface=about ;;
   neovim) showcase_surface=editor ;;
   notifications-empty) showcase_surface=notifications ;;
@@ -1553,17 +1550,6 @@ SH
       exit 0
     fi
     capture_osd_surface
-    exit 0
-    ;;
-  plymouth)
-    # The disk-unlock prompt composed from the Plymouth theme's own assets
-    # and omarchy.script geometry; no plymouthd, sudo or reboot. The renderer
-    # writes nothing when it fails.
-    "$repo_root/tools/render-plymouth-preview" --output "$output/$surface.png" >/dev/null || {
-      echo 'Unable to render the Plymouth boot screen' >&2
-      exit 1
-    }
-    printf 'captured: %s (Plymouth password prompt render)\n' "$output/$surface.png"
     exit 0
     ;;
 esac

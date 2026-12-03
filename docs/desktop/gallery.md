@@ -64,9 +64,9 @@ manage power. Authentication, lock, and boot screens carry the same visual style
 | ----------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
 | ![Update center](../../screenshots/updates.png) | ![Workspace overview](../../screenshots/workspaces.png) | ![Power controls](../../screenshots/power.png) |
 
-| Authentication                                         | Lock screen                                | Boot splash                                             |
-| ------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------- |
-| ![Authentication prompt](../../screenshots/polkit.png) | ![Lock screen](../../screenshots/lock.png) | ![Plymouth boot splash](../../screenshots/plymouth.png) |
+| Authentication                                         | Lock screen                                |
+| ------------------------------------------------------ | ------------------------------------------ |
+| ![Authentication prompt](../../screenshots/polkit.png) | ![Lock screen](../../screenshots/lock.png) |
 
 ### Pickers and applications
 

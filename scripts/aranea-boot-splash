@@ -1,42 +1,72 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Switches the Aranea boot splash (Plymouth) on or off and remembers the choice
-# in <state>/boot-splash, so hooks/post-update can restore it after an Omarchy
-# update. Both switches need sudo.
+# Shows or reapplies the Aranea colours on the Omarchy boot splash.
 #
-# Usage: scripts/aranea-boot-splash on|off|status
+# Omarchy draws the boot splash, disk unlock and login screen with its own
+# omarchy-splash (Plymouth is no longer used). Its logo is fixed; a theme only
+# sets the colours, which Omarchy writes from the current theme's colors.toml
+# (splash_* keys first) on every theme change. So the splash is Aranea's
+# whenever Aranea is the active theme, and there is nothing to switch on.
+#
+# Usage: scripts/aranea-boot-splash status|apply
+#   status  the colours the splash uses, and whether they are Aranea's
+#   apply   write Aranea's colours again (Aranea must be the active theme)
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck disable=SC1091
-source "$repo_root/scripts/lib/paths.sh"
-state_file="$(aranea_state_root)/boot-splash"
+colors_toml="$repo_root/colors.toml"
+splash_colors="${OMARCHY_SPLASH_COLORS_PATH:-/var/lib/omarchy/login/colors}"
 
-# Records the choice $1 (on or off).
-record() {
-  mkdir -p "${state_file%/*}"
-  printf '%s' "$1" >"$state_file"
+# Prints the colors.toml value of the first key in $@ that is set, as
+# lowercase #rrggbb.
+palette_value() {
+  local key value
+  for key in "$@"; do
+    value="$(sed -nE "s/^${key}[[:space:]]*=[[:space:]]*\"(#[0-9A-Fa-f]{6})\".*/\1/p" "$colors_toml" | head -n1)"
+    if [[ -n "$value" ]]; then
+      printf '%s\n' "${value,,}"
+      return
+    fi
+  done
+}
+
+# Prints the splash colours file Omarchy would write for Aranea.
+expected_colors() {
+  printf 'background=%s\n' "$(palette_value splash_background background)"
+  printf 'foreground=%s\n' "$(palette_value splash_foreground foreground)"
+  printf 'accent=%s\n' "$(palette_value splash_accent accent)"
+  printf 'error=%s\n' "$(palette_value splash_error red)"
+}
+
+# True when Omarchy reports Aranea as the active theme.
+aranea_is_current() {
+  [[ "$(omarchy theme current 2>/dev/null)" == Aranea ]]
 }
 
 case "${1:-}" in
-  on)
-    omarchy-plymouth-set-by-theme aranea
-    record on
-    ;;
-  off)
-    if command -v omarchy-plymouth-reset >/dev/null 2>&1; then
-      omarchy-plymouth-reset
-    else
-      omarchy plymouth reset
-    fi
-    record off
-    ;;
   status)
-    printf 'remembered: %s\n' "$(cat "$state_file" 2>/dev/null || echo unset)"
-    printf 'current splash: %s\n' "$(omarchy plymouth current 2>/dev/null || echo unknown)"
+    if [[ -r "$splash_colors" ]]; then
+      current="$(<"$splash_colors")"
+      printf 'splash colours (%s):\n%s\n' "$splash_colors" "$current"
+      if [[ "$current" == "$(expected_colors)" ]]; then
+        echo 'aranea colours: yes'
+      else
+        echo 'aranea colours: no'
+      fi
+    else
+      printf 'splash colours: not written (%s missing)\n' "$splash_colors"
+      echo 'aranea colours: no'
+    fi
+    ;;
+  apply)
+    if ! aranea_is_current; then
+      echo 'Aranea is not the active theme; the splash follows the active theme.' >&2
+      exit 1
+    fi
+    omarchy-theme-set-splash
     ;;
   *)
-    printf 'Usage: %s on|off|status\n' "$0" >&2
+    printf 'Usage: %s status|apply\n' "$0" >&2
     exit 2
     ;;
 esac
