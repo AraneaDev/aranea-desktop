@@ -16,10 +16,6 @@
     "plugins/araneadev.audio/AudioBridge.js",
     "plugins/araneadev.health/HealthBridge.js",
     "plugins/araneadev.notifications/ServiceBridge.js",
-    "plugins/araneadev.projects/AgentSuggestion.js",
-    "plugins/araneadev.projects/ProjectOverview.js",
-    "plugins/araneadev.projects/ProjectRoleEvidence.js",
-    "plugins/araneadev.projects/ProjectSwitcher.js",
     "node_modules"
   ]
 }

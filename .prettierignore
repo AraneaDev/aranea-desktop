@@ -10,11 +10,6 @@ package-lock.json
 plugins/araneadev.health/HealthBridge.js
 plugins/araneadev.audio/AudioBridge.js
 plugins/araneadev.notifications/ServiceBridge.js
-# QML .import syntax cannot be parsed by Prettier; keep this JS formatted by hand.
-plugins/araneadev.projects/AgentSuggestion.js
-plugins/araneadev.projects/ProjectOverview.js
-plugins/araneadev.projects/ProjectRoleEvidence.js
-plugins/araneadev.projects/ProjectSwitcher.js
 # Verbatim MIT data copies from Omarchy Elsewhen (upstream drift is byte-based).
 plugins/araneadev.worldclock/cities.json
 plugins/araneadev.worldclock/world.json

@@ -25,9 +25,6 @@ QtObject {
   // Aranea's persistent state directory.
   readonly property string araneaStateRoot: Quickshell.env("ARANEA_STATE_ROOT") || (xdgStateHome + "/aranea")
 
-  // Versioned development-project registry shared with the CLI.
-  readonly property string projectsRegistryPath: araneaStateRoot + "/projects.json"
-
   // Omarchy's persistent state directory.
   readonly property string omarchyStateRoot: xdgStateHome + "/omarchy"
 
@@ -36,11 +33,6 @@ QtObject {
 
   // Root directory for the active theme's branding assets.
   readonly property string themeRoot: omarchyStateRoot + "/current/theme"
-
-  // Bounded read-only collector for one exact registered project checkout.
-  readonly property string projectGitStatePath: themeRoot + "/scripts/aranea-project-git-state"
-  // Mutating Git helper for fetch, pull and task checkouts.
-  readonly property string projectGitPath: themeRoot + "/scripts/aranea-project-git"
 
   // Root directory for branding assets within the active theme.
   readonly property string brandingRoot: themeRoot + "/branding"

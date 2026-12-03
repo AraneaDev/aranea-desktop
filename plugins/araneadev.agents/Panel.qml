@@ -1,8 +1,7 @@
-// Agents bar and shared keyboard panel: local Tasks alongside existing Usage.
-// Usage discovery, provider selection, collectors, refresh, rings and sync stay
-// owned by Main/AgentsLogic. Tasks use read-only client snapshots and fixed owner
-// action endpoints. Injected clients and captureActive unload collectors and
-// block I/O without changing real Usage selection or remembered destinations.
+// Agents bar and shared keyboard panel for subscription usage. Discovery,
+// provider selection, collectors, refresh, rings and sync stay owned by
+// Main/AgentsLogic. An injected usageClient and captureActive unload collectors
+// and block I/O without changing the real selection.
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Io
@@ -10,10 +9,6 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "AgentsLogic.js" as AgentsLogic
-import "AgentTasksLogic.js" as TasksLogic
-import "../araneadev.activity/ActivityLogic.js" as ActivityLogic
-import "../araneadev.activity" as Activity
-import "../araneadev.projects" as Projects
 import "../araneadev.shared" as Aranea
 
 Panel {
@@ -26,10 +21,6 @@ Panel {
   property bool captureActive: false
   // Optional usage stand-in; collectors remain unloaded in captures.
   property var usageClient: null
-  // Activity observer injection for offscreen fixtures.
-  property var activityClient: null
-  // Read-only project label observer injection.
-  property var projectClient: null
   // Existing usage API, preserving discovery and selection.
   readonly property var usage: usageClient || usageLoader.item || ({
       enabledProviders: [],
@@ -38,196 +29,6 @@ Panel {
       pendingUpdateKind: '',
       syncStatusText: ''
     })
-  // Activity submissions remain owned by the persistent activity service.
-  readonly property var activity: activityClient || activityObserver
-  // Labels join exact project/checkout identities without mutating the registry.
-  readonly property var projects: projectClient || projectObserver
-  // A notification deep link waits for this client's next successful owner snapshot.
-  property string inspectionTaskId: ''
-  // IPC reports request/lookup status without asserting native popup visibility.
-  property var taskInspection: ({
-      ok: false,
-      status: 'unavailable',
-      taskId: ''
-    })
-  // Stable task IDs are the only accepted notification input.
-  function showTask(taskId: string): var {
-    if (captureActive || agentsShowcase || !ActivityLogic.validId(taskId))
-      return {
-        ok: false,
-        status: 'unavailable',
-        taskId: taskId
-      }
-    inspectionTaskId = taskId
-    taskInspection = {
-      ok: true,
-      status: 'pending',
-      taskId: taskId
-    }
-    inspectionTimeout.restart()
-    if (activity.refresh() === false)
-      finishTaskInspection(false)
-    return taskInspection
-  }
-  // Failed reads/removed targets do not substitute another row or action.
-  function finishTaskInspection(found: bool): void {
-    var id = inspectionTaskId
-    inspectionTaskId = ''
-    inspectionTimeout.stop()
-    taskInspection = {
-      ok: found,
-      status: found ? 'selected' : 'unavailable',
-      taskId: id
-    }
-    if (!found || captureActive || agentsShowcase)
-      return
-    root.open()
-    navigation.choose('tasks')
-    tasksView.openDetails(id)
-  }
-  // The snapshot signal follows only a successful read in ActivityClient.
-  function inspectFreshTask(): void {
-    if (!inspectionTaskId || captureActive || agentsShowcase)
-      return
-    var state = activity.snapshot
-    finishTaskInspection(!state.error && (!state.availability || state.availability.ready) && (state.tasks || []).some(function (task) {
-      return task.taskId === inspectionTaskId
-    }))
-  }
-  onCaptureActiveChanged: {
-    if (captureActive && inspectionTaskId)
-      finishTaskInspection(false)
-  }
-  Timer {
-    id: inspectionTimeout
-    interval: 3000
-    onTriggered: root.finishTaskInspection(false)
-  }
-  // Stable task/action context remains available after transport uncertainty.
-  property string actionTaskId: ''
-  // Fixed enum only; provider text can never become action input.
-  property string actionKind: ''
-  // Accepted owner-loss records outlive transient client transport errors.
-  property var uncertainOperations: []
-  // Persist exact accepted identity when an owner/lifetime read becomes uncertain.
-  function retainOperationError() {
-    var error = activity.error
-    if (!error || ['OWNER_UNAVAILABLE', 'OPERATION_LOST'].indexOf(error.code) < 0)
-      return
-    var op = activity.currentOperation
-    if (!op && actionTaskId && actionKind === 'reopen')
-      op = {
-        id: activity.operationId,
-        ownerId: activity.ownerId,
-        taskId: actionTaskId,
-        action: actionKind,
-        state: 'completed',
-        outcome: 'partial'
-      }
-    if (!op || op.action !== 'reopen')
-      return
-    var copy = Object.assign({}, op, {
-      ownerUnconfirmed: true,
-      ownerLossError: Object.assign({}, error)
-    })
-    uncertainOperations = uncertainOperations.filter(function (record) {
-      return record.id !== copy.id || record.ownerId !== copy.ownerId || record.taskId !== copy.taskId
-    }).concat([copy])
-  }
-  // Only successful observation of this exact owner/operation clears its uncertainty.
-  function operationObserved(op) {
-    uncertainOperations = uncertainOperations.filter(function (record) {
-      return record.id !== op.id || record.ownerId !== op.ownerId || record.taskId !== op.taskId
-    })
-  }
-  onActivityChanged: retainOperationError()
-  Connections {
-    target: root.activity
-    ignoreUnknownSignals: true
-    function onSnapshotChanged() {
-      root.inspectFreshTask()
-    }
-    function onErrorChanged() {
-      if (root.activity.error && root.inspectionTaskId)
-        root.finishTaskInspection(false)
-      root.retainOperationError()
-    }
-    function onOperationChanged(operation) {
-      root.operationObserved(operation)
-    }
-  }
-  // Current or uncertain operation stays visible across client disconnect.
-  readonly property var taskOperation: activity.currentOperation || (actionTaskId && actionKind === 'reopen' && activity.error ? ({
-        id: activity.operationId,
-        ownerId: activity.ownerId,
-        taskId: actionTaskId,
-        action: actionKind,
-        state: 'completed',
-        outcome: 'partial',
-        submissionUnconfirmed: true,
-        error: activity.error
-      }) : null)
-  // Initial destination is Usage unless tasks require attention or have no Usage.
-  readonly property bool tasksShown: navigation.destination !== 'usage' && !agentsShowcase
-  // Attention count does not replace the existing usage ring.
-  readonly property int taskAttentionCount: tasksView.taskRows.filter(function (r) {
-    return r.attention
-  }).length
-  // Route fixed view actions through existing narrow clients only.
-  function handleTaskAction(kind, taskId) {
-    if (captureActive || agentsShowcase)
-      return
-    if (kind === 'clear-inactive') {
-      taskClear.start(tasksView.dismissibleTaskIds)
-      return
-    }
-    if (taskClear.pending)
-      return
-    taskClear.error = null
-    if (kind === 'setup') {
-      // qmllint disable missing-property
-      if (root.bar)
-        root.bar.run('omarchy-shell shell summon araneadev.projects')
-      // qmllint enable missing-property
-      root.close()
-      return
-    }
-    var row = tasksView.taskRows.filter(function (r) {
-      return r.key === taskId
-    })[0]
-    if (!row || activity.pending)
-      return
-    var retained = tasksView.operationFor(taskId)
-    var outcome = TasksLogic.operationView(retained, activity.error, activity.pending)
-    if (kind === 'reconnect' || kind === 'reobserve') {
-      if (!retained || !retained.id)
-        return
-      if (kind === 'reconnect' && outcome.canReconnect)
-        activity.reconnect(retained.id)
-      else if (kind === 'reobserve' && outcome.canReobserve && activity.operationId === retained.id)
-        activity.reobserve()
-      return
-    }
-    if (outcome.protected)
-      return
-    actionTaskId = taskId
-    actionKind = kind
-    if (kind === 'dismiss' && row.canDismiss)
-      activity.dismiss(taskId)
-    else if (['focus', 'reopen', 'open-checkout'].indexOf(kind) >= 0 && (kind === 'open-checkout' && row.assigned || kind === row.primary.kind || row.secondary && kind === row.secondary.kind))
-      activity.request({
-        action: kind,
-        taskId: taskId
-      })
-  }
-
-  // Tasks keyboard and future refresh controls share the capture-safe boundary.
-  function requestTaskRefresh() {
-    if (captureActive || agentsShowcase)
-      return
-    activity.refresh()
-  }
-
   // The popup's background colour, for picking a light or dark mark.
   readonly property color surface: Commons.Color.popups.background
 
@@ -960,7 +761,7 @@ Panel {
   // Nothing to report, nothing in the bar: Bar.qml collapses a slot whose item
   // is invisible, so the icon appears the moment the first scan finds usage and
   // stays away entirely on a machine that has never run either CLI.
-  visible: TasksLogic.visible(providers.length, tasksView.taskRows)
+  visible: providers.length > 0
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -975,18 +776,14 @@ Panel {
     }).showcase
     details = AgentsLogic.detailsForProvider(details, detailsProviderId, displayedProviderId, false)
     cursorKey = "refresh"
-    tasksView.disarmCursor()
     if (!opened)
       return
     cursorActive = false
     keyboardCursor = false
     nowMs = Date.now()
     dropdown.scrollToTop()
-    if (!captureActive) {
+    if (!captureActive)
       usage.refreshLimits()
-      activity.refresh()
-      projects.refresh()
-    }
   }
 
   // The refresh landing baseline is taken here, before any click, so the
@@ -1005,30 +802,6 @@ Panel {
       }
     }
   }
-  Activity.ActivityClient {
-    id: activityObserver
-    captureActive: root.captureActive || !!root.activityClient || !!root.agentsShowcase
-  }
-  TaskClearQueue {
-    id: taskClear
-    client: root.activity
-    captureActive: root.captureActive || !!root.agentsShowcase
-  }
-  Projects.ProjectClient {
-    id: projectObserver
-    captureActive: root.captureActive || !!root.projectClient || !!root.agentsShowcase
-  }
-  Timer {
-    interval: 5000
-    running: !root.captureActive && !root.agentsShowcase
-    repeat: true
-    triggeredOnStart: true
-    onTriggered: {
-      root.activity.refresh()
-      root.projects.refresh()
-    }
-  }
-
   // Cheap enough to keep running: it only re-evaluates text bindings, and a
   // stale "resets in 2h" on a panel that is open is worse than a timer.
   Timer {
@@ -1082,12 +855,6 @@ Panel {
       }
       return "unavailable"
     }
-    function showTask(taskId: string): string {
-      return JSON.stringify(root.showTask(taskId))
-    }
-    function taskInspection(): string {
-      return JSON.stringify(root.taskInspection)
-    }
     function open(): void {
       root.open()
     }
@@ -1137,7 +904,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: String.fromCodePoint(0xF16A3)
-    active: root.alarming || root.taskAttentionCount > 0
+    active: root.alarming
     onPressed: function (buttonCode) {
       root.keyboardCursor = false
       if (buttonCode === Qt.RightButton)
@@ -1146,19 +913,6 @@ Panel {
         root.selectProvider(root.providerIndex + 1)
       else
         root.toggle()
-    }
-
-    Text {
-      anchors.right: parent.right
-      anchors.bottom: parent.bottom
-      text: tasksView.taskRows.length ? String(tasksView.taskRows.length) : ''
-      textFormat: Text.PlainText
-      // Host caption token is a dynamic QObject property.
-      // qmllint disable missing-property
-      font.pixelSize: Style.font.caption
-      // qmllint enable missing-property
-      color: root.taskAttentionCount ? Aranea.DesignTokens.attention : Aranea.DesignTokens.foreground
-      opacity: root.taskAttentionCount ? 1 : 0.6
     }
 
     // Display only, drawn over the glyph slot: no layout change and no
@@ -1184,25 +938,14 @@ Panel {
     bar: root.bar
     open: root.opened
     contentWidth: panel.fittedContentWidth(Style.space(380))
-    contentHeight: panel.fittedContentHeight(content.implicitHeight)
-    onCloseRequested: {
-      if (root.tasksShown && !tasksView.helpActive && tasksView.selectedId)
-        tasksView.back()
-      else
-        root.close()
-    }
+    contentHeight: panel.fittedContentHeight(dropdown.implicitHeight)
+    onCloseRequested: root.close()
     onTabRequested: function (direction) {
       dropdown.disarmPointer()
-      navigation.cycle()
-      tasksView.disarmCursor()
-      root.keyboardCursor = false
+      root.switchPanel(direction)
     }
     onMoveRequested: function (dx, dy) {
       dropdown.disarmPointer()
-      if (root.tasksShown) {
-        tasksView.navigate(dy || dx)
-        return
-      }
       // The first key after opening or after mouse use only reveals the
       // cursor where it is.
       if (!root.cursorActive || !root.keyboardCursor) {
@@ -1216,20 +959,10 @@ Panel {
     }
     onActivateRequested: {
       dropdown.disarmPointer()
-      if (root.tasksShown)
-        tasksView.navigate(0)
-      else
-        root.moveCursor(0)
+      root.moveCursor(0)
     }
     onTextKey: function (t) {
       dropdown.disarmPointer()
-      if (root.tasksShown) {
-        if (t === "j" || t === "k")
-          tasksView.navigate(t === "j" ? 1 : -1)
-        else if (!tasksView.helpActive && (t === "r" || t === "R"))
-          root.requestTaskRefresh()
-        return
-      }
       if (t === "r" || t === "R") {
         root.keyboardCursor = true
         root.requestRefresh()
@@ -1240,58 +973,13 @@ Panel {
       anchors.fill: parent
       clip: true
 
-      Column {
-        id: content
+      AgentsDropdown {
+        id: dropdown
         width: parent.width
-        spacing: Style.space(12)
-        AgentTaskNavigation {
-          id: navigation
-          objectName: "agentNavigation"
-          width: parent.width
-          visible: !root.agentsShowcase
-          taskRows: tasksView.taskRows
-          connectedThreadCount: tasksView.summary.threadCount
-          usageCount: root.providers.length
-          onAction: function (kind, taskId) {
-            tasksView.disarmCursor()
-            root.keyboardCursor = false
-          }
-        }
-        AgentTasks {
-          id: tasksView
-          helpActive: navigation.destination === 'help'
-          objectName: "agentTasks"
-          width: parent.width
-          visible: root.tasksShown
-          captureActive: root.captureActive
-          nowMs: root.nowMs
-          snapshot: root.activity.snapshot
-          projectSnapshot: root.projects.snapshot
-          error: taskClear.error || root.activity.error || root.activity.snapshot.error
-          pending: taskClear.pending || root.activity.pending
-          allowClear: true
-          clearing: taskClear.pending
-          operation: root.taskOperation
-          uncertainOperations: root.uncertainOperations
-          detailTask: root.activity.taskDetails || null
-          onDetailsNeeded: function (taskId) {
-            if (typeof root.activity.readTask === 'function')
-              root.activity.readTask(taskId)
-          }
-          maxHeight: panel.availableCardHeight > 0 ? Math.max(Style.space(80), Math.min(Style.space(640), panel.availableCardHeight - panel.verticalContentInset) - navigation.height - content.spacing) : Style.space(580)
-          onAction: function (kind, taskId) {
-            root.handleTaskAction(kind, taskId)
-          }
-        }
-        AgentsDropdown {
-          id: dropdown
-          visible: !root.tasksShown
-          width: parent.width
-          maxHeight: panel.availableCardHeight > 0 ? Math.max(Style.space(80), Math.min(Style.space(640), panel.availableCardHeight - panel.verticalContentInset) - (navigation.visible ? navigation.height + content.spacing : 0)) : Style.space(580)
-          view: root.agentsView
-          onAction: function (name, arg) {
-            root.handleAction(name, arg)
-          }
+        maxHeight: panel.availableCardHeight > 0 ? Math.max(Style.space(80), Math.min(Style.space(640), panel.availableCardHeight - panel.verticalContentInset)) : Style.space(580)
+        view: root.agentsView
+        onAction: function (name, arg) {
+          root.handleAction(name, arg)
         }
       }
     }

@@ -9,7 +9,6 @@ import Quickshell.Io
 import "lib"
 import "fixtures/notification-hyprland"
 import "plugins/araneadev.notifications" as Notif
-import "plugins/araneadev.projects" as Projects
 import "plugins/araneadev.notifications/NotificationLogic.js" as Logic
 
 ShellRoot {
@@ -32,17 +31,34 @@ ShellRoot {
     stateDir: testRoot.stateRoot + "a/"
   }
 
-  Projects.ProjectRuntime {
-    id: ipcTransport
+  // One short-lived IPC call; the collector text is complete when it exits.
+  Component {
+    id: ipcCall
+    Process {
+      id: call
+      // Receives the reply once the process has exited.
+      property var done
+      stdout: StdioCollector {
+        id: reply
+        onStreamFinished: {
+          call.done(reply.text)
+          call.destroy()
+        }
+      }
+    }
   }
 
   // Call the real isolated notification IPC endpoint and inspect its reply.
   function ipc(method, want, then) {
     var config = decodeURIComponent(Qt.resolvedUrl('.').toString().replace(/^file:\/\//, ''))
-    ipcTransport.run(['/usr/bin/qs', 'ipc', '-p', config, 'call', 'notifications', method], '', function (code, output, error) {
-      t.equal(String(output || '').trim(), want, method + ' IPC reply')
-      then()
+    var process = ipcCall.createObject(testRoot, {
+      command: ['/usr/bin/qs', 'ipc', '-p', config, 'call', 'notifications', method],
+      done: function (output) {
+        t.equal(output.trim(), want, method + ' IPC reply')
+        then()
+      }
     })
+    process.running = true
   }
 
   // Create a plain row and a controlled sender with distinct callable choices.

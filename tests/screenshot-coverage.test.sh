@@ -36,16 +36,16 @@ expected_surfaces=(
   btop file-manager neovim notifications notifications-empty clipboard emojis polkit
   network vpn audio bluetooth agents
   power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent
-  dawn osd workspaces updates projects project-overview project-actions project-problem project-switcher project-review project-preferences
+  dawn osd workspaces updates
   screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom
 )
 expected_hero_frames=(
   desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent
   notifications notifications-empty health updates workspaces clipboard emojis
-  image-picker network vpn audio bluetooth agents projects project-overview project-actions project-switcher project-review power monitor tray tray-manage clock worldclock weather lock osd
+  image-picker network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather lock osd
 )
 [[ "${surfaces[*]}" == "${expected_surfaces[*]}" ]]
-[[ "${#surfaces[@]}" == 56 && "${#expected_hero_frames[@]}" == 39 ]]
+[[ "${#surfaces[@]}" == 49 && "${#expected_hero_frames[@]}" == 34 ]]
 
 for surface in "${surfaces[@]}"; do
   test -f "$repo_root/screenshots/$surface.png"
@@ -259,13 +259,8 @@ rm -rf "$hero_dir"
 
 echo "screenshot coverage contract passed (${#surfaces[@]} surfaces)"
 
-# Showcase lookup exposes project fixture IDs without contacting a desktop.
-for fixture in projects-empty projects-discovery projects-grouped projects-partial project-details project-search project-launch-partial; do
-  "$repo_root/scripts/aranea-showcase" surface "$fixture" >"$ARANEA_TEST_SANDBOX/showcase"
-  grep -Fq "surface: $fixture" "$ARANEA_TEST_SANDBOX/showcase"
-done
 # Invalid capture input must be rejected before any live owner/compositor call.
 rc=0
-"$capture_script" --surface project-not-a-fixture --output "$ARANEA_TEST_SANDBOX/refused" >/dev/null 2>&1 || rc=$?
-[[ "$rc" == 1 && ! -e "$ARANEA_TEST_SANDBOX/refused/project-not-a-fixture.png" ]]
+"$capture_script" --surface not-a-fixture --output "$ARANEA_TEST_SANDBOX/refused" >/dev/null 2>&1 || rc=$?
+[[ "$rc" == 1 && ! -e "$ARANEA_TEST_SANDBOX/refused/not-a-fixture.png" ]]
 [[ ! -s "$ARANEA_TEST_SANDBOX/guard.log" ]]

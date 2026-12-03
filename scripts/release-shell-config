@@ -63,7 +63,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" '
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
   # Aranea clones that step aside, and the stock plugins that take over again.
-  def ours: ["araneadev.activity", "araneadev.projects", "araneadev.settings", "araneadev.notifications", "araneadev.health", "araneadev.clipboard", "araneadev.emojis", "araneadev.polkit", "araneadev.lock", "araneadev.osd", "araneadev.menu", "araneadev.workspaces", "araneadev.updates", "araneadev.audio", "araneadev.bluetooth", "araneadev.clock", "araneadev.worldclock", "araneadev.monitor", "araneadev.network", "araneadev.vpn", "araneadev.power", "araneadev.weather", "araneadev.tray", "araneadev.agents", "araneadev.sudo"];
+  def ours: ["araneadev.settings", "araneadev.notifications", "araneadev.health", "araneadev.clipboard", "araneadev.emojis", "araneadev.polkit", "araneadev.lock", "araneadev.osd", "araneadev.menu", "araneadev.workspaces", "araneadev.updates", "araneadev.audio", "araneadev.bluetooth", "araneadev.clock", "araneadev.worldclock", "araneadev.monitor", "araneadev.network", "araneadev.vpn", "araneadev.power", "araneadev.weather", "araneadev.tray", "araneadev.agents", "araneadev.sudo"];
   def stock: ["omarchy.notifications", "omarchy.clipboard", "omarchy.emojis", "omarchy.polkit", "omarchy.lock", "omarchy.osd", "omarchy.bar", "omarchy.menu"];
   def retarget($from; $to):
     if type == "string" then (if . == $from then $to else . end)

@@ -72,8 +72,6 @@ weather_installed=false
 tray_installed=false
 agents_installed=false
 settings_installed=false
-activity_installed=false
-projects_installed=false
 vpn_installed=false
 sudo_installed=false
 sudo_marker="$state_root/sudo-widget-placed"
@@ -82,8 +80,6 @@ place_sudo=true
 [[ -e "$sudo_marker" && ! -e "$sudo_parked" ]] && place_sudo=false
 for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.sudo/manifest.json" ]] && sudo_installed=true
-  [[ -f "$dir/plugins/araneadev.activity/manifest.json" ]] && activity_installed=true
-  [[ -f "$dir/plugins/araneadev.projects/manifest.json" ]] && projects_installed=true
   [[ -f "$dir/plugins/araneadev.settings/manifest.json" ]] && settings_installed=true
   [[ -f "$dir/plugins/araneadev.audio/manifest.json" ]] && audio_installed=true
   [[ -f "$dir/plugins/araneadev.bluetooth/manifest.json" ]] && bluetooth_installed=true
@@ -118,7 +114,7 @@ note_polkit_handover() {
   fi
 }
 
-jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson activity "$activity_installed" --argjson projects "$projects_installed" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
+jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
   include "sudo-shell-config";
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
@@ -223,7 +219,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       {id: "araneadev.polkit"},
       {id: "araneadev.workspaces"},
       {id: "araneadev.updates"}
-    ] + (if $activity then [{id: "araneadev.activity"}] else [] end) + (if $projects then [{id: "araneadev.projects"}] else [] end) + (if $settings then [{id: "araneadev.settings"}] else [] end) | dedupe_by_id)
+    ] + (if $settings then [{id: "araneadev.settings"}] else [] end) | dedupe_by_id)
   | .disabledPlugins = (((.disabledPlugins // []) + [
       "omarchy.bar",
       "omarchy.clipboard",
