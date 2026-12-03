@@ -1,33 +1,44 @@
 # Aranea documentation
 
-Start with your task. The user guides explain the desktop; the technical
-references cover development and automation.
+Each page answers one question. The [project README](../README.md) is the short
+version.
 
-## Install and use
+## Get started
 
-| I want to...                                          | Read                                  |
-| ----------------------------------------------------- | ------------------------------------- |
-| Install Aranea or change an existing installation     | [Getting started](getting-started.md) |
-| Find a control or understand a panel                  | [Features](features.md)               |
-| Change wallpapers, schedules, fonts, or integrations  | [Configuration](configuration.md)     |
-| Browse desktop captures, screensavers, and wallpapers | [Gallery](gallery.md)                 |
-| Resolve an issue or repair an installation            | [Troubleshooting](troubleshooting.md) |
+- [Getting started](getting-started.md): how do I install, activate, update or
+  remove Aranea?
 
-For your first visit, install Aranea, open the command center from the spider,
-and use **Settings → Aranea** for desktop preferences. **Network** holds Network,
-VPN, and Bluetooth; **System** holds Power, Display, and Health. The full control
-map is in Features.
+## Using the desktop
 
-## Develop and automate
+- [Features](features.md): where is each control, and what does each panel do?
+- [Gallery](gallery.md): what do the desktop, the wallpapers and the screensavers
+  look like?
 
-| I want to...                                   | Read                                                           |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| Drive the scripts or consume structured output | [Automation](automation.md)                                    |
-| Develop safely with a coding agent             | [Agent development](agent-development.md)                      |
-| Edit, test, capture, or release the project    | [Development](development.md)                                  |
-| Understand module ownership and dependencies   | [Architecture](architecture.md)                                |
-| Follow the visual system                       | [Visual language](visual-language.md)                          |
-| Browse available icons and fonts               | [Icon gallery](icons.md) · [Bundled fonts](../fonts/README.md) |
+## Customize
+
+- [Configuration](configuration.md): how do I change wallpapers, schedules, fonts
+  and integrations?
+
+## Troubleshooting
+
+- [Troubleshooting](troubleshooting.md): how do I find out what is wrong and
+  repair it?
+
+## Automation
+
+- [Automation](automation.md): how do I drive the scripts and read their output?
+
+## Develop
+
+- [Development](development.md): how do I edit, test, capture and release the
+  project?
+- [Agent development](agent-development.md): how does a coding agent work on it
+  safely?
+- [Architecture](architecture.md): which module owns what?
+- [Visual language](visual-language.md): which rules does the look follow?
+- [Icons](icons.md): which icons are there?
+
+The [bundled fonts](../fonts/README.md) have their own page in the repository.
 
 ## Where to run commands
 

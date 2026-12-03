@@ -7,3 +7,8 @@ __pycache__/
 # Regenerable 3D render intermediates and Blender editor backups.
 branding/3d/frames/
 branding/3d/*.blend[0-9]
+
+# The documentation site (website/): build output and generated images.
+website/.vitepress/dist/
+website/.vitepress/cache/
+website/.vitepress/images/

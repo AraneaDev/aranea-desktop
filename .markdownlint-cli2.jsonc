@@ -9,5 +9,5 @@
     // First line: the README opens with badges, not a heading.
     "MD041": false
   },
-  "ignores": ["CHANGELOG.md", "docs/superpowers/**", "node_modules/**"]
+  "ignores": ["CHANGELOG.md", "docs/superpowers/**", "**/node_modules/**"]
 }
