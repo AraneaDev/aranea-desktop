@@ -1220,7 +1220,10 @@ class SessionTests(unittest.TestCase):
         self.api.stop_session()
         wait_for(lambda: not self.api.session_status()["running"])
         self.assertFalse((self.root / "state").exists())
-        self.assertFalse((self.root / "run/aranea-screensaver/control.sock").exists())
+        # The detached owner reports stopped before it removes its socket, and
+        # there is no process handle here to join first.
+        control = self.root / "run/aranea-screensaver/control.sock"
+        wait_for(lambda: not control.exists())
 
     def test_stock_window_blocks_custom_ownership(self):
         with patch.object(
