@@ -19,6 +19,12 @@ if [[ "${0##*/}" == hyprctl && "$*" == '-j getoption animations:enabled' ]]; the
   printf '{"int":1,"bool":true}\n'
   exit 0
 fi
+# Omarchy 4.6 Style asks for all three in one batch, answered as blank-line
+# separated objects; same fixed values.
+if [[ "${0##*/}" == hyprctl && "$*" == '-j --batch getoption decoration:rounding ; getoption general:gaps_out ; getoption animations:enabled' ]]; then
+  printf '{"option":"decoration:rounding","int":0,"set":true}\n\n{"option":"general:gaps_out","int":0,"set":true}\n\n{"option":"animations:enabled","bool":true,"set":true}\n'
+  exit 0
+fi
 printf '%s %s\n' "${0##*/}" "$*" >>"$ARANEA_CAPTURE_EXECUTION_LOG"
 exit 99
 CAPTURE_TRAP

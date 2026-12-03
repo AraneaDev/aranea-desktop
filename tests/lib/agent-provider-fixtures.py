@@ -55,8 +55,8 @@ def load(provider):
 def collect(provider):
     """Run the actual collector main and capture its emitted protocol record."""
     module = load(provider)
-    if provider == "fireworks":
-        module.open_json = billing_response
+    if provider == "openrouter":
+        module.open_json = credits_response
     sys.argv = [provider, "--force"]
     output = io.StringIO()
     with contextlib.redirect_stdout(output):
@@ -66,18 +66,16 @@ def collect(provider):
     return json.loads(output.getvalue())
 
 
-def billing_response(request, timeout):
-    """Only replace HTTP response bodies; real billing/cache logic stays active."""
+def credits_response(request, timeout):
+    """Only replace HTTP response bodies; real credits/cache logic stays active."""
     assert timeout == 15
     assert request.headers["Authorization"] == "Bearer fixture-no-secret"
     path = urlparse(request.full_url).path
-    if path == "/v1/accounts":
-        return {"accounts": [{"name": "accounts/fixture"}]}
-    if path.endswith("/billingUsage"):
-        return {"serverlessCosts": []}
-    if path.endswith(":getBalance"):
-        return {"balance": {"units": "7", "nanos": 500000000}}
-    raise AssertionError(f"unexpected billing request: {path}")
+    if path.endswith("/key"):
+        return {"data": {"limit": None}}
+    if path.endswith("/credits"):
+        return {"data": {"total_credits": 10, "total_usage": 2.5}}
+    raise AssertionError(f"unexpected credits request: {path}")
 
 
 records = {"missing": collect("codex")}
@@ -141,9 +139,10 @@ write(private / ".local/state/omarchy/agents/accounts/codex.json", {
 collect("codex")
 os.environ["FIXTURE_LIMITS_FAIL"] = "1"
 records["accounts"] = collect("codex")
-os.environ["FIREWORKS_API_KEY"] = "fixture-no-secret"
-write(private / ".config/omarchy/agents/fireworks.json", {"fundedAmount": 10})
-records["prepaid"] = collect("fireworks")
+# Since Omarchy 4.6 Fireworks reports spend, not a balance; OpenRouter's
+# /credits still gives a prepaid balance with its funded total.
+os.environ["OPENROUTER_API_KEY"] = "fixture-no-secret"
+records["prepaid"] = collect("openrouter")
 for name in ("compressed", "swapping"):
     assert records[name]["totalSessions"] == 1, records[name]
     assert records[name]["modelUsage"]["gpt-fixture"]["inputTokens"] == 7
