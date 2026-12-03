@@ -34,6 +34,14 @@ owned link and resolves the command through bounded `bash -lc`, matching upstrea
 idle launch. `integration.reachable: false` means automatic activation has not
 been established, even when manual Preview is accepted.
 
+Full installs also link `bin/omarchy-system-wake`. Since Omarchy 4.6 the idle
+service ends a cycle when the user is back, including through input a
+screensaver never sees (a media key, a touchscreen), by stopping its own
+screensaver and running `omarchy-system-wake`. With Aranea active the shim first
+asks the Aranea screensaver to stop (a bounded request that does nothing when
+none is running, and whose failure never blocks waking), then runs the packaged
+wake command.
+
 Enable the **Session** integration through Settings when inactive. A scene Apply
 or Preview never enables idle or changes pause flags. Automatic launch still
 requires Omarchy's idle service to be enabled and unpaused.

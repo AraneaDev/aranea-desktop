@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Omarchy 4.6 ends an idle cycle when the user is back, including through input
+# a screensaver never sees (a media key, a touchscreen). It then stops only its
+# own screensaver and runs omarchy-system-wake. With Aranea active, stop the
+# Aranea screensaver here too, then hand over to the packaged wake.
+set -euo pipefail
+theme_file="$HOME/.local/state/omarchy/current/theme.name"
+theme=''
+[[ ! -r "$theme_file" ]] || theme="$(<"$theme_file")"
+owner="$HOME/.config/omarchy/themes/aranea/scripts/aranea-screensaver"
+if [[ "${theme,,}" == aranea && -x "$owner" ]] && command -v python3 >/dev/null 2>&1; then
+  # Waking must never wait on or fail because of the screensaver: stop is a
+  # bounded request that does nothing when no Aranea screensaver is running.
+  "$owner" stop --json >/dev/null 2>&1 || true
+fi
+stock="${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-system-wake"
+[[ -x "$stock" ]] || stock=/usr/bin/omarchy-system-wake
+if [[ ! -x "$stock" || "$(readlink -f -- "$stock")" == "$(readlink -f -- "${BASH_SOURCE[0]}")" ]]; then
+  echo 'Packaged Omarchy wake command is unavailable or recursive' >&2
+  exit 1
+fi
+exec "$stock" "$@"

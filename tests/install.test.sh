@@ -128,6 +128,7 @@ for install_profile in minimal no_apps full; do
   }
 done
 [[ "$(readlink "$XDG_BIN_HOME/omarchy-launch-screensaver")" == "$HOME/.config/omarchy/themes/aranea/integrations/session/bin/omarchy-launch-screensaver" ]]
+[[ "$(readlink "$XDG_BIN_HOME/omarchy-system-wake")" == "$HOME/.config/omarchy/themes/aranea/integrations/session/bin/omarchy-system-wake" ]]
 [[ ! -e "$HOME/.claude/settings.json" && ! -e "$HOME/.codex/hooks.json" ]]
 [[ "$(stat -c %a "$XDG_STATE_HOME/aranea/lifecycle.lock")" == 600 ]]
 
