@@ -108,7 +108,7 @@ block_grep "$menu_style" 'id: menuClockObject' 'enabled: style.opened'
   echo "every other open/cancel path must drop a pending Favorites/Recent route" >&2
   exit 1
 }
-grep -Fq 'menu.json' "$repo_root/docs/configuration.md"
-grep -Fq 'Ctrl+P' "$repo_root/docs/configuration.md"
+grep -Fq 'menu.json' "$repo_root/docs/customize/command-menu.md"
+grep -Fq 'Ctrl+P' "$repo_root/docs/customize/command-menu.md"
 
 echo "menu contract passed"

@@ -6,18 +6,13 @@ Those responsibilities have separate editing and runtime boundaries.
 
 ## System shape
 
-```mermaid
-flowchart TD
-    Tokens[design/tokens.toml] --> Generator[Token generator]
-    Templates[design/templates] --> Generator
-    Generator --> Projections[Committed styles and assets]
-    Projections --> Runtime[Omarchy / Quickshell]
-    Shared[Shared QML components] --> Plugins[Plugin composition roots]
-    Modules[Focused JS modules] --> Facades[Generated compatibility facades]
-    Facades --> Plugins
-    Plugins --> Runtime
-    Scripts[Hooks and command backends] --> Runtime
-    Scripts --> State[Local state and host integrations]
+```text
+design/tokens.toml ─┐
+design/templates ───┴─> token generator ─> committed styles and assets ─┐
+shared QML components ──────────────┐                                  │
+focused JS modules ─> JS facades ───┴─> plugin roots ──────────────────┼─> Omarchy / Quickshell
+hooks and command backends ────────────────────────────────────────────┘
+            └─> local state and host integrations
 ```
 
 | Layer              | Owns                                                       | Boundary                                 |
@@ -107,7 +102,8 @@ contrast probes, their 120 ms debounce, the wallpaper watcher, retained color,
 and foreground animation restoration. The root supplies edge, size, and theme
 colors and preserves transparency state and refresh methods through aliases and
 forwarders. Transparency applies before the asynchronous result; opaque resets
-and valid results restore animation after two deferred turns. In-flight probes
+and valid results restore animation after two deferred turns, and only the newest
+jump does so when two overlap. In-flight probes
 survive visibility and transparency changes, and overlapping refreshes retain
 the existing skip behavior. Layout, dragging, surface composition, and plugin
 API ownership stay in `Bar.qml`.
@@ -203,5 +199,5 @@ handoff; offscreen fixtures do not prove live portal, focus, or application reus
 
 - [Development](development.md): source edits, checks, captures, and upstream tracking.
 - [Agent development guide](agent-development.md): automated editing and handoff.
-- [Automation](automation.md): script output, schemas, and recovery.
+- [Automation](../automation/scripts.md): script output, schemas, and recovery.
 - [Visual language](visual-language.md): design decisions and shared treatments.

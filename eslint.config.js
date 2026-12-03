@@ -30,7 +30,14 @@ const qmlPragma = {
 
 module.exports = [
   {
-    ignores: ["node_modules/**", "coverage/**", "docs/superpowers/**", "branding/3d/live/vendor/**"]
+    ignores: [
+      "node_modules/**",
+      "coverage/**",
+      "docs/superpowers/**",
+      "branding/3d/live/vendor/**",
+      "website/node_modules/**",
+      "website/.vitepress/{dist,cache,images}/**"
+    ]
   },
   {
     files: ["plugins/**/*.js"],
@@ -65,7 +72,7 @@ module.exports = [
     rules: { ...js.configs.recommended.rules }
   },
   {
-    files: ["tools/**/*.mjs"],
+    files: ["tools/**/*.mjs", "website/**/*.mjs"],
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: { ...globals.node } },
     rules: { ...js.configs.recommended.rules }
   },
@@ -77,6 +84,10 @@ module.exports = [
     ],
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: { ...globals.browser } },
     rules: { ...js.configs.recommended.rules }
+  },
+  {
+    files: ["website/.vitepress/theme/**/*.mjs"],
+    languageOptions: { globals: { ...globals.browser } }
   },
   {
     files: ["tests/js/**/*.mjs"],

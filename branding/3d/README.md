@@ -138,7 +138,7 @@ Manual Preview reports failure rather than switching to a different scene.
 Scene Apply and Preview preserve the current idle deadlines. The separate timing
 controls support whole minutes or Disabled, while retaining exact preexisting
 seconds until edited. Both deadlines count from last activity. See
-[configuration](../../docs/configuration.md#choose-screensavers-and-timing) and
+[configuration](../../docs/customize/screensavers.md#choose-screensavers-and-timing) and
 [session integration](../../integrations/session/README.md#automatic-screensavers-and-timing).
 
 ## Rebuild

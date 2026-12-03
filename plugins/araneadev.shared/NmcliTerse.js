@@ -1,6 +1,6 @@
 // Shared nmcli terse-output parsing, generated into
 // `araneadev.network/NetworkLogic.js` and `araneadev.vpn/VpnLogic.js` by
-// `tools/js-facade-generator.mjs` (see docs/development.md's "JavaScript
+// `tools/js-facade-generator.mjs` (see docs/develop/development.md's "JavaScript
 // facades") rather than imported or hand-copied, since no cross-`.js`-file
 // import mechanism is usable from both QML and Node in this codebase. No
 // QML, no I/O; tests/js/nmcli-terse.test.js runs this under Node.

@@ -1,0 +1,19 @@
+{
+  "name": "aranea-desktop-docs-site",
+  "private": true,
+  "description": "Builds the documentation under docs/ as a static site with VitePress. Kept apart from the root package.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \".vitepress/*.spec.mjs\"",
+    "build": "vitepress build",
+    "dev": "vitepress dev",
+    "preview": "vitepress preview",
+    "check": "node check.mjs",
+    "og-image": "node og-image.mjs"
+  },
+  "devDependencies": {
+    "sharp": "0.35.6",
+    "vitepress": "1.6.4"
+  }
+}

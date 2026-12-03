@@ -21,7 +21,7 @@ integrations share an obsidian, mint, and violet palette.
 
 ![Aranea desktop showcase](screenshots/hero-showcase.gif)
 
-[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](docs/gallery.md) · [Documentation](#documentation)
+[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](docs/desktop/gallery.md) · [Documentation](#documentation)
 
 ## Install
 
@@ -51,7 +51,7 @@ scripts/install.sh --profile full --dry-run --yes
 ```
 
 To update, run the installer again with your selected profile. See
-[Getting started](docs/getting-started.md) for activation, local development
+[Get started](docs/get-started/installation.md) for activation, local development
 sources, the optional boot splash, and removal.
 
 ## Explore the desktop
@@ -71,7 +71,7 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-See [Features](docs/features.md) for the full control map and keyboard shortcuts.
+See [Using the desktop](docs/README.md#using-the-desktop) for every panel and its keys.
 
 ### Personalize it
 
@@ -82,8 +82,8 @@ wallpaper schedule. **Silken Vault** is the default wallpaper; **Inter** and
 
 The collection includes thirty cyberpunk wallpapers, from city streets and
 command rooms to ocean, orbit, and spider artwork. Browse them in the
-[wallpaper gallery](docs/gallery.md#wallpapers) and use the
-[configuration guide](docs/configuration.md) for preferences and schedules.
+[wallpaper gallery](docs/desktop/gallery.md#wallpapers) and use the
+[configuration guide](docs/customize/settings.md) for preferences and schedules.
 
 ## Screensavers
 
@@ -109,32 +109,34 @@ activation uses the managed session integration and Omarchy's idle service.
 Stock Omarchy remains an automatic fallback; **Silk Chamber** is a standalone
 experiment outside the picker.
 
-See [screensaver setup and timing](docs/configuration.md#choose-screensavers-and-timing)
+See [screensaver setup and timing](docs/customize/screensavers.md#choose-screensavers-and-timing)
 for requirements and behavior, or the [model and scene guide](branding/3d/README.md)
 for standalone previews and asset development.
 
 ## Gallery
 
-The hero above tours the desktop. Browse the [complete gallery](docs/gallery.md)
+The hero above tours the desktop. Browse the [complete gallery](docs/desktop/gallery.md)
 for panels, settings, applications, the lock screen, boot splash,
-[all nine screensavers](docs/gallery.md#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
+[all nine screensavers](docs/desktop/gallery.md#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
 captures use demonstration data.
 
-[![Desktop with Silken Vault](screenshots/desktop.png)](docs/gallery.md)
+[![Desktop with Silken Vault](screenshots/desktop.png)](docs/desktop/gallery.md)
 
 ## Documentation
 
-Start at the [documentation hub](docs/README.md), or go directly to your task:
+Read the documentation at
+[araneadev.github.io/aranea-desktop](https://araneadev.github.io/aranea-desktop/) or
+start at [all pages](docs/README.md) here. Or go directly to your task:
 
-| Task                                            | Guide                                                                                                       |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Install, update, activate, or remove            | [Getting started](docs/getting-started.md)                                                                  |
-| Learn the controls                              | [Features](docs/features.md)                                                                                |
-| Change settings, screensavers, and integrations | [Configuration](docs/configuration.md)                                                                      |
-| Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting.md)                                                                  |
-| Drive the scripts from other tools              | [Automation](docs/automation.md)                                                                            |
-| Browse the visual system and assets             | [Visual language](docs/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/icons.md)              |
-| Develop, test, capture, or release              | [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) |
+| Task                                            | Guide                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Install, update, activate, or remove            | [Installation](docs/get-started/installation.md)                                                                            |
+| Learn the controls                              | [Using the desktop](docs/README.md#using-the-desktop)                                                                       |
+| Change settings, screensavers, and integrations | [Aranea settings](docs/customize/settings.md)                                                                               |
+| Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting/doctor.md)                                                                           |
+| Drive the scripts from other tools              | [Automation](docs/automation/scripts.md)                                                                                    |
+| Browse the visual system and assets             | [Visual language](docs/develop/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/develop/icons.md)              |
+| Develop, test, capture, or release              | [Development](docs/develop/development.md) · [Architecture](docs/develop/architecture.md) · [Contributing](CONTRIBUTING.md) |
 
 Helpers run from the checkout's `scripts/` directory or from the installed
 `~/.config/omarchy/themes/aranea/scripts/` directory.
@@ -150,7 +152,7 @@ install profile, the affected surface, and the output of
 ### Contribute
 
 Read [Contributing](CONTRIBUTING.md) for checks, conventional commits, and
-releases. The [development guide](docs/development.md) covers token generation,
+releases. The [development guide](docs/develop/development.md) covers token generation,
 focused tests, and screenshot capture. Aranea's identity and canonical spider
 mark are fixed; user preferences live in Settings.
 

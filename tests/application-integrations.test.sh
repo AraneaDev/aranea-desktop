@@ -74,13 +74,13 @@ grep -Fq 'media/pavucontrol.css' <<<"$media_output"
 grep -Fq 'integrations/aranea-colors.css' <<<"$media_output"
 
 # --- 4d: helper commands are documented in their task-specific guides
-for script in aranea-motion aranea-integrations aranea-wallpaper; do
-  grep -Fq "scripts/$script" "$repo_root/docs/configuration.md"
-done
+grep -Fq 'scripts/aranea-motion' "$repo_root/docs/customize/motion.md"
+grep -Fq 'scripts/aranea-integrations' "$repo_root/docs/customize/integrations.md"
+grep -Fq 'scripts/aranea-wallpaper' "$repo_root/docs/customize/wallpapers.md"
 for script in aranea-doctor aranea-about; do
-  grep -Fq "scripts/$script" "$repo_root/docs/troubleshooting.md"
+  grep -Fq "scripts/$script" "$repo_root/docs/troubleshooting/doctor.md"
 done
-grep -Fq 'scripts/uninstall.sh' "$repo_root/docs/getting-started.md"
+grep -Fq 'scripts/uninstall.sh' "$repo_root/docs/get-started/update-and-remove.md"
 grep -Fq '.config/omarchy/themes/aranea/scripts/' "$repo_root/README.md"
 
 # Scripts links are never managed: only integrations and theme links are.

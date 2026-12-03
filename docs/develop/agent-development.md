@@ -1,8 +1,8 @@
-# Agent development guide
+# Agent development
 
 Use this guide when changing the repository through automation. Establish the
 editing boundary, preserve existing work, verify the relevant contract, and
-hand off the exact remaining state. [Automation](automation.md)
+hand off the exact remaining state. [Automation](../automation/scripts.md)
 documents the script output.
 
 ## Start with repository state
@@ -67,51 +67,6 @@ whitespace checks. Report the exact failed command and reproducibility. Do not
 weaken a baseline to obtain a green result; fix the cause or identify the
 unavailable host dependency. A skipped runtime check is not a pass.
 
-## Isolated screenshot sessions
-
-Select an intentionally empty workspace 2 before the public batch:
-
-```bash
-scripts/capture-screenshots --all --output screenshots
-```
-
-Workspace 2 stays pinned. The script parks/restores the notification inbox,
-stages device/provider names, and returns to workspace 1 after capture. Captures
-preserve the real Usage provider; the Codex fixture does not save that preference.
-Use `omarchy-shell omarchy.agents select codex` only to intentionally change the
-real provider. See [capture details](development.md#showcase-captures), including
-notification arrival handling and rendered surfaces.
-
-The batch includes all nine screensaver scenes as `screensaver-ID.png`, while
-keeping the hero loop at 34 frames. Capture one scene with:
-
-```bash
-scripts/capture-screenshots --surface screensaver-neon-weaver --output screenshots
-```
-
-The native preview helper refuses a locked desktop or an existing screensaver
-session, waits for the requested scene to be ready in its owned fullscreen
-window, and stops only that preview. The owner restores focus and the workspace;
-saved scene selection and idle settings stay unchanged. A failed capture keeps
-the previous PNG. `ARANEA_CAPTURE_SURFACE_COMMAND` still replaces every batch
-child capture, including the nine screensaver scenes.
-
-For a separately staged shell, run both shell and capture commands through:
-
-```text
-tools/with-capture-session COMMAND [ARGS...]
-```
-
-The helper creates a private D-Bus bus, runtime directory, and document data
-area, sharing only the Wayland display socket. It stops private capture process
-groups before cleanup. The caller stages shell configuration. This is capture
-session separation; it does not restart the user's shell or change workspaces.
-
-Do not run `dbus-run-session` with the live `XDG_RUNTIME_DIR`: another document
-portal can unmount the live document filesystem. Keep live `doc`, `at-spi`,
-`bus`, and `systemd` paths outside the private runtime. The public script also
-refuses tray captures with real registered tray apps.
-
 ## Documentation and review handoff
 
 Update the closest guide for changed behavior, ownership, commands, or recovery.
@@ -126,7 +81,7 @@ tools/check
 Report the result, relevant validation, unavailable host checks, and uncommitted
 work. Scope the claims to checks actually run.
 
-Release work follows [Contributing](../CONTRIBUTING.md#releases): conventional
+Release work follows [Contributing](../../CONTRIBUTING.md#releases): conventional
 commits reach verified `master`, release-please opens or updates its PR, checks
 pass, then merging that PR creates the version tag and release. Docs-only pushes
 are excluded from its push trigger; explicit workflow dispatch can run it.
