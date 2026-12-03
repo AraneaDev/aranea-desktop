@@ -41,7 +41,6 @@ SurfaceSpring 1.0 SurfaceSpring.qml
 SpringConfirmDialog 1.0 SpringConfirmDialog.qml
 SpringValue 1.0 SpringValue.qml
 SpringPanel 1.0 SpringPanel.qml
-MenuPopup 1.0 MenuPopup.qml
 OrbitalHalo 1.0 OrbitalHalo.qml
 singleton PluginReloadState 1.0 PluginReloadState.qml
 PluginReloadGuard 1.0 PluginReloadGuard.qml
