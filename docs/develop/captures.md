@@ -59,9 +59,7 @@ done
 ```
 
 `tools/render-lock-preview` renders the real `LockView` offscreen with a fixture
-clock and empty password field. `tools/render-plymouth-preview` composes the
-installed unlock artwork against Omarchy's boot geometry and refuses upstream
-geometry drift. Polkit captures use a cancellable `/usr/bin/true` authentication
+clock and empty password field. Polkit captures use a cancellable `/usr/bin/true` authentication
 request without entering a password.
 
 Capture overrides include `ARANEA_CAPTURE_WIFI_NAMES` and

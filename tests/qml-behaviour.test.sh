@@ -344,7 +344,7 @@ LOCKACTION
       ln -sf "$run_dir/display-bin/lock-action" "$run_dir/display-bin/$display_command"
     done
     for display_command in delayed.mp4 other.webm recover.mp4; do
-      cp "$repo_root/unlock.png" "${ARANEA_TEST_SANDBOX:?}/poster-$display_command.png"
+      cp "$repo_root/branding/3d/live/preview.png" "${ARANEA_TEST_SANDBOX:?}/poster-$display_command.png"
     done
     mkdir -p "$fixture_home/.local/state/omarchy/current"
     touch "${ARANEA_TEST_SANDBOX:?}/recover.mp4"
@@ -380,7 +380,7 @@ if source.name == "B.mp4":
 shutil.copyfile(root / "still.png", args[args.index("-o") + 1])
 THUMBNAIL
     chmod +x "$run_dir/display-bin/ffmpegthumbnailer"
-    cp "$repo_root/unlock.png" "$ARANEA_TEST_SANDBOX/still.png"
+    cp "$repo_root/branding/3d/live/preview.png" "$ARANEA_TEST_SANDBOX/still.png"
     touch "$ARANEA_TEST_SANDBOX/A.mp4" "$ARANEA_TEST_SANDBOX/B.mp4" "$ARANEA_TEST_SANDBOX/C.mp4"
   fi
   # Replace the entire native sudo helper; never execute a grant or policy command.

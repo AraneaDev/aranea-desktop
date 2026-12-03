@@ -8,7 +8,7 @@ version.
 - [Installation](get-started/installation.md): how do I install Aranea, and which
   profile do I pick?
 - [First look](get-started/first-look.md): where is everything, and how do I
-  activate the theme and the boot splash?
+  activate the theme, and how does the boot splash look?
 - [Update and remove](get-started/update-and-remove.md): how do I bring it up to
   date, or take it off?
 

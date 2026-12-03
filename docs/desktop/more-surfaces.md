@@ -4,7 +4,7 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
 [profile](../customize/profiles-and-state.md#profiles) or one by one under
 [Integrations](../customize/integrations.md).
 
-- **Lock screen** and the optional [boot splash](../get-started/first-look.md#use-the-boot-splash).
+- **Lock screen** and the [boot splash colours](../get-started/first-look.md#use-the-boot-splash).
 - **On-screen display** for volume, brightness and the microphone.
 - **GTK**, cursor and icons.
 - **Browser**, terminal and media artwork or styling, and Cava.

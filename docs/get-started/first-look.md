@@ -45,21 +45,25 @@ Aranea. Choose another in **Settings → Aranea → Appearance**. An enabled
 
 ## Use the boot splash
 
-The boot splash is optional and applied on its own:
+Omarchy draws the boot splash, the disk unlock prompt and the login screen
+itself. The Omarchy logo stays, and the colours follow the active theme, so
+with Aranea active they are Aranea's. There is nothing to switch on.
 
-```bash
-omarchy plymouth set-by-theme aranea
-```
-
-Aranea remembers the choice and puts the splash back when an Omarchy update
-resets it. `scripts/aranea-boot-splash status` shows what is remembered:
+After an Omarchy update, Aranea writes its colours back in case the update
+left the defaults. `scripts/aranea-boot-splash status` shows the colours the
+splash uses:
 
 ```text
-remembered: on
-current splash: aranea
+splash colours (/var/lib/omarchy/login/colors):
+background=#08090b
+foreground=#edf3f6
+accent=#3bff9e
+error=#ff5f56
+aranea colours: yes
 ```
 
-`scripts/aranea-boot-splash off` returns to the default splash.
+`scripts/aranea-boot-splash apply` writes them again while Aranea is the
+active theme. A new splash shows from the next boot.
 
 ## Where to go next
 

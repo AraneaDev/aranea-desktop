@@ -51,9 +51,8 @@ scripts/generate-tokens --check
 ```
 
 The generator produces committed runtime inputs, including QML values, platform
-styles, mark variants, boot artwork, motifs, and cursors. Review these diffs but
-edit their source, not the projections. Raster regeneration requires
-`rsvg-convert`. Xcursor and Hyprcursor share cursor geometry. Font-derived icons
+styles, mark variants, motifs, and cursors. Review these diffs but edit their
+source, not the projections. Xcursor and Hyprcursor share cursor geometry. Font-derived icons
 are owned by `scripts/generate-font-icon-theme`, with their accent resolved by
 the token generator.
 

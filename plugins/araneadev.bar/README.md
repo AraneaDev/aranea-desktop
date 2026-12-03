@@ -23,6 +23,8 @@ The bar is a composition root. Shared visual contracts belong in
 - `CenterGestureArea.qml` handles center-bar interactions.
 - `CustomCommandModule.qml` renders user-defined command modules.
 - `TooltipBubble.qml` renders the bar tooltip surface.
+- `ScreenMoveRemap.qml` remaps the bar when its monitor moves in the layout
+  (Omarchy 4.6 dropped its own copy).
 - `BarModel.js` owns pure layout, color, and configuration normalization.
 
 ## Configuration

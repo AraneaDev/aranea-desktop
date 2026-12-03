@@ -52,7 +52,7 @@ scripts/install.sh --profile full --dry-run --yes
 
 To update, run the installer again with your selected profile. See
 [Get started](https://araneadev.github.io/aranea-desktop/get-started/installation) for activation, local development
-sources, the optional boot splash, and removal.
+sources, the boot splash, and removal.
 
 ## Explore the desktop
 

@@ -1,8 +1,5 @@
 import fs from "node:fs"
-import { createHash } from "node:crypto"
-import os from "node:os"
 import path from "node:path"
-import { execFileSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { parse } from "smol-toml"
 
@@ -19,40 +16,6 @@ const identity = Object.freeze({
   ceremony_detail: "CEREMONY: branding/marks/aranea-ceremony.svg / champagne accent"
 })
 const markSourcePath = "branding/marks/aranea-primary.svg"
-const rasterizer = process.env.ARANEA_RSVG_CONVERT || "rsvg-convert"
-const pngSignature = Buffer.from("89504e470d0a1a0a", "hex")
-
-function canonicalPng(png) {
-  if (!png.subarray(0, pngSignature.length).equals(pngSignature))
-    throw new Error("cannot canonicalize a non-PNG image")
-  const chunks = [pngSignature]
-  let offset = pngSignature.length
-  while (offset < png.length) {
-    if (offset + 12 > png.length) throw new Error("truncated PNG chunk")
-    const length = png.readUInt32BE(offset)
-    const end = offset + 12 + length
-    if (end > png.length) throw new Error("truncated PNG data")
-    const type = png.subarray(offset + 4, offset + 8)
-    // Keep critical chunks (whose first type byte is uppercase) and drop
-    // rasterizer-specific ancillary metadata such as bKGD and tIME.
-    if ((type[0] & 0x20) === 0) chunks.push(png.subarray(offset, end))
-    offset = end
-  }
-  return Buffer.concat(chunks)
-}
-
-/** Tolerate rasterizer byte differences only for unchanged source inputs. */
-function rasterMatchesForCheck(first, second, inputsMatch) {
-  if (!inputsMatch) return false
-  try {
-    const firstSize = first.subarray(16, 24)
-    const secondSize = second.subarray(16, 24)
-    return firstSize.length === 8 && firstSize.equals(secondSize)
-  } catch {
-    return false
-  }
-}
-
 function flattenTokens(value, prefix = "", output = {}) {
   for (const [key, child] of Object.entries(value)) {
     const name = prefix ? `${prefix}.${key}` : key
@@ -267,51 +230,9 @@ function renderBrowserIndex() {
 `
 }
 
-// Edge length in pixels of the square unlock.png. Omarchy's Plymouth theme
-// draws it at native size, so it must be large enough to stay crisp on 4K.
-const unlockSize = 640
-// Transparent margin on each side of unlock.png as a fraction of its edge, so
-// the spider never touches or crosses the canvas edge. With the canonical
-// mark's own viewBox padding the spider fills about 72% of the canvas.
-const unlockInset = 0.09
-
-// Renders the brand mark centred on a transparent square canvas of `size`
-// pixels, inset by `unlockInset` on every side.
-function renderPaddedMark(markSvg, size) {
-  const inset = Math.round(size * unlockInset)
-  const box = size - inset * 2
-  const markData = Buffer.from(markSvg).toString("base64")
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-  <image href="data:image/svg+xml;base64,${markData}" x="${inset}" y="${inset}" width="${box}" height="${box}" preserveAspectRatio="xMidYMid meet"/>
-</svg>
-`
-}
-
+// The canonical mark rendered with the current tokens.
 function renderBrandAssets(tokens) {
-  const markSvg = renderAssetSource(markSourcePath, tokens)
-  const fingerprint = createHash("sha256")
-    .update(JSON.stringify({ tokens, markSvg, unlockSize, unlockInset }))
-    .digest("hex")
-  const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aranea-brand-"))
-  const output = path.join(temporaryRoot, "unlock.png")
-  const markOutput = path.join(temporaryRoot, "unlock.svg")
-  const size = String(unlockSize)
-  try {
-    fs.writeFileSync(markOutput, renderPaddedMark(markSvg, unlockSize))
-    execFileSync(rasterizer, ["-w", size, "-h", size, "-o", output, markOutput], {
-      stdio: "ignore"
-    })
-    return new Map([
-      [
-        "branding/raster-manifest.txt",
-        `# Generated from design/tokens.toml and the canonical Aranea mark. Do not edit directly.\ninput_sha256=${fingerprint}\nunlock=${size}x${size}\n`
-      ],
-      ["branding/brand.svg", markSvg],
-      ["unlock.png", canonicalPng(fs.readFileSync(output))]
-    ])
-  } finally {
-    fs.rmSync(temporaryRoot, { recursive: true, force: true })
-  }
+  return new Map([["branding/brand.svg", renderAssetSource(markSourcePath, tokens)]])
 }
 
 function renderIntegrationCss(tokens) {
@@ -515,20 +436,12 @@ function outputs(tokens) {
 
 function checkOrWrite(write) {
   const expected = outputs(loadTokens())
-  const manifestRelative = "branding/raster-manifest.txt"
-  const manifestPath = path.join(root, manifestRelative)
-  const rasterInputsMatch =
-    fs.existsSync(manifestPath) &&
-    fs.readFileSync(manifestPath, "utf8") === expected.get(manifestRelative)
   let stale = false
   for (const [relative, content] of expected) {
     const target = path.join(root, relative)
     const current = fs.existsSync(target) ? fs.readFileSync(target) : Buffer.alloc(0)
     const matches = Buffer.isBuffer(content)
-      ? current.equals(content) ||
-        (!write &&
-          relative.endsWith(".png") &&
-          rasterMatchesForCheck(current, content, rasterInputsMatch))
+      ? current.equals(content)
       : current.toString("utf8") === content
     if (!matches) {
       stale = true
@@ -567,7 +480,6 @@ export {
   renderBrandQml,
   renderBrandText,
   renderBrandAssets,
-  canonicalPng,
   renderShellToml,
   validateTokens
 }

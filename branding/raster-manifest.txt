@@ -1,3 +1,0 @@
-# Generated from design/tokens.toml and the canonical Aranea mark. Do not edit directly.
-input_sha256=ed3c15520dcaeb000b90ce84e6dc4637d11f45299d5f96e6f68c0cafb75cac4e
-unlock=640x640

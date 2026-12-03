@@ -1,24 +1,23 @@
 #!/bin/bash
 
-# Aranea theme: restore the Aranea boot splash after an Omarchy update.
-# An Omarchy upgrade replaces the Plymouth logo with the default one. Omarchy
-# runs post-update hooks while the update still holds sudo authorization, which
-# the splash needs. post-boot records the choice in the boot-splash state file.
+# Aranea theme: put Aranea's colours back on the boot splash after an Omarchy
+# update. Omarchy's own splash (omarchy-splash) takes its colours from the
+# active theme, and an update can leave its defaults behind. Writing them is a
+# no-op when they already match. Omarchy runs post-update hooks while the update
+# still holds sudo authorization.
 #
 # Install with:
 #   omarchy hook install post-update hooks/post-update
 
-state_home="${XDG_STATE_HOME:-$HOME/.local/state}"
-installed_theme="$HOME/.config/omarchy/themes/aranea"
+[[ -d "$HOME/.config/omarchy/themes/aranea" ]] || exit 0
+[[ "$(omarchy theme current 2>/dev/null)" == Aranea ]] || exit 0
+command -v omarchy-theme-set-splash >/dev/null 2>&1 || exit 0
 
-[[ -d "$installed_theme" ]] || exit 0
-[[ "$(cat "$state_home/aranea/boot-splash" 2>/dev/null)" == on ]] || exit 0
-[[ "$(omarchy plymouth current 2>/dev/null)" == default ]] || exit 0
+# Older Aranea versions remembered a Plymouth choice here; nothing reads it now.
+rm -f -- "${XDG_STATE_HOME:-$HOME/.local/state}/aranea/boot-splash"
 
-# A hook must never fail the update, so a failed restore only warns.
-if omarchy-plymouth-set-by-theme aranea >/dev/null; then
-  echo "Aranea: restored the Aranea boot splash."
-else
-  echo "Aranea: warning: could not restore the Aranea boot splash; run scripts/aranea-boot-splash on." >&2
+# A hook must never fail the update, so a failed write only warns.
+if ! omarchy-theme-set-splash >/dev/null; then
+  echo "Aranea: warning: could not apply the Aranea boot splash colours; run scripts/aranea-boot-splash apply." >&2
 fi
 exit 0
