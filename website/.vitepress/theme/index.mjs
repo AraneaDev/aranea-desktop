@@ -31,6 +31,9 @@ function openViewer(opener) {
   dialog.setAttribute("aria-modal", "true")
   dialog.setAttribute("aria-label", opener.alt || "Screenshot")
   dialog.opener = opener
+  // Focusable itself, so a press on the picture keeps the focus in the viewer
+  // and Tab still cycles through its buttons.
+  dialog.tabIndex = -1
 
   const bar = document.createElement("div")
   bar.className = "aranea-viewer-bar"

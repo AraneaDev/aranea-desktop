@@ -10,11 +10,14 @@ masked, and leave the history after ten minutes unless you pin them.
 
 ![Aranea clipboard picker](../../screenshots/clipboard.png)
 
-| Key      | What it does                                 |
-| -------- | -------------------------------------------- |
-| `Enter`  | Paste the outlined entry.                    |
-| `Ctrl+P` | Pin or unpin it. Pinned entries stay on top. |
-| `Delete` | Remove it from the history.                  |
+| Key                 | What it does                                     |
+| ------------------- | ------------------------------------------------ |
+| `Enter`             | Paste the outlined entry.                        |
+| `Ctrl+P`            | Pin or unpin it. Pinned entries stay on top.     |
+| `Delete`            | Remove it from the history.                      |
+| `Ctrl+S`            | Mark it as a secret, or not.                     |
+| `Space`             | Show a masked secret, while the search is empty. |
+| `Ctrl+Shift+Delete` | Clear the history.                               |
 
 To keep secrets longer or shorter, set `ARANEA_CLIPBOARD_SECRET_TTL_MS`, see
 [Environment variables](../customize/environment.md).

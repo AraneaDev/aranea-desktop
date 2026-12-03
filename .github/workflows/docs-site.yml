@@ -8,6 +8,11 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      # Files the pages link to: the build fails when one of them is gone.
+      - "*.md"
+      - "fonts/README.md"
+      - "integrations/**"
+      - "plugins/*/README.md"
       - "website/**"
       - "screenshots/**"
       - "backgrounds/**"
