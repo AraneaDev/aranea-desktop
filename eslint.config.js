@@ -86,6 +86,10 @@ module.exports = [
     rules: { ...js.configs.recommended.rules }
   },
   {
+    files: ["website/.vitepress/theme/**/*.mjs"],
+    languageOptions: { globals: { ...globals.browser } }
+  },
+  {
     files: ["tests/js/**/*.mjs"],
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: { ...globals.node } },
     rules: { ...js.configs.recommended.rules }

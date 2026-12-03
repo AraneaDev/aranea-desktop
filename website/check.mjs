@@ -14,11 +14,12 @@ import {
   idsOf,
   megabytesUnder,
   metaOf,
+  pngSize,
   prose,
   unescape
 } from "./.vitepress/check-helpers.mjs"
 import { repositoryLink } from "./.vitepress/links.mjs"
-import { SITE_URL, absoluteUrl } from "./.vitepress/meta.mjs"
+import { OG_IMAGE, SITE_URL, absoluteUrl } from "./.vitepress/meta.mjs"
 import { SCRATCH_DIRECTORIES, allPages } from "./.vitepress/navigation.mjs"
 
 const MAX_MEGABYTES = 60
@@ -154,7 +155,22 @@ for (const [name, built] of html) {
   }
 }
 
-// 6. The site stays small: the pages show copies, never the full captures.
+// 6. The social card every page names is in the build, at the size it says.
+const card = path.join(dist, OG_IMAGE.path)
+const size = fs.existsSync(card) ? pngSize(card) : null
+if (size?.width !== OG_IMAGE.width || size?.height !== OG_IMAGE.height) {
+  fail(`${OG_IMAGE.path} is not in the build at ${OG_IMAGE.width}x${OG_IMAGE.height}`)
+}
+for (const [name, built] of html) {
+  if (
+    name !== "404.html" &&
+    metaOf(built, "property", "og:image")[0] !== absoluteUrl(OG_IMAGE.path)
+  ) {
+    fail(`${name}: does not name the social card`)
+  }
+}
+
+// 7. The site stays small: the pages show copies, never the full captures.
 const megabytes = megabytesUnder(dist)
 if (megabytes > MAX_MEGABYTES) {
   fail(`the site is ${megabytes.toFixed(1)} MB, over ${MAX_MEGABYTES} MB`)

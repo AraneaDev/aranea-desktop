@@ -5,7 +5,15 @@ import { defineConfig } from "vitepress"
 
 import { prepareImages, smallImages } from "./images.mjs"
 import { REPOSITORY, repositoryLinks } from "./links.mjs"
-import { SITE_URL, absoluteUrl, describe, routeOfPage } from "./meta.mjs"
+import {
+  OG_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  THEME_COLOR,
+  absoluteUrl,
+  describe,
+  routeOfPage
+} from "./meta.mjs"
 import {
   SCRATCH_DIRECTORIES,
   brokenIndexLinks,
@@ -26,6 +34,20 @@ const ref = process.env.ARANEA_DOCS_REF || "master"
 const version = /^version = "(.*)"$/m.exec(
   fs.readFileSync(path.join(repositoryRoot, "theme-manifest.toml"), "utf8")
 )[1]
+
+// The spider mark goes inline as data: URIs, read from branding/ so the site
+// never carries a copy that drifts. Its light colours fade on white, so the
+// light logo is deeper and the favicon brings its own dark ground.
+const mark = fs.readFileSync(path.join(repositoryRoot, "branding/marks/aranea-primary.svg"), "utf8")
+const dataUri = (svg) => `data:image/svg+xml,${encodeURIComponent(svg)}`
+const logoOnLight = mark
+  .replace("#8af79c", "#00a862")
+  .replace("#2cf2b8", "#00744a")
+  .replace("#00e5ff", "#006f8a")
+const favicon = mark.replace(
+  "</defs>",
+  '</defs><rect x="40" y="84" width="240" height="240" rx="48" fill="#08090b"/>'
+)
 
 const groups = readIndex(docsDir)
 const problems = [
@@ -95,9 +117,15 @@ function headOf({ pageData, title, description }) {
     ["meta", { name: "description", content: description }],
     ["link", { rel: "canonical", href: url }],
     ["meta", { property: "og:type", content: "website" }],
+    ["meta", { property: "og:site_name", content: SITE_NAME }],
     ["meta", { property: "og:title", content: title }],
     ["meta", { property: "og:description", content: description }],
-    ["meta", { property: "og:url", content: url }]
+    ["meta", { property: "og:url", content: url }],
+    ["meta", { property: "og:image", content: absoluteUrl(OG_IMAGE.path) }],
+    ["meta", { property: "og:image:width", content: String(OG_IMAGE.width) }],
+    ["meta", { property: "og:image:height", content: String(OG_IMAGE.height) }],
+    ["meta", { property: "og:image:alt", content: OG_IMAGE.alt }],
+    ["meta", { name: "twitter:card", content: "summary_large_image" }]
   ]
 }
 
@@ -129,6 +157,12 @@ export default defineConfig({
   transformHead: headOf,
   // Dark first, as the desktop: a reader's own choice in the switch still wins.
   appearance: "dark",
+  head: [
+    ["meta", { name: "color-scheme", content: "dark light" }],
+    // The theme keeps this in step with the appearance switch.
+    ["meta", { name: "theme-color", content: THEME_COLOR.dark }],
+    ["link", { rel: "icon", type: "image/svg+xml", href: dataUri(favicon) }]
+  ],
   markdown: {
     // GitHub's anchors, not VitePress's: see slug.mjs.
     anchor: { slugify: githubSlug },
@@ -144,6 +178,7 @@ export default defineConfig({
     }
   },
   themeConfig: {
+    logo: { light: dataUri(logoOnLight), dark: dataUri(mark), alt: "" },
     nav: [
       ...nav,
       { text: "All pages", link: "/all-pages" },
