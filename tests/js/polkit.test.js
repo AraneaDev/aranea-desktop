@@ -50,7 +50,12 @@ test("stock parity for authorizationLabel, prompts and pam config", () => {
       "",
       "x"
     ]) {
-      eq(p.authorizationLabel(m), s.authorizationLabel(m), "stock parity authorizationLabel " + m)
+      // Aranea names the command in a pkexec label ("Authorize running
+      // '/usr/bin/true'"); since Omarchy 4.6 the stock label hides it, so
+      // parity holds for every other message. The pkexec label has its own
+      // test above.
+      if (!m.includes("as the super user"))
+        eq(p.authorizationLabel(m), s.authorizationLabel(m), "stock parity authorizationLabel " + m)
       eq(p.promptLooksFingerprint(m), s.promptLooksFingerprint(m), "stock parity fingerprint " + m)
     }
     for (const raw of [pam, "", "auth include system-auth"])
