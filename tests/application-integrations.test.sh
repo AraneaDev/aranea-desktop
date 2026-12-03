@@ -80,7 +80,7 @@ done
 for script in aranea-doctor aranea-about; do
   grep -Fq "scripts/$script" "$repo_root/docs/troubleshooting.md"
 done
-grep -Fq 'scripts/uninstall.sh' "$repo_root/docs/getting-started.md"
+grep -Fq 'scripts/uninstall.sh' "$repo_root/docs/get-started/update-and-remove.md"
 grep -Fq '.config/omarchy/themes/aranea/scripts/' "$repo_root/README.md"
 
 # Scripts links are never managed: only integrations and theme links are.

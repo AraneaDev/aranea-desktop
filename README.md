@@ -21,7 +21,7 @@ integrations share an obsidian, mint, and violet palette.
 
 ![Aranea desktop showcase](screenshots/hero-showcase.gif)
 
-[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](docs/gallery.md) · [Documentation](#documentation)
+[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](docs/desktop/gallery.md) · [Documentation](#documentation)
 
 ## Install
 
@@ -51,7 +51,7 @@ scripts/install.sh --profile full --dry-run --yes
 ```
 
 To update, run the installer again with your selected profile. See
-[Getting started](docs/getting-started.md) for activation, local development
+[Get started](docs/get-started/installation.md) for activation, local development
 sources, the optional boot splash, and removal.
 
 ## Explore the desktop
@@ -71,7 +71,7 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-See [Features](docs/features.md) for the full control map and keyboard shortcuts.
+See [Using the desktop](docs/README.md#using-the-desktop) for every panel and its keys.
 
 ### Personalize it
 
@@ -82,7 +82,7 @@ wallpaper schedule. **Silken Vault** is the default wallpaper; **Inter** and
 
 The collection includes thirty cyberpunk wallpapers, from city streets and
 command rooms to ocean, orbit, and spider artwork. Browse them in the
-[wallpaper gallery](docs/gallery.md#wallpapers) and use the
+[wallpaper gallery](docs/desktop/gallery.md#wallpapers) and use the
 [configuration guide](docs/configuration.md) for preferences and schedules.
 
 ## Screensavers
@@ -115,12 +115,12 @@ for standalone previews and asset development.
 
 ## Gallery
 
-The hero above tours the desktop. Browse the [complete gallery](docs/gallery.md)
+The hero above tours the desktop. Browse the [complete gallery](docs/desktop/gallery.md)
 for panels, settings, applications, the lock screen, boot splash,
-[all nine screensavers](docs/gallery.md#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
+[all nine screensavers](docs/desktop/gallery.md#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
 captures use demonstration data.
 
-[![Desktop with Silken Vault](screenshots/desktop.png)](docs/gallery.md)
+[![Desktop with Silken Vault](screenshots/desktop.png)](docs/desktop/gallery.md)
 
 ## Documentation
 
@@ -128,8 +128,8 @@ Start at the [documentation hub](docs/README.md), or go directly to your task:
 
 | Task                                            | Guide                                                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Install, update, activate, or remove            | [Getting started](docs/getting-started.md)                                                                  |
-| Learn the controls                              | [Features](docs/features.md)                                                                                |
+| Install, update, activate, or remove            | [Installation](docs/get-started/installation.md)                                                            |
+| Learn the controls                              | [Using the desktop](docs/README.md#using-the-desktop)                                                       |
 | Change settings, screensavers, and integrations | [Configuration](docs/configuration.md)                                                                      |
 | Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting.md)                                                                  |
 | Drive the scripts from other tools              | [Automation](docs/automation.md)                                                                            |

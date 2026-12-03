@@ -103,7 +103,7 @@ Omarchy installation must satisfy its own installer dependencies.
 
 For a local-source installation, check that the source is a Git checkout with
 the intended committed content. Uncommitted files are not included in the clone.
-See [Getting started](getting-started.md#install-from-a-checkout) for the full
+See [Installation](get-started/installation.md#install-from-a-checkout) for the full
 clone, directory, and install sequence.
 
 ## Uninstall safely

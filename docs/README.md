@@ -5,17 +5,36 @@ version.
 
 ## Get started
 
-- [Getting started](getting-started.md): how do I install, activate, update or
-  remove Aranea?
+- [Installation](get-started/installation.md): how do I install Aranea, and which
+  profile do I pick?
+- [First look](get-started/first-look.md): where is everything, and how do I
+  activate the theme and the boot splash?
+- [Update and remove](get-started/update-and-remove.md): how do I bring it up to
+  date, or take it off?
 
 ## Using the desktop
 
-- [Features](features.md): where is each control, and what does each panel do?
-- [Gallery](gallery.md): what do the desktop, the wallpapers and the screensavers
+- [Command center](desktop/command-center.md): how do I find and open things by
+  typing?
+- [Network, audio and system](desktop/network-audio-system.md): which panel holds
+  which hardware control?
+- [Clock, world clock and weather](desktop/clock.md): how do I follow other cities
+  and the weather?
+- [Notifications and health](desktop/notifications-health.md): which notifications
+  stay, and how do I look into an issue?
+- [Clipboard and emoji](desktop/clipboard-emoji.md): how do I paste something from
+  earlier?
+- [Updates](desktop/updates.md): which packages have updates, and how do I install
+  them?
+- [Prompts and passwordless sudo](desktop/prompts.md): what asks for my password,
+  and how do I switch that off for a while?
+- [More surfaces](desktop/more-surfaces.md): what else does Aranea style?
+- [Gallery](desktop/gallery.md): what do the desktop, the wallpapers and the screensavers
   look like?
 
 ## Customize
 
+- [Features](features.md): which settings, wallpapers and screensavers are there?
 - [Configuration](configuration.md): how do I change wallpapers, schedules, fonts
   and integrations?
 

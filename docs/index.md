@@ -10,10 +10,10 @@ hero:
   actions:
     - theme: brand
       text: Install
-      link: /getting-started
+      link: /get-started/installation
     - theme: alt
       text: Take the tour
-      link: /gallery
+      link: /desktop/gallery
 ---
 
 <div class="ar-frame">
@@ -34,7 +34,7 @@ Aranea gives [Omarchy](https://omarchy.org) one look and one set of controls, fr
 
 Press the spider to launch apps, find windows and reach every setting.
 
-[The command center →](features.md#command-center)
+[The command center →](desktop/command-center.md)
 
 </div>
 <div class="ar-tile">
@@ -44,7 +44,7 @@ Press the spider to launch apps, find windows and reach every setting.
 
 Network, audio, power, displays and health, each one press away.
 
-[Network, audio and system →](features.md#network-audio-and-system)
+[Network, audio and system →](desktop/network-audio-system.md)
 
 </div>
 <div class="ar-tile">
@@ -54,7 +54,7 @@ Network, audio, power, displays and health, each one press away.
 
 Thirty scenes, picked by hand or changed through the day on a schedule.
 
-[Wallpapers →](gallery.md#wallpapers)
+[Wallpapers →](desktop/gallery.md#wallpapers)
 
 </div>
 <div class="ar-tile">
@@ -64,7 +64,7 @@ Thirty scenes, picked by hand or changed through the day on a schedule.
 
 Nine animated scenes that start when the desktop is idle.
 
-[Screensavers →](gallery.md#screensavers)
+[Screensavers →](desktop/gallery.md#screensavers)
 
 </div>
 </div>
@@ -79,4 +79,4 @@ cd aranea-desktop
 ./installer
 ```
 
-[Getting started](getting-started.md) covers the profiles, activation and removal.
+[Installation](get-started/installation.md) covers the profiles and what to check afterwards.
