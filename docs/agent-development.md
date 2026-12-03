@@ -83,7 +83,7 @@ real provider. See [capture details](development.md#showcase-captures), includin
 notification arrival handling and rendered surfaces.
 
 The batch includes all nine screensaver scenes as `screensaver-ID.png`, while
-keeping the hero loop at 39 frames. Capture one scene with:
+keeping the hero loop at 34 frames. Capture one scene with:
 
 ```bash
 scripts/capture-screenshots --surface screensaver-neon-weaver --output screenshots
