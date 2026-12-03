@@ -28,11 +28,10 @@ EOF
 "$repo_root/scripts/repair-shell-config" "$config"
 
 jq -e '.bar.id == "araneadev.bar"' "$config" >/dev/null
-jq -e '([.disabledPlugins[]] | sort) == (["omarchy.bar", "omarchy.clipboard", "omarchy.emojis", "omarchy.lock", "omarchy.menu", "omarchy.notifications", "omarchy.osd", "omarchy.polkit"] | sort)' "$config" >/dev/null
-jq -e '([.plugins[].id] | sort) == (["araneadev.clipboard", "araneadev.emojis", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config" >/dev/null
+jq -e '([.disabledPlugins[]] | sort) == (["omarchy.bar", "omarchy.clipboard", "omarchy.lock", "omarchy.menu", "omarchy.notifications", "omarchy.osd", "omarchy.polkit"] | sort)' "$config" >/dev/null
+jq -e '([.plugins[].id] | sort) == (["araneadev.clipboard", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates"] | sort)' "$config" >/dev/null
 grep -Fq 'araneadev.health' "$repo_root/scripts/deploy-plugins-safely"
 grep -Fq 'araneadev.updates' "$repo_root/scripts/deploy-plugins-safely"
-grep -Fq 'araneadev.workspaces' "$repo_root/scripts/deploy-plugins-safely"
 jq -e '.bar.position == "top" and .unrelated.keep == true' "$config" >/dev/null
 
 grep -Fq 'repair-shell-config' "$repo_root/hooks/theme-set"
@@ -172,20 +171,21 @@ test -f "$hparked"
 jq -e '[.bar.layout.right[] | (if type == "string" then . else .id end)] | index("araneadev.health") != null' "$config" >/dev/null
 test ! -e "$hparked"
 
-# --- workspace overview and update center replace their stock bar entries
+# --- the update center replaces its stock bar entry; workspaces stay stock
 cat >"$config" <<'EOF'
 {"bar": {"layout": {"left": ["omarchy.menu", "omarchy.workspaces"], "right": [{"id": "omarchy.system-update"}, {"id": "omarchy.tray"}]}}}
 EOF
 "$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.left[1] == "araneadev.workspaces" and .bar.layout.right[0].id == "araneadev.updates"' "$config" >/dev/null
+jq -e '.bar.layout.left[1] == "omarchy.workspaces" and .bar.layout.right[0].id == "araneadev.updates"' "$config" >/dev/null
 "$repo_root/scripts/release-shell-config" "$config"
 jq -e '.bar.layout.left[1] == "omarchy.workspaces" and .bar.layout.right[0].id == "omarchy.system-update"' "$config" >/dev/null
 
 # --- pickers: stock pickers stay disabled on Aranea and come back elsewhere
 "$repo_root/scripts/repair-shell-config" "$config"
-jq -e '([.plugins[]?.id] | index("araneadev.clipboard") != null) and ([.plugins[]?.id] | index("araneadev.emojis") != null)' "$config" >/dev/null
-jq -e '(.disabledPlugins | index("omarchy.clipboard") != null) and (.disabledPlugins | index("omarchy.emojis") != null)' "$config" >/dev/null
-jq -e '(.cloneSourceRestores | index("araneadev.clipboard") != null) and (.cloneSourceRestores | index("araneadev.emojis") != null)' "$config" >/dev/null
+# The emoji picker is Omarchy's own on Aranea too.
+jq -e '([.plugins[]?.id] | index("araneadev.clipboard") != null) and ([.plugins[]?.id] | index("araneadev.emojis") == null)' "$config" >/dev/null
+jq -e '(.disabledPlugins | index("omarchy.clipboard") != null) and (.disabledPlugins | index("omarchy.emojis") == null)' "$config" >/dev/null
+jq -e '(.cloneSourceRestores | index("araneadev.clipboard") != null) and (.cloneSourceRestores | index("araneadev.emojis") == null)' "$config" >/dev/null
 "$repo_root/scripts/release-shell-config" "$config"
 jq -e '([.plugins[]?.id] | index("araneadev.clipboard") == null) and ([.plugins[]?.id] | index("araneadev.emojis") == null)' "$config" >/dev/null
 jq -e '((.disabledPlugins // []) | index("omarchy.clipboard") == null) and ((.disabledPlugins // []) | index("omarchy.emojis") == null)' "$config" >/dev/null
@@ -489,44 +489,56 @@ jq -e '.bar.centerAnchor == "araneadev.clock" and .bar.layout.center == ["aranea
   exit 1
 }
 
-# --- monitor dropdown: only retargeted once araneadev.monitor is
-# installed (guard: $(dirname "$config_file")/plugins/araneadev.monitor/manifest.json)
-cat >"$config" <<'EOF'
-{"bar": {"layout": {"right": ["omarchy.monitor", {"id": "omarchy.monitor", "x": 1}]}}}
+# --- retired clones (agents, display, power, emojis, workspaces) go back to
+# Omarchy on every repair, installed copy or not: entries keep their settings,
+# Display returns just before power once its System popup host is gone, and
+# health shows in full again.
+retire_cfg="$test_root/retire-config/shell.json"
+for id in agents monitor power emojis workspaces tray audio network; do
+  mkdir -p "$test_root/retire-config/plugins/araneadev.$id"
+  : >"$test_root/retire-config/plugins/araneadev.$id/manifest.json"
+done
+cat >"$retire_cfg" <<'EOF'
+{"bar": {"layout": {"left": [{"id": "araneadev.menu"}, {"id": "araneadev.workspaces"}], "right": [{"id": "araneadev.tray", "hidden": [], "pinned": []}, {"id": "araneadev.health", "alertOnly": true, "custom": "keep"}, {"id": "araneadev.notifications"}, {"id": "araneadev.agents", "selectedProviderId": "claude"}, {"id": "araneadev.power", "showPercentage": false}, {"id": "araneadev.audio"}, {"id": "araneadev.network"}]}},
+ "plugins": [{"id": "araneadev.emojis"}, {"id": "araneadev.workspaces"}, {"id": "araneadev.clipboard"}],
+ "disabledPlugins": ["omarchy.clipboard", "omarchy.emojis"],
+ "cloneSourceRestores": ["araneadev.agents", "araneadev.emojis", "araneadev.monitor", "araneadev.power", "araneadev.clipboard"]}
 EOF
-"$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.right == ["omarchy.monitor", {"id": "omarchy.monitor", "x": 1}]
-  and ((.cloneSourceRestores // []) | index("araneadev.monitor")) == null' "$config" >/dev/null || {
-  cat "$config"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "araneadev.notifications", "omarchy.agents", "omarchy.monitor", "omarchy.power", "araneadev.audio", "araneadev.network"]
+  and (.bar.layout.right[1] | has("alertOnly") | not) and .bar.layout.right[1].custom == "keep"
+  and .bar.layout.right[3].selectedProviderId == "claude" and .bar.layout.right[5].showPercentage == false
+  and .bar.layout.left[1].id == "omarchy.workspaces"
+  and ([.plugins[].id] | (index("araneadev.emojis") == null and index("araneadev.workspaces") == null and index("araneadev.clipboard") != null))
+  and (.disabledPlugins | (index("omarchy.emojis") == null and index("omarchy.clipboard") != null))
+  and ([.cloneSourceRestores[] | select(. == "araneadev.agents" or . == "araneadev.emojis" or . == "araneadev.monitor" or . == "araneadev.power" or . == "araneadev.workspaces")] == [])' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
   exit 1
 }
-mkdir -p "$(dirname "$config")/plugins/araneadev.monitor"
-: >"$(dirname "$config")/plugins/araneadev.monitor/manifest.json"
-"$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.right == ["araneadev.monitor", {"id": "araneadev.monitor", "x": 1}]
-  and (.cloneSourceRestores | index("araneadev.monitor")) != null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-"$repo_root/scripts/release-shell-config" "$config"
-jq -e '.bar.layout.right == ["omarchy.monitor", {"id": "omarchy.monitor", "x": 1}]
-  and ((.cloneSourceRestores // []) | index("araneadev.monitor")) == null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
+cp "$retire_cfg" "$test_root/retire-once.json"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+cmp "$retire_cfg" "$test_root/retire-once.json"
 
-# A symlinked shell.json (dotfile managers): the deploy writes the plugin
-# beside the config path the shell uses, not beside the link's target.
-monitor_real="$test_root/monitor-dotfiles/shell.json"
-monitor_link="$test_root/monitor-config/shell.json"
-mkdir -p "$(dirname "$monitor_real")" "$(dirname "$monitor_link")/plugins/araneadev.monitor"
-: >"$(dirname "$monitor_link")/plugins/araneadev.monitor/manifest.json"
-printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.monitor"]}}}' >"$monitor_real"
-ln -s "$monitor_real" "$monitor_link"
-"$repo_root/scripts/repair-shell-config" "$monitor_link"
-test -L "$monitor_link"
-jq -e '.bar.layout.right == ["araneadev.monitor"]' "$monitor_real" >/dev/null || {
-  cat "$monitor_real"
+# String entries stay strings; a Display entry already in the bar is
+# retargeted in place, never duplicated; stock power alone gains no Display.
+printf '%s\n' '{"bar": {"layout": {"left": ["araneadev.workspaces"], "right": ["araneadev.monitor", "araneadev.power", "araneadev.agents"]}}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '.bar.layout.left == ["omarchy.workspaces"]
+  and ([.bar.layout.right[] | select(type == "string")] == ["omarchy.monitor", "omarchy.power", "omarchy.agents"])' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.power"]}}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)] | index("omarchy.monitor") == null' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+# Release still hands an un-migrated config back to Omarchy.
+printf '%s\n' '{"bar": {"layout": {"right": ["araneadev.power", {"id": "araneadev.agents", "x": 1}]}}}' >"$retire_cfg"
+"$repo_root/scripts/release-shell-config" "$retire_cfg"
+jq -e '.bar.layout.right == ["omarchy.power", {"id": "omarchy.agents", "x": 1}]' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
   exit 1
 }
 
@@ -568,48 +580,6 @@ ln -s "$network_real" "$network_link"
 test -L "$network_link"
 jq -e '.bar.layout.right == ["araneadev.network"]' "$network_real" >/dev/null || {
   cat "$network_real"
-  exit 1
-}
-
-# --- power dropdown: only retargeted once araneadev.power is
-# installed (guard: $(dirname "$config_file")/plugins/araneadev.power/manifest.json);
-# a user setting (showPercentage) on the entry survives the round trip.
-cat >"$config" <<'EOF'
-{"bar": {"layout": {"right": ["omarchy.power", {"id": "omarchy.power", "showPercentage": true}]}}}
-EOF
-"$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.right == ["omarchy.power", {"id": "omarchy.power", "showPercentage": true}]
-  and ((.cloneSourceRestores // []) | index("araneadev.power")) == null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-mkdir -p "$(dirname "$config")/plugins/araneadev.power"
-: >"$(dirname "$config")/plugins/araneadev.power/manifest.json"
-"$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.right == ["araneadev.power", {"id": "araneadev.power", "showPercentage": true}]
-  and (.cloneSourceRestores | index("araneadev.power")) != null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-"$repo_root/scripts/release-shell-config" "$config"
-jq -e '.bar.layout.right == ["omarchy.power", {"id": "omarchy.power", "showPercentage": true}]
-  and ((.cloneSourceRestores // []) | index("araneadev.power")) == null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-
-# A symlinked shell.json (dotfile managers): the deploy writes the plugin
-# beside the config path the shell uses, not beside the link's target.
-power_real="$test_root/power-dotfiles/shell.json"
-power_link="$test_root/power-config/shell.json"
-mkdir -p "$(dirname "$power_real")" "$(dirname "$power_link")/plugins/araneadev.power"
-: >"$(dirname "$power_link")/plugins/araneadev.power/manifest.json"
-printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.power"]}}}' >"$power_real"
-ln -s "$power_real" "$power_link"
-"$repo_root/scripts/repair-shell-config" "$power_link"
-test -L "$power_link"
-jq -e '.bar.layout.right == ["araneadev.power"]' "$power_real" >/dev/null || {
-  cat "$power_real"
   exit 1
 }
 
@@ -891,50 +861,6 @@ jq -e '[.bar.layout.right[] | (if type == "string" then . else .id end)] == ["ar
   exit 1
 }
 export ARANEA_STATE_ROOT="$state_root"
-
-# --- agents bar entry: only retargeted once araneadev.agents is installed
-# (guard: $(dirname "$config_file")/plugins/araneadev.agents/manifest.json);
-# an object entry's settings (refreshIntervalSec, providers) survive the
-# round trip. Agents has no bar.centerAnchor handling (that anchor is the
-# clock), and no bell/health placement of its own (that is Tray's).
-cat >"$config" <<'EOF'
-{"bar": {"layout": {"right": [{"id": "omarchy.agents", "refreshIntervalSec": 300, "providers": {"codex": {"enabled": false}}}]}}}
-EOF
-"$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.right == [{"id": "omarchy.agents", "refreshIntervalSec": 300, "providers": {"codex": {"enabled": false}}}]
-  and ((.cloneSourceRestores // []) | index("araneadev.agents")) == null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-mkdir -p "$(dirname "$config")/plugins/araneadev.agents"
-: >"$(dirname "$config")/plugins/araneadev.agents/manifest.json"
-"$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.right == [{"id": "araneadev.agents", "refreshIntervalSec": 300, "providers": {"codex": {"enabled": false}}}]
-  and (.cloneSourceRestores | index("araneadev.agents")) != null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-"$repo_root/scripts/release-shell-config" "$config"
-jq -e '.bar.layout.right == [{"id": "omarchy.agents", "refreshIntervalSec": 300, "providers": {"codex": {"enabled": false}}}]
-  and ((.cloneSourceRestores // []) | index("araneadev.agents")) == null' "$config" >/dev/null || {
-  cat "$config"
-  exit 1
-}
-
-# A symlinked shell.json (dotfile managers): the deploy writes the plugin
-# beside the config path the shell uses, not beside the link's target.
-agents_real="$test_root/agents-dotfiles/shell.json"
-agents_link="$test_root/agents-config/shell.json"
-mkdir -p "$(dirname "$agents_real")" "$(dirname "$agents_link")/plugins/araneadev.agents"
-: >"$(dirname "$agents_link")/plugins/araneadev.agents/manifest.json"
-printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.agents"]}}}' >"$agents_real"
-ln -s "$agents_real" "$agents_link"
-"$repo_root/scripts/repair-shell-config" "$agents_link"
-test -L "$agents_link"
-jq -e '.bar.layout.right == ["araneadev.agents"]' "$agents_real" >/dev/null || {
-  cat "$agents_real"
-  exit 1
-}
 
 # Settings is an owned menu plugin, never a clone or bar entry. Missing
 # manifests do not create dangling registrations; repeat repair is idempotent.
