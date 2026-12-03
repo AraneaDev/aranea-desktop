@@ -17,6 +17,7 @@ how the runtime pieces fit together.
 | `tools/`                    | Quality gates, generators, preview renderers, and upstream reports     |
 | `tests/`                    | Sandboxed shell contracts, JavaScript tests, and QML behavior fixtures |
 | `screenshots/`              | Committed showcase PNGs and hero GIF                                   |
+| `docs/`, `website/`         | Documentation pages and the site that publishes them                   |
 
 ## Local checks
 
@@ -95,6 +96,32 @@ persistence, launch queues, and service ownership. For example, `EmojiCell` and
 ## Captures
 
 [Captures and previews](captures.md) covers the screenshots and the hero GIF.
+
+## Documentation site
+
+`docs/` is the source of the pages here and of the site. `website/` builds the site
+with VitePress. [All pages](../README.md) is its sidebar, so a new page has to be
+listed there. Images keep their link to the full capture, and the build makes the
+small copies.
+
+```bash
+npm --prefix website ci --ignore-scripts
+npm --prefix website run dev
+npm --prefix website test
+npm --prefix website run build
+npm --prefix website run check
+```
+
+A pull request builds and checks the site. Each release publishes it. To publish a
+fix to a page without a release, run the **Documentation site** workflow from
+`master` with the ref to publish:
+
+```bash
+gh workflow run docs-site.yml --ref master -f ref=master
+```
+
+Run `npm --prefix website run og-image` when the desktop capture, the spider mark
+or the tagline changes. It redraws the card that link previews show.
 
 ## Tracking upstream
 

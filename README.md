@@ -124,13 +124,15 @@ captures use demonstration data.
 
 ## Documentation
 
-Start at the [documentation hub](docs/README.md), or go directly to your task:
+Read the documentation at
+[araneadev.github.io/aranea-desktop](https://araneadev.github.io/aranea-desktop/) or
+start at [all pages](docs/README.md) here. Or go directly to your task:
 
 | Task                                            | Guide                                                                                                                       |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Install, update, activate, or remove            | [Installation](docs/get-started/installation.md)                                                                            |
 | Learn the controls                              | [Using the desktop](docs/README.md#using-the-desktop)                                                                       |
-| Change settings, screensavers, and integrations | [Configuration](docs/customize/settings.md)                                                                                 |
+| Change settings, screensavers, and integrations | [Aranea settings](docs/customize/settings.md)                                                                               |
 | Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting/doctor.md)                                                                           |
 | Drive the scripts from other tools              | [Automation](docs/automation/scripts.md)                                                                                    |
 | Browse the visual system and assets             | [Visual language](docs/develop/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/develop/icons.md)              |
