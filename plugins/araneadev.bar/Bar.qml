@@ -1200,6 +1200,21 @@ Item {
     centerHoverRevealSuppressed = !!value
   }
 
+  // Omarchy 4.5's Indicators read centerSectionRevealHeld from the bar; since
+  // 4.6 they reveal their hidden icons only on their own hover (hoverRevealHeld).
+  // Hand them the center section's reveal as an area hover instead.
+  function syncIndicatorReveal() {
+    var reveal = root.centerSectionRevealHeld && !root.centerHoverRevealSuppressed
+    var items = root.moduleWidgets("omarchy.indicators")
+    for (let i = 0; i < items.length; i++) {
+      let item = items[i]
+      if (item && "hoverRevealHeld" in item && typeof item.setIndicatorAreaHovered === "function")
+        item.setIndicatorAreaHovered(reveal)
+    }
+  }
+  onCenterSectionRevealHeldChanged: syncIndicatorReveal()
+  onCenterHoverRevealSuppressedChanged: syncIndicatorReveal()
+
   Timer {
     id: centerSectionRevealTimer
     interval: 120
