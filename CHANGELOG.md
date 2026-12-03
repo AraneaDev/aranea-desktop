@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/AraneaDev/aranea-desktop/compare/v3.0.0...v3.0.1) (2026-12-03)
+
+
+### Fixes
+
+* follow Omarchy's own boot splash instead of Plymouth ([#258](https://github.com/AraneaDev/aranea-desktop/issues/258)) ([a2448ef](https://github.com/AraneaDev/aranea-desktop/commit/a2448efe42f66b24b21daa729bfaa287eee31db0))
+
 ## [3.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v2.40.1...v3.0.0) (2026-12-03)
 
 
