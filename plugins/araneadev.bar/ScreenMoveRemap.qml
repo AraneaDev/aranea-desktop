@@ -1,3 +1,4 @@
+// Remaps the bar's layer surface when its monitor moves in the layout.
 import QtQuick
 
 // Aranea's copy of the ScreenMoveRemap guard that Omarchy 4.5 shipped in its
@@ -10,7 +11,9 @@ import QtQuick
 Item {
   id: root
 
+  // The layer-shell window to remap.
   required property var window
+  // The screen the window is on, whose origin is watched.
   readonly property var screen: window ? window.screen : null
 
   // Fold into the window's binding: visible: <shown> && !guard.remapping
