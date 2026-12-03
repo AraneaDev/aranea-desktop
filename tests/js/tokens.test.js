@@ -1,8 +1,5 @@
 const assert = require("node:assert/strict")
 const { test } = require("node:test")
-const fs = require("node:fs")
-const os = require("node:os")
-const path = require("node:path")
 
 const generatorPromise = import("../../tools/token-generator.mjs")
 
