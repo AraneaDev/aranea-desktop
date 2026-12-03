@@ -334,6 +334,12 @@ Item {
             visible: slot.editable
             readOnly: prompt.locked
             password: !!slot.field.secret
+            // Omarchy 4.6's TextField spaces masked text from its own
+            // font.pixelSize, which Qt reports as a binding loop; the same
+            // spacing from the size it sets (Style.font.body) avoids it.
+            // qmllint disable missing-property
+            font.letterSpacing: password && !revealed && text.length > 0 ? Math.round(Style.font.body * 0.25) : 0
+            // qmllint enable missing-property
             placeholderText: prompt.failedInline ? prompt.failedText : (slot.field.placeholder || "")
             placeholderTextColor: prompt.failedInline ? prompt.urgentColor : Qt.darker(prompt.foregroundColor, 1.6)
             foreground: prompt.foregroundColor
