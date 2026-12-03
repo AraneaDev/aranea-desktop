@@ -165,7 +165,7 @@ refined hosts select a neutral color.
   `rowKeyMatches`; `NetworkLogic.js`'s own `keyTargetConfirmed`/
   `pressOutcome` instead get a generated copy of `cursorConfirmed`/
   `pressIntent` via `tools/js-facade-generator.mjs` (see
-  docs/development.md's "JavaScript facades"), since a plain `.js` logic
+  docs/develop/development.md's "JavaScript facades"), since a plain `.js` logic
   file can't import another `.js` file in a way both QML and Node can
   load. Either way there is exactly one hand-written implementation, here.
   Its keyed dropdown cursor (`keyIndex`, `keyStep`, `keyedMove`,

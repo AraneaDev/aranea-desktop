@@ -1,6 +1,7 @@
-# Automation
+# Script commands and output
 
-Aranea's scripts can be driven by other tools. Installation, removal, and the
+After this page your own tool can run Aranea's scripts and tell whether they
+worked. Installation, removal, and the
 doctor print JSON events; the desktop helpers print one JSON document each.
 
 | Interface                    | Output                                    |
@@ -20,7 +21,19 @@ scripts/aranea-doctor --json --fix
 ```
 
 `--dry-run` is supported by install and uninstall. It emits the same event
-shape without changing the system.
+shape without changing the system:
+
+```bash
+scripts/install.sh --json --dry-run --yes --profile minimal
+```
+
+```json
+{"schema":1,"event":"started","operation":"install","timestamp":"2026-12-03T17:14:24Z","data":{"profile":"minimal","source":"https://github.com/AraneaDev/aranea-desktop.git","dry_run":true,"assume_yes":true}}
+{"schema":1,"event":"step","operation":"install","timestamp":"2026-12-03T17:14:24Z","status":"ok","id":"install-hooks","message":"would install theme hooks"}
+{"schema":1,"event":"completed","operation":"install","timestamp":"2026-12-03T17:14:24Z","status":"ok","message":"dry-run completed"}
+```
+
+These are three of its nine lines.
 
 ## Protocol contract
 
@@ -38,7 +51,7 @@ Use `id`, `status`, and `code` for decisions. `message` is for display and
 should not be parsed as a contract.
 
 Install step IDs include `validate`, `persist-profile`, `install-theme`,
-`install-hooks`, `activate-theme`, `install-cursor`, `install-icons`, and
+`install-fonts`, `install-hooks`, `activate-theme`, `install-cursor`, `install-icons`, and
 `install-terminal`. Uninstall IDs include `remove-hooks`, `remove-plugins`,
 `remove-timer`, `restore-managed-files`, `restore-settings`, `remove-state`,
 and `remove-theme`. Doctor step IDs are its check IDs, such as `theme`,
@@ -75,56 +88,5 @@ Do not invoke complete removal without making the replacement-theme decision
 explicit. Prefer `--dry-run` before a destructive action and preserve recovery
 events in logs.
 
-## Desktop state and panel routes
-
-Wallpaper status/catalog and package checks use JSON documents rather than the
-lifecycle JSONL stream:
-
-```bash
-scripts/aranea-wallpaper list --json
-scripts/aranea-wallpaper status --json
-scripts/aranea-update-status
-scripts/aranea-settings status --json
-```
-
-Wallpaper catalog entries include stable `id`, human `label`, absolute `path`,
-and `available`. Signal Shrine has ID `signal-shrine`; labels such as Neural Deck
-and Ghost in the Wire keep legacy IDs `cockpit` and `monochrome`. Refer to
-[Configuration](customize/wallpapers.md#choose-one-from-a-terminal) for the map of all thirty.
-Status reports the observed active wallpaper, rather than a last requested choice.
-Package checks report `updates`, `rebootRequired`, and an optional `error`, with a
-nonzero exit on an unavailable source. They never install packages.
-
-The live shell retains native IPC entry points for consolidated tabs:
-
-```bash
-omarchy-shell omarchy.network show
-omarchy-shell aranea.vpn show
-omarchy-shell omarchy.bluetooth show
-omarchy-shell omarchy.power showPage display
-omarchy-shell omarchy.power showPage health
-omarchy-shell omarchy.agents selection
-omarchy-shell omarchy.agents select codex
-```
-
-VPN/Bluetooth open their Network page while hosted, and standalone controls
-otherwise. `showPage` returns `ok`, `invalid`, or `unavailable`. Agents `selection`
-returns preferred/active provider IDs; `select` persists an available Usage
-provider, returning `unavailable` if undiscovered or `refused` during an inert
-capture/showcase. These routes open panels or select display preferences; they do
-not connect a VPN, toggle Bluetooth, or resolve a Health issue.
-Their return strings are native IPC responses, not lifecycle JSONL events.
-
-### Daily wallpaper schedule
-
-Settings status exposes sorted `state.schedule.entries` objects with `time` and
-`wallpaper` fields. Save one or more unique local `HH:MM` times with available
-catalog IDs:
-
-```bash
-scripts/aranea-settings configure schedule --entries '[{"time":"07:00","wallpaper":"day"},{"time":"20:00","wallpaper":"signal-shrine"}]' --json
-```
-
-The Settings adapter delegates to `aranea-wallpaper schedule configure --entries`.
-The legacy `configure schedule DAWN DAY DUSK NIGHT --json` interface remains
-supported. Saving entries and enabling the schedule are separate operations.
+[Desktop state and panel routes](desktop-state.md) covers the helpers that print
+one document.

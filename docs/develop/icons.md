@@ -18,7 +18,7 @@ communicate current state without adding permanent destinations to the bar.
 
 ## Families
 
-Browse [the scalable icon source](../integrations/icons/aranea/scalable/).
+Browse [the scalable icon source](../../integrations/icons/aranea/scalable/).
 The theme index defines six families:
 
 | Family    | Representative names                                                                  |

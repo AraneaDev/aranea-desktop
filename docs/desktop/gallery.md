@@ -171,5 +171,5 @@ Click a scene to view its full-resolution capture.
 
 ![Screensaver selection and idle timing](../../screenshots/settings-screensavers.png)
 
-See [Visual language](../visual-language.md) for the design system behind
+See [Visual language](../develop/visual-language.md) for the design system behind
 these surfaces.

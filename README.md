@@ -126,15 +126,15 @@ captures use demonstration data.
 
 Start at the [documentation hub](docs/README.md), or go directly to your task:
 
-| Task                                            | Guide                                                                                                       |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Install, update, activate, or remove            | [Installation](docs/get-started/installation.md)                                                            |
-| Learn the controls                              | [Using the desktop](docs/README.md#using-the-desktop)                                                       |
-| Change settings, screensavers, and integrations | [Configuration](docs/customize/settings.md)                                                                 |
-| Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting/doctor.md)                                                           |
-| Drive the scripts from other tools              | [Automation](docs/automation.md)                                                                            |
-| Browse the visual system and assets             | [Visual language](docs/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/icons.md)              |
-| Develop, test, capture, or release              | [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) |
+| Task                                            | Guide                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Install, update, activate, or remove            | [Installation](docs/get-started/installation.md)                                                                            |
+| Learn the controls                              | [Using the desktop](docs/README.md#using-the-desktop)                                                                       |
+| Change settings, screensavers, and integrations | [Configuration](docs/customize/settings.md)                                                                                 |
+| Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting/doctor.md)                                                                           |
+| Drive the scripts from other tools              | [Automation](docs/automation/scripts.md)                                                                                    |
+| Browse the visual system and assets             | [Visual language](docs/develop/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/develop/icons.md)              |
+| Develop, test, capture, or release              | [Development](docs/develop/development.md) · [Architecture](docs/develop/architecture.md) · [Contributing](CONTRIBUTING.md) |
 
 Helpers run from the checkout's `scripts/` directory or from the installed
 `~/.config/omarchy/themes/aranea/scripts/` directory.
@@ -150,7 +150,7 @@ install profile, the affected surface, and the output of
 ### Contribute
 
 Read [Contributing](CONTRIBUTING.md) for checks, conventional commits, and
-releases. The [development guide](docs/development.md) covers token generation,
+releases. The [development guide](docs/develop/development.md) covers token generation,
 focused tests, and screenshot capture. Aranea's identity and canonical spider
 mark are fixed; user preferences live in Settings.
 

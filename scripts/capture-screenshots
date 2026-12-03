@@ -43,7 +43,7 @@ set -euo pipefail
 # If staging a separate shell for fixture-only tray captures, run it and its
 # capture commands through tools/with-capture-session. Never use a private
 # D-Bus bus with the live XDG_RUNTIME_DIR: a second document portal would
-# unmount the session's document filesystem. See docs/agent-development.md.
+# unmount the session's document filesystem. See docs/develop/captures.md.
 #
 # Menu search variants menu-search-mixed, menu-search-no-match,
 # menu-search-no-compositor and menu-search-vanished render production MenuSurface

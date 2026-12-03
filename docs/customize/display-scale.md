@@ -21,7 +21,7 @@ scripts/aranea-settings set display-scale 2.667 --json
 ```
 
 This uses Omarchy's existing scaling helper. Other monitor controls remain in
-**System → Display**. See the [settings helper](../automation.md#desktop-state-and-panel-routes) for machine
+**System → Display**. See the [settings helper](../automation/desktop-state.md) for machine
 readback and automation details.
 
 ![Display scaling](../../screenshots/settings-scaling.png)

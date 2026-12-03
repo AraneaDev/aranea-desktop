@@ -66,17 +66,21 @@ version.
 
 ## Automation
 
-- [Automation](automation.md): how do I drive the scripts and read their output?
+- [Script commands and output](automation/scripts.md): how do I drive the scripts,
+  and how do I know they worked?
+- [Desktop state and panel routes](automation/desktop-state.md): how do I read the
+  desktop's state or open a panel?
 
 ## Develop
 
-- [Development](development.md): how do I edit, test, capture and release the
+- [Development](develop/development.md): how do I edit, test and release the
   project?
-- [Agent development](agent-development.md): how does a coding agent work on it
-  safely?
-- [Architecture](architecture.md): which module owns what?
-- [Visual language](visual-language.md): which rules does the look follow?
-- [Icons](icons.md): which icons are there?
+- [Captures and previews](develop/captures.md): how are the screenshots made?
+- [Agent development](develop/agent-development.md): how does a coding agent work on
+  it safely?
+- [Architecture](develop/architecture.md): which module owns what?
+- [Visual language](develop/visual-language.md): which rules does the look follow?
+- [Icons](develop/icons.md): which icons are there?
 
 The [bundled fonts](../fonts/README.md) have their own page in the repository.
 
@@ -86,7 +90,7 @@ Install the project from a Git checkout with `./installer`. The `scripts/`
 helpers can be run from that checkout or from
 `~/.config/omarchy/themes/aranea/scripts/` after installation.
 
-Use [Automation](automation.md) for exact command syntax, JSON
+Use [Automation](automation/scripts.md) for exact command syntax, JSON
 contracts, and exit codes. The process exit code determines whether an operation
 succeeded; a visible result or event alone is not confirmation.
 

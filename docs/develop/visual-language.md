@@ -2,7 +2,7 @@
 
 Aranea uses dark instrument surfaces, mint signals, and violet depth around a
 quiet working center. Signal Shrine places the spider in a rain-soaked alley;
-Neural Deck depicts a physical command room. The thirteen wallpapers vary their
+Neural Deck depicts a physical command room. The thirty wallpapers vary their
 setting and contrast while leaving room for readable desktop controls.
 
 The launcher leads with identity, search, and Files and Terminal.

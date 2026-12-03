@@ -1,6 +1,6 @@
 # Development
 
-Start with [Contributing](../CONTRIBUTING.md) for tool installation, Git hooks,
+Start with [Contributing](../../CONTRIBUTING.md) for tool installation, Git hooks,
 commit conventions, and pull requests. This guide covers source ownership,
 local verification, and visual captures. [Architecture](architecture.md) explains
 how the runtime pieces fit together.
@@ -92,85 +92,9 @@ Shared components render supplied state. Composition roots retain filtering,
 persistence, launch queues, and service ownership. For example, `EmojiCell` and
 `EmojiGrid` render and emit selection, while `Emojis.qml` owns recents and insertion.
 
-## Showcase captures
+## Captures
 
-The public batch produces 49 surface PNGs and a 34-frame hero GIF. It mixes live
-shell captures with production QML rendered in isolated hosts; lock and boot
-previews never lock or reboot the active machine.
-
-First switch to an intentionally empty workspace 2, then run:
-
-```bash
-scripts/capture-screenshots --all --output screenshots
-```
-
-The script refuses a batch started on another workspace, pins workspace 2, and
-rechecks it before screen grabs. It parks and restores the real notification
-inbox, restarts the shell, and returns to workspace 1. Notifications arriving
-while the inbox is parked are discarded on successful restoration.
-
-Captures preserve the real selected Usage provider. The Agents fixture displays
-Codex without saving that preference. To intentionally change the real bar ring
-before capturing, use `omarchy-shell omarchy.agents select codex`; that choice
-persists across restarts.
-
-Network hosts VPN and Bluetooth captures; System hosts Display and Health.
-Health waits for live CPU history. Calendar, World Clock and Weather are captured
-as separate pages of the popup below the time. All screenshot backgrounds use
-Silken Vault. A batch selects it once at the start, keeps it across shell
-restarts, and restores the saved background once at the end. An active wallpaper
-timer is paused during the batch and resumed afterwards; its configuration stays
-unchanged. Workspaces and lock previews use the same
-image. Settings previews use Silken Vault, and
-`settings-schedule` shows the daily time/image editor. `settings-screensavers`
-uses the production picker with inert catalog assets, Silk Journey/single and
-900/1200-second timing. It follows Schedule in both the batch and hero; capture
-never starts a renderer or saves scene/timing preferences. Nearby device names,
-audio labels, provider details, and notification contents are staged for the
-showcase. Audio transport and agent refresh/selection are refused while their
-showcase fixtures are active. Wi-Fi QR codes are excluded.
-
-The Apps capture closes the native app grid before the next view. Favorites,
-Recent and OSD captures also verify that grid is absent before grabbing a frame.
-A failed surface restores its previous PNG, fails the batch, and prevents a new
-GIF. Rebuild only the GIF from existing stills with:
-
-```bash
-scripts/capture-screenshots --hero --output screenshots
-```
-
-Eight additional menu search fixtures are rendered separately:
-
-```bash
-for state in mixed no-match no-compositor vanished actions action-pending action-error action-long-label; do
-  scripts/capture-screenshots --surface "menu-search-$state" --output /tmp/aranea-previews
-done
-```
-
-`tools/render-lock-preview` renders the real `LockView` offscreen with a fixture
-clock and empty password field. `tools/render-plymouth-preview` composes the
-installed unlock artwork against Omarchy's boot geometry and refuses upstream
-geometry drift. Polkit captures use a cancellable `/usr/bin/true` authentication
-request without entering a password.
-
-Capture overrides include `ARANEA_CAPTURE_WIFI_NAMES` and
-`ARANEA_CAPTURE_BT_NAMES` (JSON arrays), `ARANEA_CAPTURE_AUDIO_SHOWCASE`
-(`{outputs,inputs,apps,track}`), and `ARANEA_CAPTURE_AGENTS_SHOWCASE`
-(`{agents:[...]}`). `ARANEA_NETWORK_GRAPH_DELAY` controls the live link-history
-wait; `ARANEA_BLUETOOTH_SCAN_DELAY` controls the extra scan delay. See the
-capture script header for other fixture inputs and defaults.
-
-## Inert previews
-
-Workspace capture renders only the production panel, before live compositor
-reads or focus dispatch:
-
-```bash
-scripts/capture-screenshots --surface workspaces --output /tmp/aranea-previews
-```
-
-Settings renderers accept `ARANEA_SETTINGS_RENDER_WIDTH`,
-`ARANEA_SETTINGS_RENDER_HEIGHT`, and `ARANEA_SETTINGS_RENDER_FONT_SCALE`.
+[Captures and previews](captures.md) covers the screenshots and the hero GIF.
 
 ## Tracking upstream
 
@@ -210,5 +134,5 @@ flags, JSON fields, and exit codes. Use conventional commits and a topic branch.
 The release sequence is verified `master`, a release-please pull request, green
 PR checks, then merge and version tag/GitHub release. Docs-only pushes are
 excluded from the release workflow's push trigger; `workflow_dispatch` can run
-it explicitly. See [Contributing](../CONTRIBUTING.md#releases) for token setup
+it explicitly. See [Contributing](../../CONTRIBUTING.md#releases) for token setup
 and release-PR checks.
