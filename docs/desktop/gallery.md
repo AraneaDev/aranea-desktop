@@ -84,7 +84,7 @@ styling for the file manager, Neovim, and Btop.
 ### Appearance and settings
 
 Adjust appearance and display scaling, or choose how the wallpaper changes
-through the day. See [Configuration](../configuration.md) for the controls behind
+through the day. See [Configuration](../customize/settings.md) for the controls behind
 these views.
 
 | Appearance                                             | Display scaling                                                     |
@@ -99,7 +99,7 @@ Thirty wallpapers range from city streets and command rooms to ocean, orbit,
 gardens, and polar ice. **Silken Vault** is the default. Choose a single backdrop
 or build a daily schedule in Settings.
 
-See [wallpaper settings and titles](../configuration.md#wallpapers) and
+See [wallpaper settings and titles](../customize/wallpapers.md#choose-one-from-a-terminal) and
 [artwork sources and prompts](../../backgrounds/ARTWORK.md).
 
 | Signal Shrine                                                  | Aranea Core                                                | Neural Deck                                            |
@@ -154,7 +154,7 @@ See [wallpaper settings and titles](../configuration.md#wallpapers) and
 
 Nine animated scenes extend the desktop's palette into idle time. Choose one
 or shuffle the collection in **Settings → Aranea → Screensavers**; see
-[selection and timing](../configuration.md#choose-screensavers-and-timing).
+[selection and timing](../customize/screensavers.md#choose-screensavers-and-timing).
 Click a scene to view its full-resolution capture.
 
 | Silk Journey                                                                                                                                                           | Neon Weaver                                                                                                                                                                  | Spiderfall                                                                                                                                                     |

@@ -11,7 +11,7 @@ authentication is going.
 ![Aranea authentication prompt](../../screenshots/polkit.png)
 
 If the card gives trouble, you can
-[use the native prompt](../troubleshooting.md#use-the-native-authentication-prompt).
+[use the native prompt](../troubleshooting/panels.md#use-the-native-authentication-prompt).
 
 ## Passwordless sudo
 

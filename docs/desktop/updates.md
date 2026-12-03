@@ -15,4 +15,4 @@ Choose **Command center → Software → Update**. Omarchy's own updater does th
 work.
 
 If a source cannot be checked, see
-[Updates appear empty or stale](../troubleshooting.md#updates-appear-empty-or-stale).
+[Updates appear empty or stale](../troubleshooting/panels.md#updates-appear-empty-or-stale).

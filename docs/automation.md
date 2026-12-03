@@ -90,7 +90,7 @@ scripts/aranea-settings status --json
 Wallpaper catalog entries include stable `id`, human `label`, absolute `path`,
 and `available`. Signal Shrine has ID `signal-shrine`; labels such as Neural Deck
 and Ghost in the Wire keep legacy IDs `cockpit` and `monochrome`. Refer to
-[Configuration](configuration.md#wallpapers) for the complete thirteen-scene map.
+[Configuration](customize/wallpapers.md#choose-one-from-a-terminal) for the map of all thirty.
 Status reports the observed active wallpaper, rather than a last requested choice.
 Package checks report `updates`, `rebootRequired`, and an optional `error`, with a
 nonzero exit on an unavailable source. They never install packages.

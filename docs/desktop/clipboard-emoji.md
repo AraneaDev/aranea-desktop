@@ -17,7 +17,7 @@ masked, and leave the history after ten minutes unless you pin them.
 | `Delete` | Remove it from the history.                  |
 
 To keep secrets longer or shorter, set `ARANEA_CLIPBOARD_SECRET_TTL_MS`, see
-[Environment variables](../configuration.md#environment-variables).
+[Environment variables](../customize/environment.md).
 
 ## Emoji
 

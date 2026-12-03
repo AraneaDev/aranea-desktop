@@ -34,14 +34,35 @@ version.
 
 ## Customize
 
-- [Features](features.md): which settings, wallpapers and screensavers are there?
-- [Configuration](configuration.md): how do I change wallpapers, schedules, fonts
-  and integrations?
+- [Aranea settings](customize/settings.md): which setting is where, and how do I
+  change the fonts or quiet hours?
+- [Display scale](customize/display-scale.md): how do I make everything larger or
+  smaller?
+- [Wallpapers and schedule](customize/wallpapers.md): how do I pick a wallpaper, or
+  let it change through the day?
+- [Screensavers](customize/screensavers.md): how do I pick a scene and set when it
+  starts?
+- [Motion](customize/motion.md): how do I turn animations off?
+- [Bar and panel groups](customize/bar-and-panels.md): how are the bar's controls
+  grouped?
+- [Command menu customization](customize/command-menu.md): how do I add my own
+  entries?
+- [Integrations](customize/integrations.md): how do I turn the theming of another
+  application on or off?
+- [Profiles, state and backups](customize/profiles-and-state.md): what does each
+  profile include, and where does Aranea keep things?
+- [Environment variables](customize/environment.md): which overrides are there?
 
 ## Troubleshooting
 
-- [Troubleshooting](troubleshooting.md): how do I find out what is wrong and
-  repair it?
+- [Start with the doctor](troubleshooting/doctor.md): which part needs attention,
+  and what do I put in a bug report?
+- [Installation and theme problems](troubleshooting/installation.md): why is Aranea
+  not active, or not installing or leaving cleanly?
+- [Panels, prompts and the bar](troubleshooting/panels.md): where did a control go,
+  and why does a panel show the wrong thing?
+- [A screensaver shows "Aw, Snap!"](troubleshooting/screensavers.md): what happened
+  to the scene?
 
 ## Automation
 
@@ -71,6 +92,6 @@ succeeded; a visible result or event alone is not confirmation.
 
 ## Report a problem
 
-Start with [Troubleshooting](troubleshooting.md) and `scripts/aranea-doctor`.
+Start with [Troubleshooting](troubleshooting/doctor.md) and `scripts/aranea-doctor`.
 Include the installation profile, affected panel, and diagnostic output when
 opening a [GitHub issue](https://github.com/AraneaDev/aranea-desktop/issues).

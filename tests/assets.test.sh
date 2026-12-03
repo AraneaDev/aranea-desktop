@@ -14,7 +14,7 @@ local_asset_exists() {
 }
 
 # Preserve file validation for anchored links, including missing-file rejection.
-local_asset_exists 'docs/features.md#integrations'
+local_asset_exists 'docs/customize/integrations.md#check-that-it-worked'
 if local_asset_exists 'README.md/missing#fragment' || local_asset_exists '#fragment'; then
   echo 'local asset validation accepted a missing file' >&2
   exit 1

@@ -41,7 +41,7 @@ omarchy theme set aranea
 
 **Silken Vault** is the wallpaper unless your current background belongs to
 Aranea. Choose another in **Settings → Aranea → Appearance**. An enabled
-[schedule](../configuration.md#set-a-daily-schedule) keeps choosing its own images.
+[schedule](../customize/wallpapers.md#set-a-daily-schedule) keeps choosing its own images.
 
 ## Use the boot splash
 
@@ -63,5 +63,5 @@ current splash: aranea
 
 ## Where to go next
 
-- [Configuration](../configuration.md) changes wallpapers, fonts and scaling.
+- [Aranea settings](../customize/settings.md) changes wallpapers, fonts and scaling.
 - [Update and remove](update-and-remove.md) keeps Aranea current or takes it away.

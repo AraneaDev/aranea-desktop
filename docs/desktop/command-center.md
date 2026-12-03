@@ -39,4 +39,4 @@ active schedule. Picking a wallpaper leaves the schedule on, so its next
 transition can change the image again.
 
 To add your own entries, see
-[Command menu customization](../configuration.md#command-menu-customization).
+[Command menu customization](../customize/command-menu.md).

@@ -34,5 +34,5 @@ shows processor, memory and disk use, and process details on request.
 ![Display controls](../../screenshots/monitor.png)
 
 To change how these controls are grouped, see
-[Bar and panel groups](../configuration.md#bar-and-panel-groups). For a Health
+[Bar and panel groups](../customize/bar-and-panels.md). For a Health
 issue, see [Notifications and health](notifications-health.md#look-into-a-health-issue).

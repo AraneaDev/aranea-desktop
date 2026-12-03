@@ -49,4 +49,4 @@ removals too. Managed files you changed after the installation are kept.
 
 `omarchy theme current` names the theme that is active now. If the removal
 reported an error, see
-[Uninstall safely](../troubleshooting.md#uninstall-safely).
+[Uninstall safely](../troubleshooting/installation.md#uninstall-safely).

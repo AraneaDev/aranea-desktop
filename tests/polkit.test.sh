@@ -83,8 +83,8 @@ block_grep "$plugin/PolkitWindow.qml" 'id: card' 'clip: true'
 # m4: doctor reports whether a polkit prompt is enabled
 grep -Fq 'ARANEA_DOCTOR_POLKIT_STATUS' "$repo_root/scripts/aranea-doctor"
 # Troubleshooting documents the native authentication handoff
-grep -Fq 'omarchy plugin disable araneadev.polkit' "$repo_root/docs/troubleshooting.md"
-grep -Fq 'omarchy restart shell' "$repo_root/docs/troubleshooting.md"
+grep -Fq 'omarchy plugin disable araneadev.polkit' "$repo_root/docs/troubleshooting/panels.md"
+grep -Fq 'omarchy restart shell' "$repo_root/docs/troubleshooting/panels.md"
 # --- 4a: the target has its own line that is never elided
 target_block="$(grep -A6 -B3 -F 'text: root.targetText' "$plugin/PolkitPromptCard.qml")"
 grep -Fq 'text: root.targetText' <<<"$target_block"

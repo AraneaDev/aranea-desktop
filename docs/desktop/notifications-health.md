@@ -15,7 +15,7 @@ toast disappears after one minute. The center holds up to 100 items and drops
 ordinary ones first. Anything older than seven days leaves the list.
 
 Do not disturb and quiet hours decide what may interrupt you. Set them in
-[Notifications and quiet hours](../configuration.md#notifications-and-quiet-hours).
+[Notifications and quiet hours](../customize/settings.md#notifications-and-quiet-hours).
 
 ## Look into a Health issue
 
@@ -26,5 +26,5 @@ to recover. Opening diagnostics does not restart a service or container.
 ![System health](../../screenshots/health.png)
 
 A container you stopped on purpose can be acknowledged. That hides this stop and
-not later failures. [Resolve a Health issue](../troubleshooting.md#resolve-a-health-issue)
+not later failures. [Resolve a Health issue](../troubleshooting/panels.md#resolve-a-health-issue)
 has the steps.

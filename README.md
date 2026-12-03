@@ -83,7 +83,7 @@ wallpaper schedule. **Silken Vault** is the default wallpaper; **Inter** and
 The collection includes thirty cyberpunk wallpapers, from city streets and
 command rooms to ocean, orbit, and spider artwork. Browse them in the
 [wallpaper gallery](docs/desktop/gallery.md#wallpapers) and use the
-[configuration guide](docs/configuration.md) for preferences and schedules.
+[configuration guide](docs/customize/settings.md) for preferences and schedules.
 
 ## Screensavers
 
@@ -109,7 +109,7 @@ activation uses the managed session integration and Omarchy's idle service.
 Stock Omarchy remains an automatic fallback; **Silk Chamber** is a standalone
 experiment outside the picker.
 
-See [screensaver setup and timing](docs/configuration.md#choose-screensavers-and-timing)
+See [screensaver setup and timing](docs/customize/screensavers.md#choose-screensavers-and-timing)
 for requirements and behavior, or the [model and scene guide](branding/3d/README.md)
 for standalone previews and asset development.
 
@@ -130,8 +130,8 @@ Start at the [documentation hub](docs/README.md), or go directly to your task:
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Install, update, activate, or remove            | [Installation](docs/get-started/installation.md)                                                            |
 | Learn the controls                              | [Using the desktop](docs/README.md#using-the-desktop)                                                       |
-| Change settings, screensavers, and integrations | [Configuration](docs/configuration.md)                                                                      |
-| Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting.md)                                                                  |
+| Change settings, screensavers, and integrations | [Configuration](docs/customize/settings.md)                                                                 |
+| Diagnose or repair an installation              | [Troubleshooting](docs/troubleshooting/doctor.md)                                                           |
 | Drive the scripts from other tools              | [Automation](docs/automation.md)                                                                            |
 | Browse the visual system and assets             | [Visual language](docs/visual-language.md) · [Fonts](fonts/README.md) · [Icons](docs/icons.md)              |
 | Develop, test, capture, or release              | [Development](docs/development.md) · [Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) |

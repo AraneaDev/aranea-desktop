@@ -8,7 +8,7 @@ The collection contains thirty distinct cyberpunk scenes in obsidian, mint,
 and violet. Neural Deck is a physical hacker command room; Ghost in the Wire is
 the cybernetic portrait. Stable IDs such as `cockpit` and `monochrome` are kept
 for compatibility even though human titles describe the new artwork. The full
-[title/ID map](../../docs/configuration.md#wallpapers) lists every scene.
+[title/ID map](../../docs/customize/wallpapers.md#choose-one-from-a-terminal) lists every scene.
 
 Twenty-nine 16:9 wallpapers are exported at 3840×2160; ultrawide is 3840×1280.
 These are resampled delivery sizes, not native generated resolution. Original

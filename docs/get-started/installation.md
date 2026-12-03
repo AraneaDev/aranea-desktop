@@ -92,5 +92,5 @@ manifest       ok       integration manifest is present
 ```
 
 A line with another status is explained in
-[Start with the doctor](../troubleshooting.md#start-with-the-doctor). When it all
+[Start with the doctor](../troubleshooting/doctor.md#run-the-doctor). When it all
 looks right, take a [first look](first-look.md) at the desktop.
