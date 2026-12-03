@@ -94,7 +94,7 @@ persistence, launch queues, and service ownership. For example, `EmojiCell` and
 
 ## Showcase captures
 
-The public batch produces 47 surface PNGs and a 39-frame hero GIF. It mixes live
+The public batch produces 49 surface PNGs and a 34-frame hero GIF. It mixes live
 shell captures with production QML rendered in isolated hosts; lock and boot
 previews never lock or reboot the active machine.
 
@@ -130,16 +130,6 @@ audio labels, provider details, and notification contents are staged for the
 showcase. Audio transport and agent refresh/selection are refused while their
 showcase fixtures are active. Wi-Fi QR codes are excluded.
 
-The seven Projects README views (`projects`, `project-overview`,
-`project-problem`, `project-switcher`, `project-review`, `project-actions`,
-`project-preferences`) are
-grabbed live like Settings: the real Projects window, or its quick switcher,
-over the desktop through `aranea.projects.capture`. The stand-in projects come
-from `tools/project-capture-fixture.mjs`, which reuses the offscreen renderers'
-fixtures; registry reads, Git, launches and writes are refused while shown, and
-everything is restored afterwards. Without a running shell or that capture IPC
-the surface fails with no screenshot.
-
 The Apps capture closes the native app grid before the next view. Favorites,
 Recent and OSD captures also verify that grid is absent before grabbing a frame.
 A failed surface restores its previous PNG, fails the batch, and prevents a new
@@ -170,43 +160,17 @@ Capture overrides include `ARANEA_CAPTURE_WIFI_NAMES` and
 wait; `ARANEA_BLUETOOTH_SCAN_DELAY` controls the extra scan delay. See the
 capture script header for other fixture inputs and defaults.
 
-## Project acceptance and inert previews
+## Inert previews
 
-`tests/run projects-flow` uses temporary Git repositories, explicit registration,
-fake desktop evidence, and real sandbox helper processes. It checks owner/store
-identity, reuse without duplicate launches, partial launches, and failed-role
-retry. It does not establish native portal behavior or real compositor focus.
-
-Render production project content without a live operation owner:
+Workspace capture renders only the production panel, before live compositor
+reads or focus dispatch:
 
 ```bash
-tools/render-projects-preview --output /tmp/projects.png --fixture project-details
-tools/render-project-actions-preview --output /tmp/actions.png --scene editor-service --size large-font
 scripts/capture-screenshots --surface workspaces --output /tmp/aranea-previews
 ```
 
-Other project fixtures include `projects-empty`, `projects-discovery`,
-`projects-grouped`, `projects-partial`, `project-search`, and
-`project-launch-partial`. Fixtures use invented `/fixture/` paths and refuse
-registry reads, owner actions, choosers, and execution. Workspace capture renders
-only the production panel, before live compositor reads or focus dispatch.
-
 Settings renderers accept `ARANEA_SETTINGS_RENDER_WIDTH`,
-`ARANEA_SETTINGS_RENDER_HEIGHT`, `ARANEA_SETTINGS_RENDER_FONT_SCALE`, and
-`ARANEA_SETTINGS_RENDER_SCROLL=bottom`. Use
-`ARANEA_PROJECT_RENDER_STATE=pending` for pending project-launch previews.
-
-### Projects presentation
-
-`araneadev.projects` owns project views, registry/discovery clients, retained
-drafts, and capture transactions. Its persistent operation owner stays separate
-from window visibility. Shared controls live in `araneadev.shared`; Settings
-uses compatibility wrappers.
-
-For changes here, run registry, discovery, tool, CLI, and flow suites plus the
-project JavaScript and QML fixtures. Coverage floors live in
-`tools/baselines/coverage.txt`. Record live portal, application reuse, terminal
-observation, and compositor checks separately from offscreen verification.
+`ARANEA_SETTINGS_RENDER_HEIGHT`, and `ARANEA_SETTINGS_RENDER_FONT_SCALE`.
 
 ## Tracking upstream
 
@@ -222,8 +186,7 @@ checks, rather than the live desktop. The clock now uses the final host's
 `WidgetButton.pressFeedbackButtons` API, so rc1 is no longer supported.
 
 Usage collectors remain host-owned. Usage providers are discovered from their
-records and enabled by default unless disabled in settings; native activity
-producers remain restricted to the existing Claude/Codex ownership contract.
+records and enabled by default unless disabled in settings.
 Aranea retains its provider tabs and fleet aggregation. Registered-account
 refresh failures are named in the existing status area, while limit meters
 continue to describe the active account; account switching stays host-owned.

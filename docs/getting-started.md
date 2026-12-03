@@ -74,8 +74,8 @@ resets it. Run `scripts/aranea-boot-splash off` to go back to the default splash
 
 ## After installation
 
-Click the spider button to open the command center. Its top tiles open **Files**,
-**Terminal**, and **Projects**. Below them, **Apps**, **Actions**, **Software**,
+Click the spider button to open the command center. Its top tiles open **Files**
+and **Terminal**. Below them, **Apps**, **Actions**, **Software**,
 **Settings**, **Help**, and **System** form a single list. Start typing to search,
 or open **Settings → Aranea** for desktop preferences.
 
@@ -87,15 +87,14 @@ The right side of the bar brings related controls together:
 | Audio         | Output devices, microphones, per-app audio, volume, and mute. |
 | System        | Power (`P`), Display (`D`), and Health (`S`) tabs.            |
 | Notifications | Waiting notifications and Do not disturb.                     |
-| Agents        | Local task reports and provider usage. Reporting is optional. |
+| Agents        | Claude Code, Codex, and Fireworks usage.                      |
 
 The letter shortcuts work inside their panels. In Bluetooth, `T` toggles power.
 A microphone badge appears during active capture; a separate Health shortcut
 appears when issues need attention.
 
 For a useful first check, run `scripts/aranea-doctor` from the checkout. Continue
-with [Configuration](configuration.md) for wallpapers, fonts, and scaling, or
-[Workflows](workflows.md) to register a project and run its tools.
+with [Configuration](configuration.md) for wallpapers, fonts, and scaling.
 
 ## Update
 
@@ -126,4 +125,4 @@ scripts/uninstall.sh --scope complete --replacement-theme Omarchy --yes
 Replace `Omarchy` with your chosen installed theme if necessary. The guided
 installer also offers both removal scopes. Aranea preserves managed files that
 you changed after installation. See [Uninstall safely](troubleshooting.md#uninstall-safely)
-if removal reports a retained run or another error.
+if removal reports an error.

@@ -1,8 +1,7 @@
 # Troubleshooting
 
 Start with the doctor, then follow the section matching what you see. The
-`scripts/…` commands below run from your Aranea checkout; `aranea` is the
-installed command for projects and agents.
+`scripts/…` commands below run from your Aranea checkout.
 
 ## Start with the doctor
 
@@ -67,8 +66,6 @@ omarchy restart shell
 ```
 
 If the doctor reports missing theme assets, update the theme before retrying.
-A shell restart also loses live project-window bindings; use the project's
-explicit recovery controls if an existing window cannot be verified afterward.
 
 ## Use the native authentication prompt
 
@@ -129,11 +126,9 @@ Replace `Omarchy` with the theme you want to use. Restoration preserves managed
 files you changed after installation. Use the uninstall command rather than
 deleting its ownership records or theme directory manually.
 
-Uninstall also stops owned project-action runs and removes task/session state.
-If it reports `action_teardown_failed`, follow [project-action recovery](#project-actions-unavailable-or-unconfirmed)
-with the retained command before retrying removal. Small inert lock files can
-remain after successful removal; these prevent delayed requests from recreating
-state and are reused on reinstall.
+Install and removal refuse to run at the same time. If either reports
+`lifecycle_busy`, wait for the other to finish and retry; also check any reported
+unsafe path. A small `lifecycle.lock` file can remain after removal.
 
 ## Find a control after bar consolidation
 
@@ -196,7 +191,7 @@ handling and exclusions, see [Updates](../plugins/araneadev.updates/README.md).
 
 ## Agents returns to the wrong provider
 
-The Usage provider is saved independently of project launches and task hooks.
+The Usage provider is saved across shell restarts.
 Inspect it or select an available provider:
 
 ```bash
@@ -210,52 +205,6 @@ if the provider has not been discovered, or `refused` during an inert capture or
 showcase. If the preference keeps resetting, update Aranea, run the doctor, and
 restart the shell.
 
-For missing tasks rather than Usage, follow
-[If no tasks appear](workflows.md#if-no-tasks-appear).
-
-## Project actions unavailable or unconfirmed
-
-Use `aranea capabilities --json` to check execution, journal, preview, and opener
-availability. Running actions requires a responsive systemd user manager and
-`systemd-run` 254 or newer. Definitions remain editable when execution is
-unavailable. Saving an action does not install its executable or dependencies;
-select the exact checkout and review its working folder before starting it.
-
-Keep the reported run ID and inspect that same run:
-
-```bash
-aranea projects runs inspect RUN_ID --json
-aranea projects runs refresh RUN_ID --json
-aranea projects runs logs RUN_ID --json
-```
-
-Replace `RUN_ID` with the retained identifier. A timeout or closed panel does
-not cancel a command. Refresh before requesting another run: an unconfirmed
-submission may already have started. If you need to stop it:
-
-```bash
-aranea projects runs stop RUN_ID --json
-```
-
-If cleanup remains unconfirmed, restore user-manager access and retry
-**Refresh/Stop** for that exact run. Aranea refuses control when it cannot prove
-ownership; a unit name, PID, or reachable port is not enough. Keep retained
-`project-actions.json` state and its lock files intact during recovery.
-
-| Message or symptom                      | Next step                                                                                            |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ACTION_CONFLICT` while saving          | Refresh, review the saved definition, then explicitly choose **Save draft over latest**.             |
-| Restart unavailable after an edit       | Review the current action and use **Run/Start**. The UI does not restart an older definition.        |
-| Preview unchecked or cannot open        | Check `curl` and `xdg-open` availability, plus the saved loopback URL and port.                      |
-| Logs truncated or unavailable           | Check local journal retention; the panel reads at most 200 entries / 256 KiB.                        |
-| `action_teardown_failed` during removal | Use the retained command to refresh/stop its run, then retry the same uninstall.                     |
-| `action_lifecycle_busy`                 | Wait for the concurrent install/removal to finish and retry; inspect any reported unsafe-path error. |
-
-CLI restart explicitly uses the current saved definition after confirmed Stop.
-A service's process state and its preview reachability are separate results.
-See the [action CLI reference](agent-interface.md#configured-project-actions-and-retained-runs)
-for detailed run states and recovery contracts.
-
 ## Collect useful information
 
 Include these outputs in a bug report:
@@ -267,6 +216,5 @@ omarchy theme current
 ```
 
 Describe the visible symptom, selected install profile, and steps to reproduce.
-State whether a shell restart changes the result. For project issues, include
-the exact checkout and retained run or request ID; review logs before sharing
-any private paths or command output.
+State whether a shell restart changes the result. Review logs
+before sharing any private paths or command output.

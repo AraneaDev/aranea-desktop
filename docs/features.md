@@ -3,28 +3,27 @@
 Aranea brings the command menu, desktop panels, notifications, authentication
 prompts, and application styling into one visual system. This guide explains
 where to find the controls; [Configuration](configuration.md) covers changing
-them, and [Workflows](workflows.md) covers project work.
+them.
 
 ## Command center
 
-Click the spider button to open the command center. **Files**, **Terminal**, and
-**Projects** sit above a compact list of **Apps**, **Actions**, **Software**,
+Click the spider button to open the command center. **Files** and **Terminal**
+sit above a compact list of **Apps**, **Actions**, **Software**,
 **Settings**, **Help**, and **System**. Apps keeps favorites and recently used
 applications. Software groups installation, removal, and updates; desktop
 preferences live in **Settings → Aranea**. Select an application and press
 **Ctrl+P** to pin or unpin it; Apps keeps up to twelve favorites.
 
 Typing at the root searches applications, commands, open windows, workspaces,
-projects, settings, and quick actions. Use a prefix to narrow your search:
+settings, and quick actions. Use a prefix to narrow your search:
 
-| Prefix                   | Find                               |
-| ------------------------ | ---------------------------------- |
-| `app:`                   | Installed applications.            |
-| `command:`               | Menu commands.                     |
-| `window:` / `workspace:` | Existing windows or workspaces.    |
-| `project:`               | Registered projects and checkouts. |
-| `setting:`               | Settings destinations.             |
-| `action:`                | Desktop quick actions.             |
+| Prefix                   | Find                            |
+| ------------------------ | ------------------------------- |
+| `app:`                   | Installed applications.         |
+| `command:`               | Menu commands.                  |
+| `window:` / `workspace:` | Existing windows or workspaces. |
+| `setting:`               | Settings destinations.          |
+| `action:`                | Desktop quick actions.          |
 
 A submenu searches its own entries. **Search everywhere** or **Ctrl+F** returns
 to the root with your query intact. Results stop at 50 matches; add more detail
@@ -198,56 +197,6 @@ Automatic sessions use the managed session integration while Aranea is active.
 Omarchy retains inactivity, Stay awake, wake and lock control. Screensaver and
 lock deadlines both count from last activity; edit them with the separate
 **Apply timing** controls. See [screensaver configuration](configuration.md#choose-screensavers-and-timing).
-
-## Project workspaces
-
-**Command center → Projects** opens a searchable project manager. **Add project**
-registers an exact Git repository and opens its Git-led Overview immediately.
-Agents, saved actions and tool preferences are optional follow-up settings.
-**Scan development folder** offers bulk discovery; a scan registers nothing
-until you choose **Add selected**.
-
-Each project remembers named profiles and its selected checkout. **Start working**
-starts the remembered tools on an empty workspace; **Choose another profile** is
-searchable and starts the chosen combination immediately. Existing environments stay
-open. **Return** focuses an exact saved environment without starting missing tools.
-Overview keeps launch-time context and per-tool results; Profiles holds advanced
-configuration. Saved metadata alone does not prove that a window is still running,
-and Return does not restore editor or terminal contents. Removing a registration
-leaves the repository and existing windows in place.
-
-On a horizontal bar, a workspace linked to one registered checkout shows a
-compact project name beside its numbers, with branch and path in the tooltip. Click it to inspect that
-exact checkout in Projects. Inspection preserves the saved checkout preference
-and uses the existing draft decision before leaving an editor. Launch-time
-branches are labeled **at launch** in the tooltip; conflicting associations leave the ordinary
-workspace controls visible.
-
-Overview opens with an activity summary when action or agent observations exist.
-Its links open Actions or Agents. Running services, latest check results,
-reported input and review requests, and disconnected agents remain distinct.
-
-Follow [Set up your first project](workflows.md#set-up-your-first-project).
-
-## Project commands and previews
-
-Save test commands, builds, and development servers as named **Actions**. Each
-action uses an executable, separate argument fields, and a working folder inside
-the selected checkout. **Save** defines it; **Run** or **Start** executes it.
-Opening a project or reloading the shell never runs saved actions automatically.
-
-Projects suggests commands the repository already declares (package.json,
-Composer, Makefile, justfile, Cargo, pyproject.toml). Adding one saves it;
-running stays a separate choice.
-
-Commands report completion and exit status. Services report their running state
-and can have a local preview URL. **View logs**, **Stop**, and **Restart** operate
-on the selected run. Runs continue when you close the panel; services do not
-have automatic startup or restart. A reachable preview does not establish which
-process owns the port, and a successful action does not verify an agent's task.
-
-The [workflow examples](workflows.md#example-run-tests) show how to configure
-both kinds. Automation uses the [public CLI](agent-interface.md#configured-project-actions-and-retained-runs).
 
 ## Integrations
 

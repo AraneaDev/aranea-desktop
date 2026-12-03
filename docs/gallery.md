@@ -2,10 +2,10 @@
 
 [Back to the README](../README.md) · [Documentation](README.md)
 
-Explore Aranea's desktop, command center, project tools, and everyday controls.
+Explore Aranea's desktop, command center, and everyday controls.
 Wallpapers and idle scenes round out the appearance options.
 
-[Desktop](#desktop-surfaces) · [Command center](#command-center) · [Projects](#projects) · [Controls](#bar-controls) · [Wallpapers](#wallpapers) · [Screensavers](#screensavers)
+[Desktop](#desktop-surfaces) · [Command center](#command-center) · [Controls](#bar-controls) · [Wallpapers](#wallpapers) · [Screensavers](#screensavers)
 
 Desktop captures use **Silken Vault**. Agent usage captures show Codex with
 demonstration data.
@@ -14,13 +14,13 @@ demonstration data.
 
 ### Desktop
 
-The bar, command center, notifications, and project tools share one desktop.
+The bar, command center, and notifications share one desktop.
 
 ![Aranea desktop](../screenshots/desktop.png)
 
 ### Command center
 
-Launch apps, search for a project or desktop destination, and reach Settings
+Launch apps, search for a desktop destination, and reach Settings
 from the command center.
 
 | Menu                                     | System submenu                                     | Search                                         |
@@ -30,24 +30,6 @@ from the command center.
 | Input                                        | Apps                             | Favorites and Recent                                                               |
 | -------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
 | ![Menu input](../screenshots/menu-input.png) | ![Apps](../screenshots/apps.png) | ![Favorites](../screenshots/favorites.png)<br>![Recent](../screenshots/recent.png) |
-
-### Projects
-
-Move between projects, inspect task checkouts and Git changes, and start saved
-actions. The overview, quick switcher, and review views show different parts
-of that workflow.
-
-| Projects                                 | Overview and Git                                                                     | Actions                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| ![Projects](../screenshots/projects.png) | ![Project overview with task checkouts and Git](../screenshots/project-overview.png) | ![Project actions](../screenshots/project-actions.png) |
-
-| Problem details                                        | Quick switcher                                         |
-| ------------------------------------------------------ | ------------------------------------------------------ |
-| ![Problem details](../screenshots/project-problem.png) | ![Quick switcher](../screenshots/project-switcher.png) |
-
-| Ready for review                                       | Tool preferences                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------------------- |
-| ![Ready for review](../screenshots/project-review.png) | ![Project tool preferences](../screenshots/project-preferences.png) |
 
 ### Bar controls
 
