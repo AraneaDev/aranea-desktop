@@ -123,6 +123,7 @@ PanelWindow {
         id: clearConfirm
 
         anchors.fill: parent
+        surfaceStyle: card.surfaceStyle
         opened: panel.root.clearConfirmOpen
         motionEnabled: panel.root.motionEnabled
         z: 10

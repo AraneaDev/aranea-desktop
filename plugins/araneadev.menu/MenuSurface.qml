@@ -55,6 +55,7 @@ Aranea.SurfaceCard {
       id: deleteConfirm
 
       anchors.fill: parent
+      surfaceStyle: card.surfaceStyle
       opened: card.root.appHistory.deleteConfirmOpen
       motionEnabled: card.root.style.motionEnabled
       z: 10

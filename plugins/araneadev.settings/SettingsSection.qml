@@ -22,6 +22,7 @@ Item {
     border.width: 1
     border.color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     Rectangle {
+      objectName: "accentStroke"
       x: Style.space(12)
       width: Style.space(28)
       height: 1

@@ -184,6 +184,7 @@ Item {
           border.width: 0
           border.color: Util.alpha(chrome.selectedText, 0.22)
           Rectangle {
+            objectName: "accentStroke"
             visible: chrome.fullRootHeader
             anchors.bottom: parent.bottom
             width: parent.width * 0.42

@@ -2,9 +2,11 @@
 // Preserves its destructive selection, layout and key protocol.
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "StraylightLogic.js" as Logic
 
 Item {
   id: root
@@ -37,6 +39,11 @@ Item {
   property string fontFamily: fontStyle.family
   // Confirmation card corner radius.
   property int cornerRadius: Style.cornerRadius
+  // "default", or "straylight" over a Straylight glass card: the scrim
+  // follows the host card's cut corners and the card is a solid slab.
+  property string surfaceStyle: "default"
+  // Whether the dialog sits over Straylight glass.
+  readonly property bool straylight: surfaceStyle === "straylight"
 
   // Requests cancellation; the host remains responsible for closing.
   signal canceled
@@ -79,9 +86,31 @@ Item {
     color: "transparent"
 
     Rectangle {
+      objectName: "squareScrim"
       anchors.fill: parent
+      visible: !root.straylight
       color: root.scrim
       opacity: motion.opacity
+    }
+
+    Shape {
+      id: cutScrim
+      objectName: "cutScrim"
+      // The host card's outline, so the dim leaves its cut corners open.
+      readonly property var points: Logic.cutPolygon(width, height, Straylight.cut)
+      anchors.fill: parent
+      visible: root.straylight
+      opacity: motion.opacity
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        strokeWidth: -1
+        fillColor: root.scrim
+        PathPolyline {
+          path: cutScrim.points.concat([cutScrim.points[0]]).map(function (p) {
+            return Qt.point(p.x, p.y)
+          })
+        }
+      }
     }
 
     MouseArea {
@@ -99,10 +128,21 @@ Item {
       // don't squeeze the text into the buttons.
       height: card.contentTopInset + card.contentBottomInset + messageText.implicitHeight + Style.space(20) + Style.space(34)
       anchors.centerIn: parent
-      color: root.background
-      borderSpec: Border.flat(Util.alpha(root.foreground, 0.16), Style.normalBorderWidth)
+      color: root.straylight ? "transparent" : root.background
+      borderSpec: root.straylight ? Border.none() : Border.flat(Util.alpha(root.foreground, 0.16), Style.normalBorderWidth)
       padding: Style.space(18)
-      radius: root.cornerRadius
+      radius: root.straylight ? 0 : root.cornerRadius
+
+      Loader {
+        anchors.fill: parent
+        active: root.straylight
+        sourceComponent: StraylightSlab {
+          objectName: "straylightSlab"
+          // Solid, not glass: it sits over glass and the dimmed rows.
+          glass: false
+          glow: false
+        }
+      }
 
       MouseArea {
         anchors.fill: parent

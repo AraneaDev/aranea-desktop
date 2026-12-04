@@ -17,7 +17,6 @@ import QtTest
 import Quickshell
 import "lib"
 import "plugins/araneadev.menu" as Menu
-import "plugins/araneadev.shared" as Shared
 
 ShellRoot {
   id: shell
@@ -231,8 +230,10 @@ ShellRoot {
             t.check(!rowAt(0).hovered && !rowAt(1).hovered && !rowAt(2).hovered, "no row is hover-filled under a still pointer")
             t.equal(t.findChild(rowAt(0), "straylightSelection").selectionState, "cursor", "the cursor's row is lit")
             t.equal(rowAt(0).color.a, 0, "a row draws no fill of its own")
-            t.equal(String(t.findChild(results, "topFade").gradient.stops[0].color), String(Qt.alpha(Shared.Straylight.glassTop, Shared.Straylight.glassOpacity)), "the top scroll fade fades into the glass, not a solid card")
-            t.equal(String(t.findChild(results, "bottomFade").gradient.stops[1].color), String(Qt.alpha(Shared.Straylight.glassBottom, Shared.Straylight.glassOpacity)), "and so does the bottom one")
+            t.check(!t.findChild(results, "topFade").visible && !t.findChild(results, "bottomFade").visible, "on glass no fade is painted over the list")
+            t.check(results.list.layer.enabled && t.findChild(results, "fadeMask") !== null, "the rows themselves fade out through a mask")
+            var bottomMask = t.findChild(results, "bottomMask")
+            t.check(bottomMask && Math.abs(bottomMask.gradient.stops[1].color.a - (1 - results.bottomFadeAmount)) < 0.01, "the bottom of the mask fades as far as the list runs on")
 
             // ---------- Hover fills, never moves the cursor ----------
             hoverRow(2)

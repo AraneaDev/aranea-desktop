@@ -64,7 +64,7 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: page.pendingKey === 'dnd' ? 'Applying…' : page.result || (page.notifications.dndAvailability === 'available' ? page.notifications.dnd === 'on' ? 'On' : 'Off' : 'Unavailable')
-      opacity: 0.65
+      opacity: 0.7
     }
     SettingsLabel {
       Layout.fillWidth: true
@@ -92,7 +92,7 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: 'Configured by the notification service.'
-      opacity: 0.65
+      opacity: 0.7
     }
     SettingsLabel {
       Layout.fillWidth: true

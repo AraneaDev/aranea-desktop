@@ -214,6 +214,9 @@ Item {
     id: card
     anchors.fill: parent
     surfaceStyle: "straylight"
+    // No scrim sits under settings: the solid slab keeps its secondary text
+    // at 7:1 over a bright wallpaper.
+    glass: false
     contentPadding: Style.space(16)
     FocusScope {
       anchors.fill: parent
@@ -258,7 +261,7 @@ Item {
               Layout.fillWidth: true
               visible: !panel.shortScreen
               text: panel.controller.showcaseActive ? 'Preview · read-only' : 'Desktop preferences'
-              opacity: 0.65
+              opacity: 0.7
             }
           }
           SettingsButton {

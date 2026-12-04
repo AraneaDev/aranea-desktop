@@ -34,6 +34,9 @@ BorderSurface {
   // How much of the slab's lit edge is drawn, 0..1 (hosts tie it to their
   // opening motion).
   property real reveal: 1
+  // On "straylight": glass (the 0.84 floor) or the solid smoked slab, for a
+  // surface with no scrim under it whose secondary text needs the contrast.
+  property bool glass: true
   // Content rendered inside the card.
   default property alias content: body.data
 
@@ -49,7 +52,7 @@ BorderSurface {
     active: card.surfaceStyle === "straylight"
     sourceComponent: StraylightSlab {
       objectName: "straylightSlab"
-      glass: true
+      glass: card.glass
       reveal: card.reveal
     }
   }

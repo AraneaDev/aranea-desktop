@@ -141,14 +141,13 @@ Item {
           width: ListView.view.width
           height: Style.space(26)
 
-          Rectangle {
+          Aranea.WebDivider {
+            objectName: "sectionDivider"
             anchors.left: sectionCaption.right
             anchors.leftMargin: Style.space(8)
             anchors.right: parent.right
             anchors.rightMargin: 0
             anchors.verticalCenter: sectionCaption.verticalCenter
-            height: 1
-            color: Util.alpha(pane.foreground, 0.10)
           }
 
           Aranea.InkText {

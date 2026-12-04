@@ -37,12 +37,18 @@ Item {
   // Public contract member.
   property color background: Commons.Color.menu.background
   // Whether the list sits on a Straylight glass slab: rows light with
-  // StraylightSelection and the scroll fades fade into the glass.
+  // StraylightSelection, and the rows themselves fade out at the scroll
+  // edges (a painted fade would band over the glass).
   property bool straylight: false
-  // Colour the top scroll fade fades from.
-  readonly property color fadeTopColor: straylight ? Qt.alpha(Aranea.Straylight.glassTop, Aranea.Straylight.glassOpacity) : background
-  // Colour the bottom scroll fade fades to.
-  readonly property color fadeBottomColor: straylight ? Qt.alpha(Aranea.Straylight.glassBottom, Aranea.Straylight.glassOpacity) : background
+  // Height of the top scroll fade.
+  readonly property real topFadeHeight: Math.min(Style.space(28), height / 2)
+  // Height of the bottom scroll fade: the lower half of the peeking row, so
+  // the cut-off row itself, the fold affordance, stays readable.
+  readonly property real bottomFadeHeight: Math.min(Math.round(foldPeek / 2), height / 2)
+  // How far the top fade is in, 0..1: the list runs on above.
+  readonly property real topFadeAmount: resultList.contentHeight > resultList.height && topFadeHeight > 0 ? Math.max(0, Math.min(1, (resultList.contentY - resultList.originY) / topFadeHeight)) : 0
+  // How far the bottom fade is in, 0..1: the list runs on below.
+  readonly property real bottomFadeAmount: resultList.contentHeight > resultList.height && bottomFadeHeight > 0 ? Math.max(0, Math.min(1, (resultList.originY + resultList.contentHeight - resultList.height - resultList.contentY) / bottomFadeHeight)) : 0
   // Public contract member.
   property color foreground: Commons.Color.menu.text
   // Public contract member.
@@ -110,6 +116,12 @@ Item {
     anchors.fill: parent
     model: results.model
     clip: true
+    layer.enabled: results.straylight
+    layer.effect: MultiEffect {
+      maskEnabled: true
+      maskSource: fadeMask
+      maskSpreadAtMin: 1
+    }
     spacing: parent.rowSpacing
     boundsBehavior: Flickable.StopAtBounds
     onContentYChanged: {
@@ -345,22 +357,73 @@ Item {
     referenceItem: results
   }
 
+  // On glass: the list's alpha, opaque but where it runs on past an edge.
+  Item {
+    id: fadeMask
+    objectName: "fadeMask"
+    anchors.fill: resultList
+    visible: false
+    layer.enabled: results.straylight
+    Rectangle {
+      id: topMask
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      height: results.topFadeHeight
+      gradient: Gradient {
+        GradientStop {
+          position: 0
+          color: Qt.rgba(0, 0, 0, 1 - results.topFadeAmount)
+        }
+        GradientStop {
+          position: 1
+          color: "black"
+        }
+      }
+    }
+    Rectangle {
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: topMask.bottom
+      anchors.bottom: bottomMask.top
+      color: "black"
+    }
+    Rectangle {
+      id: bottomMask
+      objectName: "bottomMask"
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      height: results.bottomFadeHeight
+      gradient: Gradient {
+        GradientStop {
+          position: 0
+          color: "black"
+        }
+        GradientStop {
+          position: 1
+          color: Qt.rgba(0, 0, 0, 1 - results.bottomFadeAmount)
+        }
+      }
+    }
+  }
+
   Rectangle {
     objectName: "topFade"
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
-    height: Math.min(Style.space(28), parent.height / 2)
-    visible: opacity > 0
-    opacity: results.list.contentHeight > results.list.height ? Math.max(0, Math.min(1, (results.list.contentY - results.list.originY) / height)) : 0
+    height: results.topFadeHeight
+    visible: !results.straylight && opacity > 0
+    opacity: results.topFadeAmount
     gradient: Gradient {
       GradientStop {
         position: 0
-        color: results.fadeTopColor
+        color: results.background
       }
       GradientStop {
         position: 1
-        color: Util.alpha(results.fadeTopColor, 0)
+        color: Util.alpha(results.background, 0)
       }
     }
   }
@@ -369,19 +432,17 @@ Item {
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    // Fade only the lower half of the peeking row: the cut-off row itself is
-    // the fold affordance and must stay readable.
-    height: Math.min(Math.round(results.foldPeek / 2), parent.height / 2)
-    visible: opacity > 0
-    opacity: results.list.contentHeight > results.list.height ? Math.max(0, Math.min(1, (results.list.originY + results.list.contentHeight - results.list.height - results.list.contentY) / height)) : 0
+    height: results.bottomFadeHeight
+    visible: !results.straylight && opacity > 0
+    opacity: results.bottomFadeAmount
     gradient: Gradient {
       GradientStop {
         position: 0
-        color: Util.alpha(results.fadeBottomColor, 0)
+        color: Util.alpha(results.background, 0)
       }
       GradientStop {
         position: 1
-        color: results.fadeBottomColor
+        color: results.background
       }
     }
   }

@@ -41,6 +41,8 @@ done < <(grep -rnE 'objectName: "keyHint"' "$plugins" --include=*.qml)
 
 # Groups change at web threads, never plain hairlines. The one hairline
 # left is the tray menu's separator entry, which an app puts in its menu.
+# A plain one-pixel rule, however it is spelled.
+hairline_pattern='Style\.spacing\.hairline|component Separator: Rectangle|^\s*(Layout\.preferredHeight|height): 1$'
 for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock menu clipboard settings; do
   while IFS= read -r hit; do
     file="${hit%%:*}"
@@ -48,11 +50,32 @@ for plugin in audio bluetooth clock health notifications tray updates vpn weathe
     line="${line%%:*}"
     context="$(sed -n "$((line > 5 ? line - 5 : 1)),${line}p" "$file")"
     grep -q 'objectName: "separatorLine"' <<<"$context" && continue
+    # A short accent stroke (under a prompt, over a section title) is not a divider.
+    grep -q 'objectName: "accentStroke"' <<<"$context" && continue
     fail "${file#"$repo_root"/}:$line: a section divider must be a web thread"
-  done < <(grep -rnE 'Style\.spacing\.hairline|component Separator: Rectangle' "$plugins/araneadev.$plugin" --include=*.qml || true)
+  done < <(grep -rnE "$hairline_pattern" "$plugins/araneadev.$plugin" --include=*.qml || true)
+done
+
+# The clipboard's chrome lives in the shared plugin; it is held to the same rule.
+for file in "$plugins/araneadev.shared/OverlayChrome.qml"; do
+  if grep -nE "$hairline_pattern" "$file" >/dev/null; then
+    fail "${file#"$repo_root"/}: a section divider must be a web thread"
+  fi
 done
 
 # The menu, clipboard and settings cards are Straylight glass.
 for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml; do
   grep -Fq 'surfaceStyle: "straylight"' "$plugins/$file" || fail "$file: its card must be Straylight glass"
 done
+
+# A confirmation over a glass card takes the card's style.
+for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml; do
+  awk '/SpringConfirmDialog \{/{f=1} f&&/surfaceStyle: card\.surfaceStyle/{found=1} f&&/^    \}$/{f=0} END{exit !found}' "$plugins/$file" ||
+    fail "$file: its confirmation must follow the card's Straylight style"
+done
+
+# Settings has no scrim under it: secondary text stays at 0.7 or more so it
+# holds 7:1 on the slab over a bright wallpaper.
+if hits="$(grep -rnE '^\s*opacity: 0\.6[0-9]*$' "$plugins/araneadev.settings" --include=*.qml)"; then
+  fail "settings secondary text below 0.7: ${hits//$'\n'/; }"
+fi

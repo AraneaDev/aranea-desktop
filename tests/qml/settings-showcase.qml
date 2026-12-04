@@ -255,7 +255,11 @@ ShellRoot {
     })), 'busy', 'capture refuses in-flight mutation')
     t.check(entry.controller.pending, 'installation remains owned')
     t.equal(calls.length, before, 'no retry when showcase refused')
-    t.check(t.findChild(surface, 'straylightSlab') !== null, 'settings is a Straylight glass slab')
+    var settingsSlab = t.findChild(surface, 'straylightSlab')
+    t.check(settingsSlab !== null, 'settings is a Straylight slab')
+    // No scrim sits under settings, so its secondary text needs the solid slab
+    // to hold 7:1 over a white wallpaper.
+    t.check(settingsSlab && !settingsSlab.glass, 'settings uses the solid slab, not thin glass')
     var surfaceLabel = t.findChild(surface, 'surfaceLabel')
     t.equal(surfaceLabel ? surfaceLabel.text : '', 'SYSTEM // SETTINGS', 'settings names its surface in Straylight mono')
     t.done()
