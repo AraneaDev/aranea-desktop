@@ -16,6 +16,7 @@ import qs.Commons as Commons
 import "Model.js" as Model
 import "NetworkLogic.js" as NetworkLogic
 import "../araneadev.shared/ShowcaseLogic.js" as Showcase
+import "../araneadev.shared/StraylightLogic.js" as Straylight
 import "../araneadev.shared/CursorLogic.js" as CursorLogic
 import "../araneadev.shared/VpnApps.js" as VpnApps
 import "../araneadev.shared" as Aranea
@@ -1305,8 +1306,13 @@ Panel {
 
   BarIconButton {
     id: button
+    objectName: "barButton"
+    // The Wi-Fi signal percentage beside the glyph, nothing when wired or
+    // offline; a vertical bar keeps the glyph alone.
+    readonly property string readoutText: root.kind === "wifi" ? Straylight.readout("signal", root.signalStrength, false) : ""
     anchors.fill: parent
     bar: root.bar
+    labelText: vertical ? "" : readoutText
     text: root.icon
     dimmed: root.kind === "disconnected"
     tooltipText: "Connections · Network / VPN / Bluetooth" + (root.kind === "wifi" ? " · Wi-Fi " + root.signalStrength + "%" : root.kind === "ethernet" ? " · Ethernet" : " · Offline")
@@ -1840,6 +1846,7 @@ Panel {
         glyph: icon,
         title: heroTitle,
         caption: heroCaption,
+        uplink: NetworkLogic.uplinkLabel(kind),
         canPortal: hasCaptivePortal,
         canQr: canShareWifi,
         canSpeed: canRunSpeedTest,
@@ -2366,6 +2373,7 @@ Panel {
   Aranea.KeyboardPanelFrame {
     id: panel
     refined: true
+    surfaceStyle: "straylight"
     anchorItem: button
     owner: root
     bar: root.bar

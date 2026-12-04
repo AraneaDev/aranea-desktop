@@ -70,7 +70,7 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-Power, displays, agents, workspaces, and emoji use Omarchy's own panels.
+Power, displays, agents, and emoji use Omarchy's own panels.
 
 See [Using the desktop](https://araneadev.github.io/aranea-desktop/all-pages#using-the-desktop) for every panel and its keys.
 

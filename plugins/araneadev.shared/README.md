@@ -29,6 +29,16 @@ refined hosts select a neutral color.
 
 - `DesignTokens`, `MotionState`, and `RuntimePaths` expose canonical runtime
   values and paths.
+- `Straylight` holds the provisional Straylight values (cut, glass opacity
+  floor, edge light, glow) and `StraylightLogic.js` its geometry, contrast and
+  bar readout text. `StraylightSlab` (cut glass with a lit edge),
+  `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
+  one lit row state) and `WebDivider` (web-thread divider) are its pieces;
+  in this stage only the bar, workspaces and Network use them. A
+  `SpringPanel` (or `KeyboardPanelFrame`) with `surfaceStyle: "straylight"`
+  draws the slab in place of its card, its edge lit as it opens, and a
+  `NodeDeviceRow` with `look: "straylight"` lights its row with
+  `StraylightSelection` and keeps the current item's marker without a fill.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
   presentational contracts.
@@ -170,8 +180,8 @@ refined hosts select a neutral color.
   load. Either way there is exactly one hand-written implementation, here.
   Its keyed dropdown cursor (`keyIndex`, `keyStep`, `keyedMove`,
   `keyedPress`, `keyedOutline`) takes a row-key function: Health's
-  `HealthLogic.js` (with `problemKey`) wraps it from its own generated
-  copy. It is
+  `HealthLogic.js` (with `problemKey`) and Workspaces' `WorkspaceModel.js`
+  (with `workspaceKey`) wrap it from their own generated copies. It is
   reveal-first: the first key after opening or after pointer use, Enter
   included, only reveals the cursor, on its row or else the first row
   (`keyedPress` hands back the revealed key; it acts only by `pressIntent`).

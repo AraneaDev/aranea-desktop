@@ -865,6 +865,17 @@ function savedStatusMap(forgettingUuid, failedUuid) {
 }
 
 /**
+ * The Straylight surface label naming the link the header describes.
+ * @param {string|undefined} kind - "wifi", "ethernet" or "disconnected"
+ * @returns {string} the label
+ */
+function uplinkLabel(kind) {
+  if (kind === "wifi") return "UPLINK // WIRELESS"
+  if (kind === "ethernet") return "UPLINK // WIRED"
+  return "UPLINK // OFFLINE"
+}
+
+/**
  * The key-hint line for the cursor's section, saying what Enter does there.
  * @param {string|undefined} section - the cursor's section
  * @returns {string} the hint
@@ -913,5 +924,6 @@ if (typeof module !== "undefined")
     enterDecision: enterDecision,
     extrasFollowUp: extrasFollowUp,
     keyHint: keyHint,
+    uplinkLabel: uplinkLabel,
     selectedDnsProvider: selectedDnsProvider
   }

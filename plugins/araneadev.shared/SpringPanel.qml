@@ -65,6 +65,11 @@ PanelWindow {
   property int contentHeight: Style.space(200)
   // Per-edge card border resolved from the popup theme.
   property var borderSpec: Border.surfaceSpec("popups", "border", popupColors.border, Math.max(1, Style.space(2)))
+  // "default" draws the themed card; "straylight" draws a Straylight glass
+  // slab instead, with no card fill, border or circuit frame.
+  property string surfaceStyle: "default"
+  // The border the card actually draws: none under the Straylight slab.
+  readonly property var effectiveBorderSpec: surfaceStyle === "straylight" ? Border.none() : borderSpec
   // Centers the card along the bar instead of under its button.
   property bool centerOnBar: false
   // Logical lifecycle state that owns focus, input and coordination.
@@ -198,7 +203,7 @@ PanelWindow {
   // Output height remaining after bar and edge clearances.
   readonly property real availableCardHeight: screenH > 0 ? Math.max(120, screenH - ((barPos === "top" || barPos === "bottom") ? barH + gap + margin : margin * 2)) : 0
   // Combined top and bottom padding plus card borders.
-  readonly property real verticalContentInset: padding * 2 + Border.top(borderSpec) + Border.bottom(borderSpec)
+  readonly property real verticalContentInset: padding * 2 + Border.top(effectiveBorderSpec) + Border.bottom(effectiveBorderSpec)
 
   // Fits a requested width within the output and optional host cap.
   function fittedContentWidth(width, cap) {
@@ -454,11 +459,23 @@ PanelWindow {
     y: root.cardOrigin.y
     width: root.contentWidth
     height: root.contentHeight
-    color: root.popupColors.background
-    borderSpec: root.borderSpec
+    color: root.surfaceStyle === "straylight" ? "transparent" : root.popupColors.background
+    borderSpec: root.effectiveBorderSpec
     padding: root.padding
     radius: Style.cornerRadius
     opacity: motion.opacity
+
+    // The Straylight slab, its lit edge drawn as the card opens: the open
+    // spring's scale, from closed to settled, clamped through overshoot.
+    Loader {
+      anchors.fill: parent
+      active: root.surfaceStyle === "straylight"
+      sourceComponent: StraylightSlab {
+        objectName: "straylightSlab"
+        glass: true
+        reveal: root.motionEnabled ? Math.max(0, Math.min(1, (motion.scale - motion.closedScale) / Math.max(0.001, 1 - motion.closedScale))) : (root.open ? 1 : 0)
+      }
+    }
 
     CircuitFrame {
       anchors.fill: parent

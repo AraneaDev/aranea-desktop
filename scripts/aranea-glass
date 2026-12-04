@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Applies the Straylight glass to Hyprland at runtime: Omarchy's own glass
+# setup plus a blur layer rule for Aranea's bar and keyboard panels. A theme
+# installed from git may not ship Hyprland Lua, so this runs from the
+# theme-set and post-boot hooks instead, like scripts/aranea-motion. Omarchy
+# reloads Hyprland on every theme change, which drops the rule again when
+# another theme becomes active.
+#
+# Usage: scripts/aranea-glass [status|apply]
+
+hyprctl_bin="${ARANEA_HYPRCTL:-hyprctl}"
+
+lua_code='require("default.hypr.glass")()
+hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel)$" }, blur = true, ignore_alpha = 0.3 })'
+
+# Prints "applied" when Hyprland reports blur on, else "off".
+glass_status() {
+  local observed
+  if command -v "$hyprctl_bin" >/dev/null 2>&1 &&
+    observed="$("$hyprctl_bin" -j getoption decoration:blur:enabled 2>/dev/null)" &&
+    [[ "$(jq -r '.bool // (.int == 1)' <<<"$observed" 2>/dev/null)" == true ]]; then
+    printf '%s\n' applied
+  else
+    printf '%s\n' off
+  fi
+}
+
+# Sends the glass setup to Hyprland; defers quietly without hyprctl and
+# fails when Hyprland rejects it.
+apply_glass() {
+  local reply
+  if ! command -v "$hyprctl_bin" >/dev/null 2>&1; then
+    printf '%s\n' 'glass: deferred'
+    return 0
+  fi
+  reply="$("$hyprctl_bin" eval "$lua_code")" || {
+    printf 'glass: hyprctl failed: %s\n' "$reply" >&2
+    return 1
+  }
+  if [[ -n "$reply" ]] && grep -qvE '^(ok|[[:space:]]*)$' <<<"$reply"; then
+    printf 'glass: Hyprland rejected apply: %s\n' "$reply" >&2
+    return 1
+  fi
+  printf '%s\n' 'glass: applied'
+}
+
+case "${1:-status}" in
+  status) printf 'glass: %s\n' "$(glass_status)" ;;
+  apply) apply_glass ;;
+  *)
+    printf 'Usage: %s status|apply\n' "$0" >&2
+    exit 2
+    ;;
+esac

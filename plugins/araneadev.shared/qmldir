@@ -3,6 +3,7 @@ singleton Typography 1.0 Typography.qml
 singleton RuntimePaths 1.0 RuntimePaths.qml
 singleton MotionState 1.0 MotionState.qml
 singleton DesignTokens 1.0 DesignTokens.qml
+singleton Straylight 1.0 Straylight.qml
 singleton BrandConfig 1.0 BrandConfig.qml
 OverlayChrome 1.0 OverlayChrome.qml
 SurfaceCard 1.0 SurfaceCard.qml
@@ -45,3 +46,7 @@ OrbitalHalo 1.0 OrbitalHalo.qml
 singleton PluginReloadState 1.0 PluginReloadState.qml
 PluginReloadGuard 1.0 PluginReloadGuard.qml
 PluginReloadController 1.0 PluginReloadController.qml
+StraylightSlab 1.0 StraylightSlab.qml
+StraylightLabel 1.0 StraylightLabel.qml
+StraylightSelection 1.0 StraylightSelection.qml
+WebDivider 1.0 WebDivider.qml

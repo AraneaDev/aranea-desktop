@@ -83,8 +83,7 @@
 2	plugins/araneadev.network/NetworkBandSection.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.network/NetworkDnsSection.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.network/NetworkDropdown.qml:missing-property:Member "body" not found on type "QObject"
-2	plugins/araneadev.network/NetworkDropdown.qml:missing-property:Member "caption" not found on type "QObject"
-1	plugins/araneadev.network/NetworkDropdown.qml:missing-property:Member "hairline" not found on type "QObject"
+1	plugins/araneadev.network/NetworkDropdown.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.network/NetworkHeader.qml:missing-property:Member "title" not found on type "QObject"
 1	plugins/araneadev.network/NetworkInterfacesSection.qml:missing-property:Member "body" not found on type "QObject"
 1	plugins/araneadev.network/NetworkInterfacesSection.qml:missing-property:Member "caption" not found on type "QObject"
@@ -182,3 +181,8 @@
 1	plugins/araneadev.weather/WeatherPlaceEdit.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.weather/WeatherSuggestions.qml:missing-property:Member "body" not found on type "QObject"
 1	plugins/araneadev.weather/WeatherSuggestions.qml:missing-property:Member "caption" not found on type "QObject"
+1	plugins/araneadev.workspaces/BarWidget.qml:missing-property:Member "title" not found on type "QObject"
+5	plugins/araneadev.workspaces/BarWidget.qml:unqualified:Unqualified access
+2	plugins/araneadev.workspaces/WorkspacePanel.qml:missing-property:Member "caption" not found on type "QObject"
+1	plugins/araneadev.workspaces/WorkspacePanel.qml:missing-property:Member "hairline" not found on type "QObject"
+1	plugins/araneadev.workspaces/WorkspacePanelHost.qml:unused-imports:Unused import

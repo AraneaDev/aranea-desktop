@@ -13,6 +13,7 @@ import "Model.js" as Model
 import "AudioLogic.js" as AudioLogic
 import "AudioBridge.js" as AudioBridge
 import "../araneadev.shared/ShowcaseLogic.js" as Showcase
+import "../araneadev.shared/StraylightLogic.js" as Straylight
 import "../araneadev.shared" as Aranea
 
 Panel {
@@ -990,8 +991,13 @@ Panel {
 
   BarIconButton {
     id: button
+    objectName: "barButton"
+    // The output volume as mono figures beside the glyph ("MUTE" when muted,
+    // nothing without an output); a vertical bar keeps the glyph alone.
+    readonly property string readoutText: root.hasOutput ? Straylight.readout("volume", root.outputVolume, root.outputMuted) : ""
     anchors.fill: parent
     bar: root.bar
+    labelText: vertical ? "" : readoutText
     text: root.outputIcon()
     tooltipText: root.captureActive ? (root.inputMuted ? "Audio · Recording requested, microphone muted" : "Audio · Microphone in use") : "Audio"
     AudioCaptureIndicator {

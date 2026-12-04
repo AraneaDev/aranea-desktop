@@ -36,6 +36,24 @@ ShellRoot {
     motionEnabled: false
     stateDir: Quickshell.env('HOME') + '/toast-state/'
   }
+  // An Aranea bar whose slab (32) floats inside a 38-px surface.
+  Notif.Service {
+    id: clearanceSvc
+    serverEnabled: false
+    windowEnabled: false
+    motionEnabled: false
+    stateDir: Quickshell.env('HOME') + '/toast-clearance/'
+    shell: ({
+        barConfig: {
+          position: "top"
+        },
+        bar: {
+          barSize: 32,
+          surfaceSize: 38,
+          barHidden: false
+        }
+      })
+  }
   Component {
     id: toastComponent
     Notif.Toasts {
@@ -158,6 +176,7 @@ ShellRoot {
     })
   }
   Component.onCompleted: t.step(200, function () {
+    t.equal(clearanceSvc.liveBarSize, 38, "toasts clear the bar's inset, not just its slab")
     toast = toastComponent.createObject(surfaceHost)
     add(81)
     t.step(100, function () {

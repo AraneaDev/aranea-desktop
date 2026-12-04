@@ -54,7 +54,8 @@ components draw that treatment; hosts own cursor identity and activation.
 Dropdowns, modal cards, pickers, Settings, notifications, and OSD use a
 spring from 94% scale to full size. Opacity remains monotonic: 220 ms on opening
 and 120 ms on closing. Hover and selection feedback takes 120 ms. The permanent
-bar and lock screen do not spring.
+bar and lock screen do not spring; the workspace selection filament slides
+between fixed button positions.
 
 The launcher reveals identity, then tiles, then results. Artwork moves while
 hit targets remain stationary. Its spider stays fixed inside moving bezel
@@ -97,3 +98,35 @@ Health shows issue rows before Resource details. CPU history has a full trace;
 memory and disk sit side by side. Processes starts collapsed, and issues open
 guided diagnostics. Missing evidence uses an unavailable summary and a missing
 value marker.
+
+## Straylight (in progress)
+
+Straylight is the language Aranea is moving to, inspired by the wallpapers and
+by Gibson's black glass. So far only the bar, the workspaces widget and the
+Network dropdown use it; every other surface keeps the language above until it
+is rebuilt.
+
+| Element  | Rule                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Material | Smoked black glass: a dark vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. |
+| Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                              |
+| Light    | One edge is lit mint fading to violet, with a soft outer glow. The bar lights the edge that faces your windows. Only the selected item glows.                   |
+| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                         |
+| Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                              |
+| Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                |
+| Colour   | The palette is unchanged: mint for active, violet for identity, amber and red for attention.                                                                    |
+
+Its usability rules:
+
+1. **Readability floor.** Glass never gets so thin that text loses contrast,
+   on any wallpaper. Glow is for edges and selection, never body text.
+2. **One "you are here".** One lit state marks the current workspace and the
+   selected row.
+3. **Readouts on the bar.** Volume and Wi-Fi signal read as mono figures
+   beside their glyphs; a vertical bar shows the glyphs alone.
+4. **One key-hint strip.** A panel shows its keys in one mono footer.
+5. **Motion explains.** Opening motion shows where a panel came from and never
+   holds input back.
+
+`StraylightSlab`, `StraylightLabel`, `StraylightSelection` and `WebDivider` in
+`plugins/araneadev.shared` draw it; see that README for the switches.

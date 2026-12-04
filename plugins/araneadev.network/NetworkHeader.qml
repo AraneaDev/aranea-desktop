@@ -16,6 +16,9 @@ Column {
   property string title: ""
   // Caption under the title (the rotating phrase or "Not connected").
   property string caption: ""
+  // The Straylight surface label above the title ("UPLINK // WIRELESS"),
+  // "" for none.
+  property string uplink: ""
   // Opacity of the caption alone, for the phrase fade.
   property real captionOpacity: 1
   // Whether NM requests a captive portal sign-in.
@@ -118,6 +121,12 @@ Column {
         action.pointerEntered()
       onPointChanged: action.pointerMoved(actionHover)
     }
+  }
+
+  Aranea.StraylightLabel {
+    objectName: "uplinkLabel"
+    visible: header.uplink !== ""
+    text: header.uplink
   }
 
   Aranea.DropdownHeader {

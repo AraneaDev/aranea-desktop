@@ -104,3 +104,6 @@ fi
 if [[ -x "$theme_root/scripts/aranea-motion" ]]; then
   "$theme_root/scripts/aranea-motion" apply >/dev/null 2>&1 || true
 fi
+if [[ -x "$theme_root/scripts/aranea-glass" ]]; then
+  "$theme_root/scripts/aranea-glass" apply >/dev/null 2>&1 || true
+fi

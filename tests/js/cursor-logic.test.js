@@ -289,7 +289,7 @@ test("followShown hides the outline only when the chosen row is gone", () => {
   assert.deepEqual(logic.followShown(rows, "gone", 0, false).keyboard, false)
 })
 
-// --- HealthLogic.js's generated copy ------------------------------------
+// --- HealthLogic.js's and WorkspaceModel.js's generated copies -----------
 
 /**
  * Runs every CursorLogic export through a generated copy and the source, so
@@ -321,6 +321,10 @@ function sameAsSource(copy) {
 
 test("HealthLogic.js's generated copy of CursorLogic answers like the source", () => {
   sameAsSource(loadPragma("plugins/araneadev.health/HealthLogic.js"))
+})
+
+test("WorkspaceModel.js's generated copy of CursorLogic answers like the source", () => {
+  sameAsSource(loadPragma("plugins/araneadev.workspaces/WorkspaceModel.js"))
 })
 
 test("Network's, Bluetooth's and Inbox's generated copies answer the keyed helpers alike", () => {

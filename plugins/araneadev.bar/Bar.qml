@@ -106,8 +106,10 @@ Item {
   property alias transparentForeground: foregroundController.transparentForeground
   // Theme foreground for widgets, independent of the transparency probe.
   property color foreground: themeForeground
-  // Foreground actually used on the bar: the probed color when transparent, else the theme's.
-  property color barForeground: useTransparentForeground ? transparentForeground : themeForeground
+  // Foreground actually used on the bar. The Straylight slab keeps the bar
+  // dark enough over any wallpaper, so it is always the theme's; the probe
+  // (transparentForeground) is still exposed for anything that reads it.
+  property color barForeground: themeForeground
   // Turned off briefly so a foreground switch jumps instead of animating.
   property alias foregroundAnimationEnabled: foregroundController.foregroundAnimationEnabled
   // Whether Aranea motion is on (shared Aranea.MotionState preference).
@@ -199,7 +201,15 @@ Item {
 
   Component {
     id: pluginBarApiComponent
-    PluginBarApi {}
+    PluginBarApi {
+      // The bar's full thickness, slab inset included.
+      property int barExtent: 0
+      // Omarchy's panels and popup cards clear the bar by this, so they
+      // stay off the slab's inset as well as the slab.
+      function barSizeFor(screenName) {
+        return barExtent > 0 ? barExtent : barSize
+      }
+    }
   }
 
   // Deep copy of layoutConfig handed to plugins so they cannot mutate the live layout.
@@ -234,6 +244,9 @@ Item {
     })
     api.barSize = Qt.binding(function () {
       return root.barSize
+    })
+    api.barExtent = Qt.binding(function () {
+      return root.surfaceSize
     })
     api.transparent = Qt.binding(function () {
       return root.transparent
@@ -790,6 +803,26 @@ Item {
   readonly property bool vertical: position === "left" || position === "right"
   // Bar thickness from Style, per orientation.
   readonly property int barSize: vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
+  // Gap between the screen edge and the floating Straylight slab.
+  readonly property real slabInset: Aranea.Straylight.barInset
+  // Thickness of the bar's layer surface: the slab plus its inset, so the
+  // exclusive zone keeps windows clear of the gap too.
+  readonly property int surfaceSize: Math.round(barSize + slabInset)
+  // The bar's full thickness on each screen, by screen name, for the shell's
+  // plugin bar state (Omarchy's own bar reports its notch floor here).
+  readonly property var screenBarSizes: {
+    var sizes = ({})
+    var screens = Quickshell.screens || []
+    for (let i = 0; i < screens.length; i++)
+      sizes[screens[i].name] = root.surfaceSize
+    return sizes
+  }
+  // The bar's full thickness on SCREENNAME, for panels that clear the bar.
+  function barSizeFor(screenName) {
+    return root.surfaceSize
+  }
+  // Glass slab when the bar is transparent, the solid smoked slab otherwise.
+  readonly property bool slabGlass: transparent
 
   // Wrapper around BarModel.normalizePosition.
   function normalizePosition(value): string {
@@ -1441,6 +1474,14 @@ Item {
     return true
   }
 
+  // Re-applies the Straylight blur after Hyprland reloads its config.
+  GlassKeeper {
+    objectName: "glassKeeper"
+    runner: function (command) {
+      root.run(command)
+    }
+  }
+
   // Persistent contrast ownership is independent of bar surfaces and visibility.
   BarForegroundController {
     id: foregroundController
@@ -1659,10 +1700,10 @@ Item {
     }
 
     margins {
-      top: root.barHidden && root.position === "top" ? -root.barSize : 0
-      bottom: root.barHidden && root.position === "bottom" ? -root.barSize : 0
-      left: root.barHidden && root.position === "left" ? -root.barSize : 0
-      right: root.barHidden && root.position === "right" ? -root.barSize : 0
+      top: root.barHidden && root.position === "top" ? -root.surfaceSize : 0
+      bottom: root.barHidden && root.position === "bottom" ? -root.surfaceSize : 0
+      left: root.barHidden && root.position === "left" ? -root.surfaceSize : 0
+      right: root.barHidden && root.position === "right" ? -root.surfaceSize : 0
     }
 
     anchors {
@@ -1672,74 +1713,65 @@ Item {
       right: root.position === "right" || !root.vertical
     }
 
-    implicitWidth: root.vertical ? root.barSize : 0
-    implicitHeight: root.vertical ? 0 : root.barSize
-    // A transparent native layer with an obsidian instrument shelf below the widgets.
+    implicitWidth: root.vertical ? root.surfaceSize : 0
+    implicitHeight: root.vertical ? 0 : root.surfaceSize
+    // A transparent native layer carrying the floating Straylight slab.
     color: "transparent"
     surfaceFormat.opaque: false
     WlrLayershell.namespace: "omarchy-bar"
     WlrLayershell.layer: WlrLayer.Top
 
-    Rectangle {
-      anchors.fill: parent
-      gradient: Gradient {
-        GradientStop {
-          position: 0
-          color: Util.alpha(Commons.Color.background, 0.97)
-        }
-        GradientStop {
-          position: 1
-          color: Util.alpha(Commons.Color.background, 0.78)
-        }
-      }
-    }
-
     // The bar delegate is created in the host's monitor context.
     // qmllint disable unqualified
-    Rectangle {
-      visible: !root.vertical
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.leftMargin: Style.space(8)
-      anchors.rightMargin: Style.space(8)
-      anchors.bottom: parent.bottom
-      height: 1
-      opacity: 0.26
-      gradient: Gradient {
-        orientation: Gradient.Horizontal
-        GradientStop {
-          position: 0
-          color: "transparent"
-        }
-        GradientStop {
-          position: 0.15
-          color: Commons.Color.accent
-        }
-        GradientStop {
-          position: 0.85
-          color: Aranea.DesignTokens.strandEnd
-        }
-        GradientStop {
-          position: 1
-          color: "transparent"
-        }
+    // The slab area: inset from the screen edge and from both ends.
+    Item {
+      id: slabArea
+      anchors.fill: parent
+      anchors.topMargin: root.position === "bottom" ? 0 : root.slabInset
+      anchors.bottomMargin: root.position === "top" ? 0 : root.slabInset
+      anchors.leftMargin: root.position === "right" ? 0 : root.slabInset
+      anchors.rightMargin: root.position === "left" ? 0 : root.slabInset
+
+      Aranea.StraylightSlab {
+        anchors.fill: parent
+        glass: root.slabGlass
+        vertical: root.vertical
+        litSide: root.position === "bottom" ? "top" : (root.position === "left" ? "right" : (root.position === "right" ? "left" : "bottom"))
       }
     }
     // qmllint enable unqualified
 
-    Loader {
+    // The whole bar window takes input: the widgets on the slab, and the
+    // inset strip around it through the edge forwarder.
+    Item {
       anchors.fill: parent
-      sourceComponent: root.vertical ? verticalBar : horizontalBar
 
-      // A child of the loader, not a sibling of the sections: an ancestor stays
-      // hovered while the pointer is over a widget, where a sibling would lose
-      // hover to the section the pointer entered.
+      // An ancestor of the sections, not a sibling: it stays hovered while
+      // the pointer is over a widget or the inset strip, where a sibling
+      // would lose hover to the section the pointer entered.
       HoverHandler {
         onHoveredChanged: root.setBarHovered(hovered)
         // Unplugging a monitor destroys its bar without a leave event, which
         // would strand this surface's tally and hold the peek open for good.
         Component.onDestruction: if (hovered)
           root.setBarHovered(false)
+      }
+
+      // Behind the sections, so it only sees the inset strip.
+      EdgeForwarder {
+        objectName: "edgeForwarder"
+        anchors.fill: parent
+        contentItem: sectionsLoader
+        targetRect: Qt.rect(slabArea.x, slabArea.y, slabArea.width, slabArea.height)
+      }
+
+      Loader {
+        id: sectionsLoader
+        x: slabArea.x
+        y: slabArea.y
+        width: slabArea.width
+        height: slabArea.height
+        sourceComponent: root.vertical ? verticalBar : horizontalBar
       }
     }
 

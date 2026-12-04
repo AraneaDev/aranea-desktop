@@ -34,9 +34,10 @@ ShellRoot {
     t.waitFor(function () {
       return owner.useTransparentForeground
     }, 2000, "bar API receives the contrast result", function () {
-      t.check(Qt.colorEqual(owner.barForeground, "#aabbcc"), "plugin-facing foreground uses the probed color")
+      t.check(Qt.colorEqual(owner.transparentForeground, "#aabbcc"), "the probe result stays exposed")
+      t.check(Qt.colorEqual(owner.barForeground, owner.themeForeground), "the Straylight slab keeps the theme foreground")
       var api = owner.pluginBarApiFor("araneadev.clock", "araneadev.clock", true)
-      t.check(Qt.colorEqual(api.barForeground, "#aabbcc") && api.transparent, "plugin API observes live transparent appearance")
+      t.check(Qt.colorEqual(api.barForeground, owner.themeForeground) && api.transparent, "plugin API observes the glass bar with the theme foreground")
       owner.setRequestedTransparency(false)
       t.check(!owner.transparent && !owner.useTransparentForeground, "opaque request resets the bar synchronously")
       t.check(Qt.colorEqual(owner.transparentForeground, "#123456") && Qt.colorEqual(api.barForeground, "#123456"), "opaque request resets both root and plugin foreground")

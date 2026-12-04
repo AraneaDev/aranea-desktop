@@ -52,15 +52,20 @@ views.
 
 ### Notifications, health, and session
 
-Review notifications, inspect system health and updates. Authentication, lock, and boot screens carry the same visual style.
+Review notifications, inspect system health and updates, and switch workspaces.
+Authentication, lock, and boot screens carry the same visual style.
 
 | Health                                         | Notifications                                         | Empty center                                                            |
 | ---------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
 | ![System health](../../screenshots/health.png) | ![Notifications](../../screenshots/notifications.png) | ![Empty notification center](../../screenshots/notifications-empty.png) |
 
-| Updates                                         | Authentication                                         | Lock screen                                |
-| ----------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
-| ![Update center](../../screenshots/updates.png) | ![Authentication prompt](../../screenshots/polkit.png) | ![Lock screen](../../screenshots/lock.png) |
+| Updates                                         | Workspaces                                              | Authentication                                         |
+| ----------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
+| ![Update center](../../screenshots/updates.png) | ![Workspace overview](../../screenshots/workspaces.png) | ![Authentication prompt](../../screenshots/polkit.png) |
+
+| Lock screen                                |
+| ------------------------------------------ |
+| ![Lock screen](../../screenshots/lock.png) |
 
 ### Pickers and applications
 

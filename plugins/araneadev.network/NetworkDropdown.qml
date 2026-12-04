@@ -174,12 +174,10 @@ Column {
 
   spacing: Style.space(14)
 
-  // A hairline above a section, shown with it.
-  component Separator: Rectangle {
+  // A web-thread divider above a section, shown with it.
+  component Separator: Aranea.WebDivider {
     objectName: "separator"
     width: parent ? parent.width : 0
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
 
   NetworkHeader {
@@ -187,6 +185,7 @@ Column {
     glyph: dropdown.view.header ? dropdown.view.header.glyph || "" : ""
     title: dropdown.view.header ? dropdown.view.header.title || "" : ""
     caption: dropdown.view.header ? dropdown.view.header.caption || "" : ""
+    uplink: dropdown.view.header ? dropdown.view.header.uplink || "" : ""
     captionOpacity: dropdown.captionOpacity
     canPortal: !!(dropdown.view.header && dropdown.view.header.canPortal)
     canQr: !!(dropdown.view.header && dropdown.view.header.canQr)
@@ -413,14 +412,15 @@ Column {
     font.pixelSize: Style.font.body
     wrapMode: Text.WordWrap
   }
-  Text {
+  Aranea.StraylightLabel {
     objectName: "keyHint"
     width: parent.width
+    tracked: false
+    // Secondary foreground, not violet: violet falls below 3:1 when the
+    // dropdown opens over a white window.
+    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     // What Enter does where the keyboard cursor is.
     text: NetworkLogic.keyHint(dropdown.cursor.active ? dropdown.cursor.section : "")
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
     elide: Text.ElideRight
   }
 

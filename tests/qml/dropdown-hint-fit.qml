@@ -2,8 +2,8 @@
 // content width (the panel's Style.space(W) less its padding and border on
 // both sides, as each Panel.qml sizes it) unelided, with a 10% margin, as
 // the notification center's hint does (notification-center-fit.qml). The
-// Audio and Bluetooth hints are measured in their real dropdowns; the rest
-// are read from each plugin's logic (the same function its Panel uses) and measured
+// Audio and Bluetooth hints (and Workspaces') are measured in their real
+// views; the rest are read from each plugin's logic (the same function its Panel uses) and measured
 // in a Text styled as every footer hint is (Style.font.family at
 // Style.font.caption). Every hint follows one pattern: no "tab next",
 // and the Enter verb wherever Enter acts.
@@ -22,6 +22,7 @@ import "plugins/araneadev.updates/UpdateLogic.js" as UpdateLogic
 import "plugins/araneadev.weather/WeatherLogic.js" as WeatherLogic
 import "plugins/araneadev.clock/ClockLogic.js" as ClockLogic
 import "plugins/araneadev.tray/TrayLogic.js" as TrayLogic
+import "plugins/araneadev.workspaces" as Workspaces
 
 ShellRoot {
   id: testRoot
@@ -145,6 +146,21 @@ ShellRoot {
             canNext: true
           }
         })
+    }
+
+    Workspaces.WorkspacePanel {
+      id: workspaces
+      x: 20
+      y: 700
+      width: testRoot.innerWidth
+      workspaceStates: [
+        {
+          id: 1,
+          name: "1",
+          windows: 1,
+          active: true
+        }
+      ]
     }
 
     Bluetooth.BluetoothDropdown {
@@ -310,6 +326,9 @@ ShellRoot {
     var bluetoothHint = t.findChild(bluetooth, "keyHint")
     checkFits(bluetoothHint, "Bluetooth")
     t.equal(bluetoothHint.text, "↑↓ move · enter toggle · x forget · b power", "the Bluetooth hint names move, Enter's toggle, forget and power")
+    var workspacesHint = t.findChild(workspaces, "keyHint")
+    checkFits(workspacesHint, "Workspaces")
+    t.check(workspacesHint.text.indexOf("enter focus") >= 0, "the Workspaces hint names Enter's focus")
     t.done()
   })
 }

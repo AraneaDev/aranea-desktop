@@ -132,6 +132,7 @@ Column {
       Aranea.NodeDeviceRow {
         id: wifiRow
         refined: true
+        look: "straylight"
         objectName: "wifiRow"
         width: wrapper.width
         glyph: wrapper.modelData.glyph || ""
