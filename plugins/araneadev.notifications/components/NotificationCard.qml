@@ -156,7 +156,11 @@ BorderSurface {
   // Muted text color: time label, close button, low-urgency accent.
   readonly property color dimColor: Qt.darker(root.textColor, 1.4)
   // Body text color, slightly darker than the summary.
-  readonly property color bodyColor: Qt.darker(Commons.Color.notifications.text, 1.15)
+  // On a slab it is full strength: the tinted glass over a white window
+  // would take the softer shade below 7:1.
+  readonly property color bodyColor: straylight ? notificationText : Qt.darker(notificationText, 1.15)
+  // The theme's notification text colour.
+  readonly property color notificationText: Commons.Color.notifications.text
   // Color of the urgency rail on the card's left edge.
   readonly property color railColor: urgency === 2 ? Commons.Color.urgent : (urgency === 0 ? Commons.Color.notifications.border : root.actionColor)
   // Card fill: red-tinted for critical; a light tint on hover for toasts
@@ -580,6 +584,8 @@ BorderSurface {
   Aranea.FocusFrame {
     objectName: "cursorOutline"
     anchors.fill: parent
+    // On a slab, inset so its brackets and fill clear the cut corners.
+    anchors.margins: root.straylight ? Math.ceil(Aranea.Straylight.cut / 2) + 1 : 0
     focused: root.hasCursor
   }
 }

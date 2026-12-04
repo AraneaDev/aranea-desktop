@@ -82,6 +82,9 @@ ShellRoot {
     t.check(tint && tint.visible, "a tinted slab paints its tint inside the cut outline")
     t.equal(String(t.findChild(slab, "litEdge").gradient.stops[0].color), String(Shared.Straylight.edgeStart), "the lit edge starts mint")
     t.equal(String(t.findChild(tintedSlab, "litEdge").gradient.stops[0].color), String(Commons.Color.urgent), "an alert slab's lit edge runs urgent")
+    t.check(!t.findChild(slab, "alertOutline").visible, "a calm slab draws no alert outline")
+    var alertOutline = t.findChild(tintedSlab, "alertOutline")
+    t.check(alertOutline && alertOutline.visible, "an alert slab strokes its whole cut outline")
     t.done()
   }
 }

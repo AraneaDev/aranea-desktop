@@ -80,7 +80,7 @@ Item {
     visible: slab.glow
     autoPaddingEnabled: true
     shadowEnabled: true
-    shadowColor: Straylight.edgeStart
+    shadowColor: slab.alert ? Commons.Color.urgent : Straylight.edgeStart
     shadowOpacity: Straylight.glowOpacity
     shadowBlur: 1
     blurMax: Math.max(1, Math.round(Straylight.glowRadius))
@@ -98,6 +98,26 @@ Item {
       PathPolyline {
         path: slab.points.concat([slab.points[0]]).map(function (p) {
           return Qt.point(p.x, p.y)
+        })
+      }
+    }
+  }
+
+  // An alert strokes the whole cut outline urgent, so the signal reads at
+  // card level without motion (reduced motion drops the polkit shake).
+  Shape {
+    id: alertShape
+    objectName: "alertOutline"
+    anchors.fill: parent
+    visible: slab.alert
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeWidth: 1
+      strokeColor: Commons.Color.urgent
+      fillColor: "transparent"
+      PathPolyline {
+        path: slab.points.concat([slab.points[0]]).map(function (p) {
+          return Qt.point(p.x + 0.5 * Math.sign(slab.width / 2 - p.x), p.y + 0.5 * Math.sign(slab.height / 2 - p.y))
         })
       }
     }

@@ -4,6 +4,7 @@ import QtTest
 import Quickshell
 import qs.Commons as Commons
 import "lib"
+import "plugins/araneadev.shared" as Shared
 import "plugins/araneadev.notifications/components" as NotificationComponents
 
 ShellRoot {
@@ -48,6 +49,8 @@ ShellRoot {
         surfaceStyle: "straylight"
         urgency: 2
         summary: "Battery critical"
+        body: "Plug in now"
+        hasCursor: true
       }
       NotificationComponents.NotificationCard {
         id: quietToast
@@ -177,6 +180,10 @@ ShellRoot {
           t.check(quietSlab && !quietSlab.alert && quietSlab.tint.a === 0, "a normal toast, not hovered, is plain glass")
           t.check(t.findChild(criticalToast, "urgencyRail").anchors.topMargin > 0, "the urgency rail stays out of the cut corner")
           t.equal(t.findChild(compactGlassRow, "straylightSlab"), null, "an inbox row draws no slab of its own")
+          var outline = t.findChild(criticalToast, "cursorOutline")
+          t.check(outline.x + outline.y >= Shared.Straylight.cut, "the keyboard outline on a slab stays clear of its cut corners")
+          t.equal(String(criticalToast.bodyColor), String(Commons.Color.notifications.text), "body text on a slab is full strength, for 7:1 through the tinted glass")
+          t.equal(String(card.bodyColor), String(Qt.darker(Commons.Color.notifications.text, 1.15)), "a plain card keeps its softer body text")
           t.done()
         })
       })
