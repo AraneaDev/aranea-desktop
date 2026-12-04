@@ -1411,7 +1411,7 @@ SH
     # One fixed file, overwritten each run (the frame capture owns the EXIT
     # trap, so a failed run cannot leave copies piling up).
     btop_config="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-btop.conf"
-    btop_source="${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf"
+    btop_source="$(xdg_config_home)/btop/btop.conf"
     if [[ ! -f "$btop_source" ]]; then
       btop_source=<(btop --default-config)
     fi
