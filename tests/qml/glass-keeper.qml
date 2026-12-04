@@ -10,6 +10,7 @@ ShellRoot {
   QmlTest {
     id: t
   }
+  // Commands the keeper ran.
   property var commands: []
   BarComponents.GlassKeeper {
     id: keeper

@@ -813,7 +813,7 @@ Item {
   readonly property var screenBarSizes: {
     var sizes = ({})
     var screens = Quickshell.screens || []
-    for (var i = 0; i < screens.length; i++)
+    for (let i = 0; i < screens.length; i++)
       sizes[screens[i].name] = root.surfaceSize
     return sizes
   }
@@ -1741,19 +1741,37 @@ Item {
     }
     // qmllint enable unqualified
 
-    Loader {
-      anchors.fill: slabArea
-      sourceComponent: root.vertical ? verticalBar : horizontalBar
+    // The whole bar window takes input: the widgets on the slab, and the
+    // inset strip around it through the edge forwarder.
+    Item {
+      anchors.fill: parent
 
-      // A child of the loader, not a sibling of the sections: an ancestor stays
-      // hovered while the pointer is over a widget, where a sibling would lose
-      // hover to the section the pointer entered.
+      // An ancestor of the sections, not a sibling: it stays hovered while
+      // the pointer is over a widget or the inset strip, where a sibling
+      // would lose hover to the section the pointer entered.
       HoverHandler {
         onHoveredChanged: root.setBarHovered(hovered)
         // Unplugging a monitor destroys its bar without a leave event, which
         // would strand this surface's tally and hold the peek open for good.
         Component.onDestruction: if (hovered)
           root.setBarHovered(false)
+      }
+
+      // Behind the sections, so it only sees the inset strip.
+      EdgeForwarder {
+        objectName: "edgeForwarder"
+        anchors.fill: parent
+        contentItem: sectionsLoader
+        targetRect: Qt.rect(slabArea.x, slabArea.y, slabArea.width, slabArea.height)
+      }
+
+      Loader {
+        id: sectionsLoader
+        x: slabArea.x
+        y: slabArea.y
+        width: slabArea.width
+        height: slabArea.height
+        sourceComponent: root.vertical ? verticalBar : horizontalBar
       }
     }
 
