@@ -6,6 +6,7 @@ import Quickshell.Networking
 import "fixtures/network-host" as NetworkBoundary
 import "lib"
 import "plugins/araneadev.network" as Network
+import "plugins/araneadev.network/NetworkLogic.js" as NetworkLogic
 
 ShellRoot {
   QmlTest {
@@ -162,6 +163,8 @@ ShellRoot {
         }, 1500, "failed DNS settles", function () {
           t.equal(network.selectedDnsProvider, "DHCP", "failed DNS rolls back")
           t.check(network.opened, "failed DNS keeps panel open")
+          t.equal(network.networkView.header.uplink, NetworkLogic.uplinkLabel(network.kind), "the header names the panel's own uplink")
+          t.check(t.findChild(network, "straylightSlab") !== null, "the Network panel is a Straylight slab")
           network.close()
           t.done()
         })

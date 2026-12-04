@@ -34,7 +34,11 @@ refined hosts select a neutral color.
   bar readout text. `StraylightSlab` (cut glass with a lit edge),
   `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
   one lit row state) and `WebDivider` (web-thread divider) are its pieces;
-  in this stage only the bar, workspaces and Network use them.
+  in this stage only the bar, workspaces and Network use them. A
+  `SpringPanel` (or `KeyboardPanelFrame`) with `surfaceStyle: "straylight"`
+  draws the slab in place of its card, its edge lit as it opens, and a
+  `NodeDeviceRow` with `look: "straylight"` lights its row with
+  `StraylightSelection` and keeps the current item's marker without a fill.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
   presentational contracts.

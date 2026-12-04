@@ -26,6 +26,10 @@ Item {
 
   // Opt into proportional labels without changing selection or input policy.
   property bool refined: false
+  // "filament" (the selected fill, hover fill and reticle) or "straylight":
+  // the current item keeps its marker and a mint label but no fill, and a
+  // StraylightSelection lights the keyboard cursor's row and the hover.
+  property string look: "filament"
   // Font for the device label; hosts may override it independently.
   property string labelFontFamily: refined ? Typography.uiFamily : Style.font.family
   // Font for trailing detail; technical content can use Typography.technicalFamily.
@@ -141,7 +145,7 @@ Item {
         color: Util.alpha(DesignTokens.strandEnd, 0.035)
       }
     }
-    visible: row.selected
+    visible: row.selected && row.look !== "straylight"
   }
   Rectangle {
     // The selected highlight's left marker.
@@ -159,7 +163,14 @@ Item {
     objectName: "hoverFill"
     anchors.fill: parent
     color: DesignTokens.hoverFill
-    visible: row.hoverLit
+    visible: row.hoverLit && row.look !== "straylight"
+  }
+  StraylightSelection {
+    objectName: "straylightSelection"
+    anchors.fill: parent
+    visible: row.look === "straylight"
+    cursor: row.hasCursor
+    hovered: row.hoverLit
   }
   FocusFrame {
     objectName: "cursorOutline"
@@ -242,7 +253,7 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     text: row.label
     elide: Text.ElideRight
-    color: DesignTokens.foreground
+    color: row.look === "straylight" && row.selected ? DesignTokens.accent : DesignTokens.foreground
     font.family: row.labelFontFamily
     font.pixelSize: Style.font.body
   }

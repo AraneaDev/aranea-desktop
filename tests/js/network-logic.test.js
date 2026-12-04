@@ -803,3 +803,12 @@ test("connectivity respects disabled probes and disconnects before cached NM sta
   assert.equal(model.connectivityState("disconnected", 1, states, true), "none")
   assert.equal(model.captivePortalUrl, "http://ping.omacom.io/nm-check.txt")
 })
+
+// --- uplinkLabel ----------------------------------------------------------
+
+test("uplinkLabel names the link kind as a Straylight surface label", () => {
+  assert.equal(logic.uplinkLabel("wifi"), "UPLINK // WIRELESS")
+  assert.equal(logic.uplinkLabel("ethernet"), "UPLINK // WIRED")
+  assert.equal(logic.uplinkLabel("disconnected"), "UPLINK // OFFLINE")
+  assert.equal(logic.uplinkLabel(undefined), "UPLINK // OFFLINE")
+})

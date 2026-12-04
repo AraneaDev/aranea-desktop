@@ -77,6 +77,7 @@ Column {
     Aranea.NodeDeviceRow {
       id: savedRow
       refined: true
+      look: "straylight"
       required property var modelData
       required property int index
       objectName: "savedRow"

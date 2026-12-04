@@ -7,6 +7,11 @@ prompt and enterprise connect, DNS and band selection, the cursor model,
 the bar icon and IPC) and draws an Aranea view, `NetworkDropdown.qml`, in
 place of stock's.
 
+The dropdown is a Straylight slab: an `UPLINK // …` label over the header,
+web-thread dividers between sections, Straylight-lit Wi-Fi and Saved rows, and
+the key hint as a mono label. The VPN and Bluetooth tabs keep their own look
+for now.
+
 The bar button reads out the Wi-Fi signal percentage beside its glyph;
 wired, offline and vertical bars show the glyph alone.
 

@@ -1846,6 +1846,7 @@ Panel {
         glyph: icon,
         title: heroTitle,
         caption: heroCaption,
+        uplink: NetworkLogic.uplinkLabel(kind),
         canPortal: hasCaptivePortal,
         canQr: canShareWifi,
         canSpeed: canRunSpeedTest,
@@ -2372,6 +2373,7 @@ Panel {
   Aranea.KeyboardPanelFrame {
     id: panel
     refined: true
+    surfaceStyle: "straylight"
     anchorItem: button
     owner: root
     bar: root.bar

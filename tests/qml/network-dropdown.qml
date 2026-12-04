@@ -163,6 +163,7 @@ ShellRoot {
         glyph: String.fromCodePoint(0xf05a9),
         title: "Interwebz24Ghz (2.4 GHz)",
         caption: "Wiring bits",
+        uplink: "UPLINK // WIRELESS",
         canQr: true,
         canSpeed: true,
         canToggle: true,
@@ -497,7 +498,17 @@ ShellRoot {
         }), ["Interwebz24Ghz", "HomeOpen", "Ziggo-5G", "CorpEAP", "Hidden"], "labels, Hidden for a nameless network")
         t.equal(rows.map(function (r) {
           return t.findChild(r, "selectedFill").visible
-        }), [true, false, false, false, false], "only the connected network carries the selected highlight")
+        }), [false, false, false, false, false], "a Straylight row draws no selected fill")
+        t.equal(rows.map(function (r) {
+          return t.findChild(r, "selectedMarker").visible
+        }), [true, false, false, false, false], "only the connected network carries the mint marker")
+        t.equal(t.findChild(full, "uplinkLabel").text, "UPLINK // WIRELESS", "the header names the uplink")
+        t.check(!t.findChild(bare, "uplinkLabel").visible, "no uplink label without one")
+        var dividers = shown(full, "separator")
+        t.check(dividers.length > 0 && dividers.every(function (d) {
+          return d.arcCount > 0
+        }), "sections are divided by web threads")
+        t.equal(t.findChild(full, "keyHint").font.family, Aranea.Typography.technicalFamily, "the key hint is a mono label")
         t.equal(rows.map(function (r) {
           return t.findChild(r, "wifiLock").visible
         }), [true, false, true, true, false], "a lock on secured rows only")
@@ -557,6 +568,10 @@ ShellRoot {
         full.view = withCursor(cur(true, "wifi", 2, false))
       }], [60, function () {
         t.equal(shown(t.findChild(full, "wifiSection"), "forgetButton").length, 0, "no forget on a row that can't be forgotten")
+        var cursorRows = t.findChildren(t.findChild(full, "wifiSection"), "wifiRow")
+        t.equal(t.findChild(cursorRows[2], "straylightSelection").selectionState, "cursor", "the cursor's row is lit")
+        t.check(t.findChild(cursorRows[0], "straylightSelection").selectionState !== "cursor", "the connected row is not lit by the cursor")
+        t.check(t.findChild(cursorRows[0], "selectedMarker").visible, "the connected row keeps its marker")
         full.view = withCursor(cur(true, "saved", 0, true))
       }], [60, function () {
         var saved = t.findChild(full, "savedSection")
