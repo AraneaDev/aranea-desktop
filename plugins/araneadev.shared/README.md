@@ -29,12 +29,14 @@ refined hosts select a neutral color.
 
 - `DesignTokens`, `MotionState`, and `RuntimePaths` expose canonical runtime
   values and paths.
-- `Straylight` holds the provisional Straylight values (cut, glass opacity
-  floor, edge light, glow) and `StraylightLogic.js` its geometry, contrast and
-  bar readout text. `StraylightSlab` (cut glass with a lit edge),
+- `Straylight` holds the Straylight values (cut, glass opacity floor, edge
+  light, glow), generated with `StraylightTokens.js` from the `[straylight]`
+  table in `design/tokens.toml`; `StraylightLogic.js` holds its geometry,
+  contrast and bar readout text. `StraylightSlab` (cut glass with a lit edge),
   `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
-  one lit row state) and `WebDivider` (web-thread divider) are its pieces;
-  in this stage only the bar, workspaces and Network use them. A
+  one lit row state), `WebDivider` (web-thread divider) and `KeyHintStrip`
+  (the panel's key footer) are its pieces; so far only the bar, workspaces
+  and Network use them. A
   `SpringPanel` (or `KeyboardPanelFrame`) with `surfaceStyle: "straylight"`
   draws the slab in place of its card, its edge lit as it opens, and a
   `NodeDeviceRow` with `look: "straylight"` lights its row with
