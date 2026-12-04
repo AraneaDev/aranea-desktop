@@ -1,7 +1,9 @@
 // Shared visual surface adapter. It keeps Aranea panels on the host shell's
 // BorderSurface implementation while centralizing the common border contract.
 // qmllint disable missing-property
+pragma ComponentBehavior: Bound
 import QtQuick
+import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
@@ -26,14 +28,31 @@ BorderSurface {
   property real cornerRadius: DesignTokens.cornerRadius
   // Whether card content is clipped to its bounds.
   property bool clipContent: false
+  // "default" draws the themed card; "straylight" draws a Straylight glass
+  // slab (cut corners, lit edge) in its place, with no fill or border.
+  property string surfaceStyle: "default"
+  // How much of the slab's lit edge is drawn, 0..1 (hosts tie it to their
+  // opening motion).
+  property real reveal: 1
   // Content rendered inside the card.
   default property alias content: body.data
 
-  color: card.fillColor
+  color: card.surfaceStyle === "straylight" ? "transparent" : card.fillColor
   radius: card.cornerRadius
   padding: card.contentPadding
   clip: card.clipContent
-  borderSpec: card.borderSpecOverride !== null ? card.borderSpecOverride : PanelChrome.surfaceBorder(card.surface, "border", card.borderColor, Math.max(0, card.borderWidth), true)
+  borderSpec: card.surfaceStyle === "straylight" ? Border.none() : (card.borderSpecOverride !== null ? card.borderSpecOverride : PanelChrome.surfaceBorder(card.surface, "border", card.borderColor, Math.max(0, card.borderWidth), true))
+
+  Loader {
+    parent: card
+    anchors.fill: parent
+    active: card.surfaceStyle === "straylight"
+    sourceComponent: StraylightSlab {
+      objectName: "straylightSlab"
+      glass: true
+      reveal: card.reveal
+    }
+  }
 
   CircuitFrame {
     parent: card

@@ -14,7 +14,7 @@ PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$hyprctl_log" \
   "$repo_root/scripts/aranea-glass" apply >/dev/null
 grep -q '^eval ' "$hyprctl_log"
 grep -Fq 'require("default.hypr.glass")()' "$hyprctl_log"
-grep -Fq '^(omarchy-bar|omarchy-keyboard-panel)$' "$hyprctl_log"
+grep -Fq '^(omarchy-bar|omarchy-keyboard-panel|omarchy-menu|omarchy-clipboard|aranea-settings)$' "$hyprctl_log"
 grep -Fq 'blur = true' "$hyprctl_log"
 
 output="$(ARANEA_HYPRCTL="$work_dir/no-such-hyprctl" "$repo_root/scripts/aranea-glass" apply)"

@@ -31,6 +31,19 @@ ShellRoot {
     id: divider
   }
 
+  Shared.SurfaceCard {
+    id: plainCard
+    width: 200
+    height: 80
+  }
+
+  Shared.SurfaceCard {
+    id: glassCard
+    width: 200
+    height: 80
+    surfaceStyle: "straylight"
+  }
+
   Component.onCompleted: {
     t.equal(slab.points.length, 6, "a slab has two cut corners")
     t.equal(slab.fillOpacity, Shared.Straylight.glassOpacity, "a slab is glass by default")
@@ -50,6 +63,11 @@ ShellRoot {
     t.check(label.font.letterSpacing > 0, "a surface label is tracked")
     divider.width = 220
     t.equal(divider.arcCount, Math.floor(220 / (Shared.Straylight.webRadius * 2.75)), "the web divider repeats its arc across its width")
+    t.equal(t.findChild(plainCard, "straylightSlab"), null, "a default card draws no slab")
+    var cardSlab = t.findChild(glassCard, "straylightSlab")
+    t.check(cardSlab !== null && cardSlab.visible, "a Straylight card draws the slab")
+    t.equal(glassCard.color.a, 0, "a Straylight card draws no fill of its own")
+    t.equal(glassCard.borderTop + glassCard.borderLeft, 0, "a Straylight card draws no border")
     t.done()
   }
 }

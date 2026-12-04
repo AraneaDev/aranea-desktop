@@ -13,7 +13,7 @@ set -euo pipefail
 hyprctl_bin="${ARANEA_HYPRCTL:-hyprctl}"
 
 lua_code='require("default.hypr.glass")()
-hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel)$" }, blur = true, ignore_alpha = 0.3 })'
+hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|omarchy-menu|omarchy-clipboard|aranea-settings)$" }, blur = true, ignore_alpha = 0.3 })'
 
 # Prints "applied" when Hyprland reports blur on, else "off".
 glass_status() {
