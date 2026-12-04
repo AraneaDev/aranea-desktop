@@ -16,8 +16,6 @@ ShellRoot {
     id: card
     width: 120
     height: 80
-    surface: "tooltip"
-    borderColor: Commons.Color.tooltip.border
   }
 
   Shared.StatusRail {
@@ -138,10 +136,8 @@ ShellRoot {
     t.equal(Shared.RuntimePaths.rebootRequiredPath, Shared.RuntimePaths.omarchyStateRoot + "/reboot-required", "reboot marker uses the shared Omarchy state root")
     t.equal(Shared.MotionState.statePath, Shared.RuntimePaths.motionStatePath, "motion state uses the shared runtime path")
     t.check(typeof Shared.MotionState.motionEnabled === "boolean", "motion state exposes a boolean preference")
-    t.equal(card.radius, Style.cornerRadius, "surface cards use the shared corner radius")
-    t.equal(card.borderWidth, Shared.DesignTokens.borderWidth, "surface cards use the shared border width")
+    t.check(t.findChild(card, "straylightSlab") !== null, "surface cards are Straylight slabs")
     t.equal(card.contentPadding, 0, "surface cards default to no content padding")
-    t.equal(card.cornerRadius, Style.cornerRadius, "surface cards expose configurable corner radius")
     t.equal(Shared.DesignTokens.cornerRadius, Style.cornerRadius, "design tokens expose the canonical corner radius")
     t.equal(Shared.DesignTokens.borderWidth, Math.max(1, Style.space(2)), "the shared border width is the host panel frame width")
     t.equal(Shared.DesignTokens.foreground, Commons.Color.foreground, "design tokens expose the canonical foreground")

@@ -105,11 +105,9 @@ ShellRoot {
       t.check(bar.activePopout === sibling, 'old panel close cannot release sibling ownership')
       sibling.close()
       t.equal(bar.activePopout, null, 'sibling close releases its ownership')
-      t.equal(t.findChild(panel, 'straylightSlab'), null, 'a default panel draws no Straylight slab')
-      sibling.surfaceStyle = "straylight"
       sibling.open = true
       var slab = t.findChild(sibling, 'straylightSlab')
-      t.check(slab !== null, 'a Straylight panel draws the slab')
+      t.check(slab !== null, 'every panel is a Straylight slab')
       t.equal(slab ? slab.reveal : -1, 1, 'without motion the slab is lit at once')
       var siblingCard = t.findChild(sibling, 'springPanelCard')
       t.equal(siblingCard.color.a, 0, 'the Straylight card itself draws no fill')

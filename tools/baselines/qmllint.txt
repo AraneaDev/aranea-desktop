@@ -100,7 +100,6 @@
 5	plugins/araneadev.notifications/components/NotificationCard.qml:missing-property:Member "text" not found on type "QObject"
 2	plugins/araneadev.notifications/components/NotificationCard.qml:missing-property:Member "title" not found on type "QObject"
 3	plugins/araneadev.osd/Osd.qml:missing-property:Member "body" not found on type "QObject"
-1	plugins/araneadev.osd/Osd.qml:missing-property:Member "border" not found on type "QObject"
 3	plugins/araneadev.osd/Osd.qml:missing-property:Member "text" not found on type "QObject"
 4	plugins/araneadev.osd/Osd.qml:missing-property:Member "title" not found on type "QObject"
 1	plugins/araneadev.osd/Osd.qml:uncreatable-type:Type PanelWindow is not creatable.

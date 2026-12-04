@@ -23,10 +23,6 @@ Aranea.SurfaceCard {
   function deleteConfirmHandleKey(event): bool {
     return deleteConfirm.handleKey(event)
   }
-  surfaceStyle: "straylight"
-  cornerRadius: card.root.style.cornerRadius
-  fillColor: card.root.style.background
-  borderSpecOverride: card.root.style.borderSpec
   contentPadding: card.root.style.contentMargin
   Aranea.DeckReveal {
     id: resultsEntrance
@@ -55,19 +51,16 @@ Aranea.SurfaceCard {
       id: deleteConfirm
 
       anchors.fill: parent
-      surfaceStyle: card.surfaceStyle
       opened: card.root.appHistory.deleteConfirmOpen
       motionEnabled: card.root.style.motionEnabled
       z: 10
       message: "Do you want to uninstall " + ((card.root.appHistory.deleteTarget && card.root.appHistory.deleteTarget.label) || "") + "?"
       confirmText: "Uninstall"
-      background: card.root.style.background
       foreground: card.root.style.foreground
       scrim: card.root.style.scrim
       selectedBackground: card.root.style.selectedBackground
       selectedText: card.root.style.selectedText
       fontFamily: card.root.style.fontFamily
-      cornerRadius: card.root.style.cornerRadius
       onCanceled: card.root.cancelDelete()
       onConfirmed: card.root.confirmDelete()
     }
@@ -181,7 +174,7 @@ Aranea.SurfaceCard {
       MenuResultList {
         id: resultListComponent
         objectName: "menuResults"
-        straylight: card.surfaceStyle === "straylight"
+        straylight: true
         anchors.fill: parent
         // Row highlights bleed into the card padding so row content meets the
         // chrome's content edges.

@@ -29,9 +29,6 @@ ShellRoot {
         color: Util.alpha(Aranea.DesignTokens.background, 0.96)
         border.color: Aranea.DesignTokens.surfaceBorder
         radius: Aranea.DesignTokens.cornerRadius
-        Aranea.CircuitFrame {
-          anchors.fill: parent
-        }
         Workspaces.WorkspacePanel {
           id: panel
           x: 20

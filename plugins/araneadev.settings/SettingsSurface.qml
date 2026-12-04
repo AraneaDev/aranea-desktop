@@ -213,7 +213,6 @@ Item {
   Aranea.SurfaceCard {
     id: card
     anchors.fill: parent
-    surfaceStyle: "straylight"
     // No scrim sits under settings: the solid slab keeps its secondary text
     // at 7:1 over a bright wallpaper.
     glass: false

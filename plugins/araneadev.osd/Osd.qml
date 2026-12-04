@@ -220,11 +220,6 @@ Item {
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       anchors.bottomMargin: Style.space(62)
-      surfaceStyle: "straylight"
-      fillColor: Util.alpha(Commons.Color.background, 0.9)
-      surface: "popups"
-      borderColor: Commons.Color.popups.border
-      borderSpecOverride: Aranea.PanelChrome.popupBorder(true)
       opacity: surfaceMotion.opacity
 
       Row {

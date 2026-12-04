@@ -7,7 +7,6 @@ singleton Straylight 1.0 Straylight.qml
 singleton BrandConfig 1.0 BrandConfig.qml
 OverlayChrome 1.0 OverlayChrome.qml
 SurfaceCard 1.0 SurfaceCard.qml
-CircuitFrame 1.0 CircuitFrame.qml
 DeckReveal 1.0 DeckReveal.qml
 DisclosureSection 1.0 DisclosureSection.qml
 StatusRail 1.0 StatusRail.qml

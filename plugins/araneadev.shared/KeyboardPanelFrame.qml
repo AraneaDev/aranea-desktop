@@ -4,11 +4,9 @@ import QtQuick
 
 SpringPanel {
   id: frame
-  // Opt into neutral panel chrome while keeping the configured width and radius.
+  // Kept for the panels that still set it; every keyboard dropdown is a
+  // Straylight slab now, so it no longer changes the frame.
   property bool refined: true
-  borderSpec: PanelChrome.popupBorder(refined)
-  // Every keyboard dropdown is a Straylight slab.
-  surfaceStyle: "straylight"
   // Emitted when the panel should close.
   signal closeRequested
   // Emitted when focus moves between tabs.

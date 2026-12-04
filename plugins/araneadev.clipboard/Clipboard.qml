@@ -80,8 +80,6 @@ Item {
   property color foreground: Commons.Color.menu.text
   // Border colour (menu border token); also tints the preview divider.
   property color border: Commons.Color.menu.border
-  // Border description for the card, from the theme's [menu] border settings.
-  property var borderSpec: Aranea.PanelChrome.surfaceBorder("menu", "border", border, Aranea.DesignTokens.borderWidth, true)
   // Colour laid over the screen behind the card.
   property color scrim: Commons.Color.menu.scrim
   // Background of the row under the cursor.

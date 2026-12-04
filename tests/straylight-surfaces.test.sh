@@ -64,16 +64,12 @@ if grep -nE "$hairline_pattern" "$chrome_file" >/dev/null; then
   fail "${chrome_file#"$repo_root"/}: a section divider must be a web thread"
 fi
 
-# The menu, clipboard and settings cards are Straylight glass.
-for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml araneadev.osd/Osd.qml araneadev.polkit/PolkitWindow.qml araneadev.notifications/Toasts.qml; do
-  grep -Fq 'surfaceStyle: "straylight"' "$plugins/$file" || fail "$file: its card must be Straylight glass"
+# The menu, clipboard, settings, OSD and polkit cards are SurfaceCards (which
+# are Straylight slabs), and toasts ask for the Straylight card.
+for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml araneadev.osd/Osd.qml araneadev.polkit/PolkitWindow.qml; do
+  grep -Fq 'SurfaceCard {' "$plugins/$file" || fail "$file: its card must be a Straylight SurfaceCard"
 done
-
-# A confirmation over a glass card takes the card's style.
-for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml; do
-  awk '/SpringConfirmDialog \{/{f=1} f&&/surfaceStyle: card\.surfaceStyle/{found=1} f&&/^    \}$/{f=0} END{exit !found}' "$plugins/$file" ||
-    fail "$file: its confirmation must follow the card's Straylight style"
-done
+grep -Fq 'surfaceStyle: "straylight"' "$plugins/araneadev.notifications/Toasts.qml" || fail "Toasts.qml: toasts must be Straylight slabs"
 
 # Settings has no scrim under it: secondary text stays at 0.7 or more so it
 # holds 7:1 on the slab over a bright wallpaper.
@@ -87,3 +83,15 @@ polkit_window="$plugins/araneadev.polkit/PolkitWindow.qml"
 grep -Fq 'alert: panel.root.errorFlash' "$polkit_window" || fail "PolkitWindow.qml: an error must light the slab's edge"
 grep -Fq "text: \"AUTH // POLKIT\"" "$polkit_window" || fail "PolkitWindow.qml: the prompt must name its surface"
 grep -Fq 'Aranea.KeyHintStrip {' "$polkit_window" || fail "PolkitWindow.qml: its key hints must be the KeyHintStrip"
+
+# The old frames are retired: CircuitFrame is gone, and SurfaceCard is
+# Straylight only, so no plugin hands it a style, fill or border override.
+[[ ! -e "$plugins/araneadev.shared/CircuitFrame.qml" ]] || fail "CircuitFrame.qml must be retired"
+if hits="$(grep -rnE '\bCircuitFrame\b' "$plugins" "$repo_root/tests" --include=*.qml --include=qmldir)"; then
+  fail "CircuitFrame is still referenced: ${hits//$'\n'/; }"
+fi
+while IFS= read -r file; do
+  if awk '/SurfaceCard \{/{f=1; d=0} f{d+=gsub(/\{/,"{"); d-=gsub(/\}/,"}"); if ($0 ~ /^\s*(surfaceStyle|fillColor|borderSpecOverride|borderColor|surface):/ && d==1) {print FILENAME": "$0; found=1} if (d<=0) f=0} END{exit !found}' "$file"; then
+    fail "${file#"$repo_root"/}: a SurfaceCard takes no old-style overrides"
+  fi
+done < <(grep -rlE 'SurfaceCard \{' "$plugins" --include=*.qml)

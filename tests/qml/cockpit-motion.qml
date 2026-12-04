@@ -24,16 +24,6 @@ ShellRoot {
         icon: "F"
       })
   }
-  FloatingWindow {
-    id: frameWindow
-    visible: true
-    implicitWidth: 300
-    implicitHeight: 200
-    Aranea.CircuitFrame {
-      id: frame
-      anchors.fill: parent
-    }
-  }
   Component.onCompleted: t.step(30, function () {
     tile.hovered = true
     t.step(60, function () {
@@ -67,18 +57,6 @@ ShellRoot {
           reveal.opened = true
           reveal.motionEnabled = true
           t.equal(reveal.running, false, "enabling motion does not replay a completed entrance")
-          Aranea.MotionState.motionEnabled = true
-          t.equal(frame.ambientRunning, false, "reading surfaces do not run decorative sweeps")
-          frame.ambientEnabled = true
-          t.check(frame.ambientRunning, "visible instrument frame animates")
-          frame.visible = false
-          t.equal(frame.ambientRunning, false, "hidden instrument frame stops ambient work")
-          frame.visible = true
-          frameWindow.visible = false
-          t.equal(frame.ambientRunning, false, "hiding the native window stops ambient work")
-          frameWindow.visible = true
-          Aranea.MotionState.motionEnabled = false
-          t.equal(frame.ambientRunning, false, "reduced motion stops ambient work")
           t.done()
         })
       })
