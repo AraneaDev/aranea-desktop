@@ -509,6 +509,7 @@ ShellRoot {
           return d.arcCount > 0
         }), "sections are divided by web threads")
         t.equal(t.findChild(full, "keyHint").font.family, Aranea.Typography.technicalFamily, "the key hint is a mono label")
+        t.check(!t.findChild(full, "keyHint").truncated, "the key hint fits the dropdown unelided")
         t.equal(rows.map(function (r) {
           return t.findChild(r, "wifiLock").visible
         }), [true, false, true, true, false], "a lock on secured rows only")

@@ -416,6 +416,7 @@ Column {
     objectName: "keyHint"
     width: parent.width
     secondary: true
+    tracked: false
     // What Enter does where the keyboard cursor is.
     text: NetworkLogic.keyHint(dropdown.cursor.active ? dropdown.cursor.section : "")
     elide: Text.ElideRight
