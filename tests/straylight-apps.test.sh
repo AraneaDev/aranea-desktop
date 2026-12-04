@@ -55,4 +55,15 @@ status=$?
 set -e
 [[ $status -eq 0 || $status -eq 77 ]] || fail "gtk.css does not parse: $parse"
 
+# Qt (Kvantum, optional): the selection matches GTK's lit row, foreground text
+# on the selection tint, with mint focus; its SVG draws no rounded corners.
+kv="$repo_root/integrations/qt/kvantum/Aranea/Aranea.kvconfig"
+foreground="$(awk -F' = ' '$1=="foreground" {gsub(/"/, "", $2); print $2}' "$repo_root/colors.toml")"
+accent="$(awk -F' = ' '$1=="accent" {gsub(/"/, "", $2); print $2}' "$repo_root/colors.toml")"
+grep -Fxq "HighlightedText=$foreground" "$kv" || fail "Kvantum: selected text is the foreground on the selection tint"
+grep -Fxq "FocusColor=$accent" "$kv" || fail "Kvantum: focus is mint"
+if grep -nE '\b(rx|ry)="[1-9]' "$repo_root/integrations/qt/kvantum/Aranea/Aranea.svg"; then
+  fail "Kvantum: Straylight apps are square"
+fi
+
 echo "straylight apps contract passed"
