@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Contract for scripts/aranea-glass: apply turns on Omarchy's glass and blurs
+# the bar and keyboard panel layers through one hyprctl eval, a missing
+# hyprctl defers instead of failing, a rejected apply fails, and both theme
+# hooks apply it.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$repo_root/tests/lib/sandbox.sh"
+work_dir="$(mktemp -d)"
+hyprctl_log="$work_dir/hyprctl.log"
+
+PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$hyprctl_log" \
+  "$repo_root/scripts/aranea-glass" apply >/dev/null
+grep -q '^eval ' "$hyprctl_log"
+grep -Fq 'require("default.hypr.glass")()' "$hyprctl_log"
+grep -Fq '^(omarchy-bar|omarchy-keyboard-panel)$' "$hyprctl_log"
+grep -Fq 'blur = true' "$hyprctl_log"
+
+output="$(ARANEA_HYPRCTL="$work_dir/no-such-hyprctl" "$repo_root/scripts/aranea-glass" apply)"
+grep -Fxq 'glass: deferred' <<<"$output"
+
+rejecting="$work_dir/rejecting-hyprctl"
+printf '#!/usr/bin/env bash\necho "error: no such rule"\n' >"$rejecting"
+chmod +x "$rejecting"
+if ARANEA_HYPRCTL="$rejecting" "$repo_root/scripts/aranea-glass" apply 2>/dev/null; then
+  echo "a rejected apply must fail" >&2
+  exit 1
+fi
+
+for hook in theme-set post-boot; do
+  grep -Fq 'scripts/aranea-glass" apply' "$repo_root/hooks/$hook"
+done
+
+echo "glass contract passed"
