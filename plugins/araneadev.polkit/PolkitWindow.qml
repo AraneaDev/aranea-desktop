@@ -153,14 +153,14 @@ PanelWindow {
     cornerRadius: panel.root.cornerRadius
     anchors.centerIn: parent
     anchors.horizontalCenterOffset: panel.root.shakeOffset
-    surfaceStyle: "straylight"
-    // A failed attempt lights the slab's edge urgent (with the shake).
-    alert: panel.root.errorFlash
     fillColor: panel.root.background
     borderSpecOverride: panel.root.borderSpec
     contentPadding: panel.root.contentMargin
     clipContent: true  // content never spills past the card on very short screens
     clip: true
+    surfaceStyle: "straylight"
+    // A failed attempt lights the slab's edge urgent (with the shake).
+    alert: panel.root.errorFlash
     onHeightChanged: panel.layoutChangedAt = Date.now()
     onXChanged: panel.layoutChangedAt = Date.now()
 
