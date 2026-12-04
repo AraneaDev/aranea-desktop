@@ -13,7 +13,7 @@ for compatibility even though human titles describe the new artwork. The full
 Twenty-nine 16:9 wallpapers are exported at 3840×2160; ultrawide is 3840×1280.
 These are resampled delivery sizes, not native generated resolution. Original
 outputs, full prompts and export instructions are documented in
-[../ARTWORK.md](../ARTWORK.md).
+[../../wallpapers/ARTWORK.md](../../wallpapers/ARTWORK.md).
 
 Four additional scenes expand the collection: Aranea Core and Signal Shrine
 feature the Aranea spider; Violet Pursuit follows a futuristic motorcycle;

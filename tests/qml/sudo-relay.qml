@@ -131,17 +131,11 @@ ShellRoot {
       t.check(stockA.activeItem !== null, "hidden stock host remains loaded for native IPC")
       t.check(sudoA.visible, "hidden-host flag does not hide unrelated third-party widgets")
       var nativeToggle = sudoA.activeItem.nativeIndicator
-      if (nativeToggle.revealWhenInactive === false) {
-        // Since Omarchy 4.6 an inactive sudo indicator is hidden and takes no
-        // click, so a press on its slot starts no grant.
-        barOwner.pressModuleClickTarget(sudoA, Qt.LeftButton, sudoA.width / 2, sudoA.height / 2)
-        t.equal(testRoot.launched, "", "an inactive sudo slot starts no grant from the bar")
-      } else {
-        t.check(sudoA.width > 0, "an inactive 4.5 sudo toggle keeps its slot")
-        t.check(barOwner.pluginOwnsBarObject("araneadev.sudo", nativeToggle), "native button registers through its scoped plugin facade")
-        t.check(barOwner.pressModuleClickTarget(sudoA, Qt.LeftButton, sudoA.width / 2, sudoA.height / 2), "real bar hit-testing dispatches the standalone toggle")
-        t.equal(testRoot.launched, "omarchy-launch-floating-terminal-with-presentation omarchy-sudo-passwordless", "real bar click captures the native authenticated enable command")
-      }
+      // An inactive sudo indicator is hidden and takes no click, so a press
+      // on its slot starts no grant.
+      t.equal(nativeToggle.revealWhenInactive, false, "the native sudo indicator shows only while granted")
+      barOwner.pressModuleClickTarget(sudoA, Qt.LeftButton, sudoA.width / 2, sudoA.height / 2)
+      t.equal(testRoot.launched, "", "an inactive sudo slot starts no grant from the bar")
       testRoot.refreshedA = 0
       testRoot.refreshedB = 0
       stockA.activeItem.refresh()

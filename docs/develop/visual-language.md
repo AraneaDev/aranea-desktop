@@ -83,7 +83,7 @@ lock, idle, boot, and cursor surfaces.
 Edit `design/tokens.toml` or a template, then run
 `scripts/generate-tokens --write` and `--check`. Committed platform styles, QML
 tokens, cursor files, and generated artwork are projections. Xcursor and
-Hyprcursor share geometry; wallpaper IDs live in `backgrounds/manifest.toml`.
+Hyprcursor share geometry; wallpaper IDs live in `wallpapers/manifest.toml`.
 See [Development](development.md#design-tokens) for the editing workflow.
 
 ## Information panel hierarchy

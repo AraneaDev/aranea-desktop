@@ -9,8 +9,6 @@ ShellRoot {
   id: testRoot
   // Native terminal launch captured without opening authentication UI.
   property string launched: ""
-  // Whether the native indicator shows only while granted (Omarchy 4.6+).
-  property bool grantOnly: false
   // Probe count before an explicitly held refresh.
   property int probes: 0
   QmlTest {
@@ -87,21 +85,13 @@ ShellRoot {
     t.check(String(native).indexOf("PasswordlessSudo") >= 0, "default Loader creates the actual native PasswordlessSudo type")
     t.equal(native.settings.fixture, "native", "native settings reach the real component")
     t.equal(native.indicatorBlock, "single", "standalone indicator stays outside stock active/inactive blocks")
-    // Omarchy 4.5's indicator stays revealed while inactive and opens the grant
-    // picker; since 4.6 it shows only while a grant is active, and a click
-    // can only revoke it.
-    testRoot.grantOnly = native.revealWhenInactive === false
-    if (testRoot.grantOnly) {
-      t.check(native.concealed && !native.interactive, "inactive sudo stays hidden and inert")
-      t.equal(widget.implicitWidth, 0, "a hidden sudo indicator leaves no gap in the bar")
-      native.pressed(Qt.LeftButton)
-      t.equal(launched, "", "an inactive indicator never starts a grant from the bar")
-    } else {
-      t.check(native.visible && !native.concealed && native.interactive, "inactive sudo remains visible and clickable")
-      t.check(native.dimmed && native.opacity > 0 && native.opacity < 1, "inactive sudo is visibly dimmed")
-      native.pressed(Qt.LeftButton)
-      t.equal(launched, "omarchy-launch-floating-terminal-with-presentation omarchy-sudo-passwordless", "enable delegates to native authenticated duration picker")
-    }
+    // The indicator shows only while a grant is active, and a click can
+    // only revoke it.
+    t.equal(native.revealWhenInactive, false, "the native sudo indicator shows only while granted")
+    t.check(native.concealed && !native.interactive, "inactive sudo stays hidden and inert")
+    t.equal(widget.implicitWidth, 0, "a hidden sudo indicator leaves no gap in the bar")
+    native.pressed(Qt.LeftButton)
+    t.equal(launched, "", "an inactive indicator never starts a grant from the bar")
     t.check(!native.granted, "pressing an inactive indicator grants nothing")
     controlFixture("activate", function () {
       widget.refresh()
@@ -146,10 +136,7 @@ ShellRoot {
                           return probeCount() >= testRoot.probes + 2 && !statusProbe.running && !native.refreshPending
                         }, 4000, "queued native refresh completes and drains", function () {
                           t.equal(probeCount() - testRoot.probes, 2, "busy refreshes coalesce to one pending native probe")
-                          if (testRoot.grantOnly)
-                            t.check(!native.granted && !native.interactive && native.concealed, "an expired grant hides the indicator again")
-                          else
-                            t.check(!native.granted && native.interactive && !native.concealed, "expired or inactive state remains an accessible toggle")
+                          t.check(!native.granted && !native.interactive && native.concealed, "an expired grant hides the indicator again")
                           t.check(calls().indexOf(" --enable") < 0, "fixture never invokes a grant operation")
                           t.done()
                         })

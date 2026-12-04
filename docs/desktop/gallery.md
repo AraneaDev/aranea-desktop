@@ -94,7 +94,7 @@ gardens, and polar ice. **Silken Vault** is the default. Choose a single backdro
 or build a daily schedule in Settings.
 
 See [wallpaper settings and titles](../customize/wallpapers.md#choose-one-from-a-terminal) and
-[artwork sources and prompts](../../backgrounds/ARTWORK.md).
+[artwork sources and prompts](../../wallpapers/ARTWORK.md).
 
 | Signal Shrine                                                  | Aranea Core                                                | Neural Deck                                            |
 | -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ |

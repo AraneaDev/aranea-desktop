@@ -67,22 +67,12 @@ jobs:
           path: coverage/
 
   check-arch:
-    # The pinned Omarchy release keeps the required check's name; the next
-    # Omarchy (.omarchy-next-version, a release candidate) runs beside it.
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: QML format, strict QML and smoke (Arch)
-            version-file: .omarchy-version
-          - name: QML format, strict QML and smoke (Arch, next Omarchy)
-            version-file: .omarchy-next-version
+    name: QML format, strict QML and smoke (Arch)
     runs-on: ubuntu-latest
     container: archlinux:latest
     timeout-minutes: 30
     steps:
-      # Match the Qt 6.12 desktop supported by the reviewed Omarchy 4.5
+      # Match the Qt 6.12 desktop supported by the reviewed Omarchy
       # shell. Pin the whole package set, including matching dependencies.
       - name: Pin the supported Arch toolchain
         run: |
@@ -125,12 +115,10 @@ jobs:
       - name: Trust the workspace
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
-      # Omarchy's shell sources at the tag in this leg's version file: the
-      # Commons and Ui modules the plugins import.
+      # Omarchy's shell sources at the tag in .omarchy-version: the Commons
+      # and Ui modules the plugins import.
       - name: Fetch the Omarchy shell
-        env:
-          VERSION_FILE: ${{ matrix.version-file }}
-        run: git clone --depth 1 --branch "$(cat "$VERSION_FILE")" https://github.com/basecamp/omarchy "$RUNNER_TEMP/omarchy"
+        run: git clone --depth 1 --branch "$(cat .omarchy-version)" https://github.com/basecamp/omarchy "$RUNNER_TEMP/omarchy"
 
       - name: Install JS tooling and shfmt
         run: |

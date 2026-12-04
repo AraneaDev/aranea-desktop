@@ -128,25 +128,12 @@ or the tagline changes. It redraws the card that link previews show.
 `.omarchy-version` pins the Omarchy release last reviewed. Plugins declaring
 `omarchy.clonedFrom` are forks, and all plugins depend on Omarchy shell modules.
 
-The supported host is **Omarchy v4.5.0**, tested from dereferenced commit
-`ac2690cd7be4f47e4a255f5e2e78d904d436b068`. Its annotated tag object is
-`97e664bd971fa5a8691d89440d3738143499c438`; compare checkout HEAD with the
+The supported host is **Omarchy v4.6.0-rc3**, tested from dereferenced commit
+`68a637db93ab5bdfcb839bff3005814445533ab4`. Its annotated tag object is
+`9437b191bc307ee219ee51a0e1d10c403daebce2`; compare checkout HEAD with the
 commit, not the tag object. Keep Qt 6.12 and CI's reviewed Quickshell build.
 Point `ARANEA_QML_SHELL_DIR` at that checkout's `shell` for compatibility
-checks, rather than the live desktop. The clock now uses the final host's
-`WidgetButton.pressFeedbackButtons` API, so rc1 is no longer supported.
-
-`.omarchy-next-version` names the next Omarchy, currently the **v4.6.0-rc3**
-release candidate. CI runs the Arch QML checks against both, so Aranea keeps
-working on the supported release and the coming one. Code that differs between
-them checks what the host offers (a property it declares, a behaviour of its
-native component) rather than a version number.
-
-Usage collectors remain host-owned. Usage providers are discovered from their
-records and enabled by default unless disabled in settings.
-Aranea retains its provider tabs and fleet aggregation. Registered-account
-refresh failures are named in the existing status area, while limit meters
-continue to describe the active account; account switching stays host-owned.
+checks, rather than the live desktop. Omarchy 4.5 is no longer supported.
 
 ```bash
 tools/upstream-drift

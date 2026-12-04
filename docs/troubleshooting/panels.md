@@ -18,6 +18,16 @@ active capture. Its absence is normal. If a tab is missing after an update,
 repair plugins and restart the shell as in
 [Hooks or plugins are stale](installation.md#hooks-or-plugins-are-stale).
 
+## Display is missing from the bar
+
+Aranea 4.0 puts Omarchy's display panel back next to Power when it retires the
+old System popup. A bar that switched to another theme and back under an
+earlier Aranea can come back without it. Put it back with:
+
+```bash
+omarchy bar put omarchy.monitor --before omarchy.power
+```
+
 ## Use the native authentication prompt
 
 To use Omarchy's native prompt instead of Aranea's authentication card, disable

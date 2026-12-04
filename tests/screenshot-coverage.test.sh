@@ -264,3 +264,10 @@ rc=0
 "$capture_script" --surface not-a-fixture --output "$ARANEA_TEST_SANDBOX/refused" >/dev/null 2>&1 || rc=$?
 [[ "$rc" == 1 && ! -e "$ARANEA_TEST_SANDBOX/refused/not-a-fixture.png" ]]
 [[ ! -s "$ARANEA_TEST_SANDBOX/guard.log" ]]
+
+# The Health capture only grabs a frame once the summon answered "ok": the
+# summon IPC exits 0 with "unknown" when the dropdown did not open.
+# shellcheck disable=SC2016 # literals, not expansions
+grep -Fq 'health_page="$(omarchy-shell shell summon araneadev.health 2>&1)"' "$capture_script"
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq '[[ "$health_page" == ok ]]' "$capture_script"

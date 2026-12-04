@@ -141,4 +141,19 @@ for retired_id in "${retired_ids[@]}"; do
   }
 done
 printf '#!/usr/bin/env bash\nexit 1\n' >"$work_dir/bin/omarchy-hyprland-session-locked"
+# A dangling symlink left where a retired plugin was is removed too, and so
+# are the retired emoji picker's recents.
+"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
+ln -s "$work_dir/no-such-plugin" "$plugins_dir/araneadev.emojis"
+mkdir -p "$ARANEA_STATE_ROOT"
+printf '{"recent":[]}\n' >"$ARANEA_STATE_ROOT/emoji-recent.json"
+"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
+[[ ! -L "$plugins_dir/araneadev.emojis" && ! -e "$plugins_dir/araneadev.emojis" ]] || {
+  echo "a dangling retired plugin link survived deploy" >&2
+  exit 1
+}
+[[ ! -e "$ARANEA_STATE_ROOT/emoji-recent.json" ]] || {
+  echo "the retired emoji recents survived deploy" >&2
+  exit 1
+}
 echo "retired plugin copies contract passed"

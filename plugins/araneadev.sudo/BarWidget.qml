@@ -10,8 +10,8 @@ Item {
   property string moduleName: "araneadev.sudo"
   // Native per-indicator preferences retained by layout migration.
   property var settings: ({})
-  // Reveal the native inactive indicator where Omarchy still offers one (4.5);
-  // since 4.6 it shows only while a grant is active.
+  // Host flag the native indicator reads; Omarchy shows the sudo indicator
+  // only while a grant is active, whatever this says.
   readonly property bool revealInactiveIndicators: true
   // Actual upstream component loaded from the active Omarchy installation.
   readonly property url nativeSource: (Quickshell.env("OMARCHY_PATH") || "/usr/share/omarchy") + "/shell/plugins/bar/indicators/PasswordlessSudo.qml"
