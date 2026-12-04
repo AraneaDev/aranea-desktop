@@ -17,6 +17,7 @@ import QtTest
 import Quickshell
 import "lib"
 import "plugins/araneadev.menu" as Menu
+import "plugins/araneadev.shared" as Shared
 
 ShellRoot {
   id: shell
@@ -150,6 +151,8 @@ ShellRoot {
 
     Menu.MenuResultList {
       id: results
+      // On glass, as MenuSurface sets it.
+      straylight: true
       x: 0
       y: 120
       width: 480
@@ -226,11 +229,16 @@ ShellRoot {
             t.check(menu.cursorActive && menu.selectedIndex === 0, "the cursor is on the first row on open")
             t.check(menu.outlineShown && rowAt(0).hasCursor && t.findChild(rowAt(0), "cursorOutline").visible, "the outline marks Enter's target from open")
             t.check(!rowAt(0).hovered && !rowAt(1).hovered && !rowAt(2).hovered, "no row is hover-filled under a still pointer")
+            t.equal(t.findChild(rowAt(0), "straylightSelection").selectionState, "cursor", "the cursor's row is lit")
+            t.equal(rowAt(0).color.a, 0, "a row draws no fill of its own")
+            t.equal(String(t.findChild(results, "topFade").gradient.stops[0].color), String(Qt.alpha(Shared.Straylight.glassTop, Shared.Straylight.glassOpacity)), "the top scroll fade fades into the glass, not a solid card")
+            t.equal(String(t.findChild(results, "bottomFade").gradient.stops[1].color), String(Qt.alpha(Shared.Straylight.glassBottom, Shared.Straylight.glassOpacity)), "and so does the bottom one")
 
             // ---------- Hover fills, never moves the cursor ----------
             hoverRow(2)
           }], [60, function () {
             t.check(rowAt(2).hovered, "a real move onto a row fills it")
+            t.equal(t.findChild(rowAt(2), "straylightSelection").selectionState, "hover", "the hovered row takes the Straylight hover")
             t.check(rowAt(2).borderLeft === 0 && rowAt(2).borderTop === 0 && rowAt(2).borderRight === 0 && rowAt(2).borderBottom === 0, "with the fill only, no border, as the pickers' hover")
             t.check(!rowAt(0).hovered && !rowAt(1).hovered, "and only that row")
             t.equal(menu.selectedIndex, 0, "hovering another row does not move the keyboard cursor")

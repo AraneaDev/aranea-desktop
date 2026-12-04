@@ -23,6 +23,7 @@ Aranea.SurfaceCard {
   function deleteConfirmHandleKey(event): bool {
     return deleteConfirm.handleKey(event)
   }
+  surfaceStyle: "straylight"
   cornerRadius: card.root.style.cornerRadius
   fillColor: card.root.style.background
   borderSpecOverride: card.root.style.borderSpec
@@ -179,6 +180,7 @@ Aranea.SurfaceCard {
       MenuResultList {
         id: resultListComponent
         objectName: "menuResults"
+        straylight: card.surfaceStyle === "straylight"
         anchors.fill: parent
         // Row highlights bleed into the card padding so row content meets the
         // chrome's content edges.

@@ -36,6 +36,13 @@ Item {
   property bool fullRootHeader: false
   // Public contract member.
   property color background: Commons.Color.menu.background
+  // Whether the list sits on a Straylight glass slab: rows light with
+  // StraylightSelection and the scroll fades fade into the glass.
+  property bool straylight: false
+  // Colour the top scroll fade fades from.
+  readonly property color fadeTopColor: straylight ? Qt.alpha(Aranea.Straylight.glassTop, Aranea.Straylight.glassOpacity) : background
+  // Colour the bottom scroll fade fades to.
+  readonly property color fadeBottomColor: straylight ? Qt.alpha(Aranea.Straylight.glassBottom, Aranea.Straylight.glassOpacity) : background
   // Public contract member.
   property color foreground: Commons.Color.menu.text
   // Public contract member.
@@ -189,8 +196,17 @@ Item {
       width: resultList.width
       height: results.rowHeightForDetail ? results.rowHeightForDetail(detail) : Style.space(44)
       radius: results.cornerRadius
-      // The hover fill only, as the pickers draw it: no border.
-      color: hovered ? results.selectedBackground : "transparent"
+      // The hover fill only, as the pickers draw it: no border. On glass the
+      // Straylight selection lights hover and cursor instead.
+      color: hovered && !results.straylight ? results.selectedBackground : "transparent"
+
+      Aranea.StraylightSelection {
+        objectName: "straylightSelection"
+        anchors.fill: parent
+        visible: results.straylight
+        hovered: row.hovered
+        cursor: row.hasCursor
+      }
 
       Aranea.FocusFrame {
         objectName: "cursorOutline"
@@ -332,6 +348,7 @@ Item {
   }
 
   Rectangle {
+    objectName: "topFade"
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
@@ -341,15 +358,16 @@ Item {
     gradient: Gradient {
       GradientStop {
         position: 0
-        color: results.background
+        color: results.fadeTopColor
       }
       GradientStop {
         position: 1
-        color: Util.alpha(results.background, 0)
+        color: Util.alpha(results.fadeTopColor, 0)
       }
     }
   }
   Rectangle {
+    objectName: "bottomFade"
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
@@ -361,11 +379,11 @@ Item {
     gradient: Gradient {
       GradientStop {
         position: 0
-        color: Util.alpha(results.background, 0)
+        color: Util.alpha(results.fadeBottomColor, 0)
       }
       GradientStop {
         position: 1
-        color: results.background
+        color: results.fadeBottomColor
       }
     }
   }
