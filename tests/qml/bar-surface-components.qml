@@ -86,6 +86,7 @@ ShellRoot {
     t.check(leftBar.vertical && leftBar.slabGlass, "a left bar is a glass slab")
     t.check(Qt.colorEqual(leftBar.barForeground, leftBar.themeForeground), "a slab bar uses the theme foreground")
     t.equal(tooltipBar.barSizeFor("any-screen"), tooltipBar.surfaceSize, "panels clear the bar's inset, not just the slab")
+    t.check(t.findChild(tooltipBar, "glassKeeper") !== null, "the bar keeps the glass applied across Hyprland reloads")
     var stockApi = tooltipBar.pluginBarApiFor("omarchy.power", "omarchy.power", true)
     t.equal(stockApi.barSizeFor("any-screen"), tooltipBar.surfaceSize, "stock panels hosted on the bar clear its inset")
     t.equal(stockApi.barSize, tooltipBar.barSize, "widgets keep the slab's thickness for their own height")

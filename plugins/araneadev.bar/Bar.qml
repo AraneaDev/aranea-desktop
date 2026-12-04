@@ -1474,6 +1474,14 @@ Item {
     return true
   }
 
+  // Re-applies the Straylight blur after Hyprland reloads its config.
+  GlassKeeper {
+    objectName: "glassKeeper"
+    runner: function (command) {
+      root.run(command)
+    }
+  }
+
   // Persistent contrast ownership is independent of bar surfaces and visibility.
   BarForegroundController {
     id: foregroundController
