@@ -29,6 +29,9 @@ refined hosts select a neutral color.
 
 - `DesignTokens`, `MotionState`, and `RuntimePaths` expose canonical runtime
   values and paths.
+- `Straylight` holds the provisional Straylight values (cut, glass opacity
+  floor, edge light, glow) and `StraylightLogic.js` its geometry, contrast and
+  bar readout text.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
   presentational contracts.
