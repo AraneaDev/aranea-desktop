@@ -493,8 +493,21 @@ function overviewWorkspaces(states) {
  */
 function indicatorDots(states) {
   return overviewWorkspaces(states).map(function (row) {
-    return { id: row.id, active: !!row.active, urgent: !!row.urgent }
+    return { id: row.id, active: !!row.active, urgent: !!row.urgent, occupied: !!row.occupied }
   })
+}
+
+/**
+ * The look of a workspace's bar tab: the focused one is lit, then one
+ * asking for attention, then one with windows; the rest are empty.
+ * @param {*} dot - An indicatorDots row.
+ * @returns {string} "active", "urgent", "occupied" or "empty".
+ */
+function tabState(dot) {
+  if (!dot) return "empty"
+  if (dot.active) return "active"
+  if (dot.urgent) return "urgent"
+  return dot.occupied ? "occupied" : "empty"
 }
 
 /**
@@ -687,6 +700,7 @@ if (typeof module !== "undefined") {
     visibleWorkspaces,
     overviewWorkspaces,
     indicatorDots,
+    tabState,
     cycleTarget,
     workspaceKey,
     workspaceKeys,

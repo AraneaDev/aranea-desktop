@@ -16,6 +16,10 @@ Rectangle {
   property real crossSize: 32
   // Width of the decorative selection strand.
   property real thickness: 2
+  // Length of the strand along the sliding axis.
+  property real length: slotSize * 0.65
+  // Gap between the strand and the far edge across the bar.
+  property real edgeInset: 2
   // Logical host visibility and shared motion preference.
   property bool presented: true
   // Shared motion preference, overridable by inert fixtures.
@@ -25,11 +29,11 @@ Rectangle {
   // Whether the selection strand is still settling.
   readonly property bool running: position.running
   visible: presented && activeIndex >= 0
-  width: vertical ? thickness : slotSize * 0.65
-  height: vertical ? slotSize * 0.65 : thickness
+  width: vertical ? thickness : length
+  height: vertical ? length : thickness
   radius: thickness / 2
-  x: vertical ? crossSize - thickness - 2 : position.value
-  y: vertical ? position.value : crossSize - thickness - 2
+  x: vertical ? crossSize - thickness - edgeInset : position.value
+  y: vertical ? position.value : crossSize - thickness - edgeInset
   Aranea.SpringValue {
     id: position
     targetValue: marker.destination

@@ -72,10 +72,18 @@ test("indicator dots expose every normal workspace and preserve urgent state", (
   )
 
   assert.deepEqual(model.indicatorDots(states), [
-    { id: 1, active: true, urgent: false },
-    { id: 2, active: false, urgent: true },
-    { id: 3, active: false, urgent: false }
+    { id: 1, active: true, urgent: false, occupied: true },
+    { id: 2, active: false, urgent: true, occupied: false },
+    { id: 3, active: false, urgent: false, occupied: false }
   ])
+})
+
+test("tabState ranks active over urgent over occupied over empty", () => {
+  assert.equal(model.tabState({ active: true, urgent: true, occupied: true }), "active")
+  assert.equal(model.tabState({ active: false, urgent: true, occupied: false }), "urgent")
+  assert.equal(model.tabState({ active: false, urgent: false, occupied: true }), "occupied")
+  assert.equal(model.tabState({ active: false, urgent: false, occupied: false }), "empty")
+  assert.equal(model.tabState(null), "empty")
 })
 
 test("overview workspaces includes empty normal workspaces", () => {

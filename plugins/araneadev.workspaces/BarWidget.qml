@@ -70,6 +70,10 @@ Item {
         return i
     return -1
   }
+  // Length of each workspace tab along the bar.
+  readonly property real tabSize: Style.space(20)
+  // Thickness of the bar across its axis.
+  readonly property real barCross: root.bar ? root.bar.barSize : Style.space(32)
   // Width used by the shell's open-panel indicator.
   readonly property real openPanelIndicatorWidth: button.implicitWidth
 
@@ -195,8 +199,8 @@ Item {
     anchors.left: root.vertical ? parent.left : button.right
     anchors.top: root.vertical ? button.bottom : parent.top
     anchors.bottom: root.vertical ? undefined : parent.bottom
-    implicitWidth: root.vertical ? (root.bar ? root.bar.barSize : Style.space(32)) : Math.max(Style.space(64), indicatorGrid.implicitWidth)
-    implicitHeight: root.vertical ? indicatorGrid.implicitHeight : (root.bar ? root.bar.barSize : Style.space(32))
+    implicitWidth: root.vertical ? root.barCross : Math.max(Style.space(64), indicatorGrid.implicitWidth)
+    implicitHeight: root.vertical ? indicatorGrid.implicitHeight : root.barCross
     width: implicitWidth
     height: implicitHeight
 
@@ -204,13 +208,17 @@ Item {
       objectName: "workspaceActiveIndicator"
       activeIndex: root.activeIndicatorIndex
       vertical: root.vertical
-      slotSize: Style.space(12)
+      slotSize: root.tabSize
       slotSpacing: Style.space(1)
-      crossSize: root.bar ? root.bar.barSize : Style.space(32)
+      crossSize: root.barCross
       thickness: Style.space(2)
+      // The strand is the focused tab's lit edge: tab-long, on the tab's
+      // inner edge (bottom, or the inner side of a vertical bar).
+      length: root.tabSize - Aranea.Straylight.smallCut
+      edgeInset: Math.round((root.barCross - Math.round(root.barCross * 0.62)) / 2)
       presented: root.visible && (!root.bar || !root.bar.barHidden) && (!root.Window.window || root.Window.window.visible)
       motionEnabled: root.motionEnabled
-      color: root.bar ? root.bar.urgent : Commons.Color.accent
+      color: Aranea.Straylight.edgeStart
     }
     Grid {
       id: indicatorGrid
@@ -221,18 +229,12 @@ Item {
       spacing: Style.space(1)
       Repeater {
         model: root.indicatorDots
-        delegate: WidgetButton {
+        delegate: WorkspaceTab {
           required property var modelData
+          objectName: "workspaceTab" + modelData.id
           bar: root.bar
-          text: String(modelData.id)
-          labelVisible: true
-          keepSpace: true
-          horizontalMargin: 0
-          verticalPadding: 0
-          fixedWidth: vertical ? barSize : Style.space(12)
-          fixedHeight: vertical ? Style.space(12) : (root.bar ? root.bar.barSize : Style.space(32))
-          active: modelData.urgent || modelData.active
-          opacity: active ? 1 : 0.55
+          dot: modelData
+          slotSize: root.tabSize
           onPressed: function (mouseButton) {
             if (mouseButton === Qt.LeftButton)
               root.focusWorkspace(modelData.id)

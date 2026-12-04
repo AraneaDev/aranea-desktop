@@ -12,6 +12,11 @@ default.
 - Keep the bar indicator compact while exposing meaningful workspace labels in
   the overview.
 
+On the bar each workspace is a slanted Straylight tab (`WorkspaceTab.qml`)
+with its number in mono: the focused tab is lit mint and its edge slides to
+the next focused tab, an urgent tab is amber, a tab with windows has a faint
+fill, and an empty tab is dim. `WorkspaceModel.tabState` picks the state.
+
 `BarWidget.qml` is the bar entry point. `WorkspacePanelHost.qml` owns panel
 hosting and `WorkspacePanel.qml` owns the overview composition, in the
 Filament look: an `Aranea.DropdownHeader` and one `Aranea.NodeDeviceRow` per

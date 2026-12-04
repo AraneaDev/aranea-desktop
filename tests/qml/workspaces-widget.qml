@@ -71,7 +71,52 @@ ShellRoot {
     testFocusedWorkspace: 1
   }
 
+  Workspace.BarWidget {
+    id: tabsWidget
+    bar: fakeBar
+    testWorkspaces: [
+      {
+        id: 1,
+        windows: [
+          {
+            address: "a"
+          }
+        ]
+      },
+      {
+        id: 2,
+        windows: []
+      },
+      {
+        id: 3,
+        windows: [
+          {
+            address: "c"
+          }
+        ]
+      },
+      {
+        id: 4,
+        windows: [],
+        urgent: true
+      },
+      {
+        id: 5,
+        windows: []
+      }
+    ]
+    testFocusedWorkspace: 2
+  }
+
   Component.onCompleted: {
+    var states = [1, 2, 3, 4, 5].map(function (id) {
+      var tab = t.findChild(tabsWidget, "workspaceTab" + id)
+      return tab ? tab.tabState : "missing"
+    })
+    t.equal(states, ["occupied", "active", "occupied", "urgent", "empty"], "each workspace tab shows its state")
+    t.equal(states.filter(function (s) {
+      return s === "active"
+    }).length, 1, "only the focused workspace's tab is active")
     t.check(!t.findChild(widget, 'workspaceProjectContext'), 'the bar holds no project label beside the dots')
     widget.captureActive = false
     t.check(widget.activeWorkspaceId === 1, "active workspace is exposed")

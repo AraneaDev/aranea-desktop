@@ -1,0 +1,83 @@
+// One workspace on the bar as a slanted Straylight tab: lit when focused,
+// amber when it asks for attention, a faint fill when it holds windows,
+// dim when empty. Keeps WidgetButton's hit target, press and tooltip.
+// qmllint disable missing-property
+import QtQuick
+import QtQuick.Shapes
+import qs.Commons
+import qs.Commons as Commons
+import qs.Ui
+import "WorkspaceModel.js" as WorkspaceModel
+import "../araneadev.shared" as Aranea
+import "../araneadev.shared/StraylightLogic.js" as Straylight
+
+WidgetButton {
+  id: tab
+
+  // The indicatorDots row this tab draws.
+  property var dot: ({})
+  // Length of the tab along the bar.
+  property real slotSize: Style.space(20)
+  // "active", "urgent", "occupied" or "empty".
+  readonly property string tabState: WorkspaceModel.tabState(dot)
+  // Thickness of the drawn tab across the bar.
+  readonly property real crossSize: Math.round(barSize * 0.62)
+  // The tab's colour for its label and edge.
+  readonly property color stateColor: tabState === "active" ? Aranea.Straylight.edgeStart : (tabState === "urgent" ? Commons.Color.warning : foreground)
+  // The tab's fill opacity: lit, faint, or none, with a hover lift.
+  readonly property real fillAlpha: tabState === "active" ? Aranea.Straylight.selectionAlpha : (tabState === "occupied" || tooltipHovered ? Aranea.Straylight.hoverAlpha : 0)
+
+  text: String(dot.id)
+  labelVisible: false
+  keepSpace: true
+  horizontalMargin: 0
+  verticalPadding: 0
+  fixedWidth: vertical ? barSize : slotSize
+  fixedHeight: vertical ? slotSize : barSize
+
+  // The slanted body, centred across the bar; on a vertical bar the slant
+  // runs down the tab instead of across it.
+  Shape {
+    id: body
+    x: tab.vertical ? (tab.width - tab.crossSize) / 2 : 0
+    y: tab.vertical ? 0 : (tab.height - tab.crossSize) / 2
+    width: tab.vertical ? tab.crossSize : tab.width
+    height: tab.vertical ? tab.height : tab.crossSize
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeWidth: -1
+      fillColor: Qt.alpha(tab.tabState === "active" ? Aranea.Straylight.edgeStart : tab.foreground, tab.fillAlpha)
+      PathPolyline {
+        path: {
+          var pts = tab.vertical ? Straylight.slantPolygon(body.height, body.width, Aranea.Straylight.smallCut).map(function (p) {
+            return Qt.point(p.y, p.x)
+          }) : Straylight.slantPolygon(body.width, body.height, Aranea.Straylight.smallCut).map(function (p) {
+            return Qt.point(p.x, p.y)
+          })
+          return pts.concat([pts[0]])
+        }
+      }
+    }
+  }
+
+  // An urgent tab carries its own amber edge; the focused tab's edge is the
+  // sliding ActiveIndicator, so focus visibly travels.
+  Rectangle {
+    visible: tab.tabState === "urgent"
+    color: Commons.Color.warning
+    x: tab.vertical ? body.x + body.width - width : body.x + Aranea.Straylight.smallCut / 2
+    y: tab.vertical ? body.y + Aranea.Straylight.smallCut / 2 : body.y + body.height - height
+    width: tab.vertical ? 2 : body.width - Aranea.Straylight.smallCut
+    height: tab.vertical ? body.height - Aranea.Straylight.smallCut : 2
+  }
+
+  Text {
+    anchors.centerIn: body
+    text: String(tab.dot.id)
+    color: tab.stateColor
+    opacity: tab.tabState === "empty" ? 0.45 : 1
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.caption
+    font.weight: tab.tabState === "active" ? Font.DemiBold : Font.Normal
+  }
+}
