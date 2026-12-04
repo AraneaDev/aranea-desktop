@@ -45,7 +45,8 @@ refined hosts select a neutral color.
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
   presentational contracts. A `SurfaceCard` with `surfaceStyle:
 "straylight"` (the menu, clipboard and settings) draws a Straylight slab
-  in place of its fill and border.
+  in place of its fill and border; its `tint` paints inside the slab's cut
+  outline and `alert` runs the lit edge in the urgent colour.
 - `CircuitFrame` supplies a shaded obsidian instrument material, mint/violet
   bezel traces, and an edge rail shared by cards, dropdowns, and lock branding.
   Lock branding disables the material layer. Traveling edge light runs only
