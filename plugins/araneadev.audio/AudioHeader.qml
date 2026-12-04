@@ -13,7 +13,7 @@ import "../araneadev.shared/ClickSettle.js" as ClickSettle
 Aranea.DropdownHeader {
   id: header
 
-  surfaceLabel: "AUDIO // OUTPUT"
+  surfaceLabel: "AUDIO // MIXER"
   refined: true
 
   // Mood caption under the title, e.g. "Cranked up".

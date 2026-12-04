@@ -120,10 +120,8 @@ Column {
       index: -1
     })
   }
-  Rectangle {
+  Aranea.WebDivider {
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     visible: outputSection.visible
   }
   AudioChannelSection {
@@ -157,10 +155,8 @@ Column {
       })
     }
   }
-  Rectangle {
+  Aranea.WebDivider {
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     visible: inputSection.visible
   }
   AudioChannelSection {
@@ -198,10 +194,8 @@ Column {
       })
     }
   }
-  Rectangle {
+  Aranea.WebDivider {
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     visible: sourcesSection.visible
   }
   AudioSourcesSection {
@@ -227,10 +221,8 @@ Column {
       })
     }
   }
-  Rectangle {
+  Aranea.WebDivider {
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     visible: nowPlayingStrip.visible
   }
   AudioNowPlaying {

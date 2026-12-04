@@ -130,11 +130,9 @@ Column {
     font.family: Aranea.Typography.uiFamily
     font.pixelSize: Style.font.caption
   }
-  Rectangle {
-    // The hairline over the rows.
+  Aranea.WebDivider {
+    // The web thread over the rows.
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
   Column {
     id: rowColumn

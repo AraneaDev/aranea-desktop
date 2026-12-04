@@ -16,14 +16,14 @@ fail() {
 while IFS='|' read -r file label; do
   grep -Fq "surfaceLabel: \"$label\"" "$plugins/$file" || fail "$file must name its surface $label"
 done <<'LABELS'
-araneadev.audio/AudioHeader.qml|AUDIO // OUTPUT
+araneadev.audio/AudioHeader.qml|AUDIO // MIXER
 araneadev.bluetooth/BluetoothHeader.qml|LINK // BLUETOOTH
 araneadev.vpn/VpnHeader.qml|TUNNEL // VPN
 araneadev.health/HealthDropdown.qml|VITALS // SYSTEM
 araneadev.notifications/NotificationCenterContent.qml|SIGNALS // INBOX
 araneadev.updates/UpdatePanel.qml|PATCH // UPDATES
 araneadev.clock/ClockDropdown.qml|TIME // CALENDAR
-araneadev.worldclock/WorldClockDropdown.qml|TIME // ZONES
+araneadev.worldclock/WorldClockDropdown.qml|TIME // WORLD
 araneadev.workspaces/WorkspacePanel.qml|GRID // WORKSPACES
 LABELS
 grep -Fq 'text: "SKY // FORECAST"' "$plugins/araneadev.weather/WeatherDropdown.qml" || fail "Weather must name its surface SKY // FORECAST"
@@ -38,9 +38,15 @@ while IFS= read -r hit; do
   grep -q 'KeyHintStrip {' <<<"$opener" || fail "${file#"$repo_root"/}:$line: the key hint must be a KeyHintStrip"
 done < <(grep -rnE 'objectName: "keyHint"' "$plugins" --include=*.qml)
 
-# No plain hairline separators left in the dropdowns that had them.
-for file in araneadev.clock/ClockDropdown.qml araneadev.vpn/VpnDropdown.qml araneadev.weather/WeatherDropdown.qml; do
-  if grep -qE 'component Separator: Rectangle' "$plugins/$file"; then
-    fail "$file: section separators must be web threads"
-  fi
+# Groups change at web threads, never plain hairlines. The one hairline
+# left is the tray menu's separator entry, which an app puts in its menu.
+for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock; do
+  while IFS= read -r hit; do
+    file="${hit%%:*}"
+    line="${hit#*:}"
+    line="${line%%:*}"
+    context="$(sed -n "$((line > 5 ? line - 5 : 1)),${line}p" "$file")"
+    grep -q 'objectName: "separatorLine"' <<<"$context" && continue
+    fail "${file#"$repo_root"/}:$line: a section divider must be a web thread"
+  done < <(grep -rnE 'Style\.spacing\.hairline|component Separator: Rectangle' "$plugins/araneadev.$plugin" --include=*.qml || true)
 done

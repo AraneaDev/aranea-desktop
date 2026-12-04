@@ -16,7 +16,7 @@ ShellRoot {
     glyph: "x"
     title: "Audio"
     caption: "Output"
-    surfaceLabel: "AUDIO // OUTPUT"
+    surfaceLabel: "AUDIO // MIXER"
   }
   Aranea.DropdownHeader {
     id: plain
@@ -29,7 +29,7 @@ ShellRoot {
   Component.onCompleted: t.step(100, function () {
     var label = t.findChild(labelled, "surfaceLabel")
     t.check(label !== null && label.visible, "a labelled header shows its surface label")
-    t.equal(label ? label.text : "", "AUDIO // OUTPUT", "the label carries the surface name")
+    t.equal(label ? label.text : "", "AUDIO // MIXER", "the label carries the surface name")
     t.check(!t.findChild(plain, "surfaceLabel").visible, "no label, no label row")
     t.check(labelled.implicitHeight > plain.implicitHeight, "the label sits above the title row, not over it")
     var title = t.findChild(labelled, "headerTitle")

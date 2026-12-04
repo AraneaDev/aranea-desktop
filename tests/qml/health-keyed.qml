@@ -241,8 +241,8 @@ ShellRoot {
         var first = HealthLogic.cursorPress(section.problems, "", false)
         t.check(first.key === HealthLogic.problemKey(section.problems[0]) && first.keyboard && first.row === null, "Enter as the first key only reveals the cursor on the first problem")
         t.check(rows().every(function (r) {
-          return !t.findChild(r, "selectedFill").visible
-        }), "no problem row carries the selected highlight")
+          return !t.findChild(r, "selectedMarker").visible
+        }), "no problem row carries the current-item marker")
         t.equal(rows()[2].key, "Container web exited (code 1)", "a row without an id is keyed by its text")
         var next = HealthLogic.cursorMove(section.problems, host.cursorKey, host.keyboard, 1)
         host.cursorKey = next.key
@@ -303,7 +303,7 @@ ShellRoot {
       }], [200, function () {
         t.check(hovered.indexOf(2) >= 0, "a real move over a row reports hover")
         t.equal(t.findChild(rows()[2], "straylightSelection").selectionState, "hover", "a real move lights that row's hover")
-        t.check(!t.findChild(rows()[0], "hoverFill").visible && !t.findChild(rows()[1], "hoverFill").visible, "and only there")
+        t.check(t.findChild(rows()[0], "straylightSelection").selectionState !== "hover" && t.findChild(rows()[1], "straylightSelection").selectionState !== "hover", "and only there")
         t.equal(host.cursorKey, "reboot", "hover never moves the cursor key")
         t.check(outlined() === 1 && rows()[1].hasCursor && !rows()[2].hasCursor, "the outline stays on the keyboard's row")
         var press = HealthLogic.cursorPress(section.problems, host.cursorKey, host.keyboard)

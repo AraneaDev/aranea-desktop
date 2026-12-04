@@ -56,7 +56,7 @@ Column {
   }
   Aranea.DropdownHeader {
     // Names the surface in Straylight mono.
-    surfaceLabel: "TIME // ZONES"
+    surfaceLabel: "TIME // WORLD"
     width: parent.width
     refined: true
     title: "World clock"

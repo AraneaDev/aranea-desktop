@@ -242,11 +242,9 @@ Column {
       }
     }
   }
-  Rectangle {
-    // The hairline under the header.
+  Aranea.WebDivider {
+    // The web thread under the header.
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
   Flickable {
     id: list

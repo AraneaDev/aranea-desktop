@@ -366,7 +366,7 @@ ShellRoot {
     t.equal(availableRows.length, 3, "three available devices")
     t.check(t.findChild(connectedRows[0], "selectedMarker").visible, "a connected device carries the mint marker")
     t.check(!t.findChild(connectedRows[0], "selectedFill").visible, "a Straylight row draws no selected fill")
-    t.check(!t.findChild(pairedRows[0], "selectedFill").visible && !t.findChild(availableRows[0], "selectedFill").visible, "paired and available devices do not")
+    t.check(!t.findChild(pairedRows[0], "selectedMarker").visible && !t.findChild(availableRows[0], "selectedMarker").visible, "paired and available devices do not")
 
     // Glyphs come straight from the fixture rows.
     t.equal(connectedRows[0].glyph, full.view.connected[0].glyph, "connected row glyph comes from the fixture")

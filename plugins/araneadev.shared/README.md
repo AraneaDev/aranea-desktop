@@ -127,7 +127,7 @@ refined hosts select a neutral color.
   Its label, like `DropdownHeader`'s title and caption, is plain text.
 - `DropdownHeader` is the dropdown header with a glyph
   (tinted by `glyphColor`), title/caption pair, and a trailing slot. A
-  `surfaceLabel` (e.g. `AUDIO // OUTPUT`) names the surface in Straylight
+  `surfaceLabel` (e.g. `AUDIO // MIXER`) names the surface in Straylight
   mono above the title row. An
   optional `markSource` (an image url, e.g. the Agents tool logo) replaces
   the glyph once it loads; empty or failing, the glyph shows as before.

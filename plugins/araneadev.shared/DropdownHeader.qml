@@ -34,7 +34,7 @@ Item {
   property real captionOpacity: 1
   // Trailing content, anchored to the right edge.
   default property alias trailing: trailingSlot.data
-  // A Straylight surface label above the title row (e.g. "AUDIO // OUTPUT");
+  // A Straylight surface label above the title row (e.g. "AUDIO // MIXER");
   // empty shows none.
   property string surfaceLabel: ""
   // Height of the title row: glyph, labels and the trailing slot.
