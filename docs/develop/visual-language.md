@@ -102,9 +102,11 @@ value marker.
 ## Straylight (in progress)
 
 Straylight is the language Aranea is moving to, inspired by the wallpapers and
-by Gibson's black glass. So far only the bar, the workspaces widget and the
-Network dropdown use it; every other surface keeps the language above until it
-is rebuilt.
+by Gibson's black glass. So far the bar, the workspaces widget and every
+bar dropdown (Network, Audio, Bluetooth, VPN, Health, Notifications, Updates,
+Tray, Clock, World clock, Weather, Workspaces) use it; the menu, toasts, OSD,
+prompts, lock screen and pickers keep the language above until they are
+rebuilt.
 
 | Element  | Rule                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

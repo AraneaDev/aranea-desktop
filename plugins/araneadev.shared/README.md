@@ -35,12 +35,12 @@ refined hosts select a neutral color.
   contrast and bar readout text. `StraylightSlab` (cut glass with a lit edge),
   `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
   one lit row state), `WebDivider` (web-thread divider) and `KeyHintStrip`
-  (the panel's key footer) are its pieces; so far only the bar, workspaces
-  and Network use them. A
-  `SpringPanel` (or `KeyboardPanelFrame`) with `surfaceStyle: "straylight"`
-  draws the slab in place of its card, its edge lit as it opens, and a
-  `NodeDeviceRow` with `look: "straylight"` lights its row with
-  `StraylightSelection` and keeps the current item's marker without a fill.
+  (the panel's key footer) are its pieces; the bar, workspaces and every
+  bar dropdown use them. A `SpringPanel` with `surfaceStyle: "straylight"`
+  (every `KeyboardPanelFrame` by default) draws the slab in place of its
+  card, its edge lit as it opens. A `NodeDeviceRow` is Straylight by default:
+  `StraylightSelection` lights its row and the current item keeps its marker
+  without a fill; `look: "filament"` keeps the older fills.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
   presentational contracts.
@@ -125,8 +125,10 @@ refined hosts select a neutral color.
   fires when a press ends without a choice (released outside, canceled or
   refused by the settle), so a host can forget what it noted on `pressed`.
   Its label, like `DropdownHeader`'s title and caption, is plain text.
-- `DropdownHeader` is the Filament-style dropdown header with a glyph
-  (tinted by `glyphColor`), title/caption pair, and a trailing slot. An
+- `DropdownHeader` is the dropdown header with a glyph
+  (tinted by `glyphColor`), title/caption pair, and a trailing slot. A
+  `surfaceLabel` (e.g. `AUDIO // OUTPUT`) names the surface in Straylight
+  mono above the title row. An
   optional `markSource` (an image url, e.g. the Agents tool logo) replaces
   the glyph once it loads; empty or failing, the glyph shows as before.
 - `CredentialPrompt` is the inline credential prompt (Network's passphrase,
