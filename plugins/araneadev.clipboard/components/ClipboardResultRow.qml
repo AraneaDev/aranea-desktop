@@ -37,6 +37,9 @@ Rectangle {
   // Whether the pointer really moved onto this row and it still holds the
   // same entry (the hover fill); set by the pane.
   property bool hovered: false
+  // Whether the row sits on Straylight glass: StraylightSelection lights
+  // hover and cursor in place of the hover fill.
+  property bool straylight: false
   // Whether the row's text is lit (hovered or under the keyboard cursor).
   readonly property bool lit: row.hovered || row.hasCursor
   // The gate that tells real pointer moves from rows moving under a still
@@ -84,7 +87,7 @@ Rectangle {
   Component.onCompleted: row.createdAt = Date.now()
 
   radius: row.cornerRadius
-  color: row.hovered ? row.selectedBackground : "transparent"
+  color: row.hovered && !row.straylight ? row.selectedBackground : "transparent"
 
   Behavior on color {
     enabled: Aranea.DesignTokens.motionEnabled
@@ -92,6 +95,14 @@ Rectangle {
       duration: Aranea.DesignTokens.feedbackDuration
       easing.type: Easing.OutCubic
     }
+  }
+
+  Aranea.StraylightSelection {
+    objectName: "straylightSelection"
+    anchors.fill: parent
+    visible: row.straylight
+    hovered: row.hovered
+    cursor: row.hasCursor
   }
 
   Aranea.FocusFrame {

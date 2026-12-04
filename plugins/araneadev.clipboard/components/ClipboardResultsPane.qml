@@ -19,6 +19,8 @@ Item {
 
   // Display rows supplied by Clipboard.qml.
   property var model: null
+  // Whether the pane sits on Straylight glass (rows light the Straylight way).
+  property bool straylight: false
   // Original clipboard history used for secret previews.
   property var history: []
   // Current clock value used for secret expiry text.
@@ -168,6 +170,7 @@ Item {
 
         delegate: ClipboardResultRow {
           objectName: "clipboardRow"
+          straylight: pane.straylight
           hasCursor: pane.cursorActive && index === pane.selectedIndex
           hovered: pane.hoveredIndex === index && pane.hoveredKey === entryId
           pointerGate: pane.pointerGate

@@ -50,3 +50,8 @@ for plugin in audio bluetooth clock health notifications tray updates vpn weathe
     fail "${file#"$repo_root"/}:$line: a section divider must be a web thread"
   done < <(grep -rnE 'Style\.spacing\.hairline|component Separator: Rectangle' "$plugins/araneadev.$plugin" --include=*.qml || true)
 done
+
+# The menu, clipboard and settings cards are Straylight glass.
+for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml; do
+  grep -Fq 'surfaceStyle: "straylight"' "$plugins/$file" || fail "$file: its card must be Straylight glass"
+done
