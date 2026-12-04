@@ -58,6 +58,13 @@ BorderSurface {
   // Center rows: one-line summary, two-line body, relative time and a close
   // button. Toasts keep the full layout and dismiss by right-click or swipe.
   property bool compact: false
+  // "default", or "straylight": a toast (not a compact inbox row) is a glass
+  // slab; urgency lights its edge and tints it, hover tints it.
+  property string surfaceStyle: "default"
+  // Whether this card draws a Straylight slab.
+  readonly property bool straylight: surfaceStyle === "straylight" && !compact
+  // The slab's tint: red for critical, a light tint on hover, else none.
+  readonly property color straylightTint: urgency === 2 ? criticalTint : (hovered ? hoverTint : "transparent")
   // Relative age shown in compact rows, e.g. "5m".
   property string timeLabel: ""
   // Whether the center's keyboard cursor is on this card: draws the mint
@@ -154,7 +161,11 @@ BorderSurface {
   readonly property color railColor: urgency === 2 ? Commons.Color.urgent : (urgency === 0 ? Commons.Color.notifications.border : root.actionColor)
   // Card fill: red-tinted for critical; a light tint on hover for toasts
   // only (center rows draw no hover fill); else the theme's.
-  readonly property color cardBackground: urgency === 2 ? Util.alpha(Commons.Color.urgent, 0.08) : (hovered && !compact ? Util.alpha(Commons.Color.notifications.countdown, 0.045) : Commons.Color.notifications.background)
+  readonly property color cardBackground: urgency === 2 ? criticalTint : (hovered && !compact ? hoverTint : Commons.Color.notifications.background)
+  // A toast's light hover tint.
+  readonly property color hoverTint: Util.alpha(Commons.Color.notifications.countdown, 0.045)
+  // A critical card's red tint.
+  readonly property color criticalTint: Util.alpha(Commons.Color.urgent, 0.08)
   // Border: red for critical, else the theme's. The keyboard cursor draws
   // its own outline on top (hasCursor).
   readonly property var cardBorderSpec: Aranea.PanelChrome.surfaceBorder("notifications", "border", urgency === 2 ? Commons.Color.urgent : Commons.Color.notifications.border, Math.max(1, Style.space(1)), urgency !== 2)
@@ -196,9 +207,9 @@ BorderSurface {
   // Add vertical border insets so mainColumn (inset by border on top/left/right)
   // doesn't push content under the bottom edge.
   implicitHeight: mainColumn.implicitHeight + borderTop + borderBottom
-  radius: cornerRadius
-  color: root.cardBackground
-  borderSpec: cardBorderSpec
+  radius: root.straylight ? 0 : cornerRadius
+  color: root.straylight ? "transparent" : root.cardBackground
+  borderSpec: root.straylight ? Border.none() : cardBorderSpec
   clip: true
   Component.onCompleted: root.createdAt = Date.now()
   // Another entry now fills this row: a tint earned by the previous one
@@ -207,11 +218,24 @@ BorderSurface {
 
   // A narrow semantic rail makes urgency legible at a glance without turning
   // every toast into a bright alert card.
+  Loader {
+    anchors.fill: parent
+    active: root.straylight
+    sourceComponent: Aranea.StraylightSlab {
+      objectName: "straylightSlab"
+      tint: root.straylightTint
+      alert: root.urgency === 2
+    }
+  }
+
   Rectangle {
     objectName: "urgencyRail"
     anchors.left: parent.left
     anchors.top: parent.top
     anchors.bottom: parent.bottom
+    // On a slab, clear of its cut corners.
+    anchors.topMargin: root.straylight ? Aranea.Straylight.cut : 0
+    anchors.bottomMargin: root.straylight ? Aranea.Straylight.cut : 0
     width: Style.space(3)
     color: root.railColor
     opacity: root.urgency === 0 ? 0.55 : 0.9

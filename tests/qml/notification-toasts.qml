@@ -163,6 +163,9 @@ ShellRoot {
         t.check(cards.length === 2 && cards.every(function (card) {
           return card.visible && card.width > 0 && card.height > 0
         }), 'both unnamed cards have visible geometry')
+        t.check(cards.every(function (card) {
+          return t.findChild(card, 'straylightSlab') !== null
+        }), 'every toast is a Straylight slab')
         svc.dismissPopup(0)
         t.step(20, function () {
           t.equal(slots().map(function (card) {
