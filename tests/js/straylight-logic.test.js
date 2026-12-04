@@ -8,6 +8,9 @@ const { test } = require("node:test")
 const logic = require(
   path.join(__dirname, "..", "..", "plugins/araneadev.shared/StraylightLogic.js")
 )
+const { values } = require(
+  path.join(__dirname, "..", "..", "plugins/araneadev.shared/StraylightTokens.js")
+)
 
 test("glass slab keeps body text at 7:1 and accent at 3:1 over white", () => {
   const bg = logic.composite("#050709", 0.84, "#ffffff")
@@ -18,7 +21,7 @@ test("glass slab keeps body text at 7:1 and accent at 3:1 over white", () => {
 })
 
 test("the cursor row's fill keeps body text at 7:1 over white", () => {
-  const v = logic.values
+  const v = values
   for (const stop of [v.glassTop, v.glassBottom]) {
     const bg = logic.composite(stop, v.glassOpacity, "#ffffff")
     const lit = logic.composite("#3bff9e", v.selectionAlpha, bg)
@@ -27,7 +30,7 @@ test("the cursor row's fill keeps body text at 7:1 over white", () => {
 })
 
 test("the glass values the surfaces draw meet the body-text floor", () => {
-  const v = logic.values
+  const v = values
   for (const stop of [v.glassTop, v.glassBottom]) {
     const bg = logic.composite(stop, v.glassOpacity, "#ffffff")
     assert.ok(logic.contrastRatio("#edf3f6", bg) >= 7, "over " + stop)

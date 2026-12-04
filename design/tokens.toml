@@ -55,6 +55,25 @@ surface_closed_scale = 0.94
 enabled = true
 reduced_motion_fallback = "static"
 
+# Straylight surfaces (glass slabs, lit selection, web threads). Sizes in
+# *_px are shell pixels, scaled by Style.space(). glass_opacity, the gradient
+# stops and selection_alpha are held to the body-text floor (7:1 over white)
+# by tests/js/straylight-logic.test.js.
+[straylight]
+cut_px = 14
+small_cut_px = 5
+bar_inset_px = 6
+glass_opacity = 0.84
+solid_opacity = 0.97
+glass_top = "#141c1e"
+glass_bottom = "#050709"
+glow_radius_px = 12
+glow_opacity = 0.16
+selection_alpha = 0.12
+hover_alpha = 0.05
+label_tracking_em = 0.32
+web_radius_px = 8
+
 [shell.bar]
 background = "#06090d"
 background-alpha = 0.82
