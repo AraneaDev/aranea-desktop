@@ -68,8 +68,6 @@ done
 find "$repo_root/backgrounds" "$repo_root/screenshots" -type f \( -name '*.png' -o -name '*.jpg' \) -print0 |
   xargs -0 -n1 identify >/dev/null
 
-echo "asset contract passed"
-
 # Omarchy's theme check (omarchy agent look theme) reads every file directly
 # in backgrounds/ as a wallpaper: only images live there.
 while IFS= read -r -d '' file; do
@@ -81,3 +79,21 @@ while IFS= read -r -d '' file; do
       ;;
   esac
 done < <(find "$repo_root/backgrounds" -maxdepth 1 -type f -print0)
+
+# Omarchy installs Aranea from git, and for such a theme it stages only
+# top-level entries that run no code: any *.lua, the terminal configs and
+# vscode.json are dropped, and so is any symlink (omarchy-theme-set).
+while IFS= read -r entry; do
+  case "$entry" in
+    *.lua | alacritty.toml | foot.ini | ghostty.conf | kitty.conf | vscode.json)
+      echo "Omarchy drops $entry from an installed theme" >&2
+      exit 1
+      ;;
+  esac
+  if [[ -L "$repo_root/$entry" ]]; then
+    echo "Omarchy drops the top-level symlink $entry from an installed theme" >&2
+    exit 1
+  fi
+done < <(git -C "$repo_root" ls-files --cached --others --exclude-standard | cut -d/ -f1 | sort -u)
+
+echo "asset contract passed"
