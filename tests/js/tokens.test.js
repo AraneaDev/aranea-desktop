@@ -28,6 +28,21 @@ const fixture = {
     enabled: true,
     reduced_motion_fallback: "static"
   },
+  straylight: {
+    cut_px: 14,
+    small_cut_px: 5,
+    bar_inset_px: 6,
+    glass_opacity: 0.84,
+    solid_opacity: 0.97,
+    glass_top: "#141c1e",
+    glass_bottom: "#050709",
+    glow_radius_px: 12,
+    glow_opacity: 0.16,
+    selection_alpha: 0.12,
+    hover_alpha: 0.05,
+    label_tracking_em: 0.32,
+    web_radius_px: 8
+  },
   shell: {
     bar: {
       background: "#06090d",
@@ -57,6 +72,19 @@ test("flattenTokens exposes canonical dotted token paths", async () => {
     "dimensions.surfaceBorderAlpha": 0.48,
     "motion.enabled": true,
     "motion.reduced_motion_fallback": "static",
+    "straylight.cut_px": 14,
+    "straylight.small_cut_px": 5,
+    "straylight.bar_inset_px": 6,
+    "straylight.glass_opacity": 0.84,
+    "straylight.solid_opacity": 0.97,
+    "straylight.glass_top": "#141c1e",
+    "straylight.glass_bottom": "#050709",
+    "straylight.glow_radius_px": 12,
+    "straylight.glow_opacity": 0.16,
+    "straylight.selection_alpha": 0.12,
+    "straylight.hover_alpha": 0.05,
+    "straylight.label_tracking_em": 0.32,
+    "straylight.web_radius_px": 8,
     "shell.bar.background": "#06090d",
     "shell.bar.background-alpha": 0.82
   })
@@ -169,4 +197,56 @@ test("renderQmlTokens projects spring tuning from canonical motion tokens", asyn
   assert.match(output, /readonly property real springStrength: 3/)
   assert.match(output, /readonly property real springDamping: 0.25/)
   assert.match(output, /readonly property real surfaceClosedScale: 0.96/)
+})
+
+test("validation requires the straylight section", async () => {
+  const { validateTokens } = await generatorPromise
+  const rest = { ...fixture }
+  delete rest.straylight
+  assert.throws(() => validateTokens(rest), /straylight/)
+})
+
+test("renderStraylightTokens carries every straylight token for QML and Node", async () => {
+  const { renderStraylightTokens } = await generatorPromise
+  const source = renderStraylightTokens(fixture)
+  const module = { exports: {} }
+  new Function("module", source)(module)
+  assert.deepEqual(module.exports.values, {
+    cut: 14,
+    smallCut: 5,
+    barInset: 6,
+    glassOpacity: 0.84,
+    solidOpacity: 0.97,
+    glassTop: "#141c1e",
+    glassBottom: "#050709",
+    glowRadius: 12,
+    glowOpacity: 0.16,
+    selectionAlpha: 0.12,
+    hoverAlpha: 0.05,
+    labelTracking: 0.32,
+    webRadius: 8
+  })
+})
+
+test("Straylight.qml keeps every name the surfaces read, sized from the tokens", async () => {
+  const { renderStraylightQml } = await generatorPromise
+  const output = renderStraylightQml(fixture)
+  for (const name of ["cut", "smallCut", "barInset", "glowRadius", "webRadius"])
+    assert.match(
+      output,
+      new RegExp(`readonly property real ${name}: Style\\.space\\(Tokens\\.values\\.${name}\\)`)
+    )
+  for (const name of [
+    "glassOpacity",
+    "solidOpacity",
+    "glowOpacity",
+    "selectionAlpha",
+    "hoverAlpha",
+    "labelTracking"
+  ])
+    assert.match(output, new RegExp(`readonly property real ${name}: Tokens\\.values\\.${name}`))
+  for (const name of ["glassTop", "glassBottom"])
+    assert.match(output, new RegExp(`readonly property color ${name}: Tokens\\.values\\.${name}`))
+  assert.match(output, /readonly property color edgeStart: DesignTokens\.accent/)
+  assert.match(output, /readonly property color edgeEnd: DesignTokens\.strandEnd/)
 })

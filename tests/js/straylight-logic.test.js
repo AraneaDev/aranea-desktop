@@ -8,17 +8,20 @@ const { test } = require("node:test")
 const logic = require(
   path.join(__dirname, "..", "..", "plugins/araneadev.shared/StraylightLogic.js")
 )
+const { values } = require(
+  path.join(__dirname, "..", "..", "plugins/araneadev.shared/StraylightTokens.js")
+)
 
 test("glass slab keeps body text at 7:1 and accent at 3:1 over white", () => {
-  const bg = logic.composite("#050709", 0.84, "#ffffff")
+  const bg = logic.composite(values.glassBottom, values.glassOpacity, "#ffffff")
   assert.ok(logic.contrastRatio("#edf3f6", bg) >= 7)
   assert.ok(logic.contrastRatio("#3bff9e", bg) >= 3)
-  const top = logic.composite("#141c1e", 0.84, "#ffffff")
+  const top = logic.composite(values.glassTop, values.glassOpacity, "#ffffff")
   assert.ok(logic.contrastRatio("#edf3f6", top) >= 7, "the lighter top of the gradient too")
 })
 
 test("the cursor row's fill keeps body text at 7:1 over white", () => {
-  const v = logic.values
+  const v = values
   for (const stop of [v.glassTop, v.glassBottom]) {
     const bg = logic.composite(stop, v.glassOpacity, "#ffffff")
     const lit = logic.composite("#3bff9e", v.selectionAlpha, bg)
@@ -27,7 +30,7 @@ test("the cursor row's fill keeps body text at 7:1 over white", () => {
 })
 
 test("the glass values the surfaces draw meet the body-text floor", () => {
-  const v = logic.values
+  const v = values
   for (const stop of [v.glassTop, v.glassBottom]) {
     const bg = logic.composite(stop, v.glassOpacity, "#ffffff")
     assert.ok(logic.contrastRatio("#edf3f6", bg) >= 7, "over " + stop)
@@ -35,8 +38,14 @@ test("the glass values the surfaces draw meet the body-text floor", () => {
 })
 
 test("solid slab is at least as dark as glass", () => {
-  const glass = logic.contrastRatio("#edf3f6", logic.composite("#050709", 0.84, "#ffffff"))
-  const solid = logic.contrastRatio("#edf3f6", logic.composite("#050709", 0.97, "#ffffff"))
+  const glass = logic.contrastRatio(
+    "#edf3f6",
+    logic.composite(values.glassBottom, values.glassOpacity, "#ffffff")
+  )
+  const solid = logic.contrastRatio(
+    "#edf3f6",
+    logic.composite(values.glassBottom, values.solidOpacity, "#ffffff")
+  )
   assert.ok(solid >= glass)
 })
 

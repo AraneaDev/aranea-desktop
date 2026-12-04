@@ -128,5 +128,8 @@ Its usability rules:
 5. **Motion explains.** Opening motion shows where a panel came from and never
    holds input back.
 
-`StraylightSlab`, `StraylightLabel`, `StraylightSelection` and `WebDivider` in
-`plugins/araneadev.shared` draw it; see that README for the switches.
+`StraylightSlab`, `StraylightLabel`, `StraylightSelection`, `WebDivider` and
+`KeyHintStrip` in `plugins/araneadev.shared` draw it; see that README for the
+switches. Its sizes, opacities and gradient stops are tokens in the
+`[straylight]` table of `design/tokens.toml`: change them there and run
+`scripts/generate-tokens --write`. The floor tests read the same values.

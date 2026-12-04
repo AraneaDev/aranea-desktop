@@ -27,7 +27,7 @@ function flattenTokens(value, prefix = "", output = {}) {
 }
 
 function validateTokens(tokens) {
-  const required = ["mode", "colors", "dimensions", "motion", "shell"]
+  const required = ["mode", "colors", "dimensions", "motion", "straylight", "shell"]
   for (const name of required) {
     if (!(name in tokens)) throw new Error(`tokens missing required section: ${name}`)
   }
@@ -412,6 +412,80 @@ function renderKvantumBrand(tokens) {
 `
 }
 
+// Straylight token names in tokens.toml, and the names the surfaces read.
+const straylightNames = [
+  ["cut_px", "cut", "px", "Length of each cut corner of a slab."],
+  ["small_cut_px", "smallCut", "px", "Slant of small elements: workspace tabs, tags."],
+  ["bar_inset_px", "barInset", "px", "Gap between the screen edge and the floating bar slab."],
+  [
+    "glass_opacity",
+    "glassOpacity",
+    "real",
+    "Fill opacity of the glass slab (the readability floor)."
+  ],
+  ["solid_opacity", "solidOpacity", "real", "Fill opacity of the solid smoked slab."],
+  ["glass_top", "glassTop", "color", "Top of the slab's vertical fill gradient."],
+  ["glass_bottom", "glassBottom", "color", "Bottom of the slab's vertical fill gradient."],
+  ["glow_radius_px", "glowRadius", "px", "Blur radius of the slab's outer glow."],
+  ["glow_opacity", "glowOpacity", "real", "Opacity of the slab's outer glow."],
+  [
+    "selection_alpha",
+    "selectionAlpha",
+    "real",
+    "Opacity of the lit selection fill at its strong end."
+  ],
+  ["hover_alpha", "hoverAlpha", "real", "Opacity of the neutral hover fill."],
+  ["label_tracking_em", "labelTracking", "real", "Surface label tracking, in em."],
+  ["web_radius_px", "webRadius", "px", "Radius of one web-thread arc."]
+]
+
+function renderStraylightTokens(tokens) {
+  const lines = straylightNames.map(([key, name], index) => {
+    const value = tokens.straylight[key]
+    if (value === undefined) throw new Error(`straylight.${key} is missing`)
+    return `  ${name}: ${JSON.stringify(value)}${index < straylightNames.length - 1 ? "," : ""}`
+  })
+  return `// Generated from design/tokens.toml [straylight] by tools/token-generator.mjs.
+// Shared by Straylight.qml and the Node floor tests, so the tests check the
+// values the surfaces draw.
+
+/** The Straylight token values, in the names the surfaces read. */
+var values = {
+${lines.join("\n")}
+}
+
+if (typeof module !== "undefined") {
+  module.exports = {
+    values: values
+  }
+}
+`
+}
+
+function renderStraylightQml() {
+  const props = straylightNames.map(([, name, kind, comment]) => {
+    const type = kind === "color" ? "color" : "real"
+    const value = kind === "px" ? `Style.space(Tokens.values.${name})` : `Tokens.values.${name}`
+    return `  // ${comment}\n  readonly property ${type} ${name}: ${value}`
+  })
+  return `// Straylight values for the shared kit (slab, selection, web divider, labels).
+// Generated from design/tokens.toml [straylight] by tools/token-generator.mjs.
+// qmllint disable missing-property
+pragma Singleton
+import QtQuick
+import qs.Commons
+import "StraylightTokens.js" as Tokens
+
+QtObject {
+${props.join("\n")}
+  // Start of the lit edge (mint).
+  readonly property color edgeStart: DesignTokens.accent
+  // End of the lit edge (violet).
+  readonly property color edgeEnd: DesignTokens.strandEnd
+}
+`
+}
+
 function loadTokens() {
   return validateTokens(parse(fs.readFileSync(sourcePath, "utf8")))
 }
@@ -422,6 +496,8 @@ function outputs(tokens) {
     ["shell.toml", renderShellToml(tokens)],
     ["plugins/araneadev.shared/DesignTokens.qml", renderQmlTokens(tokens)],
     ["plugins/araneadev.shared/BrandConfig.qml", renderBrandQml()],
+    ["plugins/araneadev.shared/StraylightTokens.js", renderStraylightTokens(tokens)],
+    ["plugins/araneadev.shared/Straylight.qml", renderStraylightQml(tokens)],
     ["integrations/aranea-colors.css", renderIntegrationCss(tokens)],
     ["integrations/browser/chromium/new-tab/index.html", renderBrowserIndex()],
     ...renderBrandText(),
@@ -481,5 +557,7 @@ export {
   renderBrandText,
   renderBrandAssets,
   renderShellToml,
+  renderStraylightQml,
+  renderStraylightTokens,
   validateTokens
 }
