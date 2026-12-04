@@ -80,3 +80,10 @@ done
 if hits="$(grep -rnE '^\s*opacity: 0\.6[0-9]*$' "$plugins/araneadev.settings" --include=*.qml)"; then
   fail "settings secondary text below 0.7: ${hits//$'\n'/; }"
 fi
+
+# The polkit prompt: an authentication error lights the slab's edge, the card
+# names itself, and its keys sit in the shared strip.
+polkit_window="$plugins/araneadev.polkit/PolkitWindow.qml"
+grep -Fq 'alert: panel.root.errorFlash' "$polkit_window" || fail "PolkitWindow.qml: an error must light the slab's edge"
+grep -Fq "text: \"AUTH // POLKIT\"" "$polkit_window" || fail "PolkitWindow.qml: the prompt must name its surface"
+grep -Fq 'Aranea.KeyHintStrip {' "$polkit_window" || fail "PolkitWindow.qml: its key hints must be the KeyHintStrip"

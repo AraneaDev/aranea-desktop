@@ -153,6 +153,9 @@ PanelWindow {
     cornerRadius: panel.root.cornerRadius
     anchors.centerIn: parent
     anchors.horizontalCenterOffset: panel.root.shakeOffset
+    surfaceStyle: "straylight"
+    // A failed attempt lights the slab's edge urgent (with the shake).
+    alert: panel.root.errorFlash
     fillColor: panel.root.background
     borderSpecOverride: panel.root.borderSpec
     contentPadding: panel.root.contentMargin
@@ -186,6 +189,12 @@ PanelWindow {
       anchors.leftMargin: card.contentLeftInset
       anchors.rightMargin: card.contentRightInset
       spacing: Style.space(10)
+
+      Aranea.StraylightLabel {
+        objectName: "surfaceLabel"
+        Layout.fillWidth: true
+        text: "AUTH // POLKIT"
+      }
 
       PolkitPromptCard {
         Layout.fillWidth: true
@@ -250,22 +259,14 @@ PanelWindow {
         wrapMode: Text.Wrap
       }
 
-      Rectangle {
+      Aranea.WebDivider {
         Layout.fillWidth: true
-        Layout.preferredHeight: 1
-        color: Util.alpha(panel.root.foreground, 0.10)
       }
 
-      Text {
+      Aranea.KeyHintStrip {
+        objectName: "keyHint"
         Layout.fillWidth: true
-        textFormat: Text.PlainText
         text: panel.root.hintText
-        color: panel.root.dim
-        font.family: panel.root.fontFamily
-        font.pixelSize: Style.font.caption
-        font.weight: Font.Medium
-        font.letterSpacing: panel.root.letterSpacing
-        elide: Text.ElideRight
       }
     }
   }
