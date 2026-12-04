@@ -159,6 +159,8 @@ Item {
 
     Aranea.DropdownHeader {
       id: header
+
+      surfaceLabel: "GRID // WORKSPACES"
       refined: true
       Layout.fillWidth: true
       glyph: String.fromCodePoint(0x283f)

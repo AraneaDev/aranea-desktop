@@ -177,6 +177,13 @@ Column {
     color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
 
+  // Names the surface in Straylight mono.
+  Aranea.StraylightLabel {
+    objectName: "surfaceLabel"
+    width: parent.width
+    text: "SKY // FORECAST"
+  }
+
   WeatherHero {
     width: parent.width
     heroView: dropdown.hero

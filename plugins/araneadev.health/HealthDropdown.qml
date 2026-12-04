@@ -108,6 +108,8 @@ Item {
 
     Aranea.DropdownHeader {
       id: header
+
+      surfaceLabel: "VITALS // SYSTEM"
       refined: true
       Layout.fillWidth: true
       glyph: String.fromCodePoint(0xf05f6)

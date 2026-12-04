@@ -99,6 +99,8 @@ Column {
   }
 
   Aranea.DropdownHeader {
+
+    surfaceLabel: "TIME // CALENDAR"
     refined: true
     objectName: "clockHeader"
     width: parent.width

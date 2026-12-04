@@ -8,6 +8,8 @@ import "../araneadev.shared" as Aranea
 
 Aranea.DropdownHeader {
   id: header
+
+  surfaceLabel: "TUNNEL // VPN"
   refined: true
 
   // The icon state from VpnLogic.iconState: "idle", "up" or "alert".

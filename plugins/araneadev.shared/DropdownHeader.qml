@@ -34,83 +34,106 @@ Item {
   property real captionOpacity: 1
   // Trailing content, anchored to the right edge.
   default property alias trailing: trailingSlot.data
+  // A Straylight surface label above the title row (e.g. "AUDIO // OUTPUT");
+  // empty shows none.
+  property string surfaceLabel: ""
+  // Height of the title row: glyph, labels and the trailing slot.
+  readonly property real bodyHeight: Math.max(header.refined ? Style.space(44) : 0, glyphText.implicitHeight, labels.implicitHeight, trailingSlot.childrenRect.height)
+  // Room the surface label takes above the title row.
+  readonly property real labelBand: surfaceText.visible ? surfaceText.implicitHeight + Style.space(8) : 0
 
-  implicitHeight: Math.max(header.refined ? Style.space(44) : 0, glyphText.implicitHeight, labels.implicitHeight, trailingSlot.childrenRect.height)
+  implicitHeight: header.labelBand + header.bodyHeight
 
-  Rectangle {
-    visible: header.refined
-    width: glyphText.width
-    height: width
-    anchors.centerIn: glyphText
-    color: Util.alpha(DesignTokens.accent, 0.08)
-    radius: Style.space(6)
-    border.width: 0
+  StraylightLabel {
+    id: surfaceText
+    objectName: "surfaceLabel"
+    width: header.width
+    visible: header.surfaceLabel !== ""
+    text: header.surfaceLabel
   }
 
-  Text {
-    id: glyphText
-    textFormat: Text.PlainText
-    objectName: "headerGlyph"
-    width: Style.space(header.refined ? 40 : 28)
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    horizontalAlignment: Text.AlignHCenter
-    text: header.glyph
-    visible: !header.markShown
-    color: header.glyphColor
-    font.family: Typography.iconFamily
-    font.pixelSize: Style.font.display
-  }
-  Image {
-    id: markImage
-    objectName: "headerMark"
-    anchors.centerIn: glyphText
-    width: Style.font.display
-    height: Style.font.display
-    source: header.markSource
-    sourceSize.width: Style.font.display * 2
-    sourceSize.height: Style.font.display * 2
-    fillMode: Image.PreserveAspectFit
-    visible: header.markShown
-  }
-  Column {
-    id: labels
-    anchors.left: glyphText.right
-    anchors.leftMargin: Style.space(12)
-    anchors.right: trailingSlot.left
-    anchors.rightMargin: Style.space(12)
-    anchors.verticalCenter: parent.verticalCenter
-    spacing: Style.space(header.refined ? 4 : 2)
-    Text {
-      textFormat: Text.PlainText
-      width: parent.width
-      text: header.title
-      elide: Text.ElideRight
-      color: DesignTokens.foreground
-      font.family: header.labelFontFamily
-      font.pixelSize: Style.font.title
-      font.bold: true
-    }
-    Text {
-      textFormat: Text.PlainText
-      width: parent.width
-      objectName: "headerCaption"
-      text: header.refined ? header.caption : header.caption.toUpperCase()
-      opacity: header.captionOpacity
-      elide: Text.ElideRight
-      color: Util.alpha(DesignTokens.foreground, header.refined ? DesignTokens.secondaryOpacity : 0.55)
-      font.family: header.refined ? Typography.technicalFamily : header.labelFontFamily
-      font.pixelSize: Style.font.caption
-      font.bold: !header.refined
-      font.letterSpacing: header.refined ? 0.4 : 1.2
-    }
-  }
+  // The title row, below the surface label.
   Item {
-    id: trailingSlot
-    objectName: "headerTrailing"
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
-    width: childrenRect.width
-    height: childrenRect.height
+    y: header.labelBand
+    width: header.width
+    height: header.bodyHeight
+
+    Rectangle {
+      visible: header.refined
+      width: glyphText.width
+      height: width
+      anchors.centerIn: glyphText
+      color: Util.alpha(DesignTokens.accent, 0.08)
+      radius: Style.space(6)
+      border.width: 0
+    }
+
+    Text {
+      id: glyphText
+      textFormat: Text.PlainText
+      objectName: "headerGlyph"
+      width: Style.space(header.refined ? 40 : 28)
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      horizontalAlignment: Text.AlignHCenter
+      text: header.glyph
+      visible: !header.markShown
+      color: header.glyphColor
+      font.family: Typography.iconFamily
+      font.pixelSize: Style.font.display
+    }
+    Image {
+      id: markImage
+      objectName: "headerMark"
+      anchors.centerIn: glyphText
+      width: Style.font.display
+      height: Style.font.display
+      source: header.markSource
+      sourceSize.width: Style.font.display * 2
+      sourceSize.height: Style.font.display * 2
+      fillMode: Image.PreserveAspectFit
+      visible: header.markShown
+    }
+    Column {
+      id: labels
+      anchors.left: glyphText.right
+      anchors.leftMargin: Style.space(12)
+      anchors.right: trailingSlot.left
+      anchors.rightMargin: Style.space(12)
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: Style.space(header.refined ? 4 : 2)
+      Text {
+        textFormat: Text.PlainText
+        width: parent.width
+        objectName: "headerTitle"
+        text: header.title
+        elide: Text.ElideRight
+        color: DesignTokens.foreground
+        font.family: header.labelFontFamily
+        font.pixelSize: Style.font.title
+        font.bold: true
+      }
+      Text {
+        textFormat: Text.PlainText
+        width: parent.width
+        objectName: "headerCaption"
+        text: header.refined ? header.caption : header.caption.toUpperCase()
+        opacity: header.captionOpacity
+        elide: Text.ElideRight
+        color: Util.alpha(DesignTokens.foreground, header.refined ? DesignTokens.secondaryOpacity : 0.55)
+        font.family: header.refined ? Typography.technicalFamily : header.labelFontFamily
+        font.pixelSize: Style.font.caption
+        font.bold: !header.refined
+        font.letterSpacing: header.refined ? 0.4 : 1.2
+      }
+    }
+    Item {
+      id: trailingSlot
+      objectName: "headerTrailing"
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: childrenRect.width
+      height: childrenRect.height
+    }
   }
 }

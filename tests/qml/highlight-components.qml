@@ -84,17 +84,17 @@ ShellRoot {
         spacing: 6
 
         Aranea.NodeDeviceRow {
+          id: lit
 
           look: "filament"
-          id: lit
           width: 360
           label: "Lit, not selected"
           active: true
           pointerGate: gate
         }
         Aranea.NodeDeviceRow {
-          look: "filament"
           id: chosen
+          look: "filament"
           width: 360
           label: "Selected"
           active: true
@@ -102,16 +102,16 @@ ShellRoot {
           pointerGate: gate
         }
         Aranea.NodeDeviceRow {
-          look: "filament"
           id: info
+          look: "filament"
           width: 360
           label: "Informational"
           interactive: false
           pointerGate: gate
         }
         Aranea.NodeDeviceRow {
-          look: "filament"
           id: switchRow
+          look: "filament"
           width: 360
           label: "Row with a switch"
           pointerGate: gate
@@ -146,8 +146,8 @@ ShellRoot {
           value: 0.5
         }
         Aranea.NodeDeviceRow {
-          look: "filament"
           id: pillRow
+          look: "filament"
           width: 360
           label: "Row with a pill and a forget button"
           pointerGate: gate

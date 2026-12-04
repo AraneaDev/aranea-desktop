@@ -302,7 +302,7 @@ ShellRoot {
         pointer.mouseMove(section, stillPoint.x + 4, stillPoint.y)
       }], [200, function () {
         t.check(hovered.indexOf(2) >= 0, "a real move over a row reports hover")
-        t.check(t.findChild(rows()[2], "hoverFill").visible, "a real move draws the hover fill on that row")
+        t.equal(t.findChild(rows()[2], "straylightSelection").selectionState, "hover", "a real move lights that row's hover")
         t.check(!t.findChild(rows()[0], "hoverFill").visible && !t.findChild(rows()[1], "hoverFill").visible, "and only there")
         t.equal(host.cursorKey, "reboot", "hover never moves the cursor key")
         t.check(outlined() === 1 && rows()[1].hasCursor && !rows()[2].hasCursor, "the outline stays on the keyboard's row")

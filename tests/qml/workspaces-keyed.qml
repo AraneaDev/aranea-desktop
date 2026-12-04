@@ -140,7 +140,7 @@ ShellRoot {
         t.equal(outlined(), 0, "no outline before the keyboard")
         var first = WorkspaceModel.cursorPress(panel.workspaceStates, "", false)
         t.check(first.key === "1" && first.keyboard && first.row === null, "Enter as the first key only reveals the cursor on the first row")
-        t.check(t.findChild(panel.rowAt(0), "selectedFill").visible && t.findChild(panel.rowAt(0), "selectedMarker").visible, "the current workspace carries the selected highlight")
+        t.check(!t.findChild(panel.rowAt(0), "selectedFill").visible && t.findChild(panel.rowAt(0), "selectedMarker").visible, "the current workspace carries the mint marker and no fill")
         t.check(!t.findChild(panel.rowAt(1), "selectedFill").visible && !t.findChild(panel.rowAt(2), "selectedFill").visible, "other workspaces do not")
         t.check(!t.findChild(panel.rowAt(0), "hoverFill").visible, "no hover fill without a pointer")
         var next = WorkspaceModel.cursorMove(panel.workspaceStates, host.cursorKey, host.keyboard, 1)
@@ -204,7 +204,7 @@ ShellRoot {
         pointer.mouseMove(panel, stillPoint.x + 4, stillPoint.y)
       }], [200, function () {
         t.check(hovered.indexOf(2) >= 0, "a real move over a row reports hover")
-        t.check(t.findChild(panel.rowAt(2), "hoverFill").visible, "a real move draws the hover fill on that row")
+        t.equal(t.findChild(panel.rowAt(2), "straylightSelection").selectionState, "hover", "a real move lights that row's hover")
         t.check(!t.findChild(panel.rowAt(0), "hoverFill").visible && !t.findChild(panel.rowAt(1), "hoverFill").visible, "and only there")
         t.equal(host.cursorKey, "3", "hover never moves the cursor key")
         t.check(outlined() === 1 && panel.rowAt(0).hasCursor && !panel.rowAt(2).hasCursor, "the outline stays on the keyboard's row")

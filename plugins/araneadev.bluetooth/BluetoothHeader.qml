@@ -11,6 +11,8 @@ import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
 Aranea.DropdownHeader {
   id: header
+
+  surfaceLabel: "LINK // BLUETOOTH"
   refined: true
 
   // Whether the adapter is powered on. Named "powered", not "enabled": the

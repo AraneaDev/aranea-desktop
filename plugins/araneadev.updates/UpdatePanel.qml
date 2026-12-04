@@ -96,6 +96,8 @@ Item {
 
     Aranea.DropdownHeader {
       id: header
+
+      surfaceLabel: "PATCH // UPDATES"
       refined: true
       Layout.fillWidth: true
       glyph: String.fromCodePoint(0x21a5)

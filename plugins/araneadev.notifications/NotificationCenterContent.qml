@@ -103,6 +103,8 @@ ColumnLayout {
 
   Aranea.DropdownHeader {
     id: header
+
+    surfaceLabel: "SIGNALS // INBOX"
     refined: true
     objectName: "centerHeader"
     Layout.fillWidth: true
