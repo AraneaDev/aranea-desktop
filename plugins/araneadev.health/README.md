@@ -3,10 +3,10 @@
 `araneadev.health` provides a service and bar widget for system health. The
 manifest exposes `Service.qml` and `Panel.qml`, and keeps the service loaded.
 
-On the consolidated bar, `alertOnly: true` keeps the Health shortcut hidden until
-there is an open issue. Its anchor remains visible while the issue panel is open,
-even if the final issue clears. Regular resources remain available in the
-Battery/System Health tab; standalone layouts retain the permanent Health icon.
+The Health icon stays on the bar and opens the Health dropdown. Setting
+`alertOnly: true` on its bar entry hides the icon until there is an open issue;
+its anchor remains visible while the dropdown is open, even if the final issue
+clears.
 
 ## Responsibilities
 

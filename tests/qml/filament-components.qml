@@ -67,14 +67,14 @@ ShellRoot {
     width: 300
     glyph: "x"
     title: "Claude Code"
-    markSource: Qt.resolvedUrl("plugins/araneadev.agents/assets/claude.svg")
+    markSource: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNic+PHJlY3Qgd2lkdGg9JzE2JyBoZWlnaHQ9JzE2JyBmaWxsPSd3aGl0ZScvPjwvc3ZnPg=="
   }
   Aranea.DropdownHeader {
     id: brokenMarkHeader
     width: 300
     glyph: "x"
     title: "Missing"
-    markSource: Qt.resolvedUrl("plugins/araneadev.agents/assets/no-such-mark.svg")
+    markSource: Qt.resolvedUrl("plugins/araneadev.shared/no-such-mark.svg")
   }
   Aranea.NodeDeviceRow {
     id: tinted

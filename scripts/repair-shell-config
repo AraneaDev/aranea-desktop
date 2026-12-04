@@ -51,9 +51,8 @@ vpn_marker="$state_root/vpn-widget-placed"
 vpn_parked="$state_root/vpn-widget-parked"
 place_vpn=true
 [[ -e "$vpn_marker" && ! -e "$vpn_parked" ]] && place_vpn=false
-# araneadev.audio, araneadev.bluetooth, araneadev.clock, araneadev.monitor,
-# araneadev.network, araneadev.power, araneadev.weather, araneadev.tray and
-# araneadev.agents only take over their bar entry once they are actually
+# araneadev.audio, araneadev.bluetooth, araneadev.clock, araneadev.network,
+# araneadev.weather and araneadev.tray only take over their bar entry once they are actually
 # deployed beside this config (deploy-plugins-safely writes their manifest
 # there); a repair that runs before that (a bare hook, a partial install)
 # must not retarget the id to a plugin that does not exist on disk yet. The
@@ -65,12 +64,9 @@ audio_installed=false
 bluetooth_installed=false
 clock_installed=false
 worldclock_installed=false
-monitor_installed=false
 network_installed=false
-power_installed=false
 weather_installed=false
 tray_installed=false
-agents_installed=false
 settings_installed=false
 vpn_installed=false
 sudo_installed=false
@@ -85,12 +81,9 @@ for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.bluetooth/manifest.json" ]] && bluetooth_installed=true
   [[ -f "$dir/plugins/araneadev.clock/manifest.json" ]] && clock_installed=true
   [[ -f "$dir/plugins/araneadev.worldclock/manifest.json" ]] && worldclock_installed=true
-  [[ -f "$dir/plugins/araneadev.monitor/manifest.json" ]] && monitor_installed=true
   [[ -f "$dir/plugins/araneadev.network/manifest.json" ]] && network_installed=true
-  [[ -f "$dir/plugins/araneadev.power/manifest.json" ]] && power_installed=true
   [[ -f "$dir/plugins/araneadev.weather/manifest.json" ]] && weather_installed=true
   [[ -f "$dir/plugins/araneadev.tray/manifest.json" ]] && tray_installed=true
-  [[ -f "$dir/plugins/araneadev.agents/manifest.json" ]] && agents_installed=true
   [[ -f "$dir/plugins/araneadev.vpn/manifest.json" ]] && vpn_installed=true
 done
 # Removes the temp file on exit.
@@ -114,7 +107,7 @@ note_polkit_handover() {
   fi
 }
 
-jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
+jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson network "$network_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
   include "sudo-shell-config";
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
@@ -127,9 +120,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
   # Only consolidate controls when their owning Aranea panel is in the bar.
   def panel_present($id): ([.bar.layout[]? | arrays | .[] | entry_id] | index($id)) != null;
   def bluetooth_embedded: $network and $bluetooth and panel_present("araneadev.network");
-  def display_embedded: $power and $monitor and panel_present("araneadev.power");
   def microphone_embedded: $audio and panel_present("araneadev.audio");
-  def health_embedded: $power and panel_present("araneadev.power");
   # The single layout section to insert araneadev.vpn into: the first, in a
   # fixed scan order (right, center, left, then any other section in the
   # layout object own key order), whose array holds a network entry
@@ -145,37 +136,61 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
             and (($layout[.] | map(entry_id)) as $ids
                  | ($ids | index("araneadev.network")) != null or ($ids | index("omarchy.network")) != null)))
         | .[0]);
-  .bar = ((.bar // {}) + {id: "araneadev.bar"})
+  # Clones Aranea retired for the stock Omarchy panels: agents, display, power and
+  # workspaces return to their stock bar entries (settings kept) and the emoji
+  # picker to Omarchy. The old System popup hosted Display, so a bar that had
+  # it gets Display back just before power, unless a Display entry exists.
+  def retired: ["araneadev.agents", "araneadev.emojis", "araneadev.monitor", "araneadev.power", "araneadev.workspaces"];
+  def retire_id: {"araneadev.agents": "omarchy.agents", "araneadev.monitor": "omarchy.monitor", "araneadev.power": "omarchy.power", "araneadev.workspaces": "omarchy.workspaces"}[.] // .;
+  def retire_forks:
+    ([.bar.layout[]? | arrays | .[] | entry_id]) as $ids
+    | (($ids | index("araneadev.power")) != null
+       and ($ids | index("araneadev.monitor")) == null and ($ids | index("omarchy.monitor")) == null) as $restoreDisplay
+    | (if (.bar.layout | type) == "object" then
+         .bar.layout |= with_entries(.value |= (if type == "array" then
+           map(if type == "string" then retire_id elif type == "object" and (.id | type) == "string" then .id |= retire_id else . end)
+         else . end))
+       else . end)
+    | (if $restoreDisplay and (.bar.layout | type) == "object" then
+         (first(.bar.layout | to_entries[] | select((.value | type) == "array" and ((.value | map(entry_id) | index("omarchy.power")) != null)) | .key) // null) as $section
+         | if $section == null then .
+           else .bar.layout[$section] |= ((map(entry_id) | index("omarchy.power")) as $at | .[:$at] + [{id: "omarchy.monitor"}] + .[$at:])
+           end
+       else . end)
+    # Health was alert-only inside the System popup; with the popup gone it
+    # shows in full. Only this migration drops it: a user may set it again.
+    | (if ($ids | index("araneadev.power")) != null and (.bar.layout | type) == "object" then
+         .bar.layout |= with_entries(.value |= (if type == "array" then
+           map(if entry_id == "araneadev.health" and type == "object" then del(.alertOnly) else . end)
+         else . end))
+       else . end)
+    | (if (.plugins | type) == "array" then .plugins |= map(select(entry_id as $id | retired | index($id) | not)) else . end)
+    | (if (.cloneSourceRestores | type) == "array" then .cloneSourceRestores |= map(select(. as $id | retired | index($id) | not)) else . end)
+    | (if (.disabledPlugins | type) == "array" then .disabledPlugins |= map(select(. != "omarchy.emojis")) else . end);
+  retire_forks
+  | .bar = ((.bar // {}) + {id: "araneadev.bar"})
   # Aranea bar widgets take the place of their stock entries (release hands
   # them back), while preserving the user layout position and inline settings.
   | (if (.bar.layout | type) == "object" then
        .bar.layout |= with_entries(.value |= (if type == "array" then
          map(if type == "string" then (if . == "omarchy.menu" then "araneadev.menu" else . end)
-             | if . == "omarchy.workspaces" then "araneadev.workspaces" else . end
              | if . == "omarchy.system-update" then "araneadev.updates" else . end
              | if $audio and . == "omarchy.audio" then "araneadev.audio" else . end
              | if $bluetooth and . == "omarchy.bluetooth" then "araneadev.bluetooth" else . end
              | if $clock and . == "omarchy.clock" then "araneadev.clock" else . end
              | if $worldclock and . == "omarchy.elsewhen" then "araneadev.worldclock" else . end
-             | if $monitor and . == "omarchy.monitor" then "araneadev.monitor" else . end
              | if $network and . == "omarchy.network" then "araneadev.network" else . end
-             | if $power and . == "omarchy.power" then "araneadev.power" else . end
              | if $weather and . == "omarchy.weather" then "araneadev.weather" else . end
              | if $tray and . == "omarchy.tray" then "araneadev.tray" else . end
-             | if $agents and . == "omarchy.agents" then "araneadev.agents" else . end
              elif type == "object" and .id == "omarchy.menu" then .id = "araneadev.menu"
-             elif type == "object" and .id == "omarchy.workspaces" then .id = "araneadev.workspaces"
              elif type == "object" and .id == "omarchy.system-update" then .id = "araneadev.updates"
              elif $audio and type == "object" and .id == "omarchy.audio" then .id = "araneadev.audio"
              elif $bluetooth and type == "object" and .id == "omarchy.bluetooth" then .id = "araneadev.bluetooth"
              elif $clock and type == "object" and .id == "omarchy.clock" then .id = "araneadev.clock"
              elif $worldclock and type == "object" and .id == "omarchy.elsewhen" then .id = "araneadev.worldclock"
-             elif $monitor and type == "object" and .id == "omarchy.monitor" then .id = "araneadev.monitor"
              elif $network and type == "object" and .id == "omarchy.network" then .id = "araneadev.network"
-             elif $power and type == "object" and .id == "omarchy.power" then .id = "araneadev.power"
              elif $weather and type == "object" and .id == "omarchy.weather" then .id = "araneadev.weather"
              elif $tray and type == "object" and .id == "omarchy.tray" then .id = "araneadev.tray"
-             elif $agents and type == "object" and .id == "omarchy.agents" then .id = "araneadev.agents"
              else . end)
        else . end))
      else . end)
@@ -214,16 +229,13 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       {id: "araneadev.notifications"},
       {id: "araneadev.health"},
       {id: "araneadev.clipboard"},
-      {id: "araneadev.emojis"},
       {id: "araneadev.osd"},
       {id: "araneadev.polkit"},
-      {id: "araneadev.workspaces"},
       {id: "araneadev.updates"}
     ] + (if $settings then [{id: "araneadev.settings"}] else [] end) | dedupe_by_id)
   | .disabledPlugins = (((.disabledPlugins // []) + [
       "omarchy.bar",
       "omarchy.clipboard",
-      "omarchy.emojis",
       "omarchy.lock",
       "omarchy.menu",
       "omarchy.notifications",
@@ -234,17 +246,15 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
   # an Aranea clone by hand (host bookkeeping for cloned plugins; for polkit
   # this keeps an agent registered).
   | .cloneSourceRestores = ((if (.cloneSourceRestores | type) == "array" then .cloneSourceRestores else [] end)
-      + ["araneadev.notifications", "araneadev.clipboard", "araneadev.emojis", "araneadev.polkit", "araneadev.lock", "araneadev.osd", "araneadev.menu"]
+      + ["araneadev.notifications", "araneadev.clipboard", "araneadev.polkit", "araneadev.lock", "araneadev.osd", "araneadev.menu"]
       + (if $audio then ["araneadev.audio"] else [] end)
       + (if $bluetooth then ["araneadev.bluetooth"] else [] end)
       + (if $clock then ["araneadev.clock"] else [] end)
       + (if $worldclock then ["araneadev.worldclock"] else [] end)
-      + (if $monitor then ["araneadev.monitor"] else [] end)
       + (if $network then ["araneadev.network"] else [] end)
-      + (if $power then ["araneadev.power"] else [] end)
       + (if $weather then ["araneadev.weather"] else [] end)
       + (if $tray then ["araneadev.tray"] else [] end)
-      + (if $agents then ["araneadev.agents"] else [] end) | unique)
+ | unique)
   # Place the notification bell once, right after the tray (the tray leads
   # the right section, then health, then the bell). Layout entries may be
   # plain id strings or {id: ...} objects; both count. Only a layout the
@@ -278,16 +288,10 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
   # Parent panels retain the controls; their former bar entries no longer
   # duplicate them. Health keeps a conditional issue shortcut.
   | (if (.bar.layout | type) == "object" then
-       bluetooth_embedded as $bt | display_embedded as $display
-       | microphone_embedded as $mic | health_embedded as $health
+       bluetooth_embedded as $bt | microphone_embedded as $mic
        | .bar.layout |= with_entries(.value |= (if type == "array" then
            map(select((($bt and (entry_id == "araneadev.bluetooth" or entry_id == "omarchy.bluetooth"))
-             or ($display and (entry_id == "araneadev.monitor" or entry_id == "omarchy.monitor"))
              or ($mic and entry_id == "omarchy.microphone")) | not))
-           | map(if entry_id == "araneadev.health" then
-               if $health then (if type == "string" then {id: .} else . end) + {alertOnly: true}
-               elif type == "object" then del(.alertOnly) else . end
-             else . end)
          else . end))
      else . end)
   | (if $clock then repair_clock($worldclock;$weather) else . end)
@@ -317,6 +321,13 @@ if jq -e '[.bar.layout[]? | arrays | .[] | (if type == "string" then . else .id?
 fi
 
 note_polkit_handover
+
+# Never replace the config with nothing: a jq program that yields no value
+# exits 0 with an empty file (an emptied shell.json loses the whole bar).
+if [[ ! -s "$tmp_file" ]] || ! jq -e 'type == "object"' "$tmp_file" >/dev/null 2>&1; then
+  echo "repair produced no config; leaving $config_file untouched" >&2
+  exit 1
+fi
 
 if cmp -s "$config_file" "$tmp_file"; then
   printf 'shell config already repaired: %s\n' "$config_file"

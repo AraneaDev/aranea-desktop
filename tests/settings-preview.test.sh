@@ -21,8 +21,6 @@ for fixture in scaling screensavers; do
   ARANEA_SETTINGS_PREVIEW_QUICKSHELL="$quickshell_bin" "$repo_root/tools/render-settings-preview" --fixture "$fixture" --output "$out/settings-$fixture.png"
   [[ "$(magick identify -format '%wx%h' "$out/settings-$fixture.png")" == 840x620 ]]
 done
-ARANEA_SETTINGS_PREVIEW_QUICKSHELL="$quickshell_bin" "$repo_root/scripts/capture-screenshots" --surface workspaces --output "$out"
-[[ -s "$out/workspaces.png" ]]
 # Isolated preview must never summon or mutate the active desktop owners.
 # Shared host Style probes compositor geometry read-only. With session sockets
 # removed these cannot contact the desktop; no settings owner commands may run.

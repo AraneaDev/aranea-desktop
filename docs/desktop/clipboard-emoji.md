@@ -1,7 +1,7 @@
 # Clipboard and emoji
 
-Both pickers open over the desktop, search as you type, and put your choice in
-the window you came from.
+The clipboard picker opens over the desktop, searches as you type, and puts your
+choice in the window you came from.
 
 ## Clipboard
 
@@ -24,7 +24,4 @@ To keep secrets longer or shorter, set `ARANEA_CLIPBOARD_SECRET_TTL_MS`, see
 
 ## Emoji
 
-Recent emoji come first. **Enter** inserts the selected one and **Shift+Enter**
-copies it.
-
-![Aranea emoji picker](../../screenshots/emojis.png)
+Emoji uses Omarchy's own picker.

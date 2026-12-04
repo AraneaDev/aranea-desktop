@@ -42,9 +42,9 @@ Press the spider to launch apps, find windows and reach every setting.
 
 ![The audio panel open under the bar](../screenshots/audio.png)
 
-Network, audio, power, displays and health, each one press away.
+Network, audio and health, each one press away.
 
-[Network, audio and system →](desktop/network-audio-system.md)
+[Network, audio and health →](desktop/network-audio-system.md)
 
 </div>
 <div class="ar-tile">

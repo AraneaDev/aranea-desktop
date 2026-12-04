@@ -241,16 +241,16 @@ grep -Fq 'hl.dsp.focus({ workspace = "1" })' "$ARANEA_TEST_SANDBOX/guard.log"
 
 # --- a PNG written before a failed child cleanup is not a successful capture
 seed_real
-printf 'old workspaces\n' >"$out/workspaces.png"
+printf 'old updates\n' >"$out/updates.png"
 printf 'old gif\n' >"$out/hero-showcase.gif"
 status=0
-errors="$(CAPTURE_FAIL_AFTER_WRITE=workspaces run_batch)" || status=$?
+errors="$(CAPTURE_FAIL_AFTER_WRITE=updates run_batch)" || status=$?
 [[ "$status" -eq 1 ]] || {
   printf 'a child failing after writing must fail the batch (got %s)\n' "$status" >&2
   exit 1
 }
-grep -Fxq 'capture failed: workspaces' <<<"$errors"
-[[ "$(cat "$out/workspaces.png")" == "old workspaces" ]]
+grep -Fxq 'capture failed: updates' <<<"$errors"
+[[ "$(cat "$out/updates.png")" == "old updates" ]]
 [[ "$(cat "$out/hero-showcase.gif")" == "old gif" ]]
 assert_real_back 'child failed after writing'
 assert_no_backup 'child failed after writing'
@@ -266,10 +266,10 @@ errors="$(run_batch)" || status=$?
 }
 [[ "$(cat "$out/osd.png")" == "new osd" ]]
 mapfile -t captured_surfaces <"$ARANEA_TEST_SANDBOX/surface-calls"
-[[ "${#captured_surfaces[@]}" == 48 ]]
+[[ "${#captured_surfaces[@]}" == 43 ]]
 [[ "${captured_surfaces[*]:2:5}" == 'settings settings-scaling settings-schedule settings-screensavers menu-search' ]]
 mapfile -t hero_inputs < <(grep '\.png$' "$ARANEA_TEST_SANDBOX/hero-args")
-[[ "${#hero_inputs[@]}" == 34 ]]
+[[ "${#hero_inputs[@]}" == 29 ]]
 [[ "${hero_inputs[*]:3:5}" == "$out/settings.png $out/settings-scaling.png $out/settings-schedule.png $out/settings-screensavers.png $out/menu-search.png" ]]
 [[ "$(cat "$out/hero-showcase.gif")" == "built" ]]
 assert_real_back 'clean batch'

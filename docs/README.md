@@ -16,14 +16,14 @@ version.
 
 - [Command center](desktop/command-center.md): how do I find and open things by
   typing?
-- [Network, audio and system](desktop/network-audio-system.md): which panel holds
+- [Network, audio and health](desktop/network-audio-system.md): which panel holds
   which hardware control?
 - [Clock, world clock and weather](desktop/clock.md): how do I follow other cities
   and the weather?
 - [Notifications and health](desktop/notifications-health.md): which notifications
   stay, and how do I look into an issue?
 - [Clipboard and emoji](desktop/clipboard-emoji.md): how do I paste something from
-  earlier?
+  earlier, and who owns the emoji picker?
 - [Updates](desktop/updates.md): which packages have updates, and how do I install
   them?
 - [Prompts and passwordless sudo](desktop/prompts.md): what asks for my password,

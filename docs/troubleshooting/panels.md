@@ -8,15 +8,13 @@ For a control you cannot find, or a panel that shows the wrong thing. Run the
 | Looking for…                                      | Open                                   |
 | ------------------------------------------------- | -------------------------------------- |
 | VPN / Bluetooth                                   | Network → VPN (`V`) / Bluetooth (`B`). |
-| Brightness, night light, keyboard light, monitors | System → Display (`D`).                |
-| Resources or issues                               | System → Health (`S`).                 |
+| Brightness, night light, keyboard light, monitors | Omarchy's display panel.               |
+| Resources or issues                               | Health.                                |
 | Output or microphone controls                     | Audio.                                 |
 | Wallpaper, fonts, scaling preferences             | Command center → Settings → Aranea.    |
 
-Network has the linked-node icon; System has the adjustment-sliders icon.
-System is available without a battery. The microphone badge only appears during
-active capture; the separate Health shortcut only appears for issues or an open
-alert popup. Their absence is normal. If a tab is missing after an update,
+Network has the linked-node icon. The microphone badge only appears during
+active capture. Its absence is normal. If a tab is missing after an update,
 repair plugins and restart the shell as in
 [Hooks or plugins are stale](installation.md#hooks-or-plugins-are-stale).
 
@@ -42,7 +40,7 @@ artwork absent from an older installed theme.
 
 ## Resolve a Health issue
 
-1. Open **System → Health** and select the issue.
+1. Open **Health** and select the issue.
 2. Read the diagnostics in the terminal that opens. Opening it alone performs
    no restart.
 3. Choose an offered recovery action and confirm it. Successful recovery starts
@@ -82,19 +80,3 @@ scripts/aranea-update-status
 Inspect the `error` field and named package tool. Installation still uses
 **Command center → Software → Update**, Omarchy's native updater. For source
 handling and exclusions, see [Updates](../../plugins/araneadev.updates/README.md).
-
-## Agents returns to the wrong provider
-
-The Usage provider is saved across shell restarts.
-Inspect it or select an available provider:
-
-```bash
-omarchy-shell omarchy.agents selection
-omarchy-shell omarchy.agents select codex
-```
-
-An unavailable preferred provider can temporarily fall back to one that is
-available while keeping the saved preference. `select` reports `unavailable`
-if the provider has not been discovered, or `refused` during an inert capture or
-showcase. If the preference keeps resetting, update Aranea, run the doctor, and
-restart the shell.

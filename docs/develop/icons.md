@@ -7,14 +7,12 @@ back to `Yaru-prussiangreen-dark`, `Adwaita`, then `hicolor` for unshipped names
 
 ## Grouped bar controls
 
-`plugins/araneadev.shared/BarGroupIcon.qml` draws the linked-node Network hub
-and System adjustment sliders. Network contains Network, VPN, and Bluetooth;
-System contains Power, Display, and Health. The owning button supplies semantic
-color, battery context, and tooltip text.
+`plugins/araneadev.shared/BarGroupIcon.qml` draws the linked-node Network hub.
+Network contains Network, VPN, and Bluetooth. The owning button supplies
+semantic color and tooltip text.
 
-The microphone badge appears for active recording/capture streams. Health's
-separate shortcut appears for issues or its visible alert popup. These cues
-communicate current state without adding permanent destinations to the bar.
+The microphone badge appears for active recording/capture streams. This cue
+communicates current state without adding permanent destinations to the bar.
 
 ## Families
 

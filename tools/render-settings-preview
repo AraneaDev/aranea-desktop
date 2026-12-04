@@ -1,30 +1,28 @@
 #!/usr/bin/env bash
 # Renders real SettingsSurface content in an inert offscreen host. No live
 # desktop owner is contacted; fixture mode rejects reads and mutations.
-# Usage: tools/render-settings-preview --output FILE [--fixture NAME] [--background FILE]
-# Workspaces use repository Silken Vault art unless --background selects a file.
+# Usage: tools/render-settings-preview --output FILE [--fixture NAME]
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/lib/render-capture.sh
 source "$repo_root/tools/lib/render-capture.sh"
-output="" background="$repo_root/backgrounds/variants/silken-vault.png"
+output=""
 fixture=wide
 requested_width="" requested_height=""
 while (($#)); do
   case "$1" in
-    --output | --fixture | --width | --height | --background)
+    --output | --fixture | --width | --height)
       (($# >= 2)) || exit 2
       case "$1" in
         --output) output="$2" ;;
         --fixture) fixture="$2" ;;
         --width) requested_width="$2" ;;
         --height) requested_height="$2" ;;
-        --background) background="$2" ;;
       esac
       shift 2
       ;;
     *)
-      echo 'Usage: tools/render-settings-preview --output FILE [--fixture NAME] [--background FILE]' >&2
+      echo 'Usage: tools/render-settings-preview --output FILE [--fixture NAME]' >&2
       exit 2
       ;;
   esac
@@ -36,10 +34,6 @@ done
 [[ -z "$requested_width" ]] || ((10#$requested_width >= 320 && 10#$requested_width <= 3840)) || exit 2
 [[ -z "$requested_height" ]] || ((10#$requested_height >= 240 && 10#$requested_height <= 2160)) || exit 2
 case "$fixture" in
-  workspaces)
-    width=1440
-    height=810
-    ;;
   wide | screensavers | scaling | dirty | integration-failed | notifications)
     width=840
     height=620
@@ -53,13 +47,6 @@ case "$fixture" in
     exit 2
     ;;
 esac
-if [[ "$fixture" == workspaces ]]; then
-  [[ -f "$background" && -r "$background" ]] || {
-    echo "Settings preview needs a readable background: $background" >&2
-    exit 1
-  }
-  background="$(readlink -f -- "$background")"
-fi
 width="${requested_width:-${ARANEA_SETTINGS_RENDER_WIDTH:-$width}}"
 height="${requested_height:-${ARANEA_SETTINGS_RENDER_HEIGHT:-$height}}"
 shell_dir="${ARANEA_QML_SHELL_DIR:-/usr/share/omarchy/shell}"
@@ -96,11 +83,6 @@ for plugin in "$repo_root"/plugins/araneadev.*; do
   [[ -d "$plugin" ]] && ln -s "$plugin" "$work/cfg/plugins/${plugin##*/}"
 done
 cp "$repo_root/tests/qml/fixtures/settings-preview.qml" "$work/cfg/shell.qml"
-if [[ "$fixture" == workspaces ]]; then
-  cp "$repo_root/tests/qml/fixtures/workspaces-preview.qml" "$work/cfg/shell.qml"
-  # A fixed local URL avoids interpreting spaces, quotes, # or ? in input paths.
-  cp -- "$background" "$work/cfg/background.png"
-fi
 (cd "$work" && exec setsid env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u HYPRLAND_INSTANCE_SIGNATURE \
   -u QT_QPA_PLATFORMTHEME -u QT_STYLE_OVERRIDE -u QT_SCREEN_SCALE_FACTORS -u QT_AUTO_SCREEN_SCALE_FACTOR \
   PATH="$work/traps:$PATH" ARANEA_CAPTURE_EXECUTION_LOG="$work/execution.log" \

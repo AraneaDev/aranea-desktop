@@ -4,7 +4,6 @@ CHANGELOG.md
 # Written by release-please on every release, in its own compact style.
 .release-please-manifest.json
 docs/superpowers/
-plugins/araneadev.emojis/emojis.json
 package-lock.json
 # QML ".pragma library" files are not plain JavaScript (Prettier cannot parse them).
 plugins/araneadev.health/HealthBridge.js

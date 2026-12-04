@@ -3,8 +3,7 @@
 // both sides, as each Panel.qml sizes it) unelided, with a 10% margin, as
 // the notification center's hint does (notification-center-fit.qml). The
 // Audio and Bluetooth hints are measured in their real dropdowns; the rest
-// (and Workspaces') are measured in their real views; the rest are read
-// from each plugin's logic (the same function its Panel uses) and measured
+// are read from each plugin's logic (the same function its Panel uses) and measured
 // in a Text styled as every footer hint is (Style.font.family at
 // Style.font.caption). Every hint follows one pattern: no "tab next",
 // and the Enter verb wherever Enter acts.
@@ -15,18 +14,14 @@ import "lib"
 import "plugins/araneadev.audio" as Audio
 import "plugins/araneadev.bluetooth" as Bluetooth
 import "plugins/araneadev.notifications/InboxLogic.js" as InboxLogic
-import "plugins/araneadev.power/PowerLogic.js" as PowerLogic
-import "plugins/araneadev.monitor/DisplaysLogic.js" as DisplaysLogic
 import "plugins/araneadev.network/NetworkLogic.js" as NetworkLogic
 import "plugins/araneadev.vpn/VpnLogic.js" as VpnLogic
 import "plugins/araneadev.audio/AudioLogic.js" as AudioLogic
 import "plugins/araneadev.health/HealthLogic.js" as HealthLogic
 import "plugins/araneadev.updates/UpdateLogic.js" as UpdateLogic
-import "plugins/araneadev.agents/AgentsLogic.js" as AgentsLogic
 import "plugins/araneadev.weather/WeatherLogic.js" as WeatherLogic
 import "plugins/araneadev.clock/ClockLogic.js" as ClockLogic
 import "plugins/araneadev.tray/TrayLogic.js" as TrayLogic
-import "plugins/araneadev.workspaces" as Workspaces
 
 ShellRoot {
   id: testRoot
@@ -152,21 +147,6 @@ ShellRoot {
         })
     }
 
-    Workspaces.WorkspacePanel {
-      id: workspaces
-      x: 20
-      y: 700
-      width: testRoot.innerWidth
-      workspaceStates: [
-        {
-          id: 1,
-          name: "1",
-          windows: 1,
-          active: true
-        }
-      ]
-    }
-
     Bluetooth.BluetoothDropdown {
       id: bluetooth
       x: 440
@@ -288,12 +268,6 @@ ShellRoot {
     }
     add("Notifications", 380, InboxLogic.centerKeyHint(3))
     add("Notifications (empty)", 380, InboxLogic.centerKeyHint(0))
-    add("Power", 380, PowerLogic.keyHint("profiles"))
-    add("Power (none)", 380, PowerLogic.keyHint(""))
-    var displaySections = ["nightlight", "scale", "brightness", ""]
-    displaySections.forEach(function (section) {
-      add("Displays " + section, 380, DisplaysLogic.keyHint(section, "switch"))
-    })
     var networkSections = ["saved", "header", "wifi"]
     networkSections.forEach(function (section) {
       add("Network " + section, 380, NetworkLogic.keyHint(section))
@@ -311,7 +285,6 @@ ShellRoot {
     add("Health", 380, HealthLogic.keyHint())
     add("Updates (Open updater)", 380, UpdateLogic.keyHint(0))
     add("Updates (Refresh)", 380, UpdateLogic.keyHint(1))
-    add("Agents", 380, AgentsLogic.keyHint(3))
     add("Weather (place)", 380, WeatherLogic.keyHint(false, "place"))
     add("Weather (refresh)", 380, WeatherLogic.keyHint(false, "refresh"))
     add("Weather (editing)", 380, WeatherLogic.keyHint(true, "place"))
@@ -337,9 +310,6 @@ ShellRoot {
     var bluetoothHint = t.findChild(bluetooth, "keyHint")
     checkFits(bluetoothHint, "Bluetooth")
     t.equal(bluetoothHint.text, "↑↓ move · enter toggle · x forget · b power", "the Bluetooth hint names move, Enter's toggle, forget and power")
-    var workspacesHint = t.findChild(workspaces, "keyHint")
-    checkFits(workspacesHint, "Workspaces")
-    t.check(workspacesHint.text.indexOf("enter focus") >= 0, "the Workspaces hint names Enter's focus")
     t.done()
   })
 }

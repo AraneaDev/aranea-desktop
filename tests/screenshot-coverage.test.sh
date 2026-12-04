@@ -33,19 +33,19 @@ mapfile -t surfaces < <(
 )
 expected_surfaces=(
   menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock
-  btop file-manager neovim notifications notifications-empty clipboard emojis polkit
-  network vpn audio bluetooth agents
-  power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent
-  dawn osd workspaces updates
+  btop file-manager neovim notifications notifications-empty clipboard polkit
+  network vpn audio bluetooth
+  tray tray-manage clock worldclock weather image-picker apps favorites recent
+  dawn osd updates
   screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom
 )
 expected_hero_frames=(
   desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent
-  notifications notifications-empty health updates workspaces clipboard emojis
-  image-picker network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather lock osd
+  notifications notifications-empty health updates clipboard
+  image-picker network vpn audio bluetooth tray tray-manage clock worldclock weather lock osd
 )
 [[ "${surfaces[*]}" == "${expected_surfaces[*]}" ]]
-[[ "${#surfaces[@]}" == 48 && "${#expected_hero_frames[@]}" == 34 ]]
+[[ "${#surfaces[@]}" == 43 && "${#expected_hero_frames[@]}" == 29 ]]
 
 for surface in "${surfaces[@]}"; do
   test -f "$repo_root/screenshots/$surface.png"
@@ -135,7 +135,7 @@ grep -Fq 'inbox_backup="$(mktemp -d "$(aranea_state_root)/capture-backup.XXXXXX"
 # history file or clears an untouched clipboard.
 (($(line_of 'picker_swapped=1') > $(line_of "mv \"\$picker_file\" \"\$picker_backup/saved\"")))
 grep -Fq 'if ((picker_swapped)); then' "$capture_script"
-grep -Fq '&& ((clipboard_swapped)); then' "$capture_script"
+grep -Fq 'if ((clipboard_swapped)); then' "$capture_script"
 # shellcheck disable=SC2016 # literals, not expansions
 grep -Fq 'park_notification_inbox "$inbox_backup" inbox_swapped' "$capture_script"
 grep -Fq 'if ((! inbox_swapped)); then' "$capture_script"

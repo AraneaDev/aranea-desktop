@@ -89,8 +89,9 @@ time: search belongs in `MenuSearch.js`, tree traversal in `MenuTree.js`, and
 notification preferences in `NotificationSettings.js`.
 
 Shared components render supplied state. Composition roots retain filtering,
-persistence, launch queues, and service ownership. For example, `EmojiCell` and
-`EmojiGrid` render and emit selection, while `Emojis.qml` owns recents and insertion.
+persistence, launch queues, and service ownership. For example, `ClipboardResultsPane`
+renders rows and emits `rowActivated`, while `Clipboard.qml` owns the history and
+pasting.
 
 ## Captures
 

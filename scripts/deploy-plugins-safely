@@ -26,8 +26,14 @@ deploy_plugin="$theme_root/scripts/deploy-plugin"
   exit 1
 }
 
-plugin_ids=(araneadev.settings araneadev.shared araneadev.lock araneadev.menu araneadev.bar araneadev.notifications araneadev.health araneadev.clipboard araneadev.emojis araneadev.polkit araneadev.osd araneadev.workspaces araneadev.updates araneadev.audio araneadev.bluetooth araneadev.monitor araneadev.network araneadev.vpn araneadev.power araneadev.clock araneadev.worldclock araneadev.weather araneadev.tray araneadev.agents araneadev.sudo)
+plugin_ids=(araneadev.settings araneadev.shared araneadev.lock araneadev.menu araneadev.bar araneadev.notifications araneadev.health araneadev.clipboard araneadev.polkit araneadev.osd araneadev.updates araneadev.audio araneadev.bluetooth araneadev.network araneadev.vpn araneadev.clock araneadev.worldclock araneadev.weather araneadev.tray araneadev.sudo)
+# Plugins Aranea once shipped and has handed back to Omarchy's own: a copy
+# left in the target is removed on the next deploy.
+retired_plugin_ids=(araneadev.agents araneadev.emojis araneadev.monitor araneadev.power araneadev.workspaces)
 needs_deploy=0
+for plugin_id in "${retired_plugin_ids[@]}"; do
+  [[ -e "$target_root/$plugin_id" ]] && needs_deploy=1
+done
 for plugin_id in "${plugin_ids[@]}"; do
   source_dir="$theme_root/plugins/$plugin_id"
   target_dir="$target_root/$plugin_id"
@@ -96,6 +102,9 @@ trap finish EXIT
 
 for plugin_id in "${plugin_ids[@]}"; do
   "$deploy_plugin" "$theme_root/plugins/$plugin_id" "$target_root/$plugin_id"
+done
+for plugin_id in "${retired_plugin_ids[@]}"; do
+  rm -rf -- "${target_root:?}/$plugin_id"
 done
 
 repair_shell_config

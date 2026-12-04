@@ -160,7 +160,6 @@ for qml in \
   plugins/araneadev.notifications/Service.qml \
   plugins/araneadev.osd/Osd.qml \
   plugins/araneadev.clipboard/Clipboard.qml \
-  plugins/araneadev.emojis/Emojis.qml \
   plugins/araneadev.polkit/PolkitAgent.qml; do
   file="$repo_root/$qml"
   grep -Eq '(Aranea\.)?MotionState\.motionEnabled' "$file" || {

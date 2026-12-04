@@ -36,14 +36,14 @@ export PATH="$work_dir/bin:$PATH"
 cat >"$config_dir/shell.json" <<'EOF'
 {"plugins": [{"id": "araneadev.lock"}], "disabledPlugins": []}
 EOF
-for plugin_id in araneadev.lock araneadev.menu araneadev.bar araneadev.notifications araneadev.health araneadev.clipboard araneadev.emojis araneadev.polkit araneadev.osd araneadev.workspaces araneadev.updates araneadev.audio araneadev.bluetooth araneadev.monitor araneadev.network araneadev.vpn araneadev.power araneadev.clock araneadev.worldclock araneadev.weather araneadev.tray araneadev.agents; do
+for plugin_id in araneadev.lock araneadev.menu araneadev.bar araneadev.notifications araneadev.health araneadev.clipboard araneadev.polkit araneadev.osd araneadev.updates araneadev.audio araneadev.bluetooth araneadev.network araneadev.vpn araneadev.clock araneadev.worldclock araneadev.weather araneadev.tray; do
   cp -a "$repo_root/plugins/$plugin_id" "$plugins_dir/$plugin_id"
 done
 
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir"
 
 jq -e '.bar.id == "araneadev.bar"' "$config_dir/shell.json" >/dev/null
-jq -e '([.plugins[].id] | sort) == (["araneadev.settings", "araneadev.clipboard", "araneadev.emojis", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config_dir/shell.json" >/dev/null
+jq -e '([.plugins[].id] | sort) == (["araneadev.settings", "araneadev.clipboard", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates"] | sort)' "$config_dir/shell.json" >/dev/null
 
 # A settings plugin missing from the target is deployed and registered; the
 # unrelated plugin and its inline settings survive deployment/release/return.
@@ -112,3 +112,33 @@ cmp "$config_dir/shell.json" "$work_dir/sudo-repaired.json"
 "$repo_root/scripts/release-shell-config" "$config_dir/shell.json" >/dev/null
 jq -e '.bar.layout.center==[{id:"omarchy.indicators",items:["Dnd",{id:"PasswordlessSudo",duration:30}]}]
   and ([.plugins[].id]|index("araneadev.sudo"))==null and .userSettings.keep' "$config_dir/shell.json" >/dev/null
+
+# Copies of the plugins handed back to Omarchy are removed on deploy, even
+# when every kept plugin is already up to date; the kept ones are untouched.
+retired_ids=(araneadev.agents araneadev.emojis araneadev.monitor araneadev.power araneadev.workspaces)
+mkdir -p "$plugins_dir/araneadev.power"
+printf '{"id":"araneadev.power"}\n' >"$plugins_dir/araneadev.power/manifest.json"
+"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
+[[ ! -e "$plugins_dir/araneadev.power" ]] || {
+  echo "retired plugin removed on deploy: araneadev.power is still there" >&2
+  exit 1
+}
+for plugin_id in araneadev.bar araneadev.clipboard araneadev.sudo; do
+  diff -qr "$repo_root/plugins/$plugin_id" "$plugins_dir/$plugin_id"
+done
+
+# While the session is locked nothing is removed.
+printf '#!/usr/bin/env bash\nexit 0\n' >"$work_dir/bin/omarchy-hyprland-session-locked"
+for retired_id in "${retired_ids[@]}"; do
+  mkdir -p "$plugins_dir/$retired_id"
+  printf '{"id":"%s"}\n' "$retired_id" >"$plugins_dir/$retired_id/manifest.json"
+done
+"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" 2>/dev/null
+for retired_id in "${retired_ids[@]}"; do
+  [[ -f "$plugins_dir/$retired_id/manifest.json" ]] || {
+    echo "retired plugin kept while locked: $retired_id was removed" >&2
+    exit 1
+  }
+done
+printf '#!/usr/bin/env bash\nexit 1\n' >"$work_dir/bin/omarchy-hyprland-session-locked"
+echo "retired plugin copies contract passed"

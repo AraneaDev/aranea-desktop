@@ -3,7 +3,7 @@
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$repo_root/tests/lib/sandbox.sh"
-for file in MenuWindow ClipboardWindow EmojiWindow PolkitWindow SettingsWindow; do
+for file in MenuWindow ClipboardWindow PolkitWindow SettingsWindow; do
   path="$(rg --files "$repo_root/plugins" | rg "/$file.qml$")"
   rg -q 'Aranea.SurfaceMotion' "$path"
   rg -q 'visible: surfaceMotion.present' "$path"

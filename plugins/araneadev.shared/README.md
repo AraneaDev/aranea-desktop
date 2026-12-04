@@ -170,8 +170,8 @@ refined hosts select a neutral color.
   load. Either way there is exactly one hand-written implementation, here.
   Its keyed dropdown cursor (`keyIndex`, `keyStep`, `keyedMove`,
   `keyedPress`, `keyedOutline`) takes a row-key function: Health's
-  `HealthLogic.js` (with `problemKey`) and Workspaces' `WorkspaceModel.js`
-  (with `workspaceKey`) wrap it from their own generated copies. It is
+  `HealthLogic.js` (with `problemKey`) wraps it from its own generated
+  copy. It is
   reveal-first: the first key after opening or after pointer use, Enter
   included, only reveals the cursor, on its row or else the first row
   (`keyedPress` hands back the revealed key; it acts only by `pressIntent`).
