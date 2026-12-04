@@ -18,4 +18,41 @@ if grep -nE 'shadow|rounding' "$repo_root/scripts/aranea-glass"; then
   fail "aranea-glass must set no window shadow or rounding"
 fi
 
+# GTK: square, a mint selection rail, lit header and popover edges, hairline
+# dividers, and a focus outline that hover does not draw (Enter-target rule).
+gtk="$repo_root/gtk.css"
+if grep -nE 'border-radius: *[1-9]' "$gtk"; then
+  fail "gtk.css: Straylight apps are square"
+fi
+# Prints the body of the first rule whose selector list contains SELECTOR.
+gtk_rule() {
+  awk -v sel="$1" '
+    !open && index($0, sel) { want=1 }
+    want && /\{/ { open=1 }
+    open { print }
+    open && /\}/ { exit }
+  ' "$gtk"
+}
+gtk_rule 'row:selected' | grep -Fq 'box-shadow: inset 2px 0 @accent' || fail "gtk.css: a selected row carries the mint rail"
+gtk_rule 'headerbar {' | grep -Fq 'inset 0 -1px alpha(@accent' || fail "gtk.css: headerbars carry a lit bottom edge"
+gtk_rule 'popover > contents' | grep -Fq 'inset 0 1px alpha(@accent' || fail "gtk.css: popovers carry a lit top edge"
+gtk_rule 'separator {' | grep -Fq 'alpha(@foreground, 0.08)' || fail "gtk.css: dividers are hairlines"
+gtk_rule 'button:focus-visible' | grep -Fq 'outline: 1px solid alpha(@accent' || fail "gtk.css: keyboard focus draws the mint outline"
+if gtk_rule 'button:hover' | grep -Fq 'outline'; then
+  fail "gtk.css: hover must not draw the focus outline"
+fi
+
+# Every named colour gtk.css uses is defined (GTK drops a declaration that
+# names an unknown colour, silently).
+while IFS= read -r name; do
+  grep -qE "^@define-color $name " "$gtk" || fail "gtk.css uses @$name without defining it"
+done < <(grep -v '^@define-color' "$gtk" | grep -oE '@[a-z_0-9]+' | tr -d @ | sort -u)
+
+# GTK 3 and GTK 4 both parse gtk.css without errors (skips without a display).
+set +e
+parse="$("$repo_root/tools/render-gtk-preview" --check 2>&1)"
+status=$?
+set -e
+[[ $status -eq 0 || $status -eq 77 ]] || fail "gtk.css does not parse: $parse"
+
 echo "straylight apps contract passed"

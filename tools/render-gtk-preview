@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Render Aranea's gtk.css on a stand-in GTK 4 window, or check that it parses.
+
+  render-gtk-preview --check [--css PATH]        GTK 4 and GTK 3 parse the CSS cleanly
+  render-gtk-preview --output PNG [--css PATH]   write a preview of stand-in widgets
+
+The preview never reads the user's files: the window holds fixed stand-in
+content (a headerbar, a sidebar with a selected row, an entry, buttons and a
+list). A popover is its own surface, so the window render cannot show one. Both modes need a display; without one they exit 77 (skip).
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIP = 77
+
+
+def parse_errors(version, css):
+    """Load CSS into a provider of GTK VERSION in a child process; return its errors."""
+    code = f"""
+import gi, sys
+gi.require_version("Gtk", "{version}")
+from gi.repository import Gtk
+if "{version}" == "3.0":
+    ok = Gtk.init_check(sys.argv)[0]
+else:
+    ok = Gtk.init_check()
+if not ok:
+    sys.exit({SKIP})
+errors = []
+provider = Gtk.CssProvider()
+provider.connect("parsing-error", lambda p, section, error: errors.append(
+    "%s:%d: %s" % ({css!r}, section.get_start_location().lines + 1 if hasattr(section, "get_start_location") else section.get_start_line() + 1, error.message)))
+if "{version}" == "3.0":
+    try:
+        provider.load_from_path({css!r})
+    except Exception as exc:
+        errors.append(str(exc))
+else:
+    provider.load_from_path({css!r})
+print("\\n".join(errors))
+sys.exit(1 if errors else 0)
+"""
+    result = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+    return result.returncode, result.stdout.strip()
+
+
+def check(css):
+    failed = False
+    for version in ("4.0", "3.0"):
+        code, out = parse_errors(version, css)
+        if code == SKIP:
+            print(f"gtk {version}: skipped (no display)")
+            continue
+        if code != 0:
+            print(f"gtk {version}: CSS errors\n{out}", file=sys.stderr)
+            failed = True
+        else:
+            print(f"gtk {version}: ok")
+    return 1 if failed else 0
+
+
+def render(css, output):
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, GLib, Gtk
+
+    if not Gtk.init_check():
+        return SKIP
+    # Through libadwaita, as GNOME Files and the other GTK 4 apps Omarchy
+    # ships render: plain GTK 4 ignores the theme's named colours.
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw
+
+    Adw.init()
+    provider = Gtk.CssProvider()
+    provider.load_from_path(css)
+    Gtk.StyleContext.add_provider_for_display(
+        Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
+    )
+
+    window = Gtk.Window(title="Aranea GTK preview")
+    window.set_default_size(960, 560)
+    header = Gtk.HeaderBar()
+    header.set_title_widget(Gtk.Label(label="Stand-in files"))
+    menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic")
+    header.pack_end(menu_button)
+    window.set_titlebar(header)
+
+    paned = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+    sidebar = Gtk.ListBox()
+    sidebar.set_size_request(220, -1)
+    for name in ("Home", "Documents", "Pictures", "Music", "Downloads"):
+        row = Gtk.ListBoxRow()
+        label = Gtk.Label(label=name, xalign=0)
+        label.set_margin_start(14)
+        label.set_margin_top(9)
+        label.set_margin_bottom(9)
+        row.set_child(label)
+        sidebar.append(row)
+    sidebar.select_row(sidebar.get_row_at_index(1))
+    paned.append(sidebar)
+    paned.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    for side in ("start", "end", "top", "bottom"):
+        getattr(content, f"set_margin_{side}")(24)
+    entry = Gtk.Entry(placeholder_text="Search stand-in files")
+    content.append(entry)
+    buttons = Gtk.Box(spacing=10)
+    buttons.append(Gtk.Button(label="Open"))
+    suggested = Gtk.Button(label="Save")
+    suggested.add_css_class("suggested-action")
+    buttons.append(suggested)
+    destructive = Gtk.Button(label="Delete")
+    destructive.add_css_class("destructive-action")
+    buttons.append(destructive)
+    buttons.append(Gtk.CheckButton(label="Show hidden", active=True))
+    content.append(buttons)
+    content.append(Gtk.Separator())
+    listing = Gtk.ListBox()
+    for name in ("notes.txt", "report.pdf", "wallpaper.png"):
+        listing.append(Gtk.Label(label=name, xalign=0, margin_start=12, margin_top=8, margin_bottom=8))
+    listing.select_row(listing.get_row_at_index(2))
+    content.append(listing)
+    content.set_hexpand(True)
+    paned.append(content)
+    window.set_child(paned)
+
+    popover = Gtk.Popover()
+    popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    for item in ("New folder", "Sort by name", "Preferences"):
+        popover_box.append(Gtk.Label(label=item, xalign=0, margin_start=10, margin_end=24, margin_top=6, margin_bottom=6))
+    popover.set_child(popover_box)
+    menu_button.set_popover(popover)
+
+    loop = GLib.MainLoop()
+    status = {"code": 1}
+
+    def snap():
+        width, height = window.get_width(), window.get_height()
+        paintable = Gtk.WidgetPaintable.new(window)
+        snapshot = Gtk.Snapshot()
+        paintable.snapshot(snapshot, width, height)
+        node = snapshot.to_node()
+        if node is None:
+            return True
+        texture = window.get_native().get_renderer().render_texture(node, None)
+        texture.save_to_png(output)
+        status["code"] = 0
+        loop.quit()
+        return False
+
+    window.present()
+    GLib.timeout_add(1200, snap)
+    GLib.timeout_add(8000, lambda: (loop.quit(), False)[1])
+    loop.run()
+    window.destroy()
+    return status["code"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--css", default=os.path.join(REPO, "gtk.css"))
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--output")
+    args = parser.parse_args()
+    if args.check:
+        return check(args.css)
+    return render(args.css, args.output)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
