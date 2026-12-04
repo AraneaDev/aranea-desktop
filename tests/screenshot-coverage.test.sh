@@ -287,3 +287,10 @@ grep -Fq "grep -vE '^(shown_boxes|clock_format|custom_cpu_name)'" "$capture_scri
 grep -Fq 'btop_config="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-btop.conf"' "$capture_script"
 # shellcheck disable=SC2016 # a literal, not an expansion
 grep -Fq 'rm -f -- "$btop_config"' "$capture_script"
+
+# The updates capture shows stand-in updates, never the machine's packages:
+# it stages them for aranea-update-status and removes them afterwards.
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'bar_capture_update_status="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-update-status.json"' "$capture_script"
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'rm -f -- "$bar_capture_update_status"' "$capture_script"

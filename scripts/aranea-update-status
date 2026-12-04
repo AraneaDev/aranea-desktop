@@ -6,6 +6,13 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib/paths.sh
 source "$script_dir/lib/paths.sh"
 export LC_ALL=C
+# scripts/capture-screenshots stages stand-in updates here so a screenshot
+# never shows the machine's real packages; print them and check nothing.
+capture_status="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-update-status.json"
+if [[ -f "$capture_status" ]]; then
+  cat "$capture_status"
+  exit 0
+fi
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
 : >"$scratch/updates"
