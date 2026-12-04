@@ -64,7 +64,7 @@ SettingsSection {
   SettingsLabel {
     Layout.fillWidth: true
     text: 'Used across Aranea panels, Files and desktop controls.'
-    opacity: 0.65
+    opacity: 0.7
   }
   GridLayout {
     Layout.fillWidth: true

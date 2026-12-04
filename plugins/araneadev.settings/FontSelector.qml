@@ -126,6 +126,6 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: selector.expanded && choices.count === 0
     text: 'No matching installed fonts'
-    opacity: 0.65
+    opacity: 0.7
   }
 }

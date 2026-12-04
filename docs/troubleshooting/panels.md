@@ -20,7 +20,8 @@ repair plugins and restart the shell as in
 
 ## The bar or Network panel looks flat, not glassy
 
-The Straylight bar and Network panel are glass over compositor blur. Aranea
+The Straylight bar, dropdowns, command menu, clipboard and settings are glass
+over compositor blur. Aranea
 turns that blur on when the theme is set and at boot. Check it with:
 
 ```bash

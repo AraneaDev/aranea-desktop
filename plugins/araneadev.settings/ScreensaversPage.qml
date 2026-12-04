@@ -256,7 +256,7 @@ ColumnLayout {
             width: parent.width
             text: tile.modelData.available !== true ? strings.t('screensavers.unavailable') : page.saver.mode === 'single' && page.saver.selectedId === tile.modelData.id ? strings.t('screensavers.currentMarker') : tile.modelData.renderer || ''
             font.pixelSize: Style.font.caption
-            opacity: 0.65
+            opacity: 0.7
           }
         }
       }
@@ -303,7 +303,7 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: page.modeDraft === 'shuffle' || !!(page.choice && page.choice.description)
     text: page.modeDraft === 'shuffle' ? strings.t('screensavers.shuffleHelp') : page.choice ? page.choice.description || '' : ''
-    opacity: 0.65
+    opacity: 0.7
   }
   Flow {
     Layout.fillWidth: true
@@ -335,7 +335,7 @@ ColumnLayout {
     Layout.fillWidth: true
     text: strings.t('screensavers.previewHelp')
     font.pixelSize: Style.font.caption
-    opacity: 0.6
+    opacity: 0.7
   }
   SettingsLabel {
     Layout.fillWidth: true
@@ -363,7 +363,7 @@ ColumnLayout {
     visible: !!page.saver.integration && page.saver.integration.reachable === false
     text: strings.t('screensavers.automaticMissing')
     font.pixelSize: Style.font.caption
-    opacity: 0.6
+    opacity: 0.7
   }
   SettingsSection {
     Layout.fillWidth: true
@@ -437,7 +437,7 @@ ColumnLayout {
             Layout.fillWidth: true
             text: strings.t('screensavers.minutes')
             font.pixelSize: Style.font.caption
-            opacity: 0.6
+            opacity: 0.7
           }
           SettingsLabel {
             Layout.fillWidth: true

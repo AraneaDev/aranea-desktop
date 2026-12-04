@@ -213,9 +213,11 @@ Item {
   Aranea.SurfaceCard {
     id: card
     anchors.fill: parent
+    surfaceStyle: "straylight"
+    // No scrim sits under settings: the solid slab keeps its secondary text
+    // at 7:1 over a bright wallpaper.
+    glass: false
     contentPadding: Style.space(16)
-    fillColor: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
-    borderSpecOverride: Border.flat(Util.alpha(Commons.Color.foreground, 0.16), 1)
     FocusScope {
       anchors.fill: parent
       anchors.margins: Style.space(panel.shortScreen ? 12 : 16)
@@ -226,6 +228,13 @@ Item {
       ColumnLayout {
         anchors.fill: parent
         spacing: Style.space(panel.shortScreen ? 8 : 12)
+        Aranea.StraylightLabel {
+          objectName: 'surfaceLabel'
+          // Short screens give the room to the page, as the glyph does.
+          visible: !panel.shortScreen
+          Layout.fillWidth: true
+          text: 'SYSTEM // SETTINGS'
+        }
         RowLayout {
           Layout.fillWidth: true
           Image {
@@ -252,7 +261,7 @@ Item {
               Layout.fillWidth: true
               visible: !panel.shortScreen
               text: panel.controller.showcaseActive ? 'Preview · read-only' : 'Desktop preferences'
-              opacity: 0.65
+              opacity: 0.7
             }
           }
           SettingsButton {

@@ -2,7 +2,9 @@
 set -euo pipefail
 
 # Applies the Straylight glass to Hyprland at runtime: Omarchy's own glass
-# setup plus a blur layer rule for Aranea's bar and keyboard panels. A theme
+# setup plus blur layer rules for Aranea's bar, keyboard panels, menu,
+# clipboard and settings. The menu and clipboard are full-screen layers under
+# a 0.5 scrim, so their rule blurs only the glass (alpha above 0.6). A theme
 # installed from git may not ship Hyprland Lua, so this runs from the
 # theme-set and post-boot hooks instead, like scripts/aranea-motion. Omarchy
 # reloads Hyprland on every theme change, which drops the rule again when
@@ -13,7 +15,8 @@ set -euo pipefail
 hyprctl_bin="${ARANEA_HYPRCTL:-hyprctl}"
 
 lua_code='require("default.hypr.glass")()
-hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel)$" }, blur = true, ignore_alpha = 0.3 })'
+hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|aranea-settings)$" }, blur = true, ignore_alpha = 0.3 })
+hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 })'
 
 # Prints "applied" when Hyprland reports blur on, else "off".
 glass_status() {

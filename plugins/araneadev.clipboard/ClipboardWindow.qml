@@ -89,6 +89,7 @@ PanelWindow {
     enabled: surfaceMotion.opened
     width: panel.cardWidth
     height: panel.cardHeight
+    surfaceStyle: "straylight"
     cornerRadius: panel.root.cornerRadius
     anchors.centerIn: parent
     fillColor: panel.root.background
@@ -122,6 +123,7 @@ PanelWindow {
         id: clearConfirm
 
         anchors.fill: parent
+        surfaceStyle: card.surfaceStyle
         opened: panel.root.clearConfirmOpen
         motionEnabled: panel.root.motionEnabled
         z: 10
@@ -159,6 +161,7 @@ PanelWindow {
       ClipboardResultsPane {
         id: resultPane
         anchors.fill: parent
+        straylight: card.surfaceStyle === "straylight"
         model: panel.root.displayModel
         history: panel.root.history
         nowMs: panel.root.nowMs

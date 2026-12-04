@@ -43,7 +43,9 @@ refined hosts select a neutral color.
   without a fill; `look: "filament"` keeps the older fills.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
-  presentational contracts.
+  presentational contracts. A `SurfaceCard` with `surfaceStyle:
+"straylight"` (the menu, clipboard and settings) draws a Straylight slab
+  in place of its fill and border.
 - `CircuitFrame` supplies a shaded obsidian instrument material, mint/violet
   bezel traces, and an edge rail shared by cards, dropdowns, and lock branding.
   Lock branding disables the material layer. Traveling edge light runs only

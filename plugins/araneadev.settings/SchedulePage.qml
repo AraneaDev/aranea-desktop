@@ -153,7 +153,7 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: !page.available ? 'Unavailable' : page.pendingKey === 'schedule' ? 'Applying…' : page.result || (page.schedule.applied === null ? 'Timer state unavailable' : page.schedule.applied ? 'Timer active' : 'Timer inactive')
-      opacity: 0.65
+      opacity: 0.7
     }
     Repeater {
       model: page.draft.length

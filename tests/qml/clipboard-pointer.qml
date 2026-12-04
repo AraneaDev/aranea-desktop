@@ -61,6 +61,8 @@ ShellRoot {
 
     ClipComponents.ClipboardResultsPane {
       id: pane
+      // On glass, as ClipboardWindow sets it.
+      straylight: true
       x: 0
       y: 0
       width: 740
@@ -173,11 +175,14 @@ ShellRoot {
           t.check(clip.outlineShown && outlined(0), "the outline marks Enter's target from open")
           t.check(!outlined(1) && !outlined(2), "and only that row")
           t.check(!rowAt(0).hovered && !rowAt(1).hovered && !rowAt(2).hovered, "no row is hover-filled under a still pointer")
+          t.equal(t.findChild(rowAt(0), "straylightSelection").selectionState, "cursor", "the cursor's row is lit")
+          t.equal(rowAt(0).color.a, 0, "a row on glass draws no fill of its own")
 
           // ---------- Hover fills, never moves the outline ----------
           hoverRow(2)
         }], [60, function () {
           t.check(rowAt(2).hovered, "a real move onto a row fills it")
+          t.equal(t.findChild(rowAt(2), "straylightSelection").selectionState, "hover", "the hovered row takes the Straylight hover")
           t.check(!rowAt(0).hovered && !rowAt(1).hovered, "and only that row")
           t.equal(clip.selectedIndex, 0, "hovering another row does not move the keyboard cursor")
           t.check(outlined(0) && !outlined(2), "the outline stays on the first row")

@@ -99,6 +99,9 @@ ShellRoot {
               menu.mode = 'select'
               t.step(50, function () {
                 t.check(!title || title.text.indexOf('<b>value</b>') < 0, 'dmenu retains prompt header')
+                t.check(t.findChild(surface, 'straylightSlab') !== null, 'the menu is a Straylight glass slab')
+                t.equal(surface.color.a, 0, 'the menu card draws no fill of its own')
+                t.check(t.findChild(surface, 'menuResults').straylight, 'its results light rows the Straylight way')
                 t.done()
               })
             })

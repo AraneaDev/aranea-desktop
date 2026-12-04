@@ -14,7 +14,10 @@ PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$hyprctl_log" \
   "$repo_root/scripts/aranea-glass" apply >/dev/null
 grep -q '^eval ' "$hyprctl_log"
 grep -Fq 'require("default.hypr.glass")()' "$hyprctl_log"
-grep -Fq '^(omarchy-bar|omarchy-keyboard-panel)$' "$hyprctl_log"
+grep -Fq '^(omarchy-bar|omarchy-keyboard-panel|aranea-settings)$" }, blur = true, ignore_alpha = 0.3' "$hyprctl_log"
+# The menu and clipboard are full-screen layers under a 0.5 scrim: blur only
+# what is more opaque than the scrim (the 0.84 glass), never the whole screen.
+grep -Fq '^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6' "$hyprctl_log"
 grep -Fq 'blur = true' "$hyprctl_log"
 
 output="$(ARANEA_HYPRCTL="$work_dir/no-such-hyprctl" "$repo_root/scripts/aranea-glass" apply)"

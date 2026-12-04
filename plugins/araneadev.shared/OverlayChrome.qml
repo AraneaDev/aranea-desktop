@@ -104,10 +104,9 @@ Item {
       Layout.fillHeight: true
     }
 
-    Rectangle {
+    WebDivider {
+      objectName: "footerDivider"
       Layout.fillWidth: true
-      Layout.preferredHeight: 1
-      color: Util.alpha(chrome.foreground, 0.10)
     }
 
     // Key hints for the current state.
