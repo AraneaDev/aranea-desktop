@@ -37,6 +37,10 @@ BorderSurface {
   // On "straylight": glass (the 0.84 floor) or the solid smoked slab, for a
   // surface with no scrim under it whose secondary text needs the contrast.
   property bool glass: true
+  // On "straylight": a tint painted inside the slab's outline.
+  property color tint: "transparent"
+  // On "straylight": the slab's lit edge runs urgent.
+  property bool alert: false
   // Content rendered inside the card.
   default property alias content: body.data
 
@@ -53,6 +57,8 @@ BorderSurface {
     sourceComponent: StraylightSlab {
       objectName: "straylightSlab"
       glass: card.glass
+      tint: card.tint
+      alert: card.alert
       reveal: card.reveal
     }
   }

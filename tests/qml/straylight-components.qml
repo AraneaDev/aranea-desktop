@@ -2,6 +2,7 @@
 // side; no pixel or font-size assertions.
 import QtQuick
 import Quickshell
+import qs.Commons as Commons
 import "lib"
 import "plugins/araneadev.shared" as Shared
 
@@ -14,6 +15,14 @@ ShellRoot {
     id: slab
     width: 200
     height: 60
+  }
+
+  Shared.StraylightSlab {
+    id: tintedSlab
+    width: 200
+    height: 60
+    tint: "#40ff0000"
+    alert: true
   }
 
   Shared.StraylightSelection {
@@ -68,6 +77,11 @@ ShellRoot {
     t.check(cardSlab !== null && cardSlab.visible, "a Straylight card draws the slab")
     t.equal(glassCard.color.a, 0, "a Straylight card draws no fill of its own")
     t.equal(glassCard.borderTop + glassCard.borderLeft, 0, "a Straylight card draws no border")
+    t.check(!t.findChild(slab, "slabTint").visible, "an untinted slab paints no tint")
+    var tint = t.findChild(tintedSlab, "slabTint")
+    t.check(tint && tint.visible, "a tinted slab paints its tint inside the cut outline")
+    t.equal(String(t.findChild(slab, "litEdge").gradient.stops[0].color), String(Shared.Straylight.edgeStart), "the lit edge starts mint")
+    t.equal(String(t.findChild(tintedSlab, "litEdge").gradient.stops[0].color), String(Commons.Color.urgent), "an alert slab's lit edge runs urgent")
     t.done()
   }
 }
