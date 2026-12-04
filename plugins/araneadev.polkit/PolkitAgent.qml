@@ -33,8 +33,6 @@ Item {
   property color border: Commons.Color.polkit.border
   // Card border colour while the failure flash is on.
   property color borderError: Commons.Color.polkit.borderError
-  // Border spec handed to BorderSurface; switches to the error border during errorFlash.
-  property var borderSpec: Aranea.PanelChrome.surfaceBorder("polkit", errorFlash ? "border-error" : "border", errorFlash ? borderError : border, Aranea.DesignTokens.borderWidth, !errorFlash)
   // Lock-grade dim: at least 0.72, whatever the theme's scrim alpha is.
   readonly property color scrim: Qt.rgba(Commons.Color.polkit.scrim.r, Commons.Color.polkit.scrim.g, Commons.Color.polkit.scrim.b, Math.max(Commons.Color.polkit.scrim.a, 0.72))
   // Secondary text colour: foreground at 58% alpha.
@@ -66,7 +64,8 @@ Item {
   property bool responseRequired: false
   // The response may be echoed (not a secret), so the field shows plain text.
   property bool responseVisible: false
-  // Failure feedback is on (red border and text, "Wrong", read-only field); errorTimer clears it after 1.2 s.
+  // Failure feedback is on (the slab's urgent outline, the field's red border
+  // and text, "Wrong", read-only field); errorTimer clears it after 1.2 s.
   property bool errorFlash: false
   // pam_fprintd appears in the polkit PAM stack (a sensor is enrolled).
   property bool fingerprintConfigured: false

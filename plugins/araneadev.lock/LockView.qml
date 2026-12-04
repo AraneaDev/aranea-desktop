@@ -49,9 +49,6 @@ Item {
   readonly property int fieldWidth: Math.min(528, width - Style.space(32))
   // Password field height in pixels.
   readonly property int fieldHeight: 44
-  // Password field border thickness in pixels: a thin outline (six device
-  // pixels at the 2.67 scale the 24-Sep design was captured at).
-  readonly property real outlineThickness: 2.25
   // Font size of the placeholder and messages in the field.
   readonly property int fieldFontSize: Math.round(Style.font.heading * 0.875)
   // Letter spacing of the placeholder and messages in the field.
@@ -70,10 +67,6 @@ Item {
   readonly property bool showPasswordCursor: inputEnabled && !authenticatingPassword && failureMessage.length === 0
   // True while a failure message is shown.
   readonly property bool errorState: failureMessage.length > 0
-  // Border spec for the field: the lock surface's error border in errorState,
-  // its active border otherwise (Aranea's theme sets a left-to-right mint to
-  // violet gradient there, [lock] border-active in shell.toml).
-  readonly property var inputBorderSpec: errorState ? Border.surfaceSpec("lock", "border-error", Commons.Color.lock.borderError, root.outlineThickness, "border-alpha") : Border.surfaceSpec("lock", "border-active", Commons.Color.lock.borderActive, root.outlineThickness, "border-alpha")
 
   // Emitted on Enter with the typed password (only when it is non-empty).
   signal submitPassword(string password)
@@ -216,8 +209,8 @@ Item {
       fieldLetterSpacing: root.fieldLetterSpacing
       passwordDotFontSize: root.passwordDotFontSize
       passwordDotLetterSpacing: root.passwordDotLetterSpacing
-      inputBorderSpec: root.inputBorderSpec
-      cornerRadius: Style.space(6)
+      // A failed attempt lights the field's slab urgent.
+      alert: root.errorState
       fontFamily: Aranea.Typography.uiFamily
       foreground: Commons.Color.lock.text
       placeholderColor: Commons.Color.lock.placeholder
@@ -255,16 +248,11 @@ Item {
       placeholderColor: Commons.Color.lock.placeholder
     }
 
-    Text {
+    Aranea.KeyHintStrip {
+      objectName: "keyHint"
       anchors.horizontalCenter: parent.horizontalCenter
-      // Qt adds letter spacing after the last glyph too; shift by half of it.
-      anchors.horizontalCenterOffset: font.letterSpacing / 2
       y: parent.height - height - 54
       text: root.fingerprintConfigured ? "TOUCH SENSOR OR ENTER PASSWORD" : "ENTER PASSWORD TO CONTINUE"
-      color: Commons.Color.lock.placeholder
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Math.round(Style.font.bodySmall * 0.82)
-      font.letterSpacing: 1.5
       z: 1
     }
   }

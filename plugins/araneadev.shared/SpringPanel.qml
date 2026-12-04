@@ -6,7 +6,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Commons
-import qs.Commons as Commons
 import qs.Ui
 
 // Layer-shell popup attached to a bar widget icon, designed for
@@ -55,21 +54,12 @@ PanelWindow {
   property int margin: Style.gapsOut
   // Dynamic upstream spacing values used by popup padding.
   readonly property var popupSpacing: Style.spacing
-  // Dynamic upstream popup palette used by native card chrome.
-  readonly property var popupColors: Commons.Color.popups
   // Inset between the card border and hosted panel content.
   property int padding: popupSpacing.popupPadding
   // Requested outer card width after host fitting.
   property int contentWidth: Style.space(280)
   // Requested outer card height after host fitting.
   property int contentHeight: Style.space(200)
-  // Per-edge card border resolved from the popup theme.
-  property var borderSpec: Border.surfaceSpec("popups", "border", popupColors.border, Math.max(1, Style.space(2)))
-  // "default" draws the themed card; "straylight" draws a Straylight glass
-  // slab instead, with no card fill, border or circuit frame.
-  property string surfaceStyle: "default"
-  // The border the card actually draws: none under the Straylight slab.
-  readonly property var effectiveBorderSpec: surfaceStyle === "straylight" ? Border.none() : borderSpec
   // Centers the card along the bar instead of under its button.
   property bool centerOnBar: false
   // Logical lifecycle state that owns focus, input and coordination.
@@ -203,7 +193,7 @@ PanelWindow {
   // Output height remaining after bar and edge clearances.
   readonly property real availableCardHeight: screenH > 0 ? Math.max(120, screenH - ((barPos === "top" || barPos === "bottom") ? barH + gap + margin : margin * 2)) : 0
   // Combined top and bottom padding plus card borders.
-  readonly property real verticalContentInset: padding * 2 + Border.top(effectiveBorderSpec) + Border.bottom(effectiveBorderSpec)
+  readonly property real verticalContentInset: padding * 2
 
   // Fits a requested width within the output and optional host cap.
   function fittedContentWidth(width, cap) {
@@ -459,33 +449,25 @@ PanelWindow {
     y: root.cardOrigin.y
     width: root.contentWidth
     height: root.contentHeight
-    color: root.surfaceStyle === "straylight" ? "transparent" : root.popupColors.background
-    borderSpec: root.effectiveBorderSpec
+    // The card is a Straylight slab: no fill or border of its own.
+    color: "transparent"
+    borderSpec: Border.none()
     padding: root.padding
-    radius: Style.cornerRadius
+    radius: 0
     opacity: motion.opacity
 
     // The Straylight slab, its lit edge drawn as the card opens: the open
     // spring's scale, from closed to settled, clamped through overshoot.
-    Loader {
+    StraylightSlab {
+      objectName: "straylightSlab"
       anchors.fill: parent
-      active: root.surfaceStyle === "straylight"
-      sourceComponent: StraylightSlab {
-        objectName: "straylightSlab"
-        glass: true
-        // The glow's shader makes the first frame slow; drawn from the first
-        // frame it pushed the surface past the Exclusive focus prime, and the
-        // panel never got the keyboard. It joins once the prime is over,
-        // inside the opening spring.
-        glow: root.focusPrimed
-        reveal: root.motionEnabled ? Math.max(0, Math.min(1, (motion.scale - motion.closedScale) / Math.max(0.001, 1 - motion.closedScale))) : (root.open ? 1 : 0)
-      }
-    }
-
-    CircuitFrame {
-      anchors.fill: parent
-      cornerRadius: card.radius
-      visible: card.borderTop + card.borderRight + card.borderBottom + card.borderLeft > 0
+      glass: true
+      // The glow's shader makes the first frame slow; drawn from the first
+      // frame it pushed the surface past the Exclusive focus prime, and the
+      // panel never got the keyboard. It joins once the prime is over,
+      // inside the opening spring.
+      glow: root.focusPrimed
+      reveal: root.motionEnabled ? Math.max(0, Math.min(1, (motion.scale - motion.closedScale) / Math.max(0.001, 1 - motion.closedScale))) : (root.open ? 1 : 0)
     }
 
     // Swallow clicks on the card so they don't bubble to the dismissal

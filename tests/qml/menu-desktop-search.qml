@@ -317,7 +317,7 @@ ShellRoot {
         var windowRow = list.itemAtIndex(find("window:0xabc"))
         t.equal(t.findChild(windowRow, "rowLabel").text, "Project <b>Window</b>", "hostile window markup is displayed literally")
         t.equal(t.findChild(windowRow, "rowLabel").textFormat, Text.PlainText, "window label cannot interpret rich text")
-        t.check(surface.borderSpecOverride === menu.style.borderSpec && surface.cornerRadius === menu.style.cornerRadius, "production surface retains host frame and radius")
+        t.check(t.findChild(surface, "straylightSlab") !== null, "the production surface is a Straylight slab")
         t.done()
       })
     })

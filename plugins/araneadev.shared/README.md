@@ -13,7 +13,7 @@ bundled Inter. `defaultUiFamily` also drives the Settings default preview.
 `iconFamily` retains the dedicated desktop font so Nerd Font glyphs stay legible.
 `DropdownHeader`, `NodeDeviceRow`, `FilamentPill` and `KeyboardPanelFrame` expose
 `refined: false` for a deliberate host migration. Refined presentation uses
-proportional labels, technical captions and neutral panel borders with mint/violet circuit accents; selection,
+proportional labels, technical captions and Straylight slabs; selection,
 pointer gates and keyboard signals keep their existing contracts. Label fonts
 remain overridable. Refined captions use the shared 64% foreground role; related
 header labels use the four-pixel spacing step. Long device details elide in a
@@ -21,9 +21,9 @@ bounded column so labels and trailing actions keep their space. Existing
 feedback uses 120 ms and opening opacity settles in 220 ms, with immediate final states
 under reduced motion. These values come from `design/tokens.toml`.
 
-`StatusTextPair.valueFontFamily` independently controls technical subtitles. `PanelChrome.popupBorder(refined)` keeps the host's resolved
-popup border widths, including zero and individual side overrides, when
-refined hosts select a neutral color.
+`StatusTextPair.valueFontFamily` independently controls technical subtitles.
+`PanelChrome.surfaceBorder` keeps a host's resolved border widths, including
+zero and individual side overrides; only the compact inbox rows still use it.
 
 ## Components
 
@@ -36,22 +36,16 @@ refined hosts select a neutral color.
   `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
   one lit row state), `WebDivider` (web-thread divider) and `KeyHintStrip`
   (the panel's key footer) are its pieces; the bar, workspaces and every
-  bar dropdown use them. A `SpringPanel` with `surfaceStyle: "straylight"`
-  (every `KeyboardPanelFrame` by default) draws the slab in place of its
-  card, its edge lit as it opens. A `NodeDeviceRow` is Straylight by default:
+  bar dropdown use them. A `SpringPanel` (and so every `KeyboardPanelFrame`)
+  is a slab, its edge lit as it opens. A `NodeDeviceRow` is Straylight by default:
   `StraylightSelection` lights its row and the current item keeps its marker
   without a fill; `look: "filament"` keeps the older fills.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
-  presentational contracts. A `SurfaceCard` with `surfaceStyle:
-"straylight"` (the menu, clipboard and settings) draws a Straylight slab
-  in place of its fill and border; its `tint` paints inside the slab's cut
-  outline and `alert` runs the lit edge in the urgent colour.
-- `CircuitFrame` supplies a shaded obsidian instrument material, mint/violet
-  bezel traces, and an edge rail shared by cards, dropdowns, and lock branding.
-  Lock branding disables the material layer. Traveling edge light runs only
-  in a visible native window with motion enabled. Surfaces with all border
-  widths set to zero omit the accents.
+  presentational contracts. A `SurfaceCard` (the menu, clipboard, settings,
+  OSD and polkit) is a Straylight slab; `glass: false` makes it solid, its
+  `tint` paints inside the slab's cut outline and `alert` runs the lit edge
+  and outline in the urgent colour.
 - `DeckReveal` stages presentation without owning layout, visibility, or input.
   Delays and active transitions cancel immediately under reduced motion;
   close/reopen retargets from the current frame.

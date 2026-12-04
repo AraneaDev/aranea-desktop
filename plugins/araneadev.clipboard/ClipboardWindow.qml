@@ -89,11 +89,7 @@ PanelWindow {
     enabled: surfaceMotion.opened
     width: panel.cardWidth
     height: panel.cardHeight
-    surfaceStyle: "straylight"
-    cornerRadius: panel.root.cornerRadius
     anchors.centerIn: parent
-    fillColor: panel.root.background
-    borderSpecOverride: panel.root.borderSpec
     contentPadding: panel.root.contentMargin
 
     MouseArea {
@@ -123,19 +119,16 @@ PanelWindow {
         id: clearConfirm
 
         anchors.fill: parent
-        surfaceStyle: card.surfaceStyle
         opened: panel.root.clearConfirmOpen
         motionEnabled: panel.root.motionEnabled
         z: 10
         message: "Delete all unpinned clipboard items?"
         confirmText: "Delete"
-        background: panel.root.background
         foreground: panel.root.foreground
         scrim: panel.root.scrim
         selectedBackground: panel.root.selectedBackground
         selectedText: panel.root.selectedText
         fontFamily: panel.root.fontFamily
-        cornerRadius: panel.root.cornerRadius
         onCanceled: panel.root.cancelClearHistory()
         onConfirmed: panel.root.confirmClearHistory()
       }
@@ -161,7 +154,7 @@ PanelWindow {
       ClipboardResultsPane {
         id: resultPane
         anchors.fill: parent
-        straylight: card.surfaceStyle === "straylight"
+        straylight: true
         model: panel.root.displayModel
         history: panel.root.history
         nowMs: panel.root.nowMs
