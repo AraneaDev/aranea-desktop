@@ -3,7 +3,8 @@
 # border with no glow, unfocused windows get a steel border, GTK and Qt
 # carry the selection rail and lit edges, the browser fragments are square.
 set -euo pipefail
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$repo_root/tests/lib/sandbox.sh"
 # Prints a failure and stops the contract.
 fail() {
   printf 'straylight-apps: %s\n' "$*" >&2
