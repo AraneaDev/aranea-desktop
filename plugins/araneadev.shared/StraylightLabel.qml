@@ -1,5 +1,6 @@
 // A Straylight surface label: spaced mono capitals that name a surface or a
 // section ("UPLINK // WIRELESS"). Mint, or violet when secondary.
+// qmllint disable missing-property
 import QtQuick
 import qs.Commons
 

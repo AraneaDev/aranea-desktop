@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import "lib"
 import "plugins/araneadev.bar" as BarComponents
+import "plugins/araneadev.shared" as Shared
 
 ShellRoot {
   QmlTest {
@@ -70,7 +71,20 @@ ShellRoot {
       })
   }
 
+  BarComponents.Bar {
+    id: leftBar
+    motionEnabled: false
+    barConfig: ({
+        position: "left",
+        transparent: true
+      })
+  }
+
   Component.onCompleted: {
+    t.equal(tooltipBar.surfaceSize, tooltipBar.barSize + Shared.Straylight.barInset, "the bar surface includes the slab inset")
+    t.check(!tooltipBar.slabGlass, "an opaque bar config gives the solid slab")
+    t.check(leftBar.vertical && leftBar.slabGlass, "a left bar is a glass slab")
+    t.check(Qt.colorEqual(leftBar.barForeground, leftBar.themeForeground), "a slab bar uses the theme foreground")
     t.equal(slot.moduleId, "clock", "bar slots expose module identity")
     t.equal(slot.openIndicatorVisible, true, "bar slots expose indicator state")
     t.equal(drag.active, true, "bar drag overlays expose active state")

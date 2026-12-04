@@ -1,5 +1,6 @@
 // A web-thread divider: a row of fine arcs, the Straylight replacement for a
 // neutral hairline where groups change.
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
