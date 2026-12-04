@@ -3,6 +3,10 @@
 @import "../../aranea-colors.css";
 
 :root {
+  /* Straylight: square chrome. */
+  --tab-border-radius: 0 !important;
+  --toolbarbutton-border-radius: 0 !important;
+  --urlbar-container-height: 36px;
 }
 
 #navigator-toolbox,
@@ -17,4 +21,24 @@
 #searchbar {
   background-color: var(--aranea-surface) !important;
   border-color: color-mix(in srgb, var(--aranea-accent) 45%, transparent) !important;
+}
+
+#urlbar-background {
+  border-radius: 0 !important;
+}
+
+/* The lit edge: mint fading to violet along the bottom of the nav bar. */
+#nav-bar {
+  border-bottom: none !important;
+  background-image: linear-gradient(90deg, var(--aranea-accent), var(--aranea-focus) 60%, transparent) !important;
+  background-size: 100% 1px !important;
+  background-position: bottom !important;
+  background-repeat: no-repeat !important;
+}
+
+/* The selected tab is lit, not filled: a mint rail along its top. */
+.tab-background[selected] {
+  border-radius: 0 !important;
+  background: color-mix(in srgb, var(--aranea-accent) 10%, var(--aranea-surface)) !important;
+  box-shadow: inset 0 2px 0 var(--aranea-accent) !important;
 }

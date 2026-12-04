@@ -66,4 +66,14 @@ if grep -nE '\b(rx|ry)="[1-9]' "$repo_root/integrations/qt/kvantum/Aranea/Aranea
   fail "Kvantum: Straylight apps are square"
 fi
 
+# Browser fragments (opt-in): square Firefox chrome with a lit nav-bar edge
+# and a mint rail on the selected tab; the new tab carries the lit edge.
+chrome="$repo_root/integrations/browser/firefox/userChrome.css"
+grep -Fq -- '--tab-border-radius: 0' "$chrome" || fail "Firefox: tabs are square"
+grep -Fq -- '--toolbarbutton-border-radius: 0' "$chrome" || fail "Firefox: toolbar buttons are square"
+grep -Eq 'linear-gradient\(90deg, var\(--aranea-accent\)' "$chrome" || fail "Firefox: the nav bar carries the lit edge"
+grep -Fq 'inset 0 2px 0 var(--aranea-accent)' "$chrome" || fail "Firefox: the selected tab carries the mint rail"
+newtab="$repo_root/integrations/browser/chromium/new-tab/style.css"
+grep -Eq 'linear-gradient\(90deg, var\(--accent\)' "$newtab" || fail "new tab: the lit edge under the mark"
+
 echo "straylight apps contract passed"
