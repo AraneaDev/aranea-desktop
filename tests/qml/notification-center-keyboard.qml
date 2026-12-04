@@ -87,6 +87,7 @@ ShellRoot {
     t.check(!svc.keyboardMode && !svc.popupHeld(String(stamp) + '-801'), route + ' releases toast keyboard and expiry pause')
     t.equal(toasts.surfaces[0].nativeLayer.keyboardFocus, WlrKeyboardFocus.None, route + ' releases native toast focus')
     t.check(frame().open && frame().nativeLayer.keyboardFocus !== WlrKeyboardFocus.None, route + ' leaves keyboard ownership with center frame')
+    t.equal(frame().surfaceStyle, "straylight", route + ': a keyboard dropdown is a Straylight slab by default')
     t.equal(svc.inbox.model.get(0).summary, 'retained inbox entry', route + ' preserves inbox content')
     t.equal(svc.popupModel.count, 1, route + ' preserves live toast')
   }

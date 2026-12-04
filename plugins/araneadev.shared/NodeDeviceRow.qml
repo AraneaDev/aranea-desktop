@@ -26,10 +26,10 @@ Item {
 
   // Opt into proportional labels without changing selection or input policy.
   property bool refined: false
-  // "filament" (the selected fill, hover fill and reticle) or "straylight":
-  // the current item keeps its marker and a mint label but no fill, and a
-  // StraylightSelection lights the keyboard cursor's row and the hover.
-  property string look: "filament"
+  // "straylight" (the default): the current item keeps its marker and a mint
+  // label but no fill, and a StraylightSelection lights the keyboard cursor's
+  // row and the hover. "filament": the selected fill, hover fill and reticle.
+  property string look: "straylight"
   // Font for the device label; hosts may override it independently.
   property string labelFontFamily: refined ? Typography.uiFamily : Style.font.family
   // Font for trailing detail; technical content can use Typography.technicalFamily.

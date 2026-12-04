@@ -2373,7 +2373,6 @@ Panel {
   Aranea.KeyboardPanelFrame {
     id: panel
     refined: true
-    surfaceStyle: "straylight"
     anchorItem: button
     owner: root
     bar: root.bar
