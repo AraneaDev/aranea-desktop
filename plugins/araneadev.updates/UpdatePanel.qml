@@ -52,12 +52,9 @@ Item {
   // default so a standalone panel (previews, tests without a host) isn't
   // artificially capped.
   property real maxContentHeight: Infinity
-  // The hairline's height, shared with the maxListHeight sum below so
-  // Style.spacing.hairline is only read in one place.
-  readonly property real hairlineHeight: Math.max(1, Style.spacing.hairline)
   // Height left for the group list once the fixed chrome (including the
-  // hairline between the header and the status row) is accounted for.
-  readonly property real maxListHeight: Math.max(0, maxContentHeight - (header.implicitHeight + panel.hairlineHeight + statusSection.implicitHeight + footer.implicitHeight + keyHint.implicitHeight + layout.spacing * 5))
+  // web thread between the header and the status row) is accounted for.
+  readonly property real maxListHeight: Math.max(0, maxContentHeight - (header.implicitHeight + divider.implicitHeight + statusSection.implicitHeight + footer.implicitHeight + keyHint.implicitHeight + layout.spacing * 5))
 
   // The status row's node tone, headline and count line (UpdateLogic.statusRow).
   readonly property var info: UpdateLogic.statusRow(panel.status)
@@ -96,6 +93,8 @@ Item {
 
     Aranea.DropdownHeader {
       id: header
+
+      surfaceLabel: "PATCH // UPDATES"
       refined: true
       Layout.fillWidth: true
       glyph: String.fromCodePoint(0x21a5)
@@ -104,7 +103,10 @@ Item {
       caption: UpdateLogic.statusCaption(panel.status, panel.checking)
     }
 
-    Hairline {}
+    Aranea.WebDivider {
+      id: divider
+      Layout.fillWidth: true
+    }
 
     // The status row: a node tinted warn or ok, the headline, the update
     // count and a trailing tone word, replacing the old StatusRow/rail.
@@ -248,16 +250,12 @@ Item {
       }
     }
 
-    Text {
+    Aranea.KeyHintStrip {
       id: keyHint
       objectName: "keyHint"
       Layout.fillWidth: true
       // What Enter does on the cursor's pill (UpdateLogic.keyHint).
       text: UpdateLogic.keyHint(panel.cursorIndex)
-      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
-      elide: Text.ElideRight
     }
   }
 
@@ -267,12 +265,5 @@ Item {
     property real layoutChangedAt: panel.layoutChangedAt
 
     referenceItem: panel
-  }
-
-  // The hairline between sections.
-  component Hairline: Rectangle {
-    Layout.fillWidth: true
-    Layout.preferredHeight: panel.hairlineHeight
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
 }

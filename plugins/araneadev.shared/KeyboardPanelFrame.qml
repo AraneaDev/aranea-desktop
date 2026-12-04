@@ -7,6 +7,8 @@ SpringPanel {
   // Opt into neutral panel chrome while keeping the configured width and radius.
   property bool refined: true
   borderSpec: PanelChrome.popupBorder(refined)
+  // Every keyboard dropdown is a Straylight slab.
+  surfaceStyle: "straylight"
   // Emitted when the panel should close.
   signal closeRequested
   // Emitted when focus moves between tabs.

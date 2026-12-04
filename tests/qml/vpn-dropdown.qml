@@ -375,10 +375,10 @@ ShellRoot {
           return !r.active
         }), "connected rows are lit, available ones not")
         t.check(crows.every(function (r) {
-          return t.findChild(r, "selectedFill").visible
+          return t.findChild(r, "selectedMarker").visible && !t.findChild(r, "selectedFill").visible
         }) && arows.every(function (r) {
-          return !t.findChild(r, "selectedFill").visible
-        }), "connected rows carry the selected highlight, available ones not")
+          return !t.findChild(r, "selectedMarker").visible
+        }), "connected rows carry the mint marker and no fill, available ones neither")
         t.equal(crows[0].glyph, vpnGlyph, "rows carry their glyph")
         t.equal(crows.concat(arows).map(function (r) {
           return !!t.findChild(r, "vpnSwitch")

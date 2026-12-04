@@ -193,10 +193,8 @@ Column {
     onVisibleChanged: dropdown.noteLayoutChange()
     onHeightChanged: dropdown.noteLayoutChange()
   }
-  Rectangle {
+  Aranea.WebDivider {
     width: parent.width
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     visible: connectedSection.visible
   }
   BluetoothDeviceSection {
@@ -246,10 +244,8 @@ Column {
       width: deviceScroll.width
       spacing: Style.space(14)
 
-      Rectangle {
+      Aranea.WebDivider {
         width: parent.width
-        height: Math.max(1, Style.spacing.hairline)
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
         visible: pairedSection.visible
       }
       BluetoothDeviceSection {
@@ -283,10 +279,8 @@ Column {
           dropdown.rowHover("known", index, true, hovered)
         }
       }
-      Rectangle {
+      Aranea.WebDivider {
         width: parent.width
-        height: Math.max(1, Style.spacing.hairline)
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
         visible: availableSection.visible
       }
       BluetoothDeviceSection {
@@ -332,14 +326,10 @@ Column {
     font.pixelSize: Style.font.body
     wrapMode: Text.WordWrap
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     text: "↑↓ move · enter toggle · x forget · " + dropdown.powerShortcut + " power"
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

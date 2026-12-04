@@ -135,12 +135,10 @@ Column {
 
   spacing: Style.space(14)
 
-  // A hairline above a section, shown with it.
-  component Separator: Rectangle {
+  // A web thread above a section, shown with it.
+  component Separator: Aranea.WebDivider {
     objectName: "separator"
     width: parent ? parent.width : 0
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
 
   VpnHeader {
@@ -270,14 +268,10 @@ Column {
     font.pixelSize: Style.font.body
     wrapMode: Text.WordWrap
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     text: dropdown.view.keyHint || ""
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

@@ -169,12 +169,17 @@ Column {
   // place can't land on the clear button.
   onEditingChanged: dropdown.noteLayoutChange()
 
-  // A hairline above a section, shown with it.
-  component Separator: Rectangle {
+  // A web thread above a section, shown with it.
+  component Separator: Aranea.WebDivider {
     objectName: "separator"
     width: parent ? parent.width : 0
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
+  }
+
+  // Names the surface in Straylight mono.
+  Aranea.StraylightLabel {
+    objectName: "surfaceLabel"
+    width: parent.width
+    text: "SKY // FORECAST"
   }
 
   WeatherHero {
@@ -283,15 +288,11 @@ Column {
     onVisibleChanged: dropdown.noteLayoutChange()
     onHeightChanged: dropdown.noteLayoutChange()
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     topPadding: Style.space(4)
     text: dropdown.view && dropdown.view.keyHint ? dropdown.view.keyHint : ""
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

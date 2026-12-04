@@ -67,10 +67,8 @@ Item {
   }
 
   // The hairline between sections.
-  component Hairline: Rectangle {
+  component Hairline: Aranea.WebDivider {
     Layout.fillWidth: true
-    Layout.preferredHeight: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
 
   GridLayout {

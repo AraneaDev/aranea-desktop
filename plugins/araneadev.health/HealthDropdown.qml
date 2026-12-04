@@ -108,6 +108,8 @@ Item {
 
     Aranea.DropdownHeader {
       id: header
+
+      surfaceLabel: "VITALS // SYSTEM"
       refined: true
       Layout.fillWidth: true
       glyph: String.fromCodePoint(0xf05f6)
@@ -215,17 +217,13 @@ Item {
       }
     }
 
-    Text {
+    Aranea.KeyHintStrip {
       id: keyHint
       objectName: "keyHint"
       Layout.fillWidth: true
       text: "↑↓ move · enter open / expand"
-      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       // qmllint disable missing-property
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
       // qmllint enable missing-property
-      elide: Text.ElideRight
     }
   }
 }

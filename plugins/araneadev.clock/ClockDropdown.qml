@@ -90,15 +90,15 @@ Column {
 
   onViewingCurrentMonthChanged: dropdown.noteLayoutChange()
 
-  // A hairline above a section, shown with it.
-  component Separator: Rectangle {
+  // A web thread above a section, shown with it.
+  component Separator: Aranea.WebDivider {
     objectName: "separator"
     width: parent ? parent.width : 0
-    height: Math.max(1, Style.spacing.hairline)
-    color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
   }
 
   Aranea.DropdownHeader {
+
+    surfaceLabel: "TIME // CALENDAR"
     refined: true
     objectName: "clockHeader"
     width: parent.width
@@ -233,14 +233,10 @@ Column {
       onClicked: dropdown.action("toggleWeekStart", {})
     }
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     text: dropdown.view && dropdown.view.keyHint ? dropdown.view.keyHint : ""
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

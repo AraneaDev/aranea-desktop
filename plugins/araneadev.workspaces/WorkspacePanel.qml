@@ -59,12 +59,9 @@ Item {
   // default so a standalone panel (previews, tests without a host) isn't
   // artificially capped.
   property real maxContentHeight: Infinity
-  // The hairline's height, shared with the maxListHeight sum below so
-  // Style.spacing.hairline is only read in one place.
-  readonly property real hairlineHeight: Math.max(1, Style.spacing.hairline)
   // Height left for the row list once the fixed chrome (the header, the
-  // hairline and the key hint) is accounted for.
-  readonly property real maxListHeight: Math.max(0, maxContentHeight - (header.implicitHeight + panel.hairlineHeight + keyHint.implicitHeight + layout.spacing * 3))
+  // web thread and the key hint) is accounted for.
+  readonly property real maxListHeight: Math.max(0, maxContentHeight - (header.implicitHeight + divider.implicitHeight + keyHint.implicitHeight + layout.spacing * 3))
 
   // Every row's id paired with whether it shows a titles line, joined: a
   // host can tell when the rows really moved, or when a row's titles line
@@ -159,6 +156,8 @@ Item {
 
     Aranea.DropdownHeader {
       id: header
+
+      surfaceLabel: "GRID // WORKSPACES"
       refined: true
       Layout.fillWidth: true
       glyph: String.fromCodePoint(0x283f)
@@ -166,11 +165,10 @@ Item {
       caption: WorkspaceModel.openCaption(panel.workspaceStates.length)
     }
 
-    Rectangle {
-      // The hairline between the header and the row list.
+    Aranea.WebDivider {
+      id: divider
+      // The web thread between the header and the row list.
       Layout.fillWidth: true
-      Layout.preferredHeight: panel.hairlineHeight
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
     }
 
     // Scrolls when the row list would otherwise grow the panel past
@@ -268,15 +266,11 @@ Item {
       }
     }
 
-    Text {
+    Aranea.KeyHintStrip {
       id: keyHint
       objectName: "keyHint"
       Layout.fillWidth: true
       text: "↑↓ move · enter focus · wheel cycle"
-      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
-      elide: Text.ElideRight
     }
   }
 
