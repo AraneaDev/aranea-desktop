@@ -47,3 +47,6 @@ singleton PluginReloadState 1.0 PluginReloadState.qml
 PluginReloadGuard 1.0 PluginReloadGuard.qml
 PluginReloadController 1.0 PluginReloadController.qml
 StraylightSlab 1.0 StraylightSlab.qml
+StraylightLabel 1.0 StraylightLabel.qml
+StraylightSelection 1.0 StraylightSelection.qml
+WebDivider 1.0 WebDivider.qml

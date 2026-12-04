@@ -31,7 +31,10 @@ refined hosts select a neutral color.
   values and paths.
 - `Straylight` holds the provisional Straylight values (cut, glass opacity
   floor, edge light, glow) and `StraylightLogic.js` its geometry, contrast and
-  bar readout text.
+  bar readout text. `StraylightSlab` (cut glass with a lit edge),
+  `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
+  one lit row state) and `WebDivider` (web-thread divider) are its pieces;
+  in this stage only the bar, workspaces and Network use them.
 - `SurfaceCard`, `BrandHeader`, `StatusRail`,
   `StatusTextPair`, `StatusRow`, `EmptyState`, and `InkText` provide
   presentational contracts.
