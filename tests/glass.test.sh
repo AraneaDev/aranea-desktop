@@ -14,7 +14,13 @@ PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$hyprctl_log" \
   "$repo_root/scripts/aranea-glass" apply >/dev/null
 grep -q '^eval ' "$hyprctl_log"
 grep -Fq 'require("default.hypr.glass")()' "$hyprctl_log"
-grep -Fq '^(omarchy-bar|omarchy-keyboard-panel|aranea-settings)$" }, blur = true, ignore_alpha = 0.3' "$hyprctl_log"
+grep -Fq '^(omarchy-bar|omarchy-keyboard-panel|aranea-settings|omarchy-notifications|omarchy-osd)$" }, blur = true, ignore_alpha = 0.3' "$hyprctl_log"
+# The polkit prompt's scrim is lock-grade and theme-dependent: no threshold
+# safely separates it from the glass, so it is not blurred.
+if grep -Fq 'omarchy-polkit' "$hyprctl_log"; then
+  echo 'the polkit prompt must not be blurred' >&2
+  exit 1
+fi
 # The menu and clipboard are full-screen layers under a 0.5 scrim: blur only
 # what is more opaque than the scrim (the 0.84 glass), never the whole screen.
 grep -Fq '^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6' "$hyprctl_log"

@@ -4,6 +4,7 @@ import QtTest
 import Quickshell
 import qs.Commons as Commons
 import "lib"
+import "plugins/araneadev.shared" as Shared
 import "plugins/araneadev.notifications/components" as NotificationComponents
 
 ShellRoot {
@@ -34,6 +35,36 @@ ShellRoot {
         invoked.push(index)
       }
       onCardClicked: cardClicks += 1
+    }
+  }
+
+  FloatingWindow {
+    implicitWidth: 500
+    implicitHeight: 400
+    visible: true
+    Column {
+      // A critical toast and an inbox row, both asked for Straylight.
+      NotificationComponents.NotificationCard {
+        id: criticalToast
+        surfaceStyle: "straylight"
+        urgency: 2
+        summary: "Battery critical"
+        body: "Plug in now"
+        hasCursor: true
+      }
+      NotificationComponents.NotificationCard {
+        id: quietToast
+        surfaceStyle: "straylight"
+        urgency: 1
+        summary: "Build done"
+      }
+      NotificationComponents.NotificationCard {
+        id: compactGlassRow
+        surfaceStyle: "straylight"
+        compact: true
+        width: 400
+        summary: "Row"
+      }
     }
   }
 
@@ -140,6 +171,19 @@ ShellRoot {
             return item.text === "󰒊" && item.visible
           })
           t.check(glyph.length > 0, "missing Taildrop preview retains the visible glyph fallback")
+
+          var criticalSlab = t.findChild(criticalToast, "straylightSlab")
+          t.check(criticalSlab !== null, "a Straylight toast is a slab")
+          t.equal(criticalToast.color.a, 0, "and paints no card fill of its own")
+          t.check(criticalSlab && criticalSlab.alert && criticalSlab.tint.a > 0, "a critical toast lights its edge urgent and tints the slab")
+          var quietSlab = t.findChild(quietToast, "straylightSlab")
+          t.check(quietSlab && !quietSlab.alert && quietSlab.tint.a === 0, "a normal toast, not hovered, is plain glass")
+          t.check(t.findChild(criticalToast, "urgencyRail").anchors.topMargin > 0, "the urgency rail stays out of the cut corner")
+          t.equal(t.findChild(compactGlassRow, "straylightSlab"), null, "an inbox row draws no slab of its own")
+          var outline = t.findChild(criticalToast, "cursorOutline")
+          t.check(outline.x + outline.y >= Shared.Straylight.cut, "the keyboard outline on a slab stays clear of its cut corners")
+          t.equal(String(criticalToast.bodyColor), String(Commons.Color.notifications.text), "body text on a slab is full strength, for 7:1 through the tinted glass")
+          t.equal(String(card.bodyColor), String(Qt.darker(Commons.Color.notifications.text, 1.15)), "a plain card keeps its softer body text")
           t.done()
         })
       })

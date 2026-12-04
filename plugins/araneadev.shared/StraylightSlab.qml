@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
+import qs.Commons as Commons
 import "StraylightLogic.js" as Logic
 
 Item {
@@ -21,6 +22,12 @@ Item {
   property real reveal: 1
   // Whether the outer glow is drawn.
   property bool glow: true
+  // A fill painted inside the cut outline over the glass (an urgency or hover
+  // tint); transparent paints nothing.
+  property color tint: "transparent"
+  // Whether the lit edge runs in the urgent colour (a critical toast, an
+  // authentication error).
+  property bool alert: false
   // The fill's opacity.
   readonly property real fillOpacity: glass ? Straylight.glassOpacity : Straylight.solidOpacity
   // The outline, clockwise from the end of the top-left cut.
@@ -73,16 +80,54 @@ Item {
     visible: slab.glow
     autoPaddingEnabled: true
     shadowEnabled: true
-    shadowColor: Straylight.edgeStart
+    shadowColor: slab.alert ? Commons.Color.urgent : Straylight.edgeStart
     shadowOpacity: Straylight.glowOpacity
     shadowBlur: 1
     blurMax: Math.max(1, Math.round(Straylight.glowRadius))
+  }
+
+  Shape {
+    id: tintShape
+    objectName: "slabTint"
+    anchors.fill: parent
+    visible: slab.tint.a > 0
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeWidth: -1
+      fillColor: slab.tint
+      PathPolyline {
+        path: slab.points.concat([slab.points[0]]).map(function (p) {
+          return Qt.point(p.x, p.y)
+        })
+      }
+    }
+  }
+
+  // An alert strokes the whole cut outline urgent, so the signal reads at
+  // card level without motion (reduced motion drops the polkit shake).
+  Shape {
+    id: alertShape
+    objectName: "alertOutline"
+    anchors.fill: parent
+    visible: slab.alert
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeWidth: 1
+      strokeColor: Commons.Color.urgent
+      fillColor: "transparent"
+      PathPolyline {
+        path: slab.points.concat([slab.points[0]]).map(function (p) {
+          return Qt.point(p.x + 0.5 * Math.sign(slab.width / 2 - p.x), p.y + 0.5 * Math.sign(slab.height / 2 - p.y))
+        })
+      }
+    }
   }
 
   // The lit edge: a 1px line from the cut along litSide, mint into violet,
   // fading out, drawn to reveal's share.
   Rectangle {
     id: litEdge
+    objectName: "litEdge"
     readonly property bool horizontal: slab.litSide === "top" || slab.litSide === "bottom"
     readonly property real span: (horizontal ? slab.width : slab.height) - slab.effectiveCut
     x: slab.litSide === "right" ? slab.width - 1 : (slab.litSide === "left" ? 0 : (slab.litSide === "top" ? slab.effectiveCut : 0))
@@ -93,11 +138,11 @@ Item {
       orientation: litEdge.horizontal ? Gradient.Horizontal : Gradient.Vertical
       GradientStop {
         position: 0
-        color: Straylight.edgeStart
+        color: slab.alert ? Commons.Color.urgent : Straylight.edgeStart
       }
       GradientStop {
         position: 0.7
-        color: Qt.alpha(Straylight.edgeEnd, 0.8)
+        color: Qt.alpha(slab.alert ? Commons.Color.urgent : Straylight.edgeEnd, 0.8)
       }
       GradientStop {
         position: 1

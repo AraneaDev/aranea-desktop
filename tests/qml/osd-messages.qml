@@ -19,6 +19,7 @@ ShellRoot {
     osd.show("volume", "", "62", "100", "62%", "0")
     var strand = t.findChild(osd, "osdStrandTrack").parent
     t.check(strand.visible, "volume shows its level gauge")
+    t.check(t.findChild(osd, "straylightSlab") !== null, "the OSD is a Straylight slab")
     t.equal(osd.message, "62%", "volume keeps its percentage")
     var volumeWidth = osd.contentWidth
     var actions = ["shutdown", "reboot", "logout"]

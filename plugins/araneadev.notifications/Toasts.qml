@@ -209,6 +209,7 @@ Scope {
 
             NotificationCard {
               id: card
+              surfaceStyle: "straylight"
               scale: entrance.scale
               opacity: entrance.opacity
               anchors.right: parent.right

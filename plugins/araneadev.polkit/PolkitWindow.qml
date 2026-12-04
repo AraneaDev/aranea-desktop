@@ -158,6 +158,9 @@ PanelWindow {
     contentPadding: panel.root.contentMargin
     clipContent: true  // content never spills past the card on very short screens
     clip: true
+    surfaceStyle: "straylight"
+    // A failed attempt lights the slab's edge urgent (with the shake).
+    alert: panel.root.errorFlash
     onHeightChanged: panel.layoutChangedAt = Date.now()
     onXChanged: panel.layoutChangedAt = Date.now()
 
@@ -186,6 +189,12 @@ PanelWindow {
       anchors.leftMargin: card.contentLeftInset
       anchors.rightMargin: card.contentRightInset
       spacing: Style.space(10)
+
+      Aranea.StraylightLabel {
+        objectName: "surfaceLabel"
+        Layout.fillWidth: true
+        text: "AUTH // POLKIT"
+      }
 
       PolkitPromptCard {
         Layout.fillWidth: true
@@ -250,22 +259,14 @@ PanelWindow {
         wrapMode: Text.Wrap
       }
 
-      Rectangle {
+      Aranea.WebDivider {
         Layout.fillWidth: true
-        Layout.preferredHeight: 1
-        color: Util.alpha(panel.root.foreground, 0.10)
       }
 
-      Text {
+      Aranea.KeyHintStrip {
+        objectName: "keyHint"
         Layout.fillWidth: true
-        textFormat: Text.PlainText
         text: panel.root.hintText
-        color: panel.root.dim
-        font.family: panel.root.fontFamily
-        font.pixelSize: Style.font.caption
-        font.weight: Font.Medium
-        font.letterSpacing: panel.root.letterSpacing
-        elide: Text.ElideRight
       }
     }
   }
