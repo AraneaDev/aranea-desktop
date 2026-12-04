@@ -25,6 +25,7 @@ Item {
   readonly property real fillOpacity: glass ? Straylight.glassOpacity : Straylight.solidOpacity
   // The outline, clockwise from the end of the top-left cut.
   readonly property var points: Logic.cutPolygon(width, height, cut)
+  // The cut actually drawn, after clamping to half the shorter side.
   readonly property real effectiveCut: points.length > 0 ? points[0].x : 0
 
   // Whether a point in slab coordinates lies on the slab, not in a cut corner.

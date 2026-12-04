@@ -18,6 +18,19 @@ active capture. Its absence is normal. If a tab is missing after an update,
 repair plugins and restart the shell as in
 [Hooks or plugins are stale](installation.md#hooks-or-plugins-are-stale).
 
+## The bar or Network panel looks flat, not glassy
+
+The Straylight bar and Network panel are glass over compositor blur. Aranea
+turns that blur on when the theme is set and at boot. Check it with:
+
+```bash
+scripts/aranea-glass status
+```
+
+`glass: applied` means Hyprland reports blur on. `glass: off` means it does
+not: run `scripts/aranea-glass apply`, or set the theme again. Without blur
+the slabs are still dark enough to read; they just don't blur what's behind.
+
 ## Display is missing from the bar
 
 Aranea 4.0 puts Omarchy's display panel back next to Power when it retires the
