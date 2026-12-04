@@ -1393,15 +1393,19 @@ SH
     # A stand-in config with the user's btop look but only the CPU and memory
     # boxes: the process list and network box would show the machine's real
     # processes, paths and address.
-    btop_config="$(mktemp)"
-    if [[ -f "${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf" ]]; then
-      grep -v '^shown_boxes' "${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf" >"$btop_config"
-    else
-      btop --default-config | grep -v '^shown_boxes' >"$btop_config"
+    # The clock format and a custom CPU name can print the host or user, so
+    # the stand-in clears them too.
+    # One fixed file, overwritten each run (the frame capture owns the EXIT
+    # trap, so a failed run cannot leave copies piling up).
+    btop_config="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-btop.conf"
+    btop_source="${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf"
+    if [[ ! -f "$btop_source" ]]; then
+      btop_source=<(btop --default-config)
     fi
-    printf '%s\n' 'shown_boxes = "cpu mem"' >>"$btop_config"
+    { grep -vE '^(shown_boxes|clock_format|custom_cpu_name)' "$btop_source" || true; } >"$btop_config"
+    printf '%s\n' 'shown_boxes = "cpu mem"' 'clock_format = "%X"' 'custom_cpu_name = ""' >>"$btop_config"
     capture_terminal_surface "Aranea Btop" btop --config "$btop_config"
-    rm -f "$btop_config"
+    rm -f -- "$btop_config"
     exit 0
     ;;
   neovim)

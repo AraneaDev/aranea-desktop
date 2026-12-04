@@ -17,7 +17,7 @@ as their toolkit allows (see [Where it reaches](#where-it-reaches)).
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Material | Smoked black glass: a dark vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. |
 | Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                              |
-| Light    | One edge is lit mint fading to violet, with a soft outer glow. The bar lights the edge that faces your windows. Only the selected item glows.                   |
+| Light    | One edge is lit mint fading to violet, with a soft outer glow. The bar lights the edge that faces your windows. Only the keyboard target is lit.                |
 | Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                         |
 | Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                              |
 | Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                |
@@ -40,7 +40,7 @@ Its usability rules:
 `plugins/araneadev.shared` draws the language; its README lists the switches.
 
 - `StraylightSlab` is the cut glass with its lit edge. `glass: false` makes it
-  solid (settings and the lock field), `tint` paints inside the cut, and
+  solid (settings, confirmation dialogs and the lock field), `tint` paints inside the cut, and
   `alert` turns the edge and outline urgent: a critical toast, a failed
   polkit attempt and a failed unlock all use it.
 - `SurfaceCard` (menu, clipboard, settings, OSD, polkit) and `SpringPanel`
@@ -69,8 +69,10 @@ solid at 0.97; selection at 0.12). Change them there and run
 | Terminal, Neovim, btop                                      | Colours.                                                                                                                                                                                   |
 | Omarchy's own pickers and the stock widgets left on the bar | Colours, through the theme. They draw themselves.                                                                                                                                          |
 
-Compositor blur is GPU work, so `scripts/aranea-glass` blurs only Aranea's
-shell layers; the slab reads correctly without it.
+`scripts/aranea-glass` turns on Omarchy's glass (compositor blur behind any
+see-through surface) and adds blur rules for the bar, dropdowns, menu,
+clipboard, settings, toasts and OSD. The polkit prompt is left unblurred.
+Every slab reads correctly without blur.
 
 ## Material and color
 
@@ -84,8 +86,9 @@ shell layers; the slab reads correctly without it.
 
 Amber and red identify attention and critical states. Secondary captions and
 hints use the shared 64% foreground opacity role. The bar is a glass slab by
-default; its transparent switch chooses between that and a solid smoked slab,
-and a contrast probe picks the bar's foreground over glass.
+default; its transparent switch chooses between that and a solid smoked slab.
+The bar's text always uses the theme foreground: the slab stays dark enough
+over any wallpaper.
 
 ## Proportion and rhythm
 
@@ -145,7 +148,7 @@ See [Development](development.md#design-tokens) for the editing workflow.
 Health leads with identity and decision state, then compact context
 and optional details. Summary values use bold subtitle text. Shared spacing is
 16 units between sections, eight between rows, and four between adjacent labels.
-Neutral hairlines divide content; the fixed keyboard hint remains reachable.
+Web-thread dividers separate its groups; the fixed keyboard hint remains reachable.
 
 Health shows issue rows before Resource details. CPU history has a full trace;
 memory and disk sit side by side. Processes starts collapsed, and issues open

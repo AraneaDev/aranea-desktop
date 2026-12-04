@@ -277,3 +277,13 @@ grep -Fq '[[ "$health_page" == ok ]]' "$capture_script"
 # with only the CPU and memory boxes.
 grep -Fq 'shown_boxes = "cpu mem"' "$capture_script"
 grep -Fq 'btop --config' "$capture_script"
+# The stand-in also clears settings that can print the host or user (clock
+# format, custom CPU name), survives a btop.conf with nothing else in it, and
+# it lives in one fixed runtime file, removed after the capture.
+grep -Fq 'clock_format = "%X"' "$capture_script"
+grep -Fq 'custom_cpu_name = ""' "$capture_script"
+grep -Fq "grep -vE '^(shown_boxes|clock_format|custom_cpu_name)'" "$capture_script"
+# shellcheck disable=SC2016 # literals, not expansions
+grep -Fq 'btop_config="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-btop.conf"' "$capture_script"
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'rm -f -- "$btop_config"' "$capture_script"
