@@ -14,6 +14,9 @@ the panel's cached display fallback cannot dispatch a removed device.
 
 ## Behaviour
 
+- The bar button reads out the output volume beside its glyph (`MUTE` when
+  muted, nothing without an output device). A vertical bar shows the glyph
+  alone.
 - Microphone volume and input device selection live in Audio's microphone
   section. Its switch toggles microphone mute directly; Enter or `m` on
   the input slider retains the same keyboard action. Recording status shares

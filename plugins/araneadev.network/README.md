@@ -7,6 +7,9 @@ prompt and enterprise connect, DNS and band selection, the cursor model,
 the bar icon and IPC) and draws an Aranea view, `NetworkDropdown.qml`, in
 place of stock's.
 
+The bar button reads out the Wi-Fi signal percentage beside its glyph;
+wired, offline and vertical bars show the glyph alone.
+
 Network now owns one popup with **Network**, **VPN**, and **Bluetooth** tabs.
 The existing child controllers load in embedded mode and retain their connection
 logic, IPC, and pure views. Their own bar buttons and windows are suppressed.
