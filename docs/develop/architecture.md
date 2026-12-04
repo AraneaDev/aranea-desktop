@@ -63,9 +63,7 @@ the lifetime of an accepted background operation.
 | Host                          | Pages                                     | Ownership                                                                       |
 | ----------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
 | `araneadev.network/Panel.qml` | Network, VPN, Bluetooth                   | One popup and selected tab; children retain data, credentials, actions, and IPC |
-| `araneadev.power/Panel.qml`   | Power, Display, Health                    | One System popup; optional children load by URL and retain standalone support   |
 | Audio                         | Outputs, inputs, application audio, media | Shared default-device state and active-capture badge                            |
-| Agents                        | Selected provider usage and details       | Persisted real provider selection, separate inert showcase identity             |
 
 Hosted children suppress their own bar icons/windows. Legacy VPN/Bluetooth open
 routes select the host page. Network page changes coordinate polling, scanning,

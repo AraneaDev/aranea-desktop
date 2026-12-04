@@ -67,43 +67,6 @@ test("VPN: a connection vanishing under the outline hides it; Enter reveals, Ent
   assert.match(panel, /keyboardCursor = next\.keyboard/)
 })
 
-test("Power: a profile vanishing under the outline hides it; Enter reveals, Enter acts", () => {
-  const before = [{ key: "power-saver" }, { key: "balanced" }, { key: "performance" }]
-  const after = [{ key: "power-saver" }, { key: "balanced" }]
-  assert.deepEqual(dropThenEnterTwice(before, after, "performance", 2), [
-    "no outline",
-    "revealed balanced",
-    "acts on balanced"
-  ])
-  const panel = source("araneadev.power/Panel.qml")
-  assert.match(
-    panel,
-    /CursorLogic\.followShown\(profileKeyRows\(\), profileKey, profileIndex, keyboardCursor\)/
-  )
-  assert.match(panel, /keyboardCursor = next\.keyboard/)
-})
-
-test("Displays: a display vanishing, or its section hiding, under the outline hides it", () => {
-  const before = [{ key: "eDP-1" }, { key: "DP-2" }]
-  const after = [{ key: "eDP-1" }]
-  assert.deepEqual(dropThenEnterTwice(before, after, "DP-2", 1), [
-    "no outline",
-    "revealed eDP-1",
-    "acts on eDP-1"
-  ])
-  const panel = source("araneadev.monitor/Panel.qml")
-  assert.match(panel, /CursorLogic\.followShown\(rows, cursorKey, selectedIndex, keyboardCursor\)/)
-  const hidden = panel.slice(
-    panel.indexOf("function clampCursor()"),
-    panel.indexOf("var rows = sectionRows(focusSection)")
-  )
-  assert.match(
-    hidden,
-    /cursorKey = ""\s+keyboardCursor = false/,
-    "a hiding section drops the outline"
-  )
-})
-
 test("Network: a Wi-Fi row vanishing under the outline hides it; joining still takes two Enters", () => {
   const before = [{ key: "Home" }, { key: "Cafe" }, { key: "Stranger" }]
   const after = [{ key: "Home" }, { key: "Stranger" }]

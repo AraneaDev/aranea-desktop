@@ -880,8 +880,7 @@ function keyHint(section) {
  * Which DNS provider the pills should show chosen: the one just requested
  * but not yet confirmed by `actionProc` exiting (`pendingDnsProvider`), so a
  * click (or Enter) moves the selected pill at once instead of waiting for
- * `omarchy-dns` to finish; else the provider last read from it. Mirrors
- * araneadev.power's `selectedProfile`.
+ * `omarchy-dns` to finish; else the provider last read from it.
  * @param {string|null|undefined} pendingDnsProvider - requested but unconfirmed, "" for none
  * @param {string|null|undefined} dnsProvider - the provider last read from omarchy-dns
  * @returns {string} the key the DNS pills should mark selected

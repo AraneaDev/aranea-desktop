@@ -19,7 +19,6 @@ qml_files=(
   "$repo_root/plugins/araneadev.health/Panel.qml"
   "$repo_root/plugins/araneadev.clipboard/Clipboard.qml"
   "$repo_root/plugins/araneadev.shared/OverlayChrome.qml"
-  "$repo_root/plugins/araneadev.emojis/Emojis.qml"
   "$repo_root/plugins/araneadev.polkit/PolkitAgent.qml"
   "$repo_root/plugins/araneadev.notifications/Panel.qml"
   "$repo_root/plugins/araneadev.notifications/components/NotificationCard.qml"
@@ -36,7 +35,6 @@ qml_files=(
   "$repo_root/plugins/araneadev.osd/Osd.qml"
   # The windows and services the non-visual entries create (4f).
   "$repo_root/plugins/araneadev.clipboard/ClipboardWindow.qml"
-  "$repo_root/plugins/araneadev.emojis/EmojiWindow.qml"
   "$repo_root/plugins/araneadev.polkit/PolkitWindow.qml"
   "$repo_root/plugins/araneadev.polkit/PolkitAgentService.qml"
   "$repo_root/plugins/araneadev.menu/MenuWindow.qml"

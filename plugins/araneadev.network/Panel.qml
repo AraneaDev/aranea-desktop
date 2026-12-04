@@ -213,7 +213,7 @@ Panel {
   property string dnsProvider: ""
   // The DNS provider a change is in flight for, until actionProc exits.
   // Shown chosen at once (selectedDnsProvider) rather than waiting for
-  // omarchy-dns to finish, as araneadev.power's pendingProfile does.
+  // omarchy-dns to finish (the slow-command pill pattern).
   property string pendingDnsProvider: ""
   // The latest DNS provider requested while actionProc was already running
   // (a DNS change or a band pin), run the moment it exits instead of being
@@ -938,8 +938,8 @@ Panel {
 
   // Sets the DNS provider, or opens a terminal for a custom one. Unlike
   // stock, a provider pick leaves the dropdown open: the pill shows chosen
-  // and pulses busy at once (selectedDnsProvider / pendingDnsProvider, as
-  // araneadev.power's profile pills do) so the change can be watched land
+  // and pulses busy at once (selectedDnsProvider / pendingDnsProvider) so
+  // the change can be watched land
   // instead of the dropdown closing before omarchy-dns even runs. A pick
   // that lands while actionProc is already busy (running this or a band
   // pin) is queued, the latest replacing any earlier one, and runs the
@@ -1795,7 +1795,7 @@ Panel {
   // delegates survive a selection change exactly as the Wi-Fi/Saved/
   // interface rows survive an unrelated refresh. Which pill shows chosen
   // comes from selectedDnsProvider instead (networkView reads it
-  // separately), as araneadev.power's profileRows/selectedProfile does.
+  // separately), so a selection change alone never rebuilds the rows.
   readonly property var dnsRows: CursorLogic.keepRows(rowCache, "dns", dnsProviders.map(function (p) {
     return {
       key: p,
@@ -1833,8 +1833,7 @@ Panel {
   // graph, status, VPN state and the prompt are separate properties.
   // band.options and dns.options carry no selected flag (bandRows/dnsRows):
   // which one is chosen is band.selectedBand / dns.selectedProvider instead,
-  // so a selection change alone never rebuilds the pills (as
-  // araneadev.power's profiles/selectedProfile do). dns.pendingProvider is a
+  // so a selection change alone never rebuilds the pills. dns.pendingProvider is a
   // pick not yet confirmed by actionProc exiting; "" for none; the pill
   // with that key pulses busy.
   readonly property var networkView: ({

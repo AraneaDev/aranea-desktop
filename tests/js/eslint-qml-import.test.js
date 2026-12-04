@@ -5,12 +5,12 @@ const jsdoc = require("eslint-plugin-jsdoc")
 const { Script } = require("node:vm")
 const lint = new ESLint()
 // Inline source linted as if it were a plugin file; no such file exists.
-const filePath = "plugins/araneadev.agents/ImportFixture.js"
+const filePath = "plugins/araneadev.health/ImportFixture.js"
 
 test("QML import aliases pass lint while their JS consumers remain checked", async () => {
   const [result] = await lint.lintText(
-    '.import "../araneadev.agents/AgentsLogic.js" as AgentsLogic\n' +
-      "function suggest() { return AgentsLogic.ringFraction([]) }\n" +
+    '.import "../araneadev.health/HealthLogic.js" as HealthLogic\n' +
+      "function suggest() { return HealthLogic.alertCount([]) }\n" +
       "module.exports = { suggest }\n",
     { filePath }
   )
@@ -19,9 +19,9 @@ test("QML import aliases pass lint while their JS consumers remain checked", asy
 
 test("QML import preprocessing preserves undefined-name diagnostics and line numbers", async () => {
   const [result] = await lint.lintText(
-    '.import "../araneadev.agents/AgentsLogic.js" as AgentsLogic\n' +
+    '.import "../araneadev.health/HealthLogic.js" as HealthLogic\n' +
       "function suggest() {\n" +
-      "  return AgentsLogic.ringFraction(missingLimits)\n" +
+      "  return HealthLogic.alertCount(missingLimits)\n" +
       "}\nmodule.exports = { suggest }\n",
     { filePath }
   )
@@ -34,14 +34,14 @@ test("QML import preprocessing preserves undefined-name diagnostics and line num
 for (const [name, directives, value] of [
   [
     "import",
-    '.import "../araneadev.agents/AgentsLogic.js" as AgentsLogic\n',
-    "AgentsLogic.ringFraction([])"
+    '.import "../araneadev.health/HealthLogic.js" as HealthLogic\n',
+    "HealthLogic.alertCount([])"
   ],
   ["pragma", ".pragma library\n", "[]"],
   [
     "pragma and import",
-    '.pragma library\n.import "../araneadev.agents/AgentsLogic.js" as AgentsLogic\n',
-    "AgentsLogic.ringFraction([])"
+    '.pragma library\n.import "../araneadev.health/HealthLogic.js" as HealthLogic\n',
+    "HealthLogic.alertCount([])"
   ]
 ]) {
   test("JSDoc autofix preserves " + name + " directives and the following JS body", async () => {

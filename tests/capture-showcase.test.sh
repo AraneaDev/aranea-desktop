@@ -194,18 +194,6 @@ assert_calls_in_order 'agents: summon, showcase defaults, wait, grim, hide' \
   'sleep 1' \
   'grim' \
   'omarchy-shell [shell] [hide] [omarchy.agents]'
-# The default is what AgentsLogic.parseShowcase accepts: three agents, with
-# limits (so the ring and pace show) and a prepaid balance.
-node -e '
-  const logic = require(process.argv[1])
-  const s = logic.parseShowcase(process.argv[2], Date.now())
-  if (!s || s.length !== 3) process.exit(1)
-  if (s[0].providerId !== "codex") process.exit(1)
-  if (!s.some((p) => p.limits.length > 0) || !s.some((p) => p.balance)) process.exit(1)
-' "$repo_root/plugins/araneadev.agents/AgentsLogic.js" "$agents_default" || {
-  echo 'agents: the default stand-ins must parse, with limits and a balance' >&2
-  exit 1
-}
 
 # --- Agents: the stand-ins are overridable.
 : >"$log"
