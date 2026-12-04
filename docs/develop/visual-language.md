@@ -113,12 +113,14 @@ Aranea's colours only.
 
 Apps carry what they can. Windows keep the square mint-to-violet border on
 the focused window and a dim steel border on the others, with no glow. GTK
-apps (through libadwaita) light a selected row with a mint rail and a faint
-tint, put a lit edge under headerbars and over popovers and menus, use
-hairline dividers, and draw the mint outline only for keyboard focus. Qt apps
-take Aranea's colours through Omarchy's qtengine; the optional Kvantum palette
-matches the GTK selection. The opt-in browser fragments are square, with a lit
-edge under the Firefox toolbar and the new tab's heading.
+apps tint selection with faint mint, and a selected row also gets a mint rail
+on its leading edge. Headerbars (and libadwaita's top bars) have a lit bottom
+edge, popovers and menus a lit top edge, and dividers are hairlines. The mint
+outline marks the focused widget, the one Enter acts on; hover keeps the
+toolkit's own fill. Qt apps take Aranea's colours through Omarchy's qtengine;
+the optional Kvantum palette matches the GTK selection. The opt-in browser
+fragments are square, with a lit edge under the Firefox toolbar and the new
+tab's heading.
 
 | Element  | Rule                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

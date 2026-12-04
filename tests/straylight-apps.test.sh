@@ -25,22 +25,42 @@ gtk="$repo_root/gtk.css"
 if grep -nE 'border-radius: *[1-9]' "$gtk"; then
   fail "gtk.css: Straylight apps are square"
 fi
-# Prints the body of the first rule whose selector list contains SELECTOR.
-gtk_rule() {
-  awk -v sel="$1" '
+# Prints, comments stripped, the body of every rule whose selector list
+# contains SELECTOR.
+gtk_rules() {
+  sed 's|/\*.*\*/||g' "$gtk" | awk -v sel="$1" '
+    /\/\*/ { incomment=1 }
+    incomment { if (/\*\//) incomment=0; next }
     !open && index($0, sel) { want=1 }
     want && /\{/ { open=1 }
     open { print }
-    open && /\}/ { exit }
-  ' "$gtk"
+    open && /\}/ { open=0; want=0 }
+  '
 }
-gtk_rule 'row:selected' | grep -Fq 'box-shadow: inset 2px 0 @accent' || fail "gtk.css: a selected row carries the mint rail"
-gtk_rule 'headerbar {' | grep -Fq 'inset 0 -1px alpha(@accent' || fail "gtk.css: headerbars carry a lit bottom edge"
-gtk_rule 'popover > contents' | grep -Fq 'inset 0 1px alpha(@accent' || fail "gtk.css: popovers carry a lit top edge"
-gtk_rule 'separator {' | grep -Fq 'alpha(@foreground, 0.08)' || fail "gtk.css: dividers are hairlines"
-gtk_rule 'button:focus-visible' | grep -Fq 'outline: 1px solid alpha(@accent' || fail "gtk.css: keyboard focus draws the mint outline"
-if gtk_rule 'button:hover' | grep -Fq 'outline'; then
+gtk_rules 'row:selected' | grep -Fq 'box-shadow: inset 2px 0 @accent' || fail "gtk.css: a selected row carries the mint rail"
+# The rail is on rows only: per-cell GTK 3 tree views, tabs and grid tiles
+# would each get a bar.
+if gtk_rules '*:selected' | grep -Fq 'box-shadow'; then
+  fail "gtk.css: the generic selection takes the tint, not the rail"
+fi
+gtk_rules 'headerbar {' | grep -Fq 'inset 0 -1px alpha(@accent' || fail "gtk.css: headerbars carry a lit bottom edge"
+# libadwaita apps put their headerbar in a toolbar view's top bar.
+gtk_rules 'toolbarview > .top-bar' | grep -Fq 'inset 0 -1px alpha(@accent' || fail "gtk.css: libadwaita top bars carry the lit edge"
+gtk_rules 'popover > contents' | grep -Fq 'inset 0 1px alpha(@accent' || fail "gtk.css: popovers carry a lit top edge"
+gtk_rules 'separator {' | grep -Fq 'alpha(@foreground, 0.08)' || fail "gtk.css: dividers are hairlines"
+# GTK 3 reads :focus-visible and :focus-within as descendant selectors that
+# match nothing, so focus uses :focus (the widget Enter acts on).
+if grep -nE ':focus-(visible|within)' "$gtk"; then
+  fail "gtk.css: GTK 3 cannot read :focus-visible or :focus-within"
+fi
+gtk_rules 'button:focus,' | grep -Fq 'outline: 1px solid alpha(@accent' || fail "gtk.css: focus draws the mint outline"
+gtk_rules 'entry:focus' | grep -Fq 'outline: 1px solid alpha(@accent' || fail "gtk.css: a focused entry draws the mint outline"
+if gtk_rules ':hover' | grep -Fq 'outline'; then
   fail "gtk.css: hover must not draw the focus outline"
+fi
+# Hover leaves the toolkit's own (lighter) hover fill alone.
+if gtk_rules 'button:hover,' | grep -Fq 'background-color'; then
+  fail "gtk.css: hover must not replace the toolkit's hover fill"
 fi
 
 # Every named colour gtk.css uses is defined (GTK drops a declaration that
@@ -49,12 +69,20 @@ while IFS= read -r name; do
   grep -qE "^@define-color $name " "$gtk" || fail "gtk.css uses @$name without defining it"
 done < <(grep -v '^@define-color' "$gtk" | grep -oE '@[a-z_0-9]+' | tr -d @ | sort -u)
 
-# GTK 3 and GTK 4 both parse gtk.css without errors (skips without a display).
+# GTK 3 and GTK 4 both parse gtk.css without errors (77: no GTK or display).
 set +e
 parse="$("$repo_root/tools/render-gtk-preview" --check 2>&1)"
 status=$?
 set -e
 [[ $status -eq 0 || $status -eq 77 ]] || fail "gtk.css does not parse: $parse"
+
+# Without GTK's Python bindings (as in CI) the check skips; it never reports a
+# parse error it did not see.
+set +e
+"$(command -v python3)" -S "$repo_root/tools/render-gtk-preview" --check >/dev/null 2>&1
+status=$?
+set -e
+[[ $status -eq 77 ]] || fail "render-gtk-preview --check without GTK must skip (77), got $status"
 
 # Qt (Kvantum, optional): the selection matches GTK's lit row, foreground text
 # on the selection tint, with mint focus; its SVG draws no rounded corners.

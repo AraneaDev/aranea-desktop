@@ -86,20 +86,14 @@ toast {
   box-shadow: 0 8px 24px alpha(#000000, 0.34);
 }
 
-/* Straylight: hover lights the fill; only keyboard focus (the Enter target)
- * draws the mint outline. */
-button:hover,
-togglebutton:hover {
-  background-image: none;
-  background-color: alpha(@foreground, 0.06);
-}
-
-entry:focus-within,
-spinbutton:focus-within,
-button:focus-visible,
-togglebutton:focus-visible,
-dropdown:focus-visible,
-row:focus-visible {
+/* Straylight: the focused widget (the one Enter acts on) draws the mint
+ * outline; hover keeps the toolkit's own fill and draws none. :focus, not
+ * the keyboard-only pseudo-class, because GTK 3 reads that as a selector that matches
+ * nothing. */
+entry:focus,
+spinbutton:focus,
+button:focus,
+row:focus {
   outline: 1px solid alpha(@accent, 0.58);
   outline-offset: -1px;
 }
@@ -107,6 +101,14 @@ row:focus-visible {
 /* Headerbars sit on the surface with a lit bottom edge. */
 headerbar {
   background-image: none;
+  background-color: @surface;
+  box-shadow: inset 0 -1px alpha(@accent, 0.45);
+}
+
+/* libadwaita apps put the headerbar in a toolbar view, whose top bar draws
+ * the bar and clears the headerbar's own background and shadow. */
+toolbarview > .top-bar,
+toolbarview > .top-bar.raised {
   background-color: @surface;
   box-shadow: inset 0 -1px alpha(@accent, 0.45);
 }
@@ -144,18 +146,27 @@ selection {
   color: @accent;
 }
 
-/* A selected row is lit, not filled: a faint mint tint and a mint rail on
- * its leading edge (an inset shadow, so the layout does not move). */
-row:selected,
+/* Selection is lit, not filled: a faint mint tint. */
 .view:selected,
 treeview.view:selected,
 *:selected {
   background-color: alpha(@accent, 0.12);
   color: @foreground;
+}
+
+/* A selected row also carries a mint rail on its leading edge (an inset
+ * shadow, so the layout does not move). Rows only: a GTK 3 tree view draws
+ * each cell, and tabs and grid tiles would each get a bar. */
+row:selected {
+  background-color: alpha(@accent, 0.12);
+  color: @foreground;
   box-shadow: inset 2px 0 @accent;
 }
 
-button.destructive-action:hover,
+button.destructive-action:hover {
+  background-color: alpha(@red, 0.28);
+}
+
 button.destructive-action:focus {
   background-color: alpha(@red, 0.28);
   outline-color: @red;

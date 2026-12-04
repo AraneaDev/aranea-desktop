@@ -4,15 +4,20 @@
   render-gtk-preview --check [--css PATH]        GTK 4 and GTK 3 parse the CSS cleanly
   render-gtk-preview --output PNG [--css PATH]   write a preview of stand-in widgets
 
-The preview never reads the user's files: the window holds fixed stand-in
-content (a headerbar, a sidebar with a selected row, an entry, buttons and a
-list). A popover is its own surface, so the window render cannot show one. Both modes need a display; without one they exit 77 (skip).
+The preview holds fixed stand-in content (a libadwaita toolbar view with a
+headerbar, a sidebar with a selected row, an entry, buttons and a list). A
+popover is its own surface, so the window render cannot show one. GTK runs
+with an empty, temporary XDG_CONFIG_HOME, so the user's own GTK CSS and
+settings never reach it; --output briefly maps the window on the session to
+render it. Without GTK's Python bindings or a display, both modes exit 77
+(skip).
 """
 
 import argparse
 import os
 import subprocess
 import sys
+import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = 77
@@ -21,9 +26,13 @@ SKIP = 77
 def parse_errors(version, css):
     """Load CSS into a provider of GTK VERSION in a child process; return its errors."""
     code = f"""
-import gi, sys
-gi.require_version("Gtk", "{version}")
-from gi.repository import Gtk
+import sys
+try:
+    import gi
+    gi.require_version("Gtk", "{version}")
+    from gi.repository import Gtk
+except (ImportError, ValueError):
+    sys.exit({SKIP})
 if "{version}" == "3.0":
     ok = Gtk.init_check(sys.argv)[0]
 else:
@@ -44,39 +53,49 @@ else:
 print("\\n".join(errors))
 sys.exit(1 if errors else 0)
 """
-    result = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
+    flags = ["-I"] + (["-S"] if sys.flags.no_site else [])
+    with tempfile.TemporaryDirectory() as config:
+        env = dict(os.environ, XDG_CONFIG_HOME=config)
+        result = subprocess.run(
+            [sys.executable, *flags, "-c", code], capture_output=True, text=True, env=env
+        )
     return result.returncode, result.stdout.strip()
 
 
 def check(css):
     failed = False
+    skipped = 0
     for version in ("4.0", "3.0"):
         code, out = parse_errors(version, css)
         if code == SKIP:
-            print(f"gtk {version}: skipped (no display)")
+            print(f"gtk {version}: skipped (no GTK bindings or display)")
+            skipped += 1
             continue
         if code != 0:
             print(f"gtk {version}: CSS errors\n{out}", file=sys.stderr)
             failed = True
         else:
             print(f"gtk {version}: ok")
-    return 1 if failed else 0
+    if failed:
+        return 1
+    return SKIP if skipped == 2 else 0
 
 
 def render(css, output):
-    import gi
+    try:
+        import gi
 
-    gi.require_version("Gtk", "4.0")
-    gi.require_version("Gdk", "4.0")
-    from gi.repository import Gdk, GLib, Gtk
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Gdk", "4.0")
+        # Through libadwaita, as GNOME Files and the other GTK 4 apps render:
+        # plain GTK 4 ignores the theme's named colours.
+        gi.require_version("Adw", "1")
+        from gi.repository import Adw, Gdk, GLib, Gtk
+    except (ImportError, ValueError):
+        return SKIP
 
     if not Gtk.init_check():
         return SKIP
-    # Through libadwaita, as GNOME Files and the other GTK 4 apps Omarchy
-    # ships render: plain GTK 4 ignores the theme's named colours.
-    gi.require_version("Adw", "1")
-    from gi.repository import Adw
-
     Adw.init()
     provider = Gtk.CssProvider()
     provider.load_from_path(css)
@@ -84,13 +103,14 @@ def render(css, output):
         Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_USER
     )
 
-    window = Gtk.Window(title="Aranea GTK preview")
+    window = Adw.Window(title="Aranea GTK preview")
     window.set_default_size(960, 560)
-    header = Gtk.HeaderBar()
+    toolbar = Adw.ToolbarView()
+    header = Adw.HeaderBar()
     header.set_title_widget(Gtk.Label(label="Stand-in files"))
     menu_button = Gtk.MenuButton(icon_name="open-menu-symbolic")
     header.pack_end(menu_button)
-    window.set_titlebar(header)
+    toolbar.add_top_bar(header)
 
     paned = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
     sidebar = Gtk.ListBox()
@@ -130,7 +150,8 @@ def render(css, output):
     content.append(listing)
     content.set_hexpand(True)
     paned.append(content)
-    window.set_child(paned)
+    toolbar.set_content(paned)
+    window.set_content(toolbar)
 
     popover = Gtk.Popover()
     popover_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -173,6 +194,17 @@ def main():
     args = parser.parse_args()
     if args.check:
         return check(args.css)
+    # Render in a child whose GTK sees no user configuration and a dark scheme.
+    if os.environ.get("ARANEA_GTK_PREVIEW_CHILD") != "1":
+        with tempfile.TemporaryDirectory() as config:
+            env = dict(
+                os.environ,
+                XDG_CONFIG_HOME=config,
+                ADW_DEBUG_COLOR_SCHEME="prefer-dark",
+                ARANEA_GTK_PREVIEW_CHILD="1",
+            )
+            argv = [sys.executable, "-I", os.path.abspath(__file__), "--css", os.path.abspath(args.css), "--output", os.path.abspath(args.output)]
+            return subprocess.run(argv, env=env).returncode
     return render(args.css, args.output)
 
 
