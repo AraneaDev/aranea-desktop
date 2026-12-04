@@ -174,15 +174,11 @@ ColumnLayout {
       onClicked: root.action("clearAll", ({}))
     }
   }
-  Text {
+  Aranea.KeyHintStrip {
     id: keyHint
     objectName: "keyHint"
     Layout.fillWidth: true
     text: root.view && root.view.keyHint ? String(root.view.keyHint) : ""
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

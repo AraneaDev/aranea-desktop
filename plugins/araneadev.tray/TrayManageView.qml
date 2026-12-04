@@ -305,15 +305,11 @@ Column {
     font.family: Aranea.Typography.uiFamily
     font.pixelSize: Style.font.body
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     topPadding: Style.space(4)
     text: manage.view && manage.view.keyHint ? manage.view.keyHint : ""
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

@@ -1,6 +1,5 @@
 2	plugins/araneadev.audio/AudioChannelSection.qml:missing-property:Member "body" not found on type "QObject"
 1	plugins/araneadev.audio/AudioChannelSection.qml:missing-property:Member "caption" not found on type "QObject"
-1	plugins/araneadev.audio/AudioDropdown.qml:missing-property:Member "caption" not found on type "QObject"
 4	plugins/araneadev.audio/AudioDropdown.qml:missing-property:Member "hairline" not found on type "QObject"
 1	plugins/araneadev.audio/AudioHeader.qml:missing-property:Member "caption" not found on type "QObject"
 4	plugins/araneadev.audio/AudioNowPlaying.qml:missing-property:Member "body" not found on type "QObject"
@@ -25,7 +24,6 @@
 1	plugins/araneadev.bluetooth/BluetoothDeviceSection.qml:missing-property:Member "body" not found on type "QObject"
 1	plugins/araneadev.bluetooth/BluetoothDeviceSection.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.bluetooth/BluetoothDropdown.qml:missing-property:Member "body" not found on type "QObject"
-1	plugins/araneadev.bluetooth/BluetoothDropdown.qml:missing-property:Member "caption" not found on type "QObject"
 3	plugins/araneadev.bluetooth/BluetoothDropdown.qml:missing-property:Member "hairline" not found on type "QObject"
 1	plugins/araneadev.clipboard/Clipboard.qml:missing-property:Member "background" not found on type "QObject"
 1	plugins/araneadev.clipboard/Clipboard.qml:missing-property:Member "body" not found on type "QObject"
@@ -40,8 +38,7 @@
 1	plugins/araneadev.clipboard/ClipboardWindow.qml:uncreatable-type:Type PanelWindow is not creatable.
 3	plugins/araneadev.clock/BarWidget.qml:missing-property:Member "iconSlot" not found on type "QObject"
 2	plugins/araneadev.clock/ClockDropdown.qml:missing-property:Member "body" not found on type "QObject"
-3	plugins/araneadev.clock/ClockDropdown.qml:missing-property:Member "caption" not found on type "QObject"
-1	plugins/araneadev.clock/ClockDropdown.qml:missing-property:Member "hairline" not found on type "QObject"
+2	plugins/araneadev.clock/ClockDropdown.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.clock/ClockGrid.qml:missing-property:Member "bodySmall" not found on type "QObject"
 2	plugins/araneadev.clock/ClockGrid.qml:missing-property:Member "caption" not found on type "QObject"
 6	plugins/araneadev.clock/ClockLife.qml:missing-property:Member "caption" not found on type "QObject"
@@ -94,7 +91,6 @@
 3	plugins/araneadev.network/NetworkWifiSection.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.notifications/Inbox.qml:unused-imports:Unused import
 2	plugins/araneadev.notifications/NotificationCenterContent.qml:missing-property:Member "body" not found on type "QObject"
-1	plugins/araneadev.notifications/NotificationCenterContent.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.notifications/Panel.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.notifications/Panel.qml:missing-property:Member "countdown" not found on type "QObject"
 1	plugins/araneadev.notifications/Service.qml:missing-property:Member "sizeHorizontal" not found on type "QObject"
@@ -143,23 +139,21 @@
 1	plugins/araneadev.shared/NodeDeviceRow.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.shared/NodeDeviceRow.qml:missing-property:Member "family" not found on type "QObject"
 2	plugins/araneadev.tray/TrayManageView.qml:missing-property:Member "body" not found on type "QObject"
-2	plugins/araneadev.tray/TrayManageView.qml:missing-property:Member "caption" not found on type "QObject"
+1	plugins/araneadev.tray/TrayManageView.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.tray/TrayManageView.qml:missing-property:Member "hairline" not found on type "QObject"
 1	plugins/araneadev.tray/TrayManageView.qml:missing-property:Member "title" not found on type "QObject"
 5	plugins/araneadev.tray/TrayMenuView.qml:missing-property:Member "body" not found on type "QObject"
-4	plugins/araneadev.tray/TrayMenuView.qml:missing-property:Member "caption" not found on type "QObject"
+3	plugins/araneadev.tray/TrayMenuView.qml:missing-property:Member "caption" not found on type "QObject"
 2	plugins/araneadev.tray/TrayMenuView.qml:missing-property:Member "hairline" not found on type "QObject"
 2	plugins/araneadev.updates/BarWidget.qml:unqualified:Unqualified access
 2	plugins/araneadev.updates/BarWidget.qml:unused-imports:Unused import
 2	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "body" not found on type "QObject"
-4	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "caption" not found on type "QObject"
+3	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "hairline" not found on type "QObject"
 2	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "text" not found on type "QObject"
 3	plugins/araneadev.updates/UpdatePanel.qml:unqualified:Unqualified access
 1	plugins/araneadev.updates/UpdatePanelHost.qml:unused-imports:Unused import
 1	plugins/araneadev.vpn/VpnDropdown.qml:missing-property:Member "body" not found on type "QObject"
-1	plugins/araneadev.vpn/VpnDropdown.qml:missing-property:Member "caption" not found on type "QObject"
-1	plugins/araneadev.vpn/VpnDropdown.qml:missing-property:Member "hairline" not found on type "QObject"
 1	plugins/araneadev.vpn/VpnSection.qml:missing-property:Member "body" not found on type "QObject"
 1	plugins/araneadev.vpn/VpnSection.qml:missing-property:Member "caption" not found on type "QObject"
 2	plugins/araneadev.vpn/VpnSession.qml:missing-property:Member "caption" not found on type "QObject"
@@ -168,8 +162,6 @@
 3	plugins/araneadev.weather/WeatherDays.qml:missing-property:Member "bodySmall" not found on type "QObject"
 1	plugins/araneadev.weather/WeatherDays.qml:missing-property:Member "display" not found on type "QObject"
 5	plugins/araneadev.weather/WeatherDetails.qml:missing-property:Member "bodySmall" not found on type "QObject"
-1	plugins/araneadev.weather/WeatherDropdown.qml:missing-property:Member "caption" not found on type "QObject"
-1	plugins/araneadev.weather/WeatherDropdown.qml:missing-property:Member "hairline" not found on type "QObject"
 2	plugins/araneadev.weather/WeatherHero.qml:missing-property:Member "bodySmall" not found on type "QObject"
 2	plugins/araneadev.weather/WeatherHero.qml:missing-property:Member "caption" not found on type "QObject"
 2	plugins/araneadev.weather/WeatherHero.qml:missing-property:Member "displayLarge" not found on type "QObject"
@@ -183,6 +175,6 @@
 1	plugins/araneadev.weather/WeatherSuggestions.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.workspaces/BarWidget.qml:missing-property:Member "title" not found on type "QObject"
 5	plugins/araneadev.workspaces/BarWidget.qml:unqualified:Unqualified access
-2	plugins/araneadev.workspaces/WorkspacePanel.qml:missing-property:Member "caption" not found on type "QObject"
+1	plugins/araneadev.workspaces/WorkspacePanel.qml:missing-property:Member "caption" not found on type "QObject"
 1	plugins/araneadev.workspaces/WorkspacePanel.qml:missing-property:Member "hairline" not found on type "QObject"
 1	plugins/araneadev.workspaces/WorkspacePanelHost.qml:unused-imports:Unused import

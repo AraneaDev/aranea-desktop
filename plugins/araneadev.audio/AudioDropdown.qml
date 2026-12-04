@@ -259,15 +259,11 @@ Column {
       index: 0
     })
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     // What Enter does on the cursor's stop (AudioLogic.keyHint).
     text: AudioLogic.keyHint(dropdown.cursor.section, dropdown.cursor.index)
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   PointerMoveGate {

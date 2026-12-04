@@ -186,14 +186,11 @@ Column {
       }
     }
   }
-  Text {
+  Aranea.KeyHintStrip {
     objectName: "keyHint"
     width: parent.width
     text: dropdown.adding ? "↑↓ choose · enter add · esc cancel" : "↑↓ move · a add · x remove · [ ] reorder · h set home"
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
     font.pixelSize: Math.max(1, dropdown.fontSizes.caption - 1)
-    elide: Text.ElideRight
   }
   onImplicitHeightChanged: Qt.callLater(dropdown.revealCurrent)
   onViewChanged: {

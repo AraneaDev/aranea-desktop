@@ -4,13 +4,14 @@
 // the notification center's hint does (notification-center-fit.qml). The
 // Audio and Bluetooth hints (and Workspaces') are measured in their real
 // views; the rest are read from each plugin's logic (the same function its Panel uses) and measured
-// in a Text styled as every footer hint is (Style.font.family at
+// in a KeyHintStrip, as every footer hint is drawn (Typography.technicalFamily at
 // Style.font.caption). Every hint follows one pattern: no "tab next",
 // and the Enter verb wherever Enter acts.
 import QtQuick
 import Quickshell
 import qs.Commons
 import "lib"
+import "plugins/araneadev.shared" as Shared
 import "plugins/araneadev.audio" as Audio
 import "plugins/araneadev.bluetooth" as Bluetooth
 import "plugins/araneadev.notifications/InboxLogic.js" as InboxLogic
@@ -263,12 +264,10 @@ ShellRoot {
     t.check(hint.implicitWidth <= hint.width * 0.9, name + "'s hint fits with a margin (" + hint.implicitWidth + " <= 0.9 * " + hint.width + ")")
   }
 
-  // A footer hint as every dropdown styles it, sized by the checks.
-  Text {
+  // A footer hint as every dropdown draws it (the Straylight key-hint
+  // strip), sized by the checks.
+  Shared.KeyHintStrip {
     id: probe
-    font.family: Style.font.family
-    font.pixelSize: Style.font.caption
-    elide: Text.ElideRight
   }
 
   // Every other dropdown's hints, with the panel width (Style.space units)

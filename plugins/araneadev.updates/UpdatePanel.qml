@@ -250,16 +250,12 @@ Item {
       }
     }
 
-    Text {
+    Aranea.KeyHintStrip {
       id: keyHint
       objectName: "keyHint"
       Layout.fillWidth: true
       // What Enter does on the cursor's pill (UpdateLogic.keyHint).
       text: UpdateLogic.keyHint(panel.cursorIndex)
-      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
-      elide: Text.ElideRight
     }
   }
 

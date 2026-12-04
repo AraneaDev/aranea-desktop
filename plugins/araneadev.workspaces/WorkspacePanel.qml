@@ -270,15 +270,11 @@ Item {
       }
     }
 
-    Text {
+    Aranea.KeyHintStrip {
       id: keyHint
       objectName: "keyHint"
       Layout.fillWidth: true
       text: "↑↓ move · enter focus · wheel cycle"
-      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
-      elide: Text.ElideRight
     }
   }
 
