@@ -1,13 +1,13 @@
-# Network, audio and system
+# Network, audio and health
 
-Three panels on the bar hold the hardware controls. This page says what is in
-each one and which keys switch its pages.
+Three panels on the bar hold the hardware controls and system status. This page
+says what is in each one and which keys switch its pages.
 
 | Panel   | Pages and controls                                           | Keys          |
 | ------- | ------------------------------------------------------------ | ------------- |
 | Network | Connections, VPN profiles and sessions, Bluetooth devices.   | `N`, `V`, `B` |
 | Audio   | Outputs and inputs, the volume of each app, microphone mute. | Panel hints   |
-| System  | Power, display controls, resources and Health issues.        | `P`, `D`, `S` |
+| Health  | Resources and Health issues.                                 | Panel hints   |
 
 ## Network
 
@@ -25,13 +25,14 @@ whether the source is muted.
 
 ![Audio controls](../../screenshots/audio.png)
 
-## System
+## Health
 
-The adjustments icon opens the Power page, with or without a battery. **Display**
-holds brightness, night light, keyboard light, scaling and monitors. **Health**
-shows processor, memory and disk use, and process details on request.
+Health has its own dropdown. It shows processor, memory and disk use, and
+process details on request.
 
-![Display controls](../../screenshots/monitor.png)
+![System health](../../screenshots/health.png)
+
+Power, display controls, agents, workspaces and emoji use Omarchy's own panels.
 
 To change how these controls are grouped, see
 [Bar and panel groups](../customize/bar-and-panels.md). For a Health

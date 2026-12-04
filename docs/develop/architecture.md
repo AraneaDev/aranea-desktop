@@ -68,19 +68,8 @@ the lifetime of an accepted background operation.
 Hosted children suppress their own bar icons/windows. Legacy VPN/Bluetooth open
 routes select the host page. Network page changes coordinate polling, scanning,
 prompts, and keyboard handling; `N`, `V`, and `B` select pages and hosted
-Bluetooth uses `T` for power. System's `showPage power|display|health` validates
-availability. Health samples resources while its page is selected and uses the
+Bluetooth uses `T` for power. Health is a standalone bar widget and dropdown that uses the
 shared Health service through HealthBridge.
-
-Display keeps `TextSizeController.qml`, `NightlightController.qml`, and
-`KeyboardBacklightController.qml` as persistent children of its Panel. Each owns
-its existing command processes, pending state, last-wins queue, and readback
-rules; text size also owns preview expiry and accepts the live base font size.
-The Panel preserves public properties and action methods through aliases and
-forwarders. It retains visibility and polling gates, cursor/input policy, text
-reflow hover suppression, brightness, monitor/scale operations, IPC, and
-hosted/standalone lifecycle. Closing either popup leaves accepted commands and
-their confirmation reads alive.
 
 Network keeps `NetworkTelemetry.qml` as a persistent child for its connection
 read process, 1.5-second polling, throughput and ping measurements, and Link
@@ -89,11 +78,6 @@ keeps public aliases and sample forwarders, and invokes measurement and graph
 resets at their existing close-handler positions. Closing stops future polls;
 an in-flight read still applies, without adding closed-panel graph samples.
 The Panel retains pages, window lifecycle, credentials, network actions, and IPC.
-
-Agents keeps fleet reduction in `AgentFleetAggregation.js`: provider accumulator creation,
-snapshot merging and projection preserve incoming scope, calendar order and legacy
-count fallbacks. `Main.qml` supplies sanitized device identities, recent dates and
-timestamps, and retains scan parsing, filesystem/process lifecycle and aggregate publication.
 
 Bar keeps `BarForegroundController.qml` as a persistent child for wallpaper
 contrast probes, their 120 ms debounce, the wallpaper watcher, retained color,
@@ -107,11 +91,9 @@ the existing skip behavior. Layout, dragging, surface composition, and plugin
 API ownership stay in `Bar.qml`.
 
 `repair-shell-config` removes redundant child entries only when their host is
-present. The bar exposes Notifications, Agents, Network, Audio, and System,
-with a disclosed tray and a conditional Health issue shortcut.
-`BarGroupIcon.qml` owns Network/System vector geometry; the button supplies
-semantic color. Agents persists `selectedProviderId` through inline settings;
-capture/showcase state cannot overwrite it.
+present. The bar exposes Notifications, Network, Audio, and Health, with a
+disclosed tray. `BarGroupIcon.qml` owns the Network vector geometry; the button
+supplies semantic color.
 
 ## Screensaver settings ownership
 

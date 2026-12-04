@@ -19,8 +19,7 @@ Do not disturb and quiet hours decide what may interrupt you. Set them in
 
 ## Look into a Health issue
 
-Health is always in **System → Health**. While there are issues, a shortcut
-appears on the bar as well. Select an issue to open its diagnostics and the ways
+Health has its own icon and dropdown on the bar. Select an issue to open its diagnostics and the ways
 to recover. Opening diagnostics does not restart a service or container.
 
 ![System health](../../screenshots/health.png)

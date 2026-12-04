@@ -54,8 +54,7 @@ components draw that treatment; hosts own cursor identity and activation.
 Dropdowns, modal cards, pickers, Settings, notifications, and OSD use a
 spring from 94% scale to full size. Opacity remains monotonic: 220 ms on opening
 and 120 ms on closing. Hover and selection feedback takes 120 ms. The permanent
-bar and lock screen do not spring; the workspace selection filament slides
-between fixed button positions.
+bar and lock screen do not spring.
 
 The launcher reveals identity, then tiles, then results. Artwork moves while
 hit targets remain stationary. Its spider stays fixed inside moving bezel
@@ -89,7 +88,7 @@ See [Development](development.md#design-tokens) for the editing workflow.
 
 ## Information panel hierarchy
 
-Health and Agents lead with identity and decision state, then compact context
+Health leads with identity and decision state, then compact context
 and optional details. Summary values use bold subtitle text. Shared spacing is
 16 units between sections, eight between rows, and four between adjacent labels.
 Neutral hairlines divide content; the fixed keyboard hint remains reachable.
@@ -98,9 +97,3 @@ Health shows issue rows before Resource details. CPU history has a full trace;
 memory and disk sit side by side. Processes starts collapsed, and issues open
 guided diagnostics. Missing evidence uses an unavailable summary and a missing
 value marker.
-
-Agents shows authentication errors, limit windows, and prepaid balance before
-collapsed Usage history and Models. Sections reset on close and provider change.
-Headings support pointer and keyboard activation and scroll into the available
-height. Long primary content gets a bounded viewport. Expansion and keyed
-navigation remain host responsibilities; reduced motion presents the same state.

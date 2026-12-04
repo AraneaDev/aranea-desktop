@@ -31,18 +31,11 @@ The live shell retains native IPC entry points for consolidated tabs:
 omarchy-shell omarchy.network show
 omarchy-shell aranea.vpn show
 omarchy-shell omarchy.bluetooth show
-omarchy-shell omarchy.power showPage display
-omarchy-shell omarchy.power showPage health
-omarchy-shell omarchy.agents selection
-omarchy-shell omarchy.agents select codex
 ```
 
 VPN/Bluetooth open their Network page while hosted, and standalone controls
-otherwise. `showPage` returns `ok`, `invalid`, or `unavailable`. Agents `selection`
-returns preferred/active provider IDs; `select` persists an available Usage
-provider, returning `unavailable` if undiscovered or `refused` during an inert
-capture/showcase. These routes open panels or select display preferences; they do
-not connect a VPN, toggle Bluetooth, or resolve a Health issue.
+otherwise. These routes open panels; they do not connect a VPN, toggle
+Bluetooth, or resolve a Health issue.
 Their return strings are native IPC responses, not lifecycle JSONL events.
 
 ## Save a wallpaper schedule

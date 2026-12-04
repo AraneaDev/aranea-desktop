@@ -65,11 +65,12 @@ Keyboard hints appear inside the menu and panels.
 | **Clock**             | Open Calendar, World Clock, and Weather in one dropdown. Search for cities, view daylight on the globe, and choose your home city. |
 | **Network**           | Manage Wi-Fi, wired connections, VPN profiles, and Bluetooth devices.                                                              |
 | **Audio**             | Adjust outputs, microphones, and individual application streams.                                                                   |
-| **System**            | Control power and displays, inspect resource usage, and open health diagnostics.                                                   |
+| **Health**            | Inspect resource usage and open health diagnostics.                                                                                |
 | **Notifications**     | Read notification history and toggle Do Not Disturb.                                                                               |
-| **Agents**            | See Claude Code, Codex, and Fireworks usage and limits.                                                                            |
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
+
+Power, displays, agents, workspaces, and emoji use Omarchy's own panels.
 
 See [Using the desktop](https://araneadev.github.io/aranea-desktop/all-pages#using-the-desktop) for every panel and its keys.
 

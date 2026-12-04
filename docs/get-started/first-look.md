@@ -22,14 +22,13 @@ The right side of the bar groups related controls:
 | Control           | What you find                                           |
 | ----------------- | ------------------------------------------------------- |
 | Notifications     | Waiting notifications and Do not disturb.               |
-| Agents            | Claude Code, Codex and Fireworks usage.                 |
 | Network           | Network (`N`), VPN (`V`) and Bluetooth (`B`) pages.     |
 | Audio             | Outputs, microphones, the volume of each app, and mute. |
-| System            | Power (`P`), Display (`D`) and Health (`S`) pages.      |
+| Health            | Resources and issues, in its own dropdown.              |
 | Passwordless sudo | White when it is on, dimmed when it is off.             |
 
 The letters work while the panel is open. A microphone badge appears while
-something records, and a Health shortcut appears when something needs attention.
+something records, and the Health icon shows when something needs attention.
 
 ## Activate the theme again
 

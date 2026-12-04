@@ -8,7 +8,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$repo_root/tests/lib/sandbox.sh"
 
 list_output="$("$repo_root/scripts/aranea-showcase" list)"
-for surface in desktop menu menu-submenu menu-search menu-input ceremony notifications clipboard emojis polkit health lock about idle file-manager editor dawn; do
+for surface in desktop menu menu-submenu menu-search menu-input ceremony notifications clipboard polkit health lock about idle file-manager editor dawn; do
   grep -Fq "$surface" <<<"$list_output"
 done
 

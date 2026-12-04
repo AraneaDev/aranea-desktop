@@ -3,7 +3,7 @@
 With these steps you set the scale of the focused monitor, and know whether it
 stays after you log out.
 
-Open Display, review the focused monitor, enter a decimal scale from `1` to `4`,
+Open Settings → Display, review the focused monitor, enter a decimal scale from `1` to `4`,
 and choose **Apply**. Presets such as `2.5` and `2.667` only fill the draft.
 **Discard** returns to the currently observed scale.
 
@@ -20,8 +20,8 @@ For a direct request:
 scripts/aranea-settings set display-scale 2.667 --json
 ```
 
-This uses Omarchy's existing scaling helper. Other monitor controls remain in
-**System → Display**. See the [settings helper](../automation/desktop-state.md) for machine
+This uses Omarchy's existing scaling helper. Brightness, night light, and other monitor controls are in Omarchy's own
+display panel. See the [settings helper](../automation/desktop-state.md) for machine
 readback and automation details.
 
 ![Display scaling](../../screenshots/settings-scaling.png)

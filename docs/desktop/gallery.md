@@ -5,8 +5,7 @@ Wallpapers and idle scenes round out the appearance options.
 
 [Desktop](#desktop-surfaces) · [Command center](#command-center) · [Controls](#bar-controls) · [Wallpapers](#wallpapers) · [Screensavers](#screensavers)
 
-Desktop captures use **Silken Vault**. Agent usage captures show Codex with
-demonstration data.
+Desktop captures use **Silken Vault**.
 
 ## Desktop surfaces
 
@@ -31,21 +30,21 @@ from the command center.
 
 ### Bar controls
 
-Network, Audio, and System group related controls into shared panels. The clock
-brings Calendar, World Clock, and Weather together; Agents and the tray have
-their own views.
+Network and Audio group related controls into shared panels. The clock brings
+Calendar, World Clock, and Weather together; Health and the tray have their own
+views.
 
 | Network: Network                                   | Network: VPN                               | Network: Bluetooth                                     |
 | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------ |
 | ![Network controls](../../screenshots/network.png) | ![VPN controls](../../screenshots/vpn.png) | ![Bluetooth controls](../../screenshots/bluetooth.png) |
 
-| Audio                                          | Agents: Codex                                 | System: Display                                    |
-| ---------------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
-| ![Audio controls](../../screenshots/audio.png) | ![Agent status](../../screenshots/agents.png) | ![Display controls](../../screenshots/monitor.png) |
+| Audio                                          | Tray menu                                | Tray management                                       |
+| ---------------------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
+| ![Audio controls](../../screenshots/audio.png) | ![Tray menu](../../screenshots/tray.png) | ![Tray management](../../screenshots/tray-manage.png) |
 
-| Tray menu                                | Tray management                                       | Filament OSD                               |
-| ---------------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
-| ![Tray menu](../../screenshots/tray.png) | ![Tray management](../../screenshots/tray-manage.png) | ![Filament OSD](../../screenshots/osd.png) |
+| Filament OSD                               |
+| ------------------------------------------ |
+| ![Filament OSD](../../screenshots/osd.png) |
 
 | Calendar                                 | World clock                                      | Weather                                   |
 | ---------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
@@ -53,29 +52,24 @@ their own views.
 
 ### Notifications, health, and session
 
-Review notifications, inspect system health and updates, switch workspaces, and
-manage power. Authentication, lock, and boot screens carry the same visual style.
+Review notifications, inspect system health and updates. Authentication, lock, and boot screens carry the same visual style.
 
 | Health                                         | Notifications                                         | Empty center                                                            |
 | ---------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
 | ![System health](../../screenshots/health.png) | ![Notifications](../../screenshots/notifications.png) | ![Empty notification center](../../screenshots/notifications-empty.png) |
 
-| Updates                                         | Workspaces                                              | System: Power                                  |
-| ----------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
-| ![Update center](../../screenshots/updates.png) | ![Workspace overview](../../screenshots/workspaces.png) | ![Power controls](../../screenshots/power.png) |
-
-| Authentication                                         | Lock screen                                |
-| ------------------------------------------------------ | ------------------------------------------ |
-| ![Authentication prompt](../../screenshots/polkit.png) | ![Lock screen](../../screenshots/lock.png) |
+| Updates                                         | Authentication                                         | Lock screen                                |
+| ----------------------------------------------- | ------------------------------------------------------ | ------------------------------------------ |
+| ![Update center](../../screenshots/updates.png) | ![Authentication prompt](../../screenshots/polkit.png) | ![Lock screen](../../screenshots/lock.png) |
 
 ### Pickers and applications
 
-Clipboard, emoji, and wallpaper pickers sit alongside matching application
+Clipboard and wallpaper pickers sit alongside matching application
 styling for the file manager, Neovim, and Btop.
 
-| Clipboard                                            | Emoji                                         | Wallpaper picker                                        |
-| ---------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
-| ![Clipboard picker](../../screenshots/clipboard.png) | ![Emoji picker](../../screenshots/emojis.png) | ![Wallpaper picker](../../screenshots/image-picker.png) |
+| Clipboard                                            | Wallpaper picker                                        |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| ![Clipboard picker](../../screenshots/clipboard.png) | ![Wallpaper picker](../../screenshots/image-picker.png) |
 
 | File manager                                        | Neovim                                  | Btop                                |
 | --------------------------------------------------- | --------------------------------------- | ----------------------------------- |
