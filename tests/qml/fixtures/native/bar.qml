@@ -94,14 +94,14 @@ ShellRoot {
       })
     }
     function checkPeek(expected: bool): void {
-      t.equal(bar.centerSectionRevealHeld, expected, expected ? "leading bar region reveals peek" : "entering the clock or trailing region keeps peek closed")
+      t.equal(bar.centerSectionRevealHeld, expected, expected ? "the bar beside the clock reveals the peek" : "entering the clock keeps the peek closed")
     }
     function fullscreen(value: bool): void {
       Hyprland.fullscreen = value
     }
     function finish(): void {
       t.equal(test.clicks, 1, "fullscreen edge click reaches underlying native window")
-      t.check(!bar.centerSectionRevealHeld, "clock and trailing area do not reveal the peek")
+      t.check(!bar.centerSectionRevealHeld, "a fullscreen pass-through click leaves the peek closed")
       t.check(!test.badFirstFrame, "first painted tooltip frame uses output scale")
       t.check(test.tooltip.nativeBubble.opacity > 0, "scaled tooltip is actually painted")
       t.check(test.panel.devicePixelRatio > 1, "tooltip acceptance uses a scaled output")

@@ -59,6 +59,36 @@ if "$shim" >/dev/null 2>&1; then
   echo 'recursive stock path accepted'
   exit 1
 fi
+# The wake shim stops the Aranea screensaver, then always runs the packaged
+# wake: Omarchy 4.6 stops only its own screensaver when the user is back.
+wake="$HOME/.local/bin/omarchy-system-wake"
+[[ "$(readlink "$wake")" == "$stable/integrations/session/bin/omarchy-system-wake" ]]
+grep -Fqx "$wake" "$XDG_STATE_HOME/aranea/managed-files"
+cat >"$OMARCHY_PATH/bin/omarchy-system-wake" <<'STUB'
+#!/bin/sh
+printf 'wake:%s\n' "$*" >> "$ARANEA_TEST_SANDBOX/dispatch"
+STUB
+chmod +x "$OMARCHY_PATH/bin/omarchy-system-wake"
+: >"$ARANEA_TEST_SANDBOX/dispatch"
+printf 'aranea\n' >"$HOME/.local/state/omarchy/current/theme.name"
+"$wake"
+[[ "$(cat "$ARANEA_TEST_SANDBOX/dispatch")" == $'owner:stop --json\nwake:' ]]
+# A failing stop never blocks waking.
+: >"$ARANEA_TEST_SANDBOX/dispatch"
+OWNER_RC=1 "$wake"
+[[ "$(cat "$ARANEA_TEST_SANDBOX/dispatch")" == $'owner:stop --json\nwake:' ]]
+# Another theme only wakes.
+: >"$ARANEA_TEST_SANDBOX/dispatch"
+printf 'tokyo-night\n' >"$HOME/.local/state/omarchy/current/theme.name"
+"$wake"
+[[ "$(cat "$ARANEA_TEST_SANDBOX/dispatch")" == 'wake:' ]]
+# A packaged path that leads back to the shim is refused.
+ln -sf "$wake" "$OMARCHY_PATH/bin/omarchy-system-wake"
+if "$wake" >/dev/null 2>&1; then
+  echo 'recursive wake path accepted' >&2
+  exit 1
+fi
+rm "$OMARCHY_PATH/bin/omarchy-system-wake"
 # Ownership restoration and edited user targets use the existing ledger lifecycle.
 "$stable/scripts/aranea-integrations" deactivate session >/dev/null
 [[ ! -L "$shim" && "$(cat "$shim")" == mine ]]
@@ -82,4 +112,5 @@ jq -e '.integration.installed and (.integration.reachable|not) and (.integration
 # Uninstall the owned shim and keep restored predecessor semantics.
 "$stable/scripts/uninstall.sh" --yes --scope integration >/dev/null
 [[ ! -L "$shim" ]]
+[[ ! -L "$wake" ]]
 echo 'managed automatic activation contracts passed'

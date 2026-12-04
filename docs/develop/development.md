@@ -135,6 +135,12 @@ Point `ARANEA_QML_SHELL_DIR` at that checkout's `shell` for compatibility
 checks, rather than the live desktop. The clock now uses the final host's
 `WidgetButton.pressFeedbackButtons` API, so rc1 is no longer supported.
 
+`.omarchy-next-version` names the next Omarchy, currently the **v4.6.0-rc3**
+release candidate. CI runs the Arch QML checks against both, so Aranea keeps
+working on the supported release and the coming one. Code that differs between
+them checks what the host offers (a property it declares, a behaviour of its
+native component) rather than a version number.
+
 Usage collectors remain host-owned. Usage providers are discovered from their
 records and enabled by default unless disabled in settings.
 Aranea retains its provider tabs and fleet aggregation. Registered-account

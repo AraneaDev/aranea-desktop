@@ -1,4 +1,4 @@
-// Actual upstream idle service: custom window identity keeps/cancels its lock timer.
+// Actual upstream idle service: Aranea's screensaver launcher keeps or cancels its lock timer.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -31,58 +31,48 @@ ShellRoot {
       }
     }
   }
-  // Deliver the actual compositor event shape for a custom mapped surface.
-  function opened(address) {
-    idle.handleHyprlandEvent({
-      name: "openwindow",
-      data: address + ",special:screensaver-DP-1,org.omarchy.screensaver,Aranea"
-    })
-  }
-  // Deliver the corresponding compositor close event.
-  function closed(address) {
-    idle.handleHyprlandEvent({
-      name: "closewindow",
-      data: address
-    })
-  }
   // Observe upstream public status without accessing or replacing its timers.
   function state() {
     return JSON.parse(idle.statusJson())
   }
+  // The fixture idle monitor inside the upstream service.
+  function monitor() {
+    return t.childrenOf(idle).filter(function (child) {
+      return child && child.respectInhibitors !== undefined && child.isIdle !== undefined
+    })[0]
+  }
+  // Since Omarchy 4.6 the service no longer follows screensaver windows: it
+  // reads the launcher process exiting as the screensaver closing, and only
+  // while the user is active. Aranea's launcher hands off to its own owner and
+  // exits at once, so that exit must leave an idle cycle armed.
   Component.onCompleted: t.waitFor(function () {
-    return idle.idleEnabled
+    return idle.idleEnabled && !!monitor()
   }, 2000, "upstream service loaded sandbox stay-awake state", function () {
-    idle.startIdleCycle()
-    idle.handleActiveSignal()
-    t.check(state().timers.lock && state().timers.screensaverLaunchGrace, "startup activity preserves pending lock within actual launch grace")
-    opened("aaa")
-    opened("bbb")
-    t.equal(state().screensaverWindows, 2, "exact custom class is recognized on two monitors")
-    t.check(!state().timers.screensaverLaunchGrace, "first mapped custom surface ends upstream launch grace")
-    idle.handleActiveSignal()
-    closed("aaa")
-    t.check(state().timers.lock && state().inIdleCycle, "one remaining custom surface keeps lock armed")
-    closed("bbb")
-    t.check(!state().timers.lock && !state().inIdleCycle, "last early custom close cancels upstream pending lock")
-    t.step(1200, function () {
-      t.check(!state().timers.lock, "canceled cycle stays canceled past its original deadline")
-      idle.startIdleCycle()
-      opened("ccc")
-      idle.handleActiveSignal()
-      t.check(state().timers.lock, "mapped startup activity preserves second pending lock")
-      t.step(1300, function () {
-        t.check(!state().inIdleCycle && !state().timers.lock, "actual upstream lock timer ends armed cycle")
+    monitor().isIdle = true
+    t.check(state().inIdleCycle && state().screensaverStarted && state().timers.lock, "going idle launches the screensaver and arms the lock")
+    t.waitFor(function () {
+      return !state().processes.screensaver
+    }, 2000, "the launcher hands off and exits", function () {
+      t.check(state().inIdleCycle && state().timers.lock, "a launcher exit while idle keeps the cycle armed")
+      t.waitFor(function () {
+        return !state().inIdleCycle && !state().timers.lock
+      }, 3000, "the lock deadline ends the armed cycle", function () {
         host.idleConfig = ({
             screensaver: 1,
             lock: 10
           })
-        idle.startIdleCycle()
-        idle.handleActiveSignal()
-        t.step(2700, function () {
-          t.check(state().inIdleCycle, "unmapped launch remains armed before actual three-second grace")
+        monitor().isIdle = false
+        t.step(300, function () {
+          monitor().isIdle = true
+          t.check(state().inIdleCycle, "a new idle period starts a new cycle")
           t.step(500, function () {
-            t.check(!state().inIdleCycle && !state().timers.lock, "actual three-second grace cancels an unmapped active launch")
-            readEffects.running = true
+            monitor().isIdle = false
+            t.check(state().inIdleCycle, "activity inside the launch grace keeps the cycle armed")
+            t.waitFor(function () {
+              return !state().inIdleCycle && !state().timers.lock
+            }, 4000, "a user still active once the grace ends cancels the cycle", function () {
+              readEffects.running = true
+            })
           })
         })
       })

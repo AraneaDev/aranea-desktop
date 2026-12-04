@@ -32,6 +32,8 @@ Item {
   // Injected by the host shell. Used for shell-wide actions such as opening
   // settings and persisting inline widget state.
   property var shell: null
+  // Whether the session is locked, for bar widgets that pause while it is.
+  readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
   // Manifest for the active bar option. Present for custom bars and useful for
   // diagnostics; the built-in bar does not otherwise need it.
   property var manifest: null
@@ -239,12 +241,25 @@ Item {
     api.foregroundAnimationEnabled = Qt.binding(function () {
       return root.foregroundAnimationEnabled
     })
-    api.centerSectionRevealHeld = Qt.binding(function () {
-      return root.centerSectionRevealHeld
-    })
-    api._centerHoverRevealSuppressed = Qt.binding(function () {
-      return root.centerHoverRevealSuppressed
-    })
+    // Omarchy 4.5's API carries the center reveal hold; 4.6 dropped it (its
+    // Indicators widget holds its own reveal) and added barHidden and
+    // sessionLocked. Bind only what this Omarchy's PluginBarApi declares.
+    if ("centerSectionRevealHeld" in api)
+      api.centerSectionRevealHeld = Qt.binding(function () {
+        return root.centerSectionRevealHeld
+      })
+    if ("_centerHoverRevealSuppressed" in api)
+      api._centerHoverRevealSuppressed = Qt.binding(function () {
+        return root.centerHoverRevealSuppressed
+      })
+    if ("barHidden" in api)
+      api.barHidden = Qt.binding(function () {
+        return root.barHidden
+      })
+    if ("sessionLocked" in api)
+      api.sessionLocked = Qt.binding(function () {
+        return root.sessionLocked
+      })
     root.syncPluginBarApiObjects(api)
   }
 
@@ -1173,6 +1188,13 @@ Item {
     }
   }
 
+  // Whether a pointer at pos along the center section opens its peek: either
+  // side of the anchor (or of an unanchored list), never over it. Hidden
+  // indicators sit on both sides, and empty neighbours share one spot.
+  function centerPeekAt(pos, startEdge, endEdge) {
+    return pos < startEdge || pos > endEdge
+  }
+
   // Count a bar surface's pointer enter or leave; schedules the peek collapse when none is hovered.
   function setBarHovered(hovered) {
     barHoverCount = Math.max(0, barHoverCount + (hovered ? 1 : -1))
@@ -1184,6 +1206,21 @@ Item {
   function setCenterHoverRevealSuppressed(value) {
     centerHoverRevealSuppressed = !!value
   }
+
+  // Omarchy 4.5's Indicators read centerSectionRevealHeld from the bar; since
+  // 4.6 they reveal their hidden icons only on their own hover (hoverRevealHeld).
+  // Hand them the center section's reveal as an area hover instead.
+  function syncIndicatorReveal() {
+    var reveal = root.centerSectionRevealHeld && !root.centerHoverRevealSuppressed
+    var items = root.moduleWidgets("omarchy.indicators")
+    for (let i = 0; i < items.length; i++) {
+      let item = items[i]
+      if (item && "hoverRevealHeld" in item && typeof item.setIndicatorAreaHovered === "function")
+        item.setIndicatorAreaHovered(reveal)
+    }
+  }
+  onCenterSectionRevealHeldChanged: syncIndicatorReveal()
+  onCenterHoverRevealSuppressedChanged: syncIndicatorReveal()
 
   Timer {
     id: centerSectionRevealTimer
@@ -2008,11 +2045,13 @@ Item {
   component LeftModules: ModuleList {
     entries: root.layoutEntries("left")
     region: "left"
+    fixedEdge: "start"
   }
 
   component RightModules: ModuleList {
     entries: root.layoutEntries("right")
     region: "right"
+    fixedEdge: "end"
   }
 
   component CenterModules: Item {
@@ -2044,10 +2083,18 @@ Item {
           // This inline section shares the bar root and its sibling anchor.
           // qmllint disable unqualified
           readonly property real measuredEdge: centerRoot.hasAnchor ? centerAnchorModule.x : unanchoredCenter.x
+          readonly property real measuredEndEdge: centerRoot.hasAnchor ? centerAnchorModule.x + centerAnchorModule.width : unanchoredCenter.x + unanchoredCenter.width
           property real peekEdge: 0
-          readonly property bool peeking: hovered && point.position.x < peekEdge
+          property real peekEndEdge: 0
+          readonly property bool peeking: hovered && root.centerPeekAt(point.position.x, peekEdge, peekEndEdge)
           onMeasuredEdgeChanged: if (!root.centerSectionRevealHeld)
             peekEdge = measuredEdge
+          onMeasuredEndEdgeChanged: if (!root.centerSectionRevealHeld)
+            peekEndEdge = measuredEndEdge
+          Component.onCompleted: {
+            peekEdge = measuredEdge
+            peekEndEdge = measuredEndEdge
+          }
           onPeekingChanged: root.setCenterSectionHovered(peeking)
           Component.onDestruction: if (peeking)
             root.setCenterSectionHovered(false)
@@ -2055,8 +2102,10 @@ Item {
         Connections {
           target: root
           function onCenterSectionRevealHeldChanged() {
-            if (!root.centerSectionRevealHeld)
+            if (!root.centerSectionRevealHeld) {
               centerHover.peekEdge = centerHover.measuredEdge
+              centerHover.peekEndEdge = centerHover.measuredEndEdge
+            }
           }
         }
 
@@ -2074,6 +2123,7 @@ Item {
           visible: centerRoot.hasAnchor
           entries: root.entriesBefore(centerRoot.entries, root.centerAnchor)
           region: "center"
+          fixedEdge: "end"
           anchors.right: centerAnchorModule.left
           anchors.verticalCenter: centerAnchorModule.verticalCenter
         }
@@ -2091,6 +2141,7 @@ Item {
           visible: centerRoot.hasAnchor
           entries: root.entriesAfter(centerRoot.entries, root.centerAnchor)
           region: "center"
+          fixedEdge: "start"
           anchors.left: centerAnchorModule.right
           anchors.verticalCenter: centerAnchorModule.verticalCenter
         }
@@ -2114,10 +2165,18 @@ Item {
           // This inline section shares the bar root and its sibling anchor.
           // qmllint disable unqualified
           readonly property real measuredEdge: centerRoot.hasAnchor ? verticalCenterAnchorModule.y : unanchoredVerticalCenter.y
+          readonly property real measuredEndEdge: centerRoot.hasAnchor ? verticalCenterAnchorModule.y + verticalCenterAnchorModule.height : unanchoredVerticalCenter.y + unanchoredVerticalCenter.height
           property real peekEdge: 0
-          readonly property bool peeking: hovered && point.position.y < peekEdge
+          property real peekEndEdge: 0
+          readonly property bool peeking: hovered && root.centerPeekAt(point.position.y, peekEdge, peekEndEdge)
           onMeasuredEdgeChanged: if (!root.centerSectionRevealHeld)
             peekEdge = measuredEdge
+          onMeasuredEndEdgeChanged: if (!root.centerSectionRevealHeld)
+            peekEndEdge = measuredEndEdge
+          Component.onCompleted: {
+            peekEdge = measuredEdge
+            peekEndEdge = measuredEndEdge
+          }
           onPeekingChanged: root.setCenterSectionHovered(peeking)
           Component.onDestruction: if (peeking)
             root.setCenterSectionHovered(false)
@@ -2125,8 +2184,10 @@ Item {
         Connections {
           target: root
           function onCenterSectionRevealHeldChanged() {
-            if (!root.centerSectionRevealHeld)
+            if (!root.centerSectionRevealHeld) {
               verticalCenterHover.peekEdge = verticalCenterHover.measuredEdge
+              verticalCenterHover.peekEndEdge = verticalCenterHover.measuredEndEdge
+            }
           }
         }
 
@@ -2144,6 +2205,7 @@ Item {
           visible: centerRoot.hasAnchor
           entries: root.entriesBefore(centerRoot.entries, root.centerAnchor)
           region: "center"
+          fixedEdge: "end"
           anchors.bottom: verticalCenterAnchorModule.top
           anchors.horizontalCenter: verticalCenterAnchorModule.horizontalCenter
         }
@@ -2161,6 +2223,7 @@ Item {
           visible: centerRoot.hasAnchor
           entries: root.entriesAfter(centerRoot.entries, root.centerAnchor)
           region: "center"
+          fixedEdge: "start"
           anchors.top: verticalCenterAnchorModule.bottom
           anchors.horizontalCenter: verticalCenterAnchorModule.horizontalCenter
         }
@@ -2173,6 +2236,10 @@ Item {
 
     property var entries: []
     property string region: ""
+    // The edge its modules stay fixed to while they grow: the bar ends for the
+    // outer sections, and the anchor's side for the lists beside it. Widgets
+    // that reveal more (Omarchy's indicators and tray) grow away from it.
+    property string fixedEdge: "center"
 
     visible: entries.length > 0
     // A hidden list must not build its modules. The center section declares
@@ -2199,6 +2266,7 @@ Item {
             owner: root
             entry: modelData
             region: moduleListRoot.region
+            fixedEdge: moduleListRoot.fixedEdge // qmllint disable unqualified
           }
         }
       }
@@ -2218,6 +2286,7 @@ Item {
             owner: root
             entry: modelData
             region: moduleListRoot.region
+            fixedEdge: moduleListRoot.fixedEdge // qmllint disable unqualified
           }
         }
       }

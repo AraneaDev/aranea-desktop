@@ -10,7 +10,8 @@ Item {
   property string moduleName: "araneadev.sudo"
   // Native per-indicator preferences retained by layout migration.
   property var settings: ({})
-  // Keep the native inactive indicator visible without revealing its neighbors.
+  // Reveal the native inactive indicator where Omarchy still offers one (4.5);
+  // since 4.6 it shows only while a grant is active.
   readonly property bool revealInactiveIndicators: true
   // Actual upstream component loaded from the active Omarchy installation.
   readonly property url nativeSource: (Quickshell.env("OMARCHY_PATH") || "/usr/share/omarchy") + "/shell/plugins/bar/indicators/PasswordlessSudo.qml"
@@ -19,8 +20,10 @@ Item {
   // Native grant and expiry refreshes retain their existing signal contract.
   signal refreshRequested
 
-  implicitWidth: nativeIndicator ? nativeIndicator.implicitWidth : 0
-  implicitHeight: nativeIndicator ? nativeIndicator.implicitHeight : 0
+  // A concealed native indicator (faded out but keeping its space) takes no
+  // room here, so the bar leaves no empty gap.
+  implicitWidth: nativeIndicator && !nativeIndicator.concealed ? nativeIndicator.implicitWidth : 0
+  implicitHeight: nativeIndicator && !nativeIndicator.concealed ? nativeIndicator.implicitHeight : 0
 
   // Request an on-demand native status probe; upstream coalesces busy requests.
   function refresh() {

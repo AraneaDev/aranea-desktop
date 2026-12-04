@@ -99,7 +99,8 @@ through `tests/js.test.sh`); pass bare names to run a subset
 CI (`.github/workflows/ci.yml`) runs `tools/check` on Ubuntu without the
 Qt-dependent parts, and QML formatting, strict QML and the smoke test in an
 Arch container with Quickshell, sway and Omarchy's shell at the tag in
-`.omarchy-version`. A release is only tagged after
+`.omarchy-version`, and again at the next Omarchy's tag in
+`.omarchy-next-version` (a release candidate). A release is only tagged after
 `tools/check` passed on the merged commit.
 
 ## Working on it
