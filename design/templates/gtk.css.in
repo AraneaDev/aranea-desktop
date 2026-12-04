@@ -6,6 +6,7 @@
 @define-color lighter_background {{colors.lighter_background}};
 @define-color surface {{colors.surface}};
 @define-color surface_raised {{colors.surface_raised}};
+@define-color surface_glass {{colors.surface_glass}};
 @define-color surface_highlight {{colors.surface_highlight}};
 @define-color foreground {{colors.foreground}};
 @define-color dark_foreground {{colors.dark_foreground}};
@@ -15,6 +16,7 @@
 @define-color ceremony {{colors.ceremony}};
 @define-color selection {{colors.selection}};
 @define-color red {{colors.red}};
+@define-color bright_red {{colors.bright_red}};
 @define-color yellow {{colors.yellow}};
 @define-color green {{colors.green}};
 
@@ -84,24 +86,47 @@ toast {
   box-shadow: 0 8px 24px alpha(#000000, 0.34);
 }
 
-button,
-togglebutton,
-spinbutton,
-entry,
-dropdown,
-combobox button,
-scale trough {
-  border-radius: 8px;
-}
-
-button:hover,
-togglebutton:hover,
+/* Straylight: the focused widget (the one Enter acts on) draws the mint
+ * outline; hover keeps the toolkit's own fill and draws none. :focus, not
+ * the keyboard-only pseudo-class, because GTK 3 reads that as a selector that matches
+ * nothing. */
 entry:focus,
 spinbutton:focus,
-dropdown:focus,
-combobox button:focus {
+button:focus,
+row:focus {
   outline: 1px solid alpha(@accent, 0.58);
   outline-offset: -1px;
+}
+
+/* Headerbars sit on the surface with a lit bottom edge. */
+headerbar {
+  background-image: none;
+  background-color: @surface;
+  box-shadow: inset 0 -1px alpha(@accent, 0.45);
+}
+
+/* libadwaita apps put the headerbar in a toolbar view, whose top bar draws
+ * the bar and clears the headerbar's own background and shadow. */
+toolbarview > .top-bar,
+toolbarview > .top-bar.raised {
+  background-color: @surface;
+  box-shadow: inset 0 -1px alpha(@accent, 0.45);
+}
+
+/* Popovers and menus are dark glass with a hairline and a lit top edge. */
+popover > contents,
+popover.menu > contents,
+menu,
+.menu {
+  background-color: @surface_glass;
+  border: 1px solid alpha(@foreground, 0.10);
+  box-shadow: inset 0 1px alpha(@accent, 0.55);
+}
+
+separator {
+  background-color: alpha(@foreground, 0.08);
+  min-width: 1px;
+  min-height: 1px;
 }
 
 button.suggested-action,
@@ -116,16 +141,32 @@ button.destructive-action {
   color: @bright_red;
 }
 
-selection,
-*:selected,
-row:selected,
-.view:selected,
-treeview.view:selected {
+selection {
   background-color: @selection;
   color: @accent;
 }
 
-button.destructive-action:hover,
+/* Selection is lit, not filled: a faint mint tint. */
+.view:selected,
+treeview.view:selected,
+*:selected {
+  background-color: alpha(@accent, 0.12);
+  color: @foreground;
+}
+
+/* A selected row also carries a mint rail on its leading edge (an inset
+ * shadow, so the layout does not move). Rows only: a GTK 3 tree view draws
+ * each cell, and tabs and grid tiles would each get a bar. */
+row:selected {
+  background-color: alpha(@accent, 0.12);
+  color: @foreground;
+  box-shadow: inset 2px 0 @accent;
+}
+
+button.destructive-action:hover {
+  background-color: alpha(@red, 0.28);
+}
+
 button.destructive-action:focus {
   background-color: alpha(@red, 0.28);
   outline-color: @red;

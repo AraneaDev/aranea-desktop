@@ -32,7 +32,7 @@ mapfile -t surfaces < <(
   sed -n 's/^all_surfaces=(\(.*\))$/\1/p' "$capture_script" | tr ' ' '\n'
 )
 expected_surfaces=(
-  menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock
+  menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock gtk
   btop file-manager neovim notifications notifications-empty clipboard polkit
   network vpn audio bluetooth
   tray tray-manage clock worldclock weather image-picker apps favorites recent
@@ -45,7 +45,7 @@ expected_hero_frames=(
   image-picker network vpn audio bluetooth tray tray-manage clock worldclock weather lock osd
 )
 [[ "${surfaces[*]}" == "${expected_surfaces[*]}" ]]
-[[ "${#surfaces[@]}" == 44 && "${#expected_hero_frames[@]}" == 30 ]]
+[[ "${#surfaces[@]}" == 45 && "${#expected_hero_frames[@]}" == 30 ]]
 
 for surface in "${surfaces[@]}"; do
   test -f "$repo_root/screenshots/$surface.png"

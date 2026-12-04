@@ -30,3 +30,13 @@ main { text-align: center; }
 .mark { width: 5rem; height: 5rem; object-fit: contain; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ceremony) 34%, transparent)); }
 h1 { margin: .2rem 0; letter-spacing: .18em; font-weight: 600; }
 p { color: var(--muted); letter-spacing: .06em; }
+
+/* The lit edge under the mark: mint fading to violet, then out. */
+h1::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: .9rem auto 0;
+  width: 14rem;
+  background: linear-gradient(90deg, var(--accent), var(--focus) 60%, transparent);
+}

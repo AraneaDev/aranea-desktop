@@ -62,6 +62,8 @@ printf '%s\n' "$browser_output"
 grep -Fq 'browser/firefox/userChrome.css' <<<"$browser_output"
 grep -Fq 'browser/chromium/new-tab/index.html' <<<"$browser_output"
 grep -Fq 'integrations/aranea-colors.css' <<<"$browser_output"
+# The new tab and the shared fragment show the mark from aranea/branding.
+grep -Fq 'branding/brand.svg' <<<"$browser_output"
 
 session_output="$("$repo_root/scripts/install-integration" session --dry-run)"
 printf '%s\n' "$session_output"

@@ -149,6 +149,7 @@ case "$integration" in
     ;;
   browser)
     install_one "$repo_root/integrations/aranea-colors.css" "$config_root/aranea/aranea-colors.css"
+    install_one "$repo_root/branding/brand.svg" "$config_root/aranea/branding/brand.svg"
     if command -v firefox >/dev/null 2>&1; then
       install_one "$repo_root/integrations/browser/firefox/userChrome.css" "$config_root/aranea/browser/firefox/userChrome.css"
       install_one "$repo_root/integrations/browser/firefox/userContent.css" "$config_root/aranea/browser/firefox/userContent.css"

@@ -80,6 +80,10 @@ styling for the file manager, Neovim, and Btop.
 | --------------------------------------------------- | --------------------------------------- | ----------------------------------- |
 | ![File manager](../../screenshots/file-manager.png) | ![Neovim](../../screenshots/neovim.png) | ![Btop](../../screenshots/btop.png) |
 
+| GTK apps                                             |
+| ---------------------------------------------------- |
+| ![GTK apps on Straylight](../../screenshots/gtk.png) |
+
 ### Appearance and settings
 
 Adjust appearance and display scaling, or choose how the wallpaper changes

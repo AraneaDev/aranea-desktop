@@ -1,6 +1,6 @@
 [General]
 Name=Aranea
-Comment=Obsidian surfaces with mint activity and violet focus
+Comment=Straylight: obsidian surfaces, lit mint selection and focus
 Author=AraneaDev
 
 [Colors]
@@ -9,8 +9,8 @@ ForegroundNormal={{colors.bright_foreground}}
 BackgroundAlternate={{colors.surface_raised}}
 ForegroundInactive={{colors.dark_foreground}}
 Highlight={{colors.selection}}
-HighlightedText={{colors.accent}}
-FocusColor={{colors.accent_secondary}}
+HighlightedText={{colors.foreground}}
+FocusColor={{colors.accent}}
 PositiveText={{colors.accent}}
 NegativeText={{colors.red}}
 WarningText={{colors.yellow}}
