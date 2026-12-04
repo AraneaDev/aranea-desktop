@@ -95,3 +95,25 @@ while IFS= read -r file; do
     fail "${file#"$repo_root"/}: a SurfaceCard takes no old-style overrides"
   fi
 done < <(grep -rlE 'SurfaceCard \{' "$plugins" --include=*.qml)
+
+# The lock field is a solid slab, and its placeholder and error text keep
+# 7:1 against it (the slab's lighter top colour at 0.97 over a white wallpaper).
+lock_contrast() {
+  python3 -I - "$1" <<'PY'
+import sys
+def lin(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+def lum(rgb):
+    return 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
+h = sys.argv[1].lstrip('#')
+text = lum([int(h[i:i + 2], 16) for i in (0, 2, 4)])
+slab = lum([c * 0.97 + 255 * 0.03 for c in (0x14, 0x1c, 0x1e)])
+print(int(100 * (max(text, slab) + 0.05) / (min(text, slab) + 0.05)))
+PY
+}
+grep -Fq 'glass: false' "$plugins/araneadev.lock/LockAuthPanel.qml" || fail "the lock field must be the solid slab"
+for key in placeholder text-error; do
+  value="$(awk -v k="$key" '/^\[lock\]/{f=1; next} /^\[/{f=0} f && $1==k {gsub(/"/, "", $3); print $3}' "$repo_root/shell.toml")"
+  [[ "$(lock_contrast "$value")" -ge 700 ]] || fail "[lock] $key ($value) must keep 7:1 on the lock field"
+done

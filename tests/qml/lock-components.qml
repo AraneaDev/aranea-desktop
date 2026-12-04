@@ -50,6 +50,7 @@ ShellRoot {
     var fieldSlab = t.findChild(view, "straylightSlab")
     t.check(fieldSlab !== null, "the password field is a Straylight slab")
     t.check(fieldSlab && !fieldSlab.alert, "and calm before any attempt")
+    t.check(fieldSlab && !fieldSlab.glass, "the field is the solid slab, so its placeholder and error text keep their contrast")
     t.check(t.childrenOf(branding).every(function (child) {
       return child.material === undefined
     }), "the spider stands without the old circuit frame")

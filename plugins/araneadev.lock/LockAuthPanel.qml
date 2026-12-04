@@ -113,6 +113,9 @@ Item {
       objectName: "straylightSlab"
       anchors.fill: parent
       alert: root.alert
+      // Solid, not glass: the placeholder and error text keep the contrast
+      // the old near-opaque field gave them over a bright wallpaper.
+      glass: false
       // Clipped by the field: an outer glow would not show.
       glow: false
     }

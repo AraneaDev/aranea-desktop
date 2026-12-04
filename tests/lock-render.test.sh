@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Contract for tools/render-lock-preview: the real LockView rendered
-# offscreen at the device size (dark corners, the mint-to-violet field
-# outline, the stand-in clock and its date in LockView's own format), never
+# offscreen at the device size (dark corners, the field's lit edge, the stand-in clock and its date in LockView's own format), never
 # through the session lock, failing closed (a missing background or shell
 # writes nothing, also through scripts/capture-screenshots). The render
 # skips without quickshell or the Omarchy shell; fail-closed checks always run.
@@ -76,10 +75,10 @@ region_max() {
 
 # The corners are the dark lock overlay.
 test "$(region_max 40x40+0+0 'max(r,max(g,b))')" -lt 60
-# The field outline across the middle: mint (green well above red) at its
-# left end, violet (blue well above green) at its right end.
+# The field's lit edge across the middle: mint (green well above red) at its
+# left end, turning violet (blue above green) past the middle before it fades.
 test "$(region_max 400x200+1000+980 'g-r')" -gt 80
-test "$(region_max 400x200+2440+980 'b-g')" -gt 80
+test "$(region_max 400x200+2000+980 'b-g')" -gt 40
 # The stand-in clock below the field draws bright text.
 test "$(region_max 600x200+1620+1180 'min(r,min(g,b))')" -gt 200
 
