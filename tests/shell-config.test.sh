@@ -534,6 +534,22 @@ jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)
   cat "$retire_cfg"
   exit 1
 }
+# A malformed layout (an array, not sections) never empties shell.json.
+printf '%s\n' '{"bar": {"layout": [["araneadev.power"]]}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg" 2>/dev/null || true
+jq -e 'type == "object"' "$retire_cfg" >/dev/null || {
+  echo "repair emptied a malformed shell.json" >&2
+  exit 1
+}
+# Retiring the System popup drops Health's alertOnly once; a user's own
+# alertOnly on a bar that never had it survives every repair.
+printf '%s\n' '{"bar": {"layout": {"right": [{"id": "araneadev.health", "alertOnly": true}, "omarchy.power"]}}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '.bar.layout.right[0].alertOnly == true' "$retire_cfg" >/dev/null || {
+  echo "repair dropped a user-set alertOnly" >&2
+  cat "$retire_cfg"
+  exit 1
+}
 # Release still hands an un-migrated config back to Omarchy.
 printf '%s\n' '{"bar": {"layout": {"right": ["araneadev.power", {"id": "araneadev.agents", "x": 1}]}}}' >"$retire_cfg"
 "$repo_root/scripts/release-shell-config" "$retire_cfg"

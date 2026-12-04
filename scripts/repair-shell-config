@@ -151,9 +151,18 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
            map(if type == "string" then retire_id elif type == "object" and (.id | type) == "string" then .id |= retire_id else . end)
          else . end))
        else . end)
-    | (if $restoreDisplay then
-         (first(.bar.layout | to_entries[] | select((.value | type) == "array" and ((.value | map(entry_id) | index("omarchy.power")) != null)) | .key)) as $section
-         | .bar.layout[$section] |= ((map(entry_id) | index("omarchy.power")) as $at | .[:$at] + [{id: "omarchy.monitor"}] + .[$at:])
+    | (if $restoreDisplay and (.bar.layout | type) == "object" then
+         (first(.bar.layout | to_entries[] | select((.value | type) == "array" and ((.value | map(entry_id) | index("omarchy.power")) != null)) | .key) // null) as $section
+         | if $section == null then .
+           else .bar.layout[$section] |= ((map(entry_id) | index("omarchy.power")) as $at | .[:$at] + [{id: "omarchy.monitor"}] + .[$at:])
+           end
+       else . end)
+    # Health was alert-only inside the System popup; with the popup gone it
+    # shows in full. Only this migration drops it: a user may set it again.
+    | (if ($ids | index("araneadev.power")) != null and (.bar.layout | type) == "object" then
+         .bar.layout |= with_entries(.value |= (if type == "array" then
+           map(if entry_id == "araneadev.health" and type == "object" then del(.alertOnly) else . end)
+         else . end))
        else . end)
     | (if (.plugins | type) == "array" then .plugins |= map(select(entry_id as $id | retired | index($id) | not)) else . end)
     | (if (.cloneSourceRestores | type) == "array" then .cloneSourceRestores |= map(select(. as $id | retired | index($id) | not)) else . end)
@@ -283,8 +292,6 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
        | .bar.layout |= with_entries(.value |= (if type == "array" then
            map(select((($bt and (entry_id == "araneadev.bluetooth" or entry_id == "omarchy.bluetooth"))
              or ($mic and entry_id == "omarchy.microphone")) | not))
-           # Health was alert-only while the old System popup hosted it.
-           | map(if entry_id == "araneadev.health" and type == "object" then del(.alertOnly) else . end)
          else . end))
      else . end)
   | (if $clock then repair_clock($worldclock;$weather) else . end)
@@ -314,6 +321,13 @@ if jq -e '[.bar.layout[]? | arrays | .[] | (if type == "string" then . else .id?
 fi
 
 note_polkit_handover
+
+# Never replace the config with nothing: a jq program that yields no value
+# exits 0 with an empty file (an emptied shell.json loses the whole bar).
+[[ -s "$tmp_file" ]] && jq -e 'type == "object"' "$tmp_file" >/dev/null 2>&1 || {
+  echo "repair produced no config; leaving $config_file untouched" >&2
+  exit 1
+}
 
 if cmp -s "$config_file" "$tmp_file"; then
   printf 'shell config already repaired: %s\n' "$config_file"
