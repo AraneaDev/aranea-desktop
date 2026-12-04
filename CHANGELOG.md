@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v4.0.0...v5.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* Omarchy 4.5 is no longer supported.
+
+### Chores
+
+* clean up after the plugin drop and require Omarchy 4.6 ([#264](https://github.com/AraneaDev/aranea-desktop/issues/264)) ([16698a9](https://github.com/AraneaDev/aranea-desktop/commit/16698a901c47749d93eccadeb22a0a4778f04a81))
+
 ## [4.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v3.0.2...v4.0.0) (2026-12-04)
 
 
