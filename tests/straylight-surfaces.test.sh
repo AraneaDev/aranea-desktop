@@ -57,11 +57,10 @@ for plugin in audio bluetooth clock health notifications tray updates vpn weathe
 done
 
 # The clipboard's chrome lives in the shared plugin; it is held to the same rule.
-for file in "$plugins/araneadev.shared/OverlayChrome.qml"; do
-  if grep -nE "$hairline_pattern" "$file" >/dev/null; then
-    fail "${file#"$repo_root"/}: a section divider must be a web thread"
-  fi
-done
+chrome_file="$plugins/araneadev.shared/OverlayChrome.qml"
+if grep -nE "$hairline_pattern" "$chrome_file" >/dev/null; then
+  fail "${chrome_file#"$repo_root"/}: a section divider must be a web thread"
+fi
 
 # The menu, clipboard and settings cards are Straylight glass.
 for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml; do
