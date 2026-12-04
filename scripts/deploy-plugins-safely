@@ -26,10 +26,10 @@ deploy_plugin="$theme_root/scripts/deploy-plugin"
   exit 1
 }
 
-plugin_ids=(araneadev.settings araneadev.shared araneadev.lock araneadev.menu araneadev.bar araneadev.notifications araneadev.health araneadev.clipboard araneadev.polkit araneadev.osd araneadev.updates araneadev.audio araneadev.bluetooth araneadev.network araneadev.vpn araneadev.clock araneadev.worldclock araneadev.weather araneadev.tray araneadev.sudo)
+plugin_ids=(araneadev.settings araneadev.shared araneadev.lock araneadev.menu araneadev.bar araneadev.notifications araneadev.health araneadev.clipboard araneadev.polkit araneadev.osd araneadev.workspaces araneadev.updates araneadev.audio araneadev.bluetooth araneadev.network araneadev.vpn araneadev.clock araneadev.worldclock araneadev.weather araneadev.tray araneadev.sudo)
 # Plugins Aranea once shipped and has handed back to Omarchy's own: a copy
 # left in the target is removed on the next deploy.
-retired_plugin_ids=(araneadev.agents araneadev.emojis araneadev.monitor araneadev.power araneadev.workspaces)
+retired_plugin_ids=(araneadev.agents araneadev.emojis araneadev.monitor araneadev.power)
 needs_deploy=0
 for plugin_id in "${retired_plugin_ids[@]}"; do
   [[ -e "$target_root/$plugin_id" || -L "$target_root/$plugin_id" ]] && needs_deploy=1

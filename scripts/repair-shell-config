@@ -136,12 +136,12 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
             and (($layout[.] | map(entry_id)) as $ids
                  | ($ids | index("araneadev.network")) != null or ($ids | index("omarchy.network")) != null)))
         | .[0]);
-  # Clones Aranea retired for the stock Omarchy panels: agents, display, power and
-  # workspaces return to their stock bar entries (settings kept) and the emoji
+  # Clones Aranea retired for the stock Omarchy panels: agents, display and
+  # power return to their stock bar entries (settings kept) and the emoji
   # picker to Omarchy. The old System popup hosted Display, so a bar that had
   # it gets Display back just before power, unless a Display entry exists.
-  def retired: ["araneadev.agents", "araneadev.emojis", "araneadev.monitor", "araneadev.power", "araneadev.workspaces"];
-  def retire_id: {"araneadev.agents": "omarchy.agents", "araneadev.monitor": "omarchy.monitor", "araneadev.power": "omarchy.power", "araneadev.workspaces": "omarchy.workspaces"}[.] // .;
+  def retired: ["araneadev.agents", "araneadev.emojis", "araneadev.monitor", "araneadev.power"];
+  def retire_id: {"araneadev.agents": "omarchy.agents", "araneadev.monitor": "omarchy.monitor", "araneadev.power": "omarchy.power"}[.] // .;
   def retire_forks:
     ([.bar.layout[]? | arrays | .[] | entry_id]) as $ids
     | (($ids | index("araneadev.power")) != null
@@ -175,6 +175,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
        .bar.layout |= with_entries(.value |= (if type == "array" then
          map(if type == "string" then (if . == "omarchy.menu" then "araneadev.menu" else . end)
              | if . == "omarchy.system-update" then "araneadev.updates" else . end
+             | if . == "omarchy.workspaces" then "araneadev.workspaces" else . end
              | if $audio and . == "omarchy.audio" then "araneadev.audio" else . end
              | if $bluetooth and . == "omarchy.bluetooth" then "araneadev.bluetooth" else . end
              | if $clock and . == "omarchy.clock" then "araneadev.clock" else . end
@@ -184,6 +185,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
              | if $tray and . == "omarchy.tray" then "araneadev.tray" else . end
              elif type == "object" and .id == "omarchy.menu" then .id = "araneadev.menu"
              elif type == "object" and .id == "omarchy.system-update" then .id = "araneadev.updates"
+             elif type == "object" and .id == "omarchy.workspaces" then .id = "araneadev.workspaces"
              elif $audio and type == "object" and .id == "omarchy.audio" then .id = "araneadev.audio"
              elif $bluetooth and type == "object" and .id == "omarchy.bluetooth" then .id = "araneadev.bluetooth"
              elif $clock and type == "object" and .id == "omarchy.clock" then .id = "araneadev.clock"
@@ -231,6 +233,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       {id: "araneadev.clipboard"},
       {id: "araneadev.osd"},
       {id: "araneadev.polkit"},
+      {id: "araneadev.workspaces"},
       {id: "araneadev.updates"}
     ] + (if $settings then [{id: "araneadev.settings"}] else [] end) | dedupe_by_id)
   | .disabledPlugins = (((.disabledPlugins // []) + [

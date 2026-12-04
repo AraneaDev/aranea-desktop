@@ -45,6 +45,7 @@ const specs = [
   ["plugins/araneadev.notifications/InboxLogic.js", "plugins/araneadev.shared/CursorLogic.js"],
   ["plugins/araneadev.bluetooth/BluetoothLogic.js", "plugins/araneadev.shared/CursorLogic.js"],
   ["plugins/araneadev.health/HealthLogic.js", "plugins/araneadev.shared/CursorLogic.js"],
+  ["plugins/araneadev.workspaces/WorkspaceModel.js", "plugins/araneadev.shared/CursorLogic.js"],
   ["plugins/araneadev.vpn/VpnLogic.js", "plugins/araneadev.shared/NmcliTerse.js"]
 ]
 

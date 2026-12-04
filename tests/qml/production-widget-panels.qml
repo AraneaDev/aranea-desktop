@@ -3,11 +3,25 @@
 import QtQuick
 import Quickshell
 import "lib"
+import "plugins/araneadev.workspaces" as Workspace
 import "plugins/araneadev.clock" as Clock
 import "plugins/araneadev.weather" as Weather
 
 ShellRoot {
   id: testRoot
+  // Simulated live workspace rows supplied to the production widget.
+  property var rows: [
+    {
+      id: 1,
+      windows: 1
+    },
+    {
+      id: 3,
+      windows: 2
+    }
+  ]
+  // Last workspace action sent through the bar transport.
+  property string lastCommand: ""
   QmlTest {
     id: t
   }
@@ -32,10 +46,22 @@ ShellRoot {
     }
     function hideTooltip(owner) {
     }
+    function run(command) {
+      testRoot.lastCommand = command
+    }
     function setCenterHoverRevealSuppressed(value) {
     }
     function moduleWidgets(name) {
       return []
+    }
+  }
+  Workspace.BarWidget {
+    id: workspaces
+    bar: fakeBar
+    captureActive: true
+    testFocusedWorkspace: 1
+    function liveWorkspaceRows() {
+      return testRoot.rows
     }
   }
   Clock.BarWidget {
@@ -54,6 +80,37 @@ ShellRoot {
       })
   }
   Component.onCompleted: t.step(0, function () {
+    var panel = t.findChild(workspaces, "workspacePanel")
+    t.check(workspaces.testWorkspaces === null, "workspaces uses its production Loader source")
+    t.check(panel !== null, "the production WorkspacePanelHost creates its view")
+    if (!panel) {
+      t.done()
+      return
+    }
+    t.check(workspaces.visibleStates.length >= 2, "workspace input is nonempty")
+    t.equal(panel.workspaceStates, workspaces.visibleStates, "production workspace view receives normalized rows")
+    testRoot.rows = [
+      {
+        id: 1,
+        windows: 1
+      },
+      {
+        id: 7,
+        windows: 3
+      }
+    ]
+    t.equal(panel.workspaceStates, workspaces.visibleStates, "production workspace rows remain bound after a change")
+    workspaces.captureActive = false
+    var host = panel.parent
+    while (host && !(host as Workspace.WorkspacePanelHost))
+      host = host.parent
+    t.check(host !== null, "workspace view belongs to the actual production host type")
+    workspaces.open()
+    t.check(host && host.open, "production workspace host follows the widget open state")
+    panel.focusWorkspace(7)
+    t.check(testRoot.lastCommand.indexOf('7') >= 0, "production workspace activation reaches the bar transport")
+    t.check(!workspaces.opened, "production workspace activation closes the widget")
+    t.check(host && !host.open, "production workspace host follows the widget close state")
     checkPanel(clock, clock.clockPanel, "clock")
     checkPanel(weather, weather.weatherPanel, "weather")
     clock.settings = {

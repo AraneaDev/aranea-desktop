@@ -54,7 +54,8 @@ components draw that treatment; hosts own cursor identity and activation.
 Dropdowns, modal cards, pickers, Settings, notifications, and OSD use a
 spring from 94% scale to full size. Opacity remains monotonic: 220 ms on opening
 and 120 ms on closing. Hover and selection feedback takes 120 ms. The permanent
-bar and lock screen do not spring.
+bar and lock screen do not spring; the workspace selection filament slides
+between fixed button positions.
 
 The launcher reveals identity, then tiles, then results. Artwork moves while
 hit targets remain stationary. Its spider stays fixed inside moving bezel

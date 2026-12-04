@@ -5,7 +5,7 @@ touches nothing on your desktop.
 
 ## Showcase captures
 
-The public batch produces 43 surface PNGs and a 29-frame hero GIF. It mixes live
+The public batch produces 44 surface PNGs and a 30-frame hero GIF. It mixes live
 shell captures with production QML rendered in isolated hosts; lock and boot
 previews never lock or reboot the active machine.
 
@@ -25,7 +25,7 @@ as separate pages of the popup below the time. All screenshot backgrounds use
 Silken Vault. A batch selects it once at the start, keeps it across shell
 restarts, and restores the saved background once at the end. An active wallpaper
 timer is paused during the batch and resumed afterwards; its configuration stays
-unchanged. Lock previews use the same
+unchanged. Workspaces and lock previews use the same
 image. Settings previews use Silken Vault, and
 `settings-schedule` shows the daily time/image editor. `settings-screensavers`
 uses the production picker with inert catalog assets, Silk Journey/single and
@@ -63,6 +63,13 @@ capture script header for other fixture inputs and defaults.
 
 ## Inert previews
 
+Workspace capture renders only the production panel, before live compositor
+reads or focus dispatch:
+
+```bash
+scripts/capture-screenshots --surface workspaces --output /tmp/aranea-previews
+```
+
 Settings renderers accept `ARANEA_SETTINGS_RENDER_WIDTH`,
 `ARANEA_SETTINGS_RENDER_HEIGHT`, and `ARANEA_SETTINGS_RENDER_FONT_SCALE`.
 
@@ -78,7 +85,7 @@ Workspace 2 stays pinned. The script parks/restores the notification inbox,
 stages device names, and returns to workspace 1 after capture. See [Showcase captures](#showcase-captures) for what happens to notifications.
 
 The batch includes all nine screensaver scenes as `screensaver-ID.png`, while
-keeping the hero loop at 29 frames. Capture one scene with:
+keeping the hero loop at 30 frames. Capture one scene with:
 
 ```bash
 scripts/capture-screenshots --surface screensaver-neon-weaver --output screenshots

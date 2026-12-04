@@ -32,7 +32,7 @@ process details on request.
 
 ![System health](../../screenshots/health.png)
 
-Power, display controls, agents, workspaces and emoji use Omarchy's own panels.
+Power, display controls, agents and emoji use Omarchy's own panels.
 
 To change how these controls are grouped, see
 [Bar and panel groups](../customize/bar-and-panels.md). For a Health

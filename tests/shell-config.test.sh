@@ -29,9 +29,10 @@ EOF
 
 jq -e '.bar.id == "araneadev.bar"' "$config" >/dev/null
 jq -e '([.disabledPlugins[]] | sort) == (["omarchy.bar", "omarchy.clipboard", "omarchy.lock", "omarchy.menu", "omarchy.notifications", "omarchy.osd", "omarchy.polkit"] | sort)' "$config" >/dev/null
-jq -e '([.plugins[].id] | sort) == (["araneadev.clipboard", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates"] | sort)' "$config" >/dev/null
+jq -e '([.plugins[].id] | sort) == (["araneadev.clipboard", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config" >/dev/null
 grep -Fq 'araneadev.health' "$repo_root/scripts/deploy-plugins-safely"
 grep -Fq 'araneadev.updates' "$repo_root/scripts/deploy-plugins-safely"
+grep -Eq '^plugin_ids=.* araneadev.workspaces' "$repo_root/scripts/deploy-plugins-safely"
 jq -e '.bar.position == "top" and .unrelated.keep == true' "$config" >/dev/null
 
 grep -Fq 'repair-shell-config' "$repo_root/hooks/theme-set"
@@ -171,12 +172,12 @@ test -f "$hparked"
 jq -e '[.bar.layout.right[] | (if type == "string" then . else .id end)] | index("araneadev.health") != null' "$config" >/dev/null
 test ! -e "$hparked"
 
-# --- the update center replaces its stock bar entry; workspaces stay stock
+# --- the update center and Aranea's workspaces replace their stock bar entries
 cat >"$config" <<'EOF'
 {"bar": {"layout": {"left": ["omarchy.menu", "omarchy.workspaces"], "right": [{"id": "omarchy.system-update"}, {"id": "omarchy.tray"}]}}}
 EOF
 "$repo_root/scripts/repair-shell-config" "$config"
-jq -e '.bar.layout.left[1] == "omarchy.workspaces" and .bar.layout.right[0].id == "araneadev.updates"' "$config" >/dev/null
+jq -e '.bar.layout.left[1] == "araneadev.workspaces" and .bar.layout.right[0].id == "araneadev.updates"' "$config" >/dev/null
 "$repo_root/scripts/release-shell-config" "$config"
 jq -e '.bar.layout.left[1] == "omarchy.workspaces" and .bar.layout.right[0].id == "omarchy.system-update"' "$config" >/dev/null
 
@@ -489,7 +490,7 @@ jq -e '.bar.centerAnchor == "araneadev.clock" and .bar.layout.center == ["aranea
   exit 1
 }
 
-# --- retired clones (agents, display, power, emojis, workspaces) go back to
+# --- retired clones (agents, display, power, emojis) go back to
 # Omarchy on every repair, installed copy or not: entries keep their settings,
 # Display returns just before power once its System popup host is gone, and
 # health shows in full again.
@@ -508,8 +509,8 @@ EOF
 jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "araneadev.notifications", "omarchy.agents", "omarchy.monitor", "omarchy.power", "araneadev.audio", "araneadev.network"]
   and (.bar.layout.right[1] | has("alertOnly") | not) and .bar.layout.right[1].custom == "keep"
   and .bar.layout.right[3].selectedProviderId == "claude" and .bar.layout.right[5].showPercentage == false
-  and .bar.layout.left[1].id == "omarchy.workspaces"
-  and ([.plugins[].id] | (index("araneadev.emojis") == null and index("araneadev.workspaces") == null and index("araneadev.clipboard") != null))
+  and .bar.layout.left[1].id == "araneadev.workspaces"
+  and ([.plugins[].id] | (index("araneadev.emojis") == null and index("araneadev.workspaces") != null and index("araneadev.clipboard") != null))
   and (.disabledPlugins | (index("omarchy.emojis") == null and index("omarchy.clipboard") != null))
   and ([.cloneSourceRestores[] | select(. == "araneadev.agents" or . == "araneadev.emojis" or . == "araneadev.monitor" or . == "araneadev.power" or . == "araneadev.workspaces")] == [])' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
@@ -523,7 +524,7 @@ cmp "$retire_cfg" "$test_root/retire-once.json"
 # retargeted in place, never duplicated; stock power alone gains no Display.
 printf '%s\n' '{"bar": {"layout": {"left": ["araneadev.workspaces"], "right": ["araneadev.monitor", "araneadev.power", "araneadev.agents"]}}}' >"$retire_cfg"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
-jq -e '.bar.layout.left == ["omarchy.workspaces"]
+jq -e '.bar.layout.left == ["araneadev.workspaces"]
   and ([.bar.layout.right[] | select(type == "string")] == ["omarchy.monitor", "omarchy.power", "omarchy.agents"])' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
@@ -531,6 +532,19 @@ jq -e '.bar.layout.left == ["omarchy.workspaces"]
 printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.power"]}}}' >"$retire_cfg"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
 jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)] | index("omarchy.monitor") == null' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+# Omarchy's workspaces become Aranea's again with their inline settings, and
+# release hands them back.
+printf '%s\n' '{"bar": {"layout": {"left": [{"id": "omarchy.workspaces", "settings": {"x": 1}}]}}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '.bar.layout.left == [{"id": "araneadev.workspaces", "settings": {"x": 1}}]' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+"$repo_root/scripts/release-shell-config" "$retire_cfg"
+jq -e '.bar.layout.left == [{"id": "omarchy.workspaces", "settings": {"x": 1}}]' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
 }
