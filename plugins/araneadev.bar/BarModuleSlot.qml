@@ -18,6 +18,10 @@ Item {
   property string moduleId: ""
   // Public contract member.
   property string region: ""
+  // Edge the module stays fixed to while it grows, handed to widgets that
+  // take one (Omarchy's indicators and tray place their reveal by it).
+  property string fixedEdge: "center"
+  onFixedEdgeChanged: injectProps()
   // Public contract member.
   property bool openIndicatorVisible: false
   // Public contract member.
@@ -92,8 +96,18 @@ Item {
   visible: !hiddenSudoHost
   implicitWidth: !hiddenSudoHost && activeItem && activeItem.visible ? (owner && owner.vertical ? owner.barSize : activeItem.implicitWidth) : 0
   implicitHeight: !hiddenSudoHost && activeItem && activeItem.visible ? activeItem.implicitHeight : 0
-  width: implicitWidth
-  height: implicitHeight
+  // A Row or Column skips zero-size children and leaves them unplaced at its
+  // origin. A shown widget that is momentarily empty along the bar (Omarchy's
+  // indicators with every icon hidden) still needs its place: its hover zone,
+  // which reveals the hidden icons, reaches out from there. A sliver keeps it
+  // in the positioner without taking visible room.
+  readonly property bool placedWhenEmpty: !hiddenSudoHost && !!activeItem && activeItem.visible
+  // Size along the bar: the measured size, or the positioner sliver.
+  function alongSize(size) {
+    return size > 0 || !placedWhenEmpty ? size : 0.001
+  }
+  width: owner && owner.vertical ? implicitWidth : alongSize(implicitWidth)
+  height: owner && owner.vertical ? alongSize(implicitHeight) : implicitHeight
   z: modulePointer.dragging ? 100 : 0
 
   Component.onCompleted: if (owner)
@@ -292,6 +306,8 @@ Item {
       target.moduleName = moduleName
     if ("settings" in target)
       target.settings = moduleSettings
+    if ("fixedEdge" in target)
+      target.fixedEdge = fixedEdge
   }
 
   Component {
