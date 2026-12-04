@@ -85,6 +85,14 @@ ShellRoot {
     t.check(!tooltipBar.slabGlass, "an opaque bar config gives the solid slab")
     t.check(leftBar.vertical && leftBar.slabGlass, "a left bar is a glass slab")
     t.check(Qt.colorEqual(leftBar.barForeground, leftBar.themeForeground), "a slab bar uses the theme foreground")
+    t.equal(tooltipBar.barSizeFor("any-screen"), tooltipBar.surfaceSize, "panels clear the bar's inset, not just the slab")
+    var stockApi = tooltipBar.pluginBarApiFor("omarchy.power", "omarchy.power", true)
+    t.equal(stockApi.barSizeFor("any-screen"), tooltipBar.surfaceSize, "stock panels hosted on the bar clear its inset")
+    t.equal(stockApi.barSize, tooltipBar.barSize, "widgets keep the slab's thickness for their own height")
+    var sizes = tooltipBar.screenBarSizes
+    t.check(Object.keys(sizes).every(function (k) {
+      return sizes[k] === tooltipBar.surfaceSize
+    }), "every screen reports the bar's full thickness to the shell")
     t.equal(slot.moduleId, "clock", "bar slots expose module identity")
     t.equal(slot.openIndicatorVisible, true, "bar slots expose indicator state")
     t.equal(drag.active, true, "bar drag overlays expose active state")

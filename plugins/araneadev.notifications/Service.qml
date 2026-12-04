@@ -68,8 +68,9 @@ Item {
   readonly property bool barVertical: barPosition === "left" || barPosition === "right"
   // Style's default bar thickness for the bar's orientation.
   readonly property int defaultBarSize: barVertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
-  // The live bar's size, or defaultBarSize when shell.bar is missing or hidden.
-  readonly property int liveBarSize: shell && shell.bar && !shell.bar.barHidden ? Math.max(0, shell.bar.barSize) : defaultBarSize
+  // The live bar's full thickness (an Aranea bar's surfaceSize includes the
+  // inset around its slab), or defaultBarSize when shell.bar is missing or hidden.
+  readonly property int liveBarSize: shell && shell.bar && !shell.bar.barHidden ? Math.max(0, shell.bar.surfaceSize !== undefined ? shell.bar.surfaceSize : shell.bar.barSize) : defaultBarSize
   // Distance toasts keep from the bar's edge: bar size plus the outer gap.
   readonly property int barClearance: liveBarSize + Style.gapsOut
 

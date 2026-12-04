@@ -201,7 +201,15 @@ Item {
 
   Component {
     id: pluginBarApiComponent
-    PluginBarApi {}
+    PluginBarApi {
+      // The bar's full thickness, slab inset included.
+      property int barExtent: 0
+      // Omarchy's panels and popup cards clear the bar by this, so they
+      // stay off the slab's inset as well as the slab.
+      function barSizeFor(screenName) {
+        return barExtent > 0 ? barExtent : barSize
+      }
+    }
   }
 
   // Deep copy of layoutConfig handed to plugins so they cannot mutate the live layout.
@@ -236,6 +244,9 @@ Item {
     })
     api.barSize = Qt.binding(function () {
       return root.barSize
+    })
+    api.barExtent = Qt.binding(function () {
+      return root.surfaceSize
     })
     api.transparent = Qt.binding(function () {
       return root.transparent
@@ -797,6 +808,19 @@ Item {
   // Thickness of the bar's layer surface: the slab plus its inset, so the
   // exclusive zone keeps windows clear of the gap too.
   readonly property int surfaceSize: Math.round(barSize + slabInset)
+  // The bar's full thickness on each screen, by screen name, for the shell's
+  // plugin bar state (Omarchy's own bar reports its notch floor here).
+  readonly property var screenBarSizes: {
+    var sizes = ({})
+    var screens = Quickshell.screens || []
+    for (var i = 0; i < screens.length; i++)
+      sizes[screens[i].name] = root.surfaceSize
+    return sizes
+  }
+  // The bar's full thickness on SCREENNAME, for panels that clear the bar.
+  function barSizeFor(screenName) {
+    return root.surfaceSize
+  }
   // Glass slab when the bar is transparent, the solid smoked slab otherwise.
   readonly property bool slabGlass: transparent
 
