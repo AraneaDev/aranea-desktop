@@ -255,6 +255,9 @@ ShellRoot {
     })), 'busy', 'capture refuses in-flight mutation')
     t.check(entry.controller.pending, 'installation remains owned')
     t.equal(calls.length, before, 'no retry when showcase refused')
+    t.check(t.findChild(surface, 'straylightSlab') !== null, 'settings is a Straylight glass slab')
+    var surfaceLabel = t.findChild(surface, 'surfaceLabel')
+    t.equal(surfaceLabel ? surfaceLabel.text : '', 'SYSTEM // SETTINGS', 'settings names its surface in Straylight mono')
     t.done()
   })
 }

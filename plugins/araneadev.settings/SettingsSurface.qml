@@ -213,9 +213,8 @@ Item {
   Aranea.SurfaceCard {
     id: card
     anchors.fill: parent
+    surfaceStyle: "straylight"
     contentPadding: Style.space(16)
-    fillColor: Qt.rgba(Commons.Color.popups.background.r, Commons.Color.popups.background.g, Commons.Color.popups.background.b, 1)
-    borderSpecOverride: Border.flat(Util.alpha(Commons.Color.foreground, 0.16), 1)
     FocusScope {
       anchors.fill: parent
       anchors.margins: Style.space(panel.shortScreen ? 12 : 16)
@@ -226,6 +225,11 @@ Item {
       ColumnLayout {
         anchors.fill: parent
         spacing: Style.space(panel.shortScreen ? 8 : 12)
+        Aranea.StraylightLabel {
+          objectName: 'surfaceLabel'
+          Layout.fillWidth: true
+          text: 'SYSTEM // SETTINGS'
+        }
         RowLayout {
           Layout.fillWidth: true
           Image {
