@@ -34,10 +34,8 @@ Item {
   property int passwordDotFontSize: Math.round(Style.font.heading * 1.33)
   // Public contract member.
   property int passwordDotLetterSpacing: Math.round(Style.font.heading * 0.19)
-  // Public contract member.
-  property var inputBorderSpec: Border.none()
-  // Public contract member.
-  property int cornerRadius: Style.space(10)
+  // Whether the field's slab lights urgent (a failed attempt).
+  property bool alert: false
   // Public contract member.
   property string fontFamily: Aranea.Typography.uiFamily
   // Public contract member.
@@ -105,10 +103,19 @@ Item {
     width: root.fieldWidth
     height: root.fieldHeight
     anchors.centerIn: parent
-    color: Commons.Color.lock.background
-    borderSpec: root.inputBorderSpec
-    radius: root.cornerRadius
+    // The field is a Straylight slab; a failed attempt lights it urgent.
+    color: "transparent"
+    borderSpec: Border.none()
+    radius: 0
     clip: true
+
+    Aranea.StraylightSlab {
+      objectName: "straylightSlab"
+      anchors.fill: parent
+      alert: root.alert
+      // Clipped by the field: an outer glow would not show.
+      glow: false
+    }
 
     TextInput {
       id: passwordInput

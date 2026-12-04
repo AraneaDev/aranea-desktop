@@ -47,6 +47,14 @@ ShellRoot {
     t.check(branding.implicitHeight > 0, "lock branding has measurable content")
     var field = passwordField(view)
     t.check(field !== null, "production password field is mounted")
+    var fieldSlab = t.findChild(view, "straylightSlab")
+    t.check(fieldSlab !== null, "the password field is a Straylight slab")
+    t.check(fieldSlab && !fieldSlab.alert, "and calm before any attempt")
+    t.check(t.childrenOf(branding).every(function (child) {
+      return child.material === undefined
+    }), "the spider stands without the old circuit frame")
+    var hint = t.findChild(view, "keyHint")
+    t.equal(hint ? hint.text : "", "ENTER PASSWORD TO CONTINUE", "the footer is the Straylight key-hint strip")
     view.forcePasswordFocus()
     t.check(field.activeFocus, "input starts focused")
     other.forceActiveFocus()
@@ -62,6 +70,7 @@ ShellRoot {
         view.failureMessage = "Authentication failed (1)"
         t.step(50, function () {
           t.check(field.enabled && field.activeFocus, "failed authentication restores usable input")
+          t.check(t.findChild(view, "straylightSlab").alert, "a failed attempt lights the field's slab urgent")
           view.inputEnabled = false
           other.forceActiveFocus()
           view.forcePasswordFocus()

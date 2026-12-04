@@ -31,14 +31,6 @@ Item {
   implicitHeight: logo.height + logoGap + title.implicitHeight + subtitleGap + subtitle.implicitHeight
   height: implicitHeight
 
-  Aranea.CircuitFrame {
-    material: false
-    anchors.centerIn: logo
-    width: branding.logoSize + Style.space(48)
-    height: width
-    cornerRadius: 0
-  }
-
   Image {
     id: logo
     width: branding.logoSize
