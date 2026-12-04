@@ -415,8 +415,10 @@ Column {
   Aranea.StraylightLabel {
     objectName: "keyHint"
     width: parent.width
-    secondary: true
     tracked: false
+    // Secondary foreground, not violet: violet falls below 3:1 when the
+    // dropdown opens over a white window.
+    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     // What Enter does where the keyboard cursor is.
     text: NetworkLogic.keyHint(dropdown.cursor.active ? dropdown.cursor.section : "")
     elide: Text.ElideRight

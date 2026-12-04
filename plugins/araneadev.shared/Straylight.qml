@@ -6,6 +6,7 @@
 pragma Singleton
 import QtQuick
 import qs.Commons
+import "StraylightLogic.js" as Logic
 
 QtObject {
   // Length of each cut corner of a slab.
@@ -15,13 +16,13 @@ QtObject {
   // Gap between the screen edge and the floating bar slab.
   readonly property real barInset: Style.space(6)
   // Fill opacity of the glass slab (the readability floor).
-  readonly property real glassOpacity: 0.84
+  readonly property real glassOpacity: Logic.values.glassOpacity
   // Fill opacity of the solid smoked slab.
-  readonly property real solidOpacity: 0.97
+  readonly property real solidOpacity: Logic.values.solidOpacity
   // Top of the slab's vertical fill gradient.
-  readonly property color glassTop: "#141c1e"
+  readonly property color glassTop: Logic.values.glassTop
   // Bottom of the slab's vertical fill gradient.
-  readonly property color glassBottom: "#050709"
+  readonly property color glassBottom: Logic.values.glassBottom
   // Start of the lit edge (mint).
   readonly property color edgeStart: DesignTokens.accent
   // End of the lit edge (violet).
@@ -31,9 +32,9 @@ QtObject {
   // Opacity of the slab's outer glow.
   readonly property real glowOpacity: 0.16
   // Opacity of the lit selection fill at its strong end.
-  readonly property real selectionAlpha: 0.22
+  readonly property real selectionAlpha: Logic.values.selectionAlpha
   // Opacity of the neutral hover fill.
-  readonly property real hoverAlpha: 0.05
+  readonly property real hoverAlpha: Logic.values.hoverAlpha
   // Surface label tracking, in em.
   readonly property real labelTracking: 0.32
   // Radius of one web-thread arc.

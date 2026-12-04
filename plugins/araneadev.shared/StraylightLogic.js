@@ -4,6 +4,19 @@
 // no I/O; tests/js/straylight-logic.test.js runs this under Node.
 
 /**
+ * The Straylight fills that set text contrast, shared with Straylight.qml so
+ * the floor tests check the values the surfaces draw.
+ */
+var values = {
+  glassOpacity: 0.84,
+  solidOpacity: 0.97,
+  glassTop: "#141c1e",
+  glassBottom: "#050709",
+  selectionAlpha: 0.12,
+  hoverAlpha: 0.05
+}
+
+/**
  * The red, green and blue channels of a #rrggbb colour.
  * @param {string} hex - a #rrggbb colour
  * @returns {Array<number>} the channels, 0..255
@@ -111,6 +124,7 @@ function readout(kind, value, flag) {
 
 if (typeof module !== "undefined")
   module.exports = {
+    values: values,
     contrastRatio: contrastRatio,
     composite: composite,
     cutPolygon: cutPolygon,

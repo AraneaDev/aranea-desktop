@@ -44,6 +44,22 @@ ShellRoot {
       }
     }
   }
+  Network.Panel {
+    id: wiredNetwork
+    bar: barFixture
+    // Ethernet up while a Wi-Fi link is also connected: the bar shows
+    // Ethernet, so no Wi-Fi figure.
+    function findConnectedWifiNetwork() {
+      return {
+        signalStrength: 0.71
+      }
+    }
+    function findDevice(type) {
+      return {
+        connected: true
+      }
+    }
+  }
   Component.onCompleted: t.step(200, function () {
     var audioButton = t.findChild(audio, "barButton")
     var networkButton = t.findChild(network, "barButton")
@@ -52,6 +68,8 @@ ShellRoot {
     t.equal(networkButton.readoutText, Logic.readout("signal", network.signalStrength, false), "network reads out its Wi-Fi signal")
     t.equal(networkButton.readoutText, "71", "a 71% Wi-Fi link reads 71")
     t.equal(networkButton.labelText, "71", "a horizontal bar shows the network readout")
+    t.equal(wiredNetwork.kind, "ethernet", "the wired fixture is on Ethernet")
+    t.equal(t.findChild(wiredNetwork, "barButton").readoutText, "", "Ethernet shows no Wi-Fi figure even with Wi-Fi up")
     t.equal(audioButton.labelText, audioButton.readoutText, "a horizontal bar shows the audio readout")
     var horizontalWidth = networkButton.implicitWidth
     barFixture.vertical = true

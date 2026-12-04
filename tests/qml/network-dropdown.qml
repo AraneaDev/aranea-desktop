@@ -510,6 +510,7 @@ ShellRoot {
         }), "sections are divided by web threads")
         t.equal(t.findChild(full, "keyHint").font.family, Aranea.Typography.technicalFamily, "the key hint is a mono label")
         t.check(!t.findChild(full, "keyHint").truncated, "the key hint fits the dropdown unelided")
+        t.equal(String(t.findChild(full, "keyHint").color), String(Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)), "the key hint is secondary foreground, readable over bright backdrops")
         t.equal(rows.map(function (r) {
           return t.findChild(r, "wifiLock").visible
         }), [true, false, true, true, false], "a lock on secured rows only")

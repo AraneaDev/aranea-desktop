@@ -1309,7 +1309,7 @@ Panel {
     objectName: "barButton"
     // The Wi-Fi signal percentage beside the glyph, nothing when wired or
     // offline; a vertical bar keeps the glyph alone.
-    readonly property string readoutText: Straylight.readout("signal", root.signalStrength, false)
+    readonly property string readoutText: root.kind === "wifi" ? Straylight.readout("signal", root.signalStrength, false) : ""
     anchors.fill: parent
     bar: root.bar
     labelText: vertical ? "" : readoutText
