@@ -114,8 +114,12 @@ ShellRoot {
       var siblingCard = t.findChild(sibling, 'springPanelCard')
       t.equal(siblingCard.color.a, 0, 'the Straylight card itself draws no fill')
       t.equal(siblingCard.borderTop + siblingCard.borderLeft, 0, 'the Straylight card draws no border')
-      sibling.close()
-      t.done()
+      t.check(slab && !slab.glow && !sibling.focusPrimed, 'the glow waits out the focus prime, so the first frame stays light')
+      t.step(120, function () {
+        t.check(sibling.focusPrimed && slab.glow, 'the glow joins once the prime is over')
+        sibling.close()
+        t.done()
+      })
     })
   })
 }

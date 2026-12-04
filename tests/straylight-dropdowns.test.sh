@@ -5,6 +5,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$repo_root/tests/lib/sandbox.sh"
 plugins="$repo_root/plugins"
 # Prints MESSAGE and fails the test.
 fail() {

@@ -473,6 +473,11 @@ PanelWindow {
       sourceComponent: StraylightSlab {
         objectName: "straylightSlab"
         glass: true
+        // The glow's shader makes the first frame slow; drawn from the first
+        // frame it pushed the surface past the Exclusive focus prime, and the
+        // panel never got the keyboard. It joins once the prime is over,
+        // inside the opening spring.
+        glow: root.focusPrimed
         reveal: root.motionEnabled ? Math.max(0, Math.min(1, (motion.scale - motion.closedScale) / Math.max(0.001, 1 - motion.closedScale))) : (root.open ? 1 : 0)
       }
     }
