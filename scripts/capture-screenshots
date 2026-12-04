@@ -176,7 +176,7 @@ default_clock_place='{"name":"Amsterdam","latitude":52.37,"longitude":4.90}'
 default_audio_showcase='{"outputs":["Studio Monitors","WH-1000XM5"],"inputs":["Desk Mic","WH-1000XM5"],"apps":["Spotify","Firefox"],"track":{"title":"Midnight City","artist":"M83","player":"Spotify","progress":0.4}}'
 
 # The surfaces --all captures.
-all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock btop file-manager neovim notifications notifications-empty clipboard polkit network vpn audio bluetooth tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
+all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock gtk btop file-manager neovim notifications notifications-empty clipboard polkit network vpn audio bluetooth tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
 
 # Builds $output/hero-showcase.gif from the listed frame PNGs; exits 3 when
 # magick or a frame is missing.
@@ -392,7 +392,7 @@ case "$surface" in
   settings | settings-scaling | settings-schedule | settings-screensavers | settings-narrow | settings-dirty | settings-unavailable | settings-integration-failed | settings-notifications) showcase_surface=settings ;;
   menu-search-mixed | menu-search-no-match | menu-search-no-compositor | menu-search-vanished | menu-search-actions | menu-search-action-pending | menu-search-action-error | menu-search-action-long-label) showcase_surface=menu ;;
   screensaver-silk-journey | screensaver-neon-weaver | screensaver-spiderfall | screensaver-kanji-drift | screensaver-silken-flow | screensaver-neon-depths | screensaver-orbital-loom | screensaver-blackglass-foundry | screensaver-crystal-bloom) showcase_surface=idle ;;
-  btop) showcase_surface=about ;;
+  btop | gtk) showcase_surface=about ;;
   neovim) showcase_surface=editor ;;
   notifications-empty) showcase_surface=notifications ;;
 esac
@@ -1491,6 +1491,16 @@ SH
     kill "$child_pid" >/dev/null 2>&1 || true
     wait "$child_pid" >/dev/null 2>&1 || true
     printf 'captured: %s\n' "$output/$surface.png"
+    exit 0
+    ;;
+  gtk)
+    # Aranea's gtk.css on a stand-in libadwaita window rendered offscreen; it
+    # never opens the user's files. The renderer writes nothing when it fails.
+    "$repo_root/tools/render-gtk-preview" --output "$output/$surface.png" >/dev/null 2>&1 || {
+      echo 'Unable to render the GTK preview' >&2
+      exit 1
+    }
+    printf 'captured: %s (offscreen GTK preview)\n' "$output/$surface.png"
     exit 0
     ;;
   lock)

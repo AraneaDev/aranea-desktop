@@ -111,6 +111,15 @@ A critical toast, a failed polkit attempt or a failed unlock lights the
 slab's edge and outline in the urgent colour. Omarchy's own pickers take
 Aranea's colours only.
 
+Apps carry what they can. Windows keep the square mint-to-violet border on
+the focused window and a dim steel border on the others, with no glow. GTK
+apps (through libadwaita) light a selected row with a mint rail and a faint
+tint, put a lit edge under headerbars and over popovers and menus, use
+hairline dividers, and draw the mint outline only for keyboard focus. Qt apps
+take Aranea's colours through Omarchy's qtengine; the optional Kvantum palette
+matches the GTK selection. The opt-in browser fragments are square, with a lit
+edge under the Firefox toolbar and the new tab's heading.
+
 | Element  | Rule                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Material | Smoked black glass: a dark vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. |
