@@ -75,7 +75,7 @@ function cutPolygon(width, height, cut) {
     { x: width, y: height - c },
     { x: width - c, y: height },
     { x: 0, y: height },
-    { x: 0, y: c },
+    { x: 0, y: c }
   ]
 }
 
@@ -92,7 +92,7 @@ function slantPolygon(width, height, slant) {
     { x: slant, y: 0 },
     { x: width, y: 0 },
     { x: width - slant, y: height },
-    { x: 0, y: height },
+    { x: 0, y: height }
   ]
 }
 

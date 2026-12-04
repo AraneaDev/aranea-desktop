@@ -5,7 +5,9 @@ const assert = require("node:assert/strict")
 const path = require("node:path")
 const { test } = require("node:test")
 
-const logic = require(path.join(__dirname, "..", "..", "plugins/araneadev.shared/StraylightLogic.js"))
+const logic = require(
+  path.join(__dirname, "..", "..", "plugins/araneadev.shared/StraylightLogic.js")
+)
 
 test("glass slab keeps body text at 7:1 and accent at 3:1 over white", () => {
   const bg = logic.composite("#050709", 0.84, "#ffffff")
@@ -32,7 +34,7 @@ test("cutPolygon cuts two opposite corners and clamps", () => {
     { x: 100, y: 26 },
     { x: 86, y: 40 },
     { x: 0, y: 40 },
-    { x: 0, y: 14 },
+    { x: 0, y: 14 }
   ])
   assert.equal(logic.cutPolygon(20, 10, 14)[0].x, 5)
 })
@@ -42,7 +44,7 @@ test("slantPolygon is a parallelogram", () => {
     { x: 5, y: 0 },
     { x: 22, y: 0 },
     { x: 17, y: 18 },
-    { x: 0, y: 18 },
+    { x: 0, y: 18 }
   ])
 })
 
