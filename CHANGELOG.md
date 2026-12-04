@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.2](https://github.com/AraneaDev/aranea-desktop/compare/v3.0.1...v3.0.2) (2026-12-04)
+
+
+### Fixes
+
+* work with Omarchy 4.6 ([#260](https://github.com/AraneaDev/aranea-desktop/issues/260)) ([05d6d95](https://github.com/AraneaDev/aranea-desktop/commit/05d6d9565052ab3078c64b3f5e181b3192546a87))
+
 ## [3.0.1](https://github.com/AraneaDev/aranea-desktop/compare/v3.0.0...v3.0.1) (2026-12-03)
 
 
