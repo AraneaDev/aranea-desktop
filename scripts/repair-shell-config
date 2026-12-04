@@ -324,10 +324,10 @@ note_polkit_handover
 
 # Never replace the config with nothing: a jq program that yields no value
 # exits 0 with an empty file (an emptied shell.json loses the whole bar).
-[[ -s "$tmp_file" ]] && jq -e 'type == "object"' "$tmp_file" >/dev/null 2>&1 || {
+if [[ ! -s "$tmp_file" ]] || ! jq -e 'type == "object"' "$tmp_file" >/dev/null 2>&1; then
   echo "repair produced no config; leaving $config_file untouched" >&2
   exit 1
-}
+fi
 
 if cmp -s "$config_file" "$tmp_file"; then
   printf 'shell config already repaired: %s\n' "$config_file"
