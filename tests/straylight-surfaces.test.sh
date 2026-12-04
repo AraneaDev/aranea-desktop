@@ -43,7 +43,7 @@ done < <(grep -rnE 'objectName: "keyHint"' "$plugins" --include=*.qml)
 # left is the tray menu's separator entry, which an app puts in its menu.
 # A plain one-pixel rule, however it is spelled.
 hairline_pattern='Style\.spacing\.hairline|component Separator: Rectangle|^\s*(Layout\.preferredHeight|height): 1$'
-for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock menu clipboard settings; do
+for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock menu clipboard settings osd polkit; do
   while IFS= read -r hit; do
     file="${hit%%:*}"
     line="${hit#*:}"
@@ -52,6 +52,8 @@ for plugin in audio bluetooth clock health notifications tray updates vpn weathe
     grep -q 'objectName: "separatorLine"' <<<"$context" && continue
     # A short accent stroke (under a prompt, over a section title) is not a divider.
     grep -q 'objectName: "accentStroke"' <<<"$context" && continue
+    # The OSD's level track is a meter, not a divider.
+    grep -q 'objectName: "osdStrandTrack"' <<<"$context" && continue
     fail "${file#"$repo_root"/}:$line: a section divider must be a web thread"
   done < <(grep -rnE "$hairline_pattern" "$plugins/araneadev.$plugin" --include=*.qml || true)
 done
@@ -63,7 +65,7 @@ if grep -nE "$hairline_pattern" "$chrome_file" >/dev/null; then
 fi
 
 # The menu, clipboard and settings cards are Straylight glass.
-for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml; do
+for file in araneadev.menu/MenuSurface.qml araneadev.clipboard/ClipboardWindow.qml araneadev.settings/SettingsSurface.qml araneadev.osd/Osd.qml araneadev.polkit/PolkitWindow.qml araneadev.notifications/Toasts.qml; do
   grep -Fq 'surfaceStyle: "straylight"' "$plugins/$file" || fail "$file: its card must be Straylight glass"
 done
 
