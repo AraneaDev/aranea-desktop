@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Contract for the Straylight dropdowns: each names its surface with a mono
+# Contract for the Straylight surfaces (bar dropdowns, menu, clipboard,
+# settings): each dropdown names its surface with a mono
 # label, every footer key hint is the shared KeyHintStrip, and section
 # dividers are web threads, not plain hairlines.
 set -euo pipefail
@@ -40,7 +41,7 @@ done < <(grep -rnE 'objectName: "keyHint"' "$plugins" --include=*.qml)
 
 # Groups change at web threads, never plain hairlines. The one hairline
 # left is the tray menu's separator entry, which an app puts in its menu.
-for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock; do
+for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock menu clipboard settings; do
   while IFS= read -r hit; do
     file="${hit%%:*}"
     line="${hit#*:}"

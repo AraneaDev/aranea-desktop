@@ -104,9 +104,10 @@ value marker.
 Straylight is the language Aranea is moving to, inspired by the wallpapers and
 by Gibson's black glass. So far the bar, the workspaces widget and every
 bar dropdown (Network, Audio, Bluetooth, VPN, Health, Notifications, Updates,
-Tray, Clock, World clock, Weather, Workspaces) use it; the menu, toasts, OSD,
-prompts, lock screen and pickers keep the language above until they are
-rebuilt.
+Tray, Clock, World clock, Weather, Workspaces), the command menu, the
+clipboard and settings use it; toasts, the OSD, prompts and the lock screen
+keep the language above until they are rebuilt. Omarchy's own pickers take
+Aranea's colours only.
 
 | Element  | Rule                                                                                                                                                            |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

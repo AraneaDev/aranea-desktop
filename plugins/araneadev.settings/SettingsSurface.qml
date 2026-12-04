@@ -227,6 +227,8 @@ Item {
         spacing: Style.space(panel.shortScreen ? 8 : 12)
         Aranea.StraylightLabel {
           objectName: 'surfaceLabel'
+          // Short screens give the room to the page, as the glyph does.
+          visible: !panel.shortScreen
           Layout.fillWidth: true
           text: 'SYSTEM // SETTINGS'
         }

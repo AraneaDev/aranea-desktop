@@ -124,14 +124,12 @@ Item {
       width: ListView.view.width
       height: section === "drilldown" ? results.dividerHeight : 0
       visible: section === "drilldown"
-      Rectangle {
+      Aranea.WebDivider {
         anchors.left: parent.left
         anchors.leftMargin: results.rowInset
         anchors.right: parent.right
         anchors.rightMargin: results.rowInset
         anchors.verticalCenter: parent.verticalCenter
-        height: Style.spacing.hairline
-        color: Util.alpha(results.foreground, 0.2)
       }
     }
 
