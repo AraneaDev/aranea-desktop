@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v3.0.2...v4.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* hand agents, display, power, emojis and workspaces back to Omarchy ([#262](https://github.com/AraneaDev/aranea-desktop/issues/262))
+
+### Refactoring
+
+* hand agents, display, power, emojis and workspaces back to Omarchy ([#262](https://github.com/AraneaDev/aranea-desktop/issues/262)) ([b7737e1](https://github.com/AraneaDev/aranea-desktop/commit/b7737e1886a77eeac8a5e7bbd131783ca680ba66))
+
 ## [3.0.2](https://github.com/AraneaDev/aranea-desktop/compare/v3.0.1...v3.0.2) (2026-12-04)
 
 
