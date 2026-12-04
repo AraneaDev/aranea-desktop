@@ -271,3 +271,9 @@ rc=0
 grep -Fq 'health_page="$(omarchy-shell shell summon araneadev.health 2>&1)"' "$capture_script"
 # shellcheck disable=SC2016 # a literal, not an expansion
 grep -Fq '[[ "$health_page" == ok ]]' "$capture_script"
+
+# btop shows no process list or network box: they would show the machine's
+# real processes, paths and address. The capture runs it on a stand-in config
+# with only the CPU and memory boxes.
+grep -Fq 'shown_boxes = "cpu mem"' "$capture_script"
+grep -Fq 'btop --config' "$capture_script"
