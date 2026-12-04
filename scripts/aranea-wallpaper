@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Lists and applies the wallpapers in backgrounds/manifest.toml, applies the
+# Lists and applies the wallpapers in wallpapers/manifest.toml, applies the
 # scheduled wallpaper for the current time, and manages its daily timer.
 # ARANEA_WALLPAPER_MANIFEST overrides the manifest path.
 #
@@ -15,7 +15,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck disable=SC1091
 source "$repo_root/scripts/lib/paths.sh"
-manifest="${ARANEA_WALLPAPER_MANIFEST:-$repo_root/backgrounds/manifest.toml}"
+manifest="${ARANEA_WALLPAPER_MANIFEST:-$repo_root/wallpapers/manifest.toml}"
 state_root="$(aranea_state_root)"
 config_root="${ARANEA_CONFIG_HOME:-$(xdg_config_home)}/aranea"
 schedule_config="$config_root/wallpaper-schedule.conf"

@@ -18,32 +18,20 @@ Panel {
   moduleName: "araneadev.health"
   manageIpc: false
 
-  // Consolidated bars show this shortcut only when an issue needs attention.
+  // With alertOnly set, the icon shows only when an issue needs attention.
   property bool alertOnly: setting("alertOnly", false) === true
   // Keep the open panel anchor stable if its final issue is resolved.
   readonly property bool showBarIcon: !alertOnly || opened || (available && problems.length > 0)
 
-  // Battery/System embeds the existing controller and resource view.
-  property bool embedded: false
-  // System owner while embedded; null for standalone use.
-  property var embeddingHost: null
-  // Health resource view rendered inside the System popup.
-  property var hostedDropdown: null
-  // Only the visible view receives cursor, scrolling and pointer resets.
-  readonly property var activeDropdown: embedded ? hostedDropdown : standaloneView.item
-  // Open the embedded System page or the standalone controller.
+  // The dropdown's view, which receives cursor, scrolling and pointer resets.
+  readonly property var activeDropdown: standaloneView.item
+  // Open the dropdown.
   function open() {
-    if (embedded && embeddingHost)
-      embeddingHost.openSystemPage("health")
-    else
-      root.controller.show()
+    root.controller.show()
   }
-  // Close the owning System window or the standalone controller.
+  // Close the dropdown.
   function close() {
-    if (embedded && embeddingHost)
-      embeddingHost.close()
-    else
-      root.controller.hide()
+    root.controller.hide()
   }
   // Toggle the current Health surface.
   function toggle() {
@@ -234,9 +222,9 @@ Panel {
     }
   }
 
-  visible: !embedded && showBarIcon
-  implicitWidth: !embedded && showBarIcon ? button.implicitWidth : 0
-  implicitHeight: !embedded && showBarIcon ? button.implicitHeight : 0
+  visible: showBarIcon
+  implicitWidth: showBarIcon ? button.implicitWidth : 0
+  implicitHeight: showBarIcon ? button.implicitHeight : 0
 
   BarIconButton {
     id: button
@@ -266,7 +254,7 @@ Panel {
     anchorItem: button
     owner: root
     bar: root.bar
-    open: !root.embedded && root.opened
+    open: root.opened
     contentWidth: panel.fittedContentWidth(Style.space(540))
     contentHeight: panel.fittedContentHeight(root.activeDropdown ? root.activeDropdown.implicitHeight : 0, Style.space(720))
     onCloseRequested: root.close()
@@ -286,7 +274,6 @@ Panel {
     Loader {
       id: standaloneView
       width: parent.width
-      active: !root.embedded
       sourceComponent: Component {
         HealthDropdown {
           anchors.left: parent.left

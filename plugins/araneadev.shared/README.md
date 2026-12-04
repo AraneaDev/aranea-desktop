@@ -81,9 +81,9 @@ refined hosts select a neutral color.
 - `FocusFrame` draws keyboard targets with corner brackets, a mint side tick
   and a soft mint-to-violet tint. It owns no input or layout. The host sets
   `focused`; fade and scale transitions stop and snap when motion is disabled.
-- `BarGroupIcon` draws scalable connections and system-control symbols without
-  depending on font glyphs. The owning bar button supplies its foreground color;
-  existing status badges and optional battery percentage stay separate.
+- `BarGroupIcon` draws the scalable connections symbol without depending on
+  font glyphs. The owning bar button supplies its foreground color; existing
+  status badges stay separate.
 - `HoverTint` is the shared hover fill for any other clickable element: it
   fills its parent with `DesignTokens.hoverFill` once the pointer really
   moved over it (its own `PointerMoveGate`, in window coordinates), never

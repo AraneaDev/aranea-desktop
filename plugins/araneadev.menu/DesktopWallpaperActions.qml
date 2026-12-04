@@ -264,7 +264,7 @@ Item {
     onFileChanged: owner.requestRefresh()
   }
   FileView {
-    path: owner.observationsEnabled && owner.active ? Aranea.RuntimePaths.themeRoot + "/backgrounds/manifest.toml" : ""
+    path: owner.observationsEnabled && owner.active ? Aranea.RuntimePaths.themeRoot + "/wallpapers/manifest.toml" : ""
     preload: false
     watchChanges: true
     printErrors: false

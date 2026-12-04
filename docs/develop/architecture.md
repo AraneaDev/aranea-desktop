@@ -38,7 +38,7 @@ scripts/generate-tokens --check
 
 Xcursor and Hyprcursor share geometry. The font-icon generator supplies glyph
 geometry, and token generation resolves its accent. Wallpaper artwork is
-cataloged separately through stable IDs in `backgrounds/manifest.toml`.
+cataloged separately through stable IDs in `wallpapers/manifest.toml`.
 
 ## Runtime composition
 

@@ -16,6 +16,7 @@ on:
       - "website/**"
       - "screenshots/**"
       - "backgrounds/**"
+      - "wallpapers/**"
       - "branding/marks/**"
       - "theme-manifest.toml"
       - ".github/actions/docs-site/**"

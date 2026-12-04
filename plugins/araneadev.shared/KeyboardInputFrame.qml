@@ -36,7 +36,7 @@ Item {
       frame.unhandledKey(event)
   }
 
-  // Omarchy 4.5's catcher turns Delete into deleteRequested and accepts it,
+  // Omarchy's catcher turns Delete into deleteRequested and accepts it,
   // which would hide Shift+Delete. The catcher forwards every key here
   // before its own handler, so Delete keeps reaching unhandledKey with its
   // modifiers and deleteRequested stays the stock "x"/"X" signal.

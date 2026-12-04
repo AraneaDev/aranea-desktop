@@ -60,8 +60,8 @@ ShellRoot {
   Network.Panel {
     id: host
   }
-  // Emits the stock catcher's textKey as a printable key does. Omarchy 4.5
-  // added the held modifiers; an older shell ignores the extra argument.
+  // Emits the stock catcher's textKey as a printable key does, with the held
+  // modifiers.
   function stockTextKey(text) {
     host.keyCatcher.textKey(text, Qt.NoModifier)
   }

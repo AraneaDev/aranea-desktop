@@ -1312,7 +1312,6 @@ Panel {
     tooltipText: "Connections · Network / VPN / Bluetooth" + (root.kind === "wifi" ? " · Wi-Fi " + root.signalStrength + "%" : root.kind === "ethernet" ? " · Ethernet" : " · Offline")
     iconComponent: Component {
       Aranea.BarGroupIcon {
-        kind: "connections"
         ink: button.foreground
       }
     }

@@ -241,17 +241,7 @@ Item {
     api.foregroundAnimationEnabled = Qt.binding(function () {
       return root.foregroundAnimationEnabled
     })
-    // Omarchy 4.5's API carries the center reveal hold; 4.6 dropped it (its
-    // Indicators widget holds its own reveal) and added barHidden and
-    // sessionLocked. Bind only what this Omarchy's PluginBarApi declares.
-    if ("centerSectionRevealHeld" in api)
-      api.centerSectionRevealHeld = Qt.binding(function () {
-        return root.centerSectionRevealHeld
-      })
-    if ("_centerHoverRevealSuppressed" in api)
-      api._centerHoverRevealSuppressed = Qt.binding(function () {
-        return root.centerHoverRevealSuppressed
-      })
+    // Bind only what this Omarchy's PluginBarApi declares.
     if ("barHidden" in api)
       api.barHidden = Qt.binding(function () {
         return root.barHidden
@@ -1207,9 +1197,8 @@ Item {
     centerHoverRevealSuppressed = !!value
   }
 
-  // Omarchy 4.5's Indicators read centerSectionRevealHeld from the bar; since
-  // 4.6 they reveal their hidden icons only on their own hover (hoverRevealHeld).
-  // Hand them the center section's reveal as an area hover instead.
+  // Omarchy's Indicators reveal their hidden icons only on their own hover
+  // (hoverRevealHeld). Hand them the center section's reveal as an area hover.
   function syncIndicatorReveal() {
     var reveal = root.centerSectionRevealHeld && !root.centerHoverRevealSuppressed
     var items = root.moduleWidgets("omarchy.indicators")

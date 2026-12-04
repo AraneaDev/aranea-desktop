@@ -11,7 +11,7 @@ wallpaper. Silken Vault is the default on a fresh application; an enabled
 schedule continues to choose its images.
 
 Every image is 3840×2160, except **Orbital Relay** at 3840×1280. Sources, prompts
-and export details are in [Artwork](../../backgrounds/ARTWORK.md).
+and export details are in [Artwork](../../wallpapers/ARTWORK.md).
 
 ## Choose one from a terminal
 

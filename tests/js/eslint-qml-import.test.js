@@ -10,7 +10,7 @@ const filePath = "plugins/araneadev.health/ImportFixture.js"
 test("QML import aliases pass lint while their JS consumers remain checked", async () => {
   const [result] = await lint.lintText(
     '.import "../araneadev.health/HealthLogic.js" as HealthLogic\n' +
-      "function suggest() { return HealthLogic.alertCount([]) }\n" +
+      "function suggest() { return HealthLogic.statusFor([]) }\n" +
       "module.exports = { suggest }\n",
     { filePath }
   )
@@ -21,7 +21,7 @@ test("QML import preprocessing preserves undefined-name diagnostics and line num
   const [result] = await lint.lintText(
     '.import "../araneadev.health/HealthLogic.js" as HealthLogic\n' +
       "function suggest() {\n" +
-      "  return HealthLogic.alertCount(missingLimits)\n" +
+      "  return HealthLogic.statusFor(missingLimits)\n" +
       "}\nmodule.exports = { suggest }\n",
     { filePath }
   )
@@ -35,13 +35,13 @@ for (const [name, directives, value] of [
   [
     "import",
     '.import "../araneadev.health/HealthLogic.js" as HealthLogic\n',
-    "HealthLogic.alertCount([])"
+    "HealthLogic.statusFor([])"
   ],
   ["pragma", ".pragma library\n", "[]"],
   [
     "pragma and import",
     '.pragma library\n.import "../araneadev.health/HealthLogic.js" as HealthLogic\n',
-    "HealthLogic.alertCount([])"
+    "HealthLogic.statusFor([])"
   ]
 ]) {
   test("JSDoc autofix preserves " + name + " directives and the following JS body", async () => {

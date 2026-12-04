@@ -23,7 +23,7 @@ fi
 while IFS= read -r path; do
   test -n "$path"
   test -f "$repo_root/$path"
-done < <(sed -n 's/^path = "\(.*\)"$/\1/p' "$repo_root/backgrounds/manifest.toml")
+done < <(sed -n 's/^path = "\(.*\)"$/\1/p' "$repo_root/wallpapers/manifest.toml")
 
 # Omarchy selects the first sorted top-level background on theme activation.
 default_background="$(find -L "$repo_root/backgrounds" -maxdepth 1 -type f -name '*.png' | sort | head -n1)"
@@ -69,3 +69,15 @@ find "$repo_root/backgrounds" "$repo_root/screenshots" -type f \( -name '*.png' 
   xargs -0 -n1 identify >/dev/null
 
 echo "asset contract passed"
+
+# Omarchy's theme check (omarchy agent look theme) reads every file directly
+# in backgrounds/ as a wallpaper: only images live there.
+while IFS= read -r -d '' file; do
+  case "${file,,}" in
+    *.png | *.jpg | *.jpeg | *.webp) ;;
+    *)
+      echo "backgrounds/ holds a non-image: ${file#"$repo_root"/}" >&2
+      exit 1
+      ;;
+  esac
+done < <(find "$repo_root/backgrounds" -maxdepth 1 -type f -print0)

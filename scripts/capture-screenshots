@@ -1370,8 +1370,9 @@ SH
       [[ "$(omarchy-shell health status 2>/dev/null)" == critical ]] && break
       sleep 1
     done
-    omarchy-shell shell summon araneadev.health >/dev/null 2>&1 || {
-      echo "Unable to open System Health" >&2
+    health_page="$(omarchy-shell shell summon araneadev.health 2>&1)" || health_page=""
+    [[ "$health_page" == ok ]] || {
+      echo "Unable to open System Health: $health_page" >&2
       exit 3
     }
     sleep 3

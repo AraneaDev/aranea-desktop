@@ -9,10 +9,10 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$repo_root/tests/lib/sandbox.sh"
 
-grep -Fq 'id = "day"' "$repo_root/backgrounds/manifest.toml"
-grep -Fq 'id = "dawn"' "$repo_root/backgrounds/manifest.toml"
-grep -Fq 'id = "night"' "$repo_root/backgrounds/manifest.toml"
-grep -Fq 'id = "monochrome"' "$repo_root/backgrounds/manifest.toml"
+grep -Fq 'id = "day"' "$repo_root/wallpapers/manifest.toml"
+grep -Fq 'id = "dawn"' "$repo_root/wallpapers/manifest.toml"
+grep -Fq 'id = "night"' "$repo_root/wallpapers/manifest.toml"
+grep -Fq 'id = "monochrome"' "$repo_root/wallpapers/manifest.toml"
 for asset in dawn.png sparse.png dense.png dusk.png monochrome.png ultrawide.png; do
   test -f "$repo_root/backgrounds/variants/$asset"
 done

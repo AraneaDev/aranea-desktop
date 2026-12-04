@@ -29,17 +29,15 @@ The bar is a composition root. Shared visual contracts belong in
 
 ## Configuration
 
-The everyday right-hand controls are Network, Audio, Battery/System,
-Notifications and Agents. Network contains Wi-Fi, VPN and Bluetooth; Audio
-contains output and microphone controls, with a capture-only microphone badge;
-Battery/System contains Power, Display and Health. The app tray stays behind its
-disclosure. A conditional Health shortcut appears only for open issues, or while
-its issue panel remains open. Separate child controls remain available when their
-owning panel is absent.
+The everyday right-hand controls are Network, Audio, Health and
+Notifications. Network contains Wi-Fi, VPN and Bluetooth; Audio contains output
+and microphone controls, with a capture-only microphone badge; Health shows
+resources and open issues in its own dropdown. Power, Display and Agents are
+Omarchy's own widgets. The app tray stays behind its disclosure. Separate child
+controls remain available when their owning panel is absent.
 
-Connections uses a linked-node symbol for Network, VPN and Bluetooth. System
-uses adjustment controls for Power, Display and Health, with a small battery
-level cue and optional percentage. Tooltips name the contents of both groups.
+Connections uses a linked-node symbol for Network, VPN and Bluetooth, and its
+tooltip names what it contains.
 
 The host supplies `barConfig`. The supported layout shape is:
 

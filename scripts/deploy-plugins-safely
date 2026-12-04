@@ -32,8 +32,10 @@ plugin_ids=(araneadev.settings araneadev.shared araneadev.lock araneadev.menu ar
 retired_plugin_ids=(araneadev.agents araneadev.emojis araneadev.monitor araneadev.power araneadev.workspaces)
 needs_deploy=0
 for plugin_id in "${retired_plugin_ids[@]}"; do
-  [[ -e "$target_root/$plugin_id" ]] && needs_deploy=1
+  [[ -e "$target_root/$plugin_id" || -L "$target_root/$plugin_id" ]] && needs_deploy=1
 done
+# The retired emoji picker's recents have no reader any more.
+rm -f -- "$(aranea_state_root)/emoji-recent.json"
 for plugin_id in "${plugin_ids[@]}"; do
   source_dir="$theme_root/plugins/$plugin_id"
   target_dir="$target_root/$plugin_id"
