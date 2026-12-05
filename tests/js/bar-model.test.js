@@ -1,6 +1,7 @@
 // Logic contract for the BarModel module (split from plugin-state.test.js).
 // Run with `node --test tests/js/` (tools/check runs it with coverage).
 const path = require("node:path")
+const assert = require("node:assert/strict")
 const { test } = require("node:test")
 
 const root = path.join(__dirname, "..", "..")
@@ -93,4 +94,11 @@ test("bar model layout helpers (4b)", () => {
   )
   eq(bar.isDrawnSlot({ visible: true, width: 2, height: 2 }), true, "drawn slot")
   eq(bar.isDrawnSlot({ visible: false, width: 2, height: 2 }), false, "hidden slot")
+})
+
+test("the bar slab lights its top edge like the picked mockup, and side bars their inner side", () => {
+  assert.equal(bar.slabLitSide("top"), "top")
+  assert.equal(bar.slabLitSide("bottom"), "top")
+  assert.equal(bar.slabLitSide("left"), "right")
+  assert.equal(bar.slabLitSide("right"), "left")
 })

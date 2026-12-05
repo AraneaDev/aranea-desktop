@@ -428,6 +428,7 @@ const straylightNames = [
   ["glass_bottom", "glassBottom", "color", "Bottom of the slab's vertical fill gradient."],
   ["glow_radius_px", "glowRadius", "px", "Blur radius of the slab's outer glow."],
   ["glow_opacity", "glowOpacity", "real", "Opacity of the slab's outer glow."],
+  ["outline_alpha", "outlineAlpha", "real", "Opacity of the mint outline round every slab."],
   [
     "selection_alpha",
     "selectionAlpha",

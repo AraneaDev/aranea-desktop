@@ -22,7 +22,7 @@ if grep -Fq 'omarchy-polkit' "$hyprctl_log"; then
   exit 1
 fi
 # The menu and clipboard are full-screen layers under a 0.5 scrim: blur only
-# what is more opaque than the scrim (the 0.84 glass), never the whole screen.
+# what is more opaque than the scrim (the 0.9 glass), never the whole screen.
 grep -Fq '^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6' "$hyprctl_log"
 grep -Fq 'blur = true' "$hyprctl_log"
 

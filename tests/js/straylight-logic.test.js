@@ -81,3 +81,18 @@ test("readouts", () => {
   assert.equal(logic.readout("signal", 71, false), "71")
   assert.equal(logic.readout("other", 1, false), "")
 })
+
+test("the glass reads as the picked mockup's green glass, not neutral black", () => {
+  // The mockup renders its slabs #19392d at the top and #091c16 at the
+  // bottom; green leads both other channels on both stops.
+  for (const stop of [values.glassTop, values.glassBottom]) {
+    const r = parseInt(stop.slice(1, 3), 16)
+    const g = parseInt(stop.slice(3, 5), 16)
+    const b = parseInt(stop.slice(5, 7), 16)
+    assert.ok(g > r + 12 && g > b + 6, "green glass: " + stop)
+  }
+  // Over the dark wallpaper the top lands near the mockup's #19392d.
+  const top = logic.composite(values.glassTop, values.glassOpacity, "#0f1217")
+  // The 7:1 floor (over white) caps the brightness a touch below the mockup.
+  assert.ok(logic.contrastRatio(top, "#19392d") < 1.2, "top composite " + top)
+})

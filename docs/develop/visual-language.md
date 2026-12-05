@@ -53,7 +53,7 @@ Its usability rules:
   hover gets only a faint neutral fill.
 
 Sizes, opacities and gradient stops are tokens in the `[straylight]` table
-of `design/tokens.toml` (a 14 px cut, 5 px on small elements; glass at 0.84,
+of `design/tokens.toml` (a 14 px cut, 5 px on small elements; green glass at 0.9 with a mint outline at 0.85,
 solid at 0.97; selection at 0.12). Change them there and run
 `scripts/generate-tokens --write`; the floor tests read the same values.
 

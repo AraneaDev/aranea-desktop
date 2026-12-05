@@ -103,6 +103,26 @@ Item {
     }
   }
 
+  // The mint outline round the whole cut shape, as the picked mockup draws
+  // every slab: it is what makes the cut corners read on a dark wallpaper.
+  Shape {
+    id: outlineShape
+    objectName: "slabOutline"
+    anchors.fill: parent
+    visible: !slab.alert
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeWidth: 1
+      strokeColor: Qt.alpha(Straylight.edgeStart, Straylight.outlineAlpha)
+      fillColor: "transparent"
+      PathPolyline {
+        path: slab.points.concat([slab.points[0]]).map(function (p) {
+          return Qt.point(p.x + 0.5 * Math.sign(slab.width / 2 - p.x), p.y + 0.5 * Math.sign(slab.height / 2 - p.y))
+        })
+      }
+    }
+  }
+
   // An alert strokes the whole cut outline urgent, so the signal reads at
   // card level without motion (reduced motion drops the polkit shake).
   Shape {
