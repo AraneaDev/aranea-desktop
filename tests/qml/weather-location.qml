@@ -111,7 +111,8 @@ ShellRoot {
             t.equal(weather.configuredLocationState, {
               name: "",
               latitude: null,
-              longitude: null
+              longitude: null,
+              country: ""
             }, "automatic detection leaves saved state unset")
             failureIndex++
             failDetection()
@@ -171,7 +172,8 @@ ShellRoot {
             t.equal(weather.configuredLocationState, {
               name: "London",
               latitude: 51.5,
-              longitude: -0.12
+              longitude: -0.12,
+              country: ""
             }, "late auto-detect cannot overwrite explicit coordinates")
             t.equal(weather.locationQuery, "51.5,-0.12", "saved coordinates always win")
             t.equal(fixture.state.saved || [], [], "discovery never invokes persistence")
@@ -411,7 +413,7 @@ ShellRoot {
     weather.locationFile.path = Quickshell.env("ARANEA_TEST_SANDBOX") + "/weather-fixture/weather.json"
     peer.locationFile.path = Quickshell.env("ARANEA_TEST_SANDBOX") + "/weather-fixture/peer-weather.json"
     fixture.configure({
-      geoBody: '{"name":"Amsterdam","latitude":52.37,"longitude":4.9}',
+      geoBody: '{"name":"Amsterdam","latitude":52.37,"longitude":4.9,"country":"nl"}',
       geoDelay: 0.3,
       forecastBody: JSON.stringify(staleReport),
       forecastDelay: 0.1,
@@ -446,8 +448,11 @@ ShellRoot {
           t.equal(weather.configuredLocationState, {
             name: "",
             latitude: null,
-            longitude: null
+            longitude: null,
+            country: ""
           }, "detected place is ephemeral")
+          t.equal(weather.detectedLocationState.country, "NL", "the detected place carries its country code")
+          t.equal(weather.unitCountry, "NL", "units follow the place's own country, not a report kept from before")
           var geoCall = fixture.state.calls.filter(function (call) {
             return call.kind === "geo"
           })[0]
@@ -460,6 +465,13 @@ ShellRoot {
             peer.offerShared(weather.sharedWeather)
             t.equal(peer.detectedLocationState.name, "Amsterdam", "an unresolved automatic peer adopts detected location")
             t.equal(peer.forecast, weather.forecast, "automatic peer adopts the owner's forecast")
+            var keptReport = Object.assign({}, weather.sharedWeather, {
+              report: staleReport,
+              reportQuery: "old-place",
+              publishedAtMs: weather.sharedWeather.publishedAtMs + 1000
+            })
+            peer.offerShared(keptReport)
+            t.equal(peer.areaInfo, null, "a peer does not take a report kept from the previous place as the current one")
             staleForecast = weather.forecast
             staleDaily = weather.dailyForecastReport
             t.check(staleForecast !== null && staleDaily !== null, "successful requests establish last-good forecast data")

@@ -39,3 +39,38 @@ test("menu search scores exact labels ahead of descriptions", () => {
       search.searchScore(items, items.description, "power")
   )
 })
+
+test("an app whose label has a word starting with the query beats a contains-match", () => {
+  const items = {
+    root: { id: "root" },
+    setup: { id: "setup", parent: "root", label: "Setup", kind: "menu", order: 0 },
+    chromeSetup: { id: "setup.chrome", parent: "setup", label: "Chrome", kind: "action", order: 0 },
+    chrome: { id: "app.chrome", parent: "root", label: "Google Chrome", kind: "app", order: 1 },
+    vim: { id: "app.vim", parent: "root", label: "Vim", kind: "app", order: 2 },
+    viewer: { id: "app.viewer", parent: "root", label: "Document Viewer", kind: "app", order: 3 },
+    bookmark: {
+      id: "app.bookmarks",
+      parent: "root",
+      label: "Bookmarks Chromatic",
+      kind: "action",
+      order: 4
+    }
+  }
+
+  assert.equal(search.termPrefixesWord("chro", "google chrome"), true)
+  assert.equal(search.termPrefixesWord("hrom", "google chrome"), false)
+  assert.equal(search.termPrefixesWord("", "google chrome"), false)
+  assert.ok(
+    search.searchScore(items, items.chrome, "chro") <
+      search.searchScore(items, items.chromeSetup, "chro")
+  )
+  // Just under a label prefix: "vi" still puts Vim above Document Viewer.
+  assert.ok(
+    search.searchScore(items, items.vim, "vi") < search.searchScore(items, items.viewer, "vi")
+  )
+  // Only apps get the word-prefix tier.
+  assert.ok(
+    search.searchScore(items, items.bookmark, "chro") >
+      search.searchScore(items, items.chrome, "chro")
+  )
+})

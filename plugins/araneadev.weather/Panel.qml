@@ -255,6 +255,9 @@ Panel {
 
   // Parsed wttr.in j1 response. Kept on failure so stale data stays visible.
   property var report: null
+  // The location query REPORT was fetched for; its area only counts while
+  // that is still the place shown.
+  property string reportQuery: ""
   // Parsed open-meteo daily-forecast response (current + 4-day daily).
   property var dailyForecastReport: null
   // The place name wttr.in reports for IP auto-detect (empty location).
@@ -267,13 +270,15 @@ Panel {
   property var configuredLocationState: ({
       name: "",
       latitude: null,
-      longitude: null
+      longitude: null,
+      country: ""
     })
   // Network discovery is ephemeral and never persisted to weather.json.
   property var detectedLocationState: ({
       name: "",
       latitude: null,
-      longitude: null
+      longitude: null,
+      country: ""
     })
   // Explicit saved names or coordinates always take precedence.
   readonly property bool autoLocation: Model.isAutoLocation(configuredLocationState)
@@ -385,15 +390,23 @@ Panel {
   // open-meteo while wttr is still in flight.
   readonly property var current: (hasConfiguredCoordinates && openMeteoCurrent) ? openMeteoCurrent : ((report && report.current_condition && report.current_condition[0]) ? report.current_condition[0] : openMeteoCurrent)
   // wttr's resolved area for the current location (used for auto-detect's
-  // place name and country).
-  readonly property var areaInfo: report && report.nearest_area && report.nearest_area[0] ? report.nearest_area[0] : null
+  // place name and country); none while REPORT is still the previous place's.
+  readonly property var areaInfo: WeatherLogic.reportArea(report, reportQuery, locationQuery)
   // The resolved location's country, used to pick metric vs. imperial when
   // the unit setting does not say.
   readonly property string reportCountry: areaInfo && areaInfo.country && areaInfo.country[0] ? areaInfo.country[0].value : ""
 
-  // Whether to show imperial units, from the unit setting, the locale and
-  // the resolved location's country, in that order.
-  readonly property bool useImperial: Model.shouldUseImperial(setting("unit", ""), Qt.locale().name, reportCountry)
+  // The country the units follow: the place's own code, which weather.json
+  // and geo.omarchy.org both carry, so a wttr.in failure cannot flip a
+  // foreign place to US units; wttr.in's report answers next.
+  readonly property string unitCountry: String(locationState.country || "") || reportCountry
+  // The locale the units fall back to, resolved as glibc resolves
+  // LC_MEASUREMENT.
+  readonly property string unitLocale: Model.measurementLocale(Quickshell.env("LC_ALL"), Quickshell.env("LC_MEASUREMENT"), Quickshell.env("LANG") || Qt.locale().name)
+
+  // Whether to show imperial units, from the unit setting, the place's
+  // country and the locale, in that order.
+  readonly property bool useImperial: Model.shouldUseImperial(setting("unit", ""), unitLocale, unitCountry)
 
   // Auto-refresh interval in minutes; clamped to a sane minimum.
   readonly property int refreshMinutes: Math.max(1, parseInt(setting("refreshMinutes", 15), 10) || 15)
@@ -683,6 +696,9 @@ Panel {
     root.sharedWeather = {
       locationQuery: root.configuredLocationQuery,
       effectiveLocationQuery: root.locationQuery,
+      // The place REPORT was fetched for: it can still be the previous
+      // place's while open-meteo or air publish for the new one.
+      reportQuery: root.reportQuery,
       fetchedAtMs: root.fetchedAtMs,
       publishedAtMs: root.publishedAtMs,
       report: root.report,
@@ -721,7 +737,10 @@ Panel {
     if (nextQuery !== root.locationQuery)
       root.supersedeWeatherRequests()
     root.configuredRefreshPending = false
-    root.report = bundle.report || root.report
+    if (bundle.report) {
+      root.report = bundle.report
+      root.reportQuery = bundle.reportQuery || ""
+    }
     root.dailyForecastReport = bundle.daily || root.dailyForecastReport
     root.forecast = bundle.forecast || root.forecast
     root.air = bundle.air || null
@@ -857,16 +876,17 @@ Panel {
     configuredLocationState = {
       name: location.name,
       latitude: location.latitude,
-      longitude: location.longitude
+      longitude: location.longitude,
+      country: location.country || ""
     }
     root.focusPanel()
-    persistLocation(location.name, location.latitude, location.longitude)
+    persistLocation(location.name, location.latitude, location.longitude, location.country || "")
   }
 
   // Clears the configured location, returning to IP auto-detect. Shown at
   // once, pulsing until omarchy-weather-location exits.
   function clearLocation() {
-    persistLocation("", null, null)
+    persistLocation("", null, null, "")
     wttrLocation = ""
     cancelEditingLocation()
     savingLocation = true
@@ -883,10 +903,11 @@ Panel {
     configuredLocationState = {
       name: suggestion.name,
       latitude: suggestion.latitude,
-      longitude: suggestion.longitude
+      longitude: suggestion.longitude,
+      country: suggestion.country || ""
     }
     root.focusPanel()
-    persistLocation(suggestion.name, suggestion.latitude, suggestion.longitude)
+    persistLocation(suggestion.name, suggestion.latitude, suggestion.longitude, suggestion.country || "")
   }
 
   // Closes the editor once the post-save refetch has actually started, but
@@ -898,16 +919,12 @@ Panel {
   }
 
   // Writes the location to weather.json via omarchy-weather-location: a
-  // name with coordinates, a name alone, or a clear back to auto-detect.
-  function persistLocation(name, latitude, longitude) {
+  // name with coordinates, a name alone, or a clear back to auto-detect,
+  // with the place's country code when known.
+  function persistLocation(name, latitude, longitude, country) {
     if (root.embedded && !root.sectionActive)
       return
-    if (name && latitude !== null && longitude !== null)
-      locationSaveProc.command = ["omarchy-weather-location", "--set", name, latitude + "," + longitude]
-    else if (name)
-      locationSaveProc.command = ["omarchy-weather-location", "--set", name]
-    else
-      locationSaveProc.command = ["omarchy-weather-location", "--clear"]
+    locationSaveProc.command = WeatherLogic.locationSaveCommand(name, latitude, longitude, country)
     locationSaveProc.running = true
   }
 
@@ -1126,6 +1143,7 @@ Panel {
         try {
           let parsed = JSON.parse(raw)
           root.report = parsed
+          root.reportQuery = forecastProc.requestLocationQuery
           if (!root.hasConfiguredCoordinates)
             root.label = Model.provisionalCurrentIcon(parsed.current_condition && parsed.current_condition[0], root.label)
           root.forecastRetries = 0
