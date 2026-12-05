@@ -48,3 +48,13 @@ test("every terminal text colour reads on the background", () => {
     }
   }
 })
+
+test("every coloured ANSI slot in the generated kitty theme reads on its background", () => {
+  const text = fs.readFileSync(path.join(root, "integrations/terminal/kitty.conf"), "utf8")
+  const value = (key) => new RegExp(`^${key} (#[0-9a-f]{6})$`, "m").exec(text)[1]
+  const background = value("background")
+  for (const slot of [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14]) {
+    const ratio = logic.contrastRatio(value(`color${slot}`), background)
+    assert.ok(ratio >= 4.5, `color${slot}: ${ratio.toFixed(2)}`)
+  }
+})
