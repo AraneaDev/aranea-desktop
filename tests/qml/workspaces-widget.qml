@@ -2,6 +2,7 @@
 // panel host dropping its cursor key when that workspace goes away.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "lib"
 import "plugins/araneadev.workspaces" as Workspace
 
@@ -106,6 +107,50 @@ ShellRoot {
       }
     ]
     testFocusedWorkspace: 2
+    testLayoutMode: "scrolling"
+  }
+
+  // A stand-in layout reader: it reads the mode file, then answers slowly.
+  readonly property string modeFile: Quickshell.env("TMPDIR") + "/aranea-layout-mode"
+  Process {
+    id: modeWriter
+  }
+  // Writes MODE to the stand-in reader's file.
+  function writeMode(mode) {
+    modeWriter.command = ["sh", "-c", "printf %s \"$1\" > \"$2\"", "sh", mode, testRoot.modeFile]
+    modeWriter.running = true
+  }
+
+  Workspace.BarWidget {
+    id: raceWidget
+    bar: fakeBar
+    testWorkspaces: [
+      {
+        id: 1,
+        windows: []
+      }
+    ]
+    testFocusedWorkspace: 1
+    layoutReader: ["sh", "-c", "m=$(cat \"$1\"); sleep 0.4; printf %s \"$m\"", "sh", testRoot.modeFile]
+  }
+
+  // A refresh that arrives while a read is running is not lost: the widget
+  // reads again and ends on the new mode.
+  function checkLayoutRace() {
+    testRoot.writeMode("dwindle")
+    t.step(100, function () {
+      raceWidget.refreshLayout()
+      t.step(100, function () {
+        testRoot.writeMode("floating")
+        t.step(100, function () {
+          raceWidget.refreshLayout()
+          t.step(1500, function () {
+            t.equal(raceWidget.layoutMode, "floating", "a refresh during a read ends on the new layout")
+            t.done()
+          })
+        })
+      })
+    })
   }
 
   Component.onCompleted: {
@@ -118,6 +163,23 @@ ShellRoot {
       return s === "active"
     }).length, 1, "only the focused workspace's tab is active")
     t.check(!t.findChild(widget, 'workspaceProjectContext'), 'the bar holds no project label beside the dots')
+    // Mockup chips: every workspace draws its slanted chip, the empty ones
+    // faintly, and the active one shows its layout instead of its number.
+    var emptyTab = t.findChild(tabsWidget, "workspaceTab5")
+    t.check(t.findChild(tabsWidget, "overviewChip") !== null, "the overview button is a chip too")
+    t.check(emptyTab.fillAlpha > 0, "an empty workspace still draws its chip")
+    t.check(t.findChild(tabsWidget, "workspaceTab3").fillAlpha > emptyTab.fillAlpha, "a workspace with windows is a step brighter")
+    var activeTab = t.findChild(tabsWidget, "workspaceTab2")
+    t.equal(t.findChild(activeTab, "tabLabel").text, "󰝥", "the active chip shows its workspace's layout")
+    t.equal(t.findChild(emptyTab, "tabLabel").text, "5", "other chips show their number")
+    tabsWidget.captureActive = false
+    activeTab.pressed(Qt.LeftButton)
+    t.equal(testRoot.lastCommand, "omarchy-hyprland-workspace-layout-toggle", "a click on the active chip cycles its layout")
+    emptyTab.pressed(Qt.LeftButton)
+    t.check(testRoot.lastCommand.indexOf('workspace = "5"') >= 0, "a click on another chip focuses it")
+    tabsWidget.testLayoutMode = "floating"
+    tabsWidget.refreshLayout()
+    t.equal(t.findChild(activeTab, "tabLabel").text, "󰔶", "a refresh re-reads the layout")
     widget.captureActive = false
     t.check(widget.activeWorkspaceId === 1, "active workspace is exposed")
     t.equal(widget.indicatorDots.length, 3, "all normal workspaces are dotted")
@@ -164,7 +226,7 @@ ShellRoot {
     t.equal(panelHost.cursorRow, -1, "the workspace is gone")
     t.step(50, function () {
       t.equal(panelHost.cursorKey, "", "a workspace that goes away clears the cursor key")
-      t.done()
+      testRoot.checkLayoutRace()
     })
   }
 }

@@ -19,6 +19,7 @@ var WEEKDAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "fr
 // without one: ISO 8601 writes time on a 24-hour clock, so an AM/PM variant
 // would contradict the only thing that format is for.
 var CLOCK_FORMATS = [
+  "ddd dd MMM HH:mm",
   "dddd HH:mm",
   "dddd h:mm AP",
   "HH:mm",
@@ -33,6 +34,19 @@ var CLOCK_FORMATS = [
 // ring stays short. AM/PM costs a fourth line, which is why only the plain
 // time carries it here.
 var VERTICAL_CLOCK_FORMATS = ["HH\n—\nmm", "h\n—\nmm\nAP", "dd\nMMM\n'W'ww\n''yy", "HH\nmm"]
+
+/**
+ * The time part at the end of a label format that also shows a date, which
+ * the bar draws in mint as the picked mockup does.
+ * @param {string} format - a horizontal label format
+ * @returns {string} the trailing time format, or "" when the format has no
+ *   date before its time or no time at all
+ */
+function clockTimeFormat(format) {
+  var value = String(format || "")
+  var match = /\s((?:h{1,2}|H{1,2}):mm(?::ss)?(?:\s?(?:AP|ap|A|a))?)$/.exec(value)
+  return match ? match[1] : ""
+}
 
 /**
  * The format ring for one orientation.
@@ -426,6 +440,7 @@ function stepMonth(year, month, delta) {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    clockTimeFormat: clockTimeFormat,
     msUntilNextTick: msUntilNextTick,
     dateKey: dateKey,
     keyForDate: keyForDate,

@@ -50,6 +50,8 @@ ShellRoot {
     t.equal(slab.points.length, 6, "a slab has two cut corners")
     t.equal(slab.fillOpacity, Shared.Straylight.glassOpacity, "a slab is glass by default")
     t.equal(slab.litSide, "top", "a horizontal slab lights its top edge")
+    var outline = t.findChild(slab, "slabOutline")
+    t.check(outline && outline.visible, "every slab draws the mint outline round its cut corners")
     t.check(!slab.containsPoint(2, 2), "the top-left cut is outside the slab")
     t.check(!slab.containsPoint(198, 58), "the bottom-right cut is outside the slab")
     t.check(slab.containsPoint(100, 30), "the centre is inside the slab")

@@ -25,10 +25,16 @@ QtObject {
   readonly property real glowRadius: Style.space(Tokens.values.glowRadius)
   // Opacity of the slab's outer glow.
   readonly property real glowOpacity: Tokens.values.glowOpacity
+  // Opacity of the mint outline round every slab.
+  readonly property real outlineAlpha: Tokens.values.outlineAlpha
   // Opacity of the lit selection fill at its strong end.
   readonly property real selectionAlpha: Tokens.values.selectionAlpha
   // Opacity of the neutral hover fill.
   readonly property real hoverAlpha: Tokens.values.hoverAlpha
+  // Opacity of an idle bar chip's fill.
+  readonly property real chipAlpha: Tokens.values.chipAlpha
+  // Opacity of the active bar chip's mint fill.
+  readonly property real chipActiveAlpha: Tokens.values.chipActiveAlpha
   // Surface label tracking, in em.
   readonly property real labelTracking: Tokens.values.labelTracking
   // Radius of one web-thread arc.

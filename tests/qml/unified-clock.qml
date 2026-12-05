@@ -116,9 +116,7 @@ ShellRoot {
     var button = t.childrenOf(clock).filter(function (child) {
       return child.heldButtons !== undefined
     })[0]
-    var label = t.childrenOf(button).filter(function (child) {
-      return child.text === clock.displayText && child.font !== undefined
-    })[0]
+    var label = t.findChild(clock, "clockLabel")
     t.check(label && label.visible && label.paintedWidth > 0, "clock has an actual painted label")
     var originalSettings = clock.settings
     var buttons = [Qt.LeftButton, Qt.RightButton, Qt.MiddleButton]
@@ -161,6 +159,16 @@ ShellRoot {
     t.check(!!minuteClock, "bar uses the epoch-aligned minute clock")
     minuteClock.date = new Date(2026, 9, 25, 2, 59)
     t.equal(clock.displayText, "02:59", "minute clock keeps the configured bar format")
+    var keptSettings = clock.settings
+    clock.settings = {
+      format: "ddd dd MMM HH:mm"
+    }
+    t.equal(clock.displayText, "SUN 25 OCT 02:59", "the mockup's clock reads in capitals")
+    var styled = t.findChild(clock, "clockLabel").text
+    t.check(styled.indexOf("SUN 25 OCT ") === 0 && styled.indexOf(">02:59</font>") > 0, "the time is drawn apart, in mint: " + styled)
+    var drawn = t.findChild(clock, "clockLabel")
+    t.check(clock.openPanelIndicatorWidth > 0 && Math.abs(clock.openPanelIndicatorWidth - drawn.implicitWidth) < 1, "the open-panel marker spans the drawn clock: " + clock.openPanelIndicatorWidth)
+    clock.settings = keptSettings
     clock.refresh()
     t.check(Math.abs(clock.displayDate.getTime() - Date.now()) < 1000, "explicit bar refresh restores the current epoch")
     var p = clock.clockPanel

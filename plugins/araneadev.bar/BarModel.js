@@ -96,6 +96,19 @@ function normalizePosition(value) {
 }
 
 /**
+ * The slab edge that carries the lit line for a bar on POSITION: the top edge
+ * for horizontal bars, as in the picked mockup, and the inner side for
+ * vertical ones.
+ * @param {string} position "top", "bottom", "left" or "right"
+ * @returns {string} "top", "left" or "right"
+ */
+function slabLitSide(position) {
+  if (position === "left") return "right"
+  if (position === "right") return "left"
+  return "top"
+}
+
+/**
  * Normalize a layout object to copied left, center and right entry arrays.
  * @param {*} value - raw layout from shell.json; anything that is not an object gives empty regions
  * @returns {BarLayout} layout with all three regions present
@@ -430,6 +443,7 @@ if (typeof module !== "undefined") {
     nearestDropTarget: nearestDropTarget,
     barTransparent: barTransparent,
     normalizePosition: normalizePosition,
+    slabLitSide: slabLitSide,
     entrySettings: entrySettings,
     entryId: entryId,
     pinTrayToInner: pinTrayToInner,

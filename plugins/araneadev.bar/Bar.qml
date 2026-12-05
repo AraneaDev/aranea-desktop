@@ -1736,7 +1736,7 @@ Item {
         anchors.fill: parent
         glass: root.slabGlass
         vertical: root.vertical
-        litSide: root.position === "bottom" ? "top" : (root.position === "left" ? "right" : (root.position === "right" ? "left" : "bottom"))
+        litSide: BarModel.slabLitSide(root.position)
       }
     }
     // qmllint enable unqualified

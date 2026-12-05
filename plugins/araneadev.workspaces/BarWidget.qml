@@ -1,13 +1,16 @@
 // Workspace bar widget with a native overview panel and direct workspace targets.
+pragma ComponentBehavior: Bound
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 import QtQuick.Window
+import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "WorkspaceModel.js" as WorkspaceModel
 import "../araneadev.shared" as Aranea
+import "../araneadev.shared/StraylightLogic.js" as StraylightLogic
 
 Item {
   id: root
@@ -23,6 +26,16 @@ Item {
   property var testFocusedWorkspace: null
   // Preview/capture disables owner reads and compositor dispatch before opening.
   property bool captureActive: testWorkspaces !== null
+  // Test-only layout mode; set, it replaces reading the live layout.
+  property var testLayoutMode: null
+  // The focused workspace's layout: "dwindle", "scrolling" or "floating".
+  property string layoutMode: "dwindle"
+  // Workspace id the running layout read is for.
+  property int layoutReadId: -1
+  // A refresh arrived while a read was running; read again when it ends.
+  property bool layoutStale: false
+  // The command that prints a workspace's layout; tests swap in a stand-in.
+  property var layoutReader: ["omarchy-hyprland-workspace-layout-current"]
   // Whether the overview panel is open.
   property bool panelOpen: false
   // Open state exposed to the panel host.
@@ -122,6 +135,69 @@ Item {
   function switchPanel(direction) {
     return bar && typeof bar.switchPanelFrom === "function" ? bar.switchPanelFrom(root, direction) : false
   }
+  // Read the focused workspace's layout again. The layout commands ask for
+  // this through the omarchy.workspaces refresh IPC.
+  function refreshLayout() {
+    if (root.testLayoutMode !== null) {
+      root.layoutMode = String(root.testLayoutMode)
+      return
+    }
+    if (root.activeWorkspaceId <= 0)
+      return
+    if (layoutProc.running) {
+      root.layoutStale = true
+      return
+    }
+    root.layoutStale = false
+    root.layoutReadId = root.activeWorkspaceId
+    layoutProc.command = root.layoutReader.concat([String(root.activeWorkspaceId)])
+    layoutProc.running = true
+  }
+  // Every bar's copy re-reads; only the first copy answers the IPC.
+  function refreshAllLayouts() {
+    var items = bar && typeof bar.moduleWidgets === "function" ? bar.moduleWidgets(root.moduleName) : [root]
+    for (let i = 0; i < items.length; i++)
+      if (items[i] && typeof items[i].refreshLayout === "function")
+        items[i].refreshLayout()
+  }
+  // Cycle the focused workspace's layout, as Super + L does; the command
+  // asks every bar to refresh when it has applied.
+  function cycleLayout() {
+    if (root.captureActive && root.testLayoutMode === null)
+      return
+    if (bar)
+      bar.run("omarchy-hyprland-workspace-layout-toggle")
+  }
+  onActiveWorkspaceIdChanged: refreshLayout()
+
+  Process {
+    id: layoutProc
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var mode = text.trim()
+        if (mode && root.layoutReadId === root.activeWorkspaceId)
+          root.layoutMode = mode
+      }
+    }
+    onExited: if (root.layoutStale || root.layoutReadId !== root.activeWorkspaceId)
+      Qt.callLater(root.refreshLayout)
+  }
+
+  Commons.ShellIpc {
+    target: "omarchy.workspaces"
+    function refresh(): void {
+      root.refreshAllLayouts()
+    }
+  }
+
+  Connections {
+    target: root.testWorkspaces === null ? Hyprland : null
+    function onRawEvent(event) {
+      if (event && String(event.name) === "configreloaded")
+        root.refreshLayout()
+    }
+  }
+
   // Focus a workspace through Hyprland.
   function focusWorkspace(id) {
     var target = Number(id)
@@ -150,7 +226,10 @@ Item {
       })
   }
   onBarChanged: loadLivePanel()
-  Component.onCompleted: loadLivePanel()
+  Component.onCompleted: {
+    loadLivePanel()
+    refreshLayout()
+  }
 
   WidgetButton {
     id: button
@@ -174,6 +253,31 @@ Item {
     }
     onWheelMoved: function (delta) {
       root.cycle(delta > 0 ? -1 : 1)
+    }
+    // The overview button wears the same slanted chip as the workspaces.
+    Shape {
+      id: overviewChip
+      objectName: "overviewChip"
+      readonly property real crossSize: Math.round((root.bar ? root.bar.barSize : Style.space(32)) * 0.62)
+      x: root.vertical ? (parent.width - crossSize) / 2 : 0
+      y: root.vertical ? 0 : (parent.height - crossSize) / 2
+      width: root.vertical ? crossSize : parent.width
+      height: root.vertical ? parent.height : crossSize
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        strokeWidth: -1
+        fillColor: Qt.alpha(root.panelOpen ? Aranea.Straylight.edgeStart : (root.bar ? root.bar.foreground : Commons.Color.foreground), root.panelOpen ? Aranea.Straylight.chipActiveAlpha : Aranea.Straylight.chipAlpha)
+        PathPolyline {
+          path: {
+            var pts = root.vertical ? StraylightLogic.slantPolygon(overviewChip.height, overviewChip.width, Aranea.Straylight.smallCut).map(function (p) {
+              return Qt.point(p.y, p.x)
+            }) : StraylightLogic.slantPolygon(overviewChip.width, overviewChip.height, Aranea.Straylight.smallCut).map(function (p) {
+              return Qt.point(p.x, p.y)
+            })
+            return pts.concat([pts[0]])
+          }
+        }
+      }
     }
     Text {
       anchors.centerIn: parent
@@ -235,8 +339,13 @@ Item {
           bar: root.bar
           dot: modelData
           slotSize: root.tabSize
+          layoutMode: root.layoutMode
           onPressed: function (mouseButton) {
-            if (mouseButton === Qt.LeftButton)
+            if (mouseButton !== Qt.LeftButton)
+              return
+            if (modelData.active)
+              root.cycleLayout()
+            else
               root.focusWorkspace(modelData.id)
           }
         }

@@ -428,6 +428,7 @@ const straylightNames = [
   ["glass_bottom", "glassBottom", "color", "Bottom of the slab's vertical fill gradient."],
   ["glow_radius_px", "glowRadius", "px", "Blur radius of the slab's outer glow."],
   ["glow_opacity", "glowOpacity", "real", "Opacity of the slab's outer glow."],
+  ["outline_alpha", "outlineAlpha", "real", "Opacity of the mint outline round every slab."],
   [
     "selection_alpha",
     "selectionAlpha",
@@ -435,6 +436,8 @@ const straylightNames = [
     "Opacity of the lit selection fill at its strong end."
   ],
   ["hover_alpha", "hoverAlpha", "real", "Opacity of the neutral hover fill."],
+  ["chip_alpha", "chipAlpha", "real", "Opacity of an idle bar chip's fill."],
+  ["chip_active_alpha", "chipActiveAlpha", "real", "Opacity of the active bar chip's mint fill."],
   ["label_tracking_em", "labelTracking", "real", "Surface label tracking, in em."],
   ["web_radius_px", "webRadius", "px", "Radius of one web-thread arc."]
 ]

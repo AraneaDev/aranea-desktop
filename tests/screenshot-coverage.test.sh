@@ -276,7 +276,8 @@ grep -Fq '[[ "$health_page" == ok ]]' "$capture_script"
 # real processes, paths and address. The capture runs it on a stand-in config
 # with only the CPU and memory boxes.
 grep -Fq 'shown_boxes = "cpu mem"' "$capture_script"
-grep -Fq 'btop --config' "$capture_script"
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'btop_args=(--config "$btop_config")' "$capture_script"
 # The stand-in also clears settings that can print the host or user (clock
 # format, custom CPU name), survives a btop.conf with nothing else in it, and
 # it lives in one fixed runtime file, removed after the capture.

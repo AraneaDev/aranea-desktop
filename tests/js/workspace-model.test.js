@@ -289,3 +289,13 @@ test("the model exposes no project context", () => {
   for (const name of ["projectContext", "barContext", "overviewContext", "stepStatusWord"])
     assert.equal(model[name], undefined, name)
 })
+
+test("each workspace layout has the glyph and name Omarchy's switcher uses", () => {
+  assert.equal(model.layoutGlyph("dwindle"), "󱓻")
+  assert.equal(model.layoutGlyph("scrolling"), "󰝥")
+  assert.equal(model.layoutGlyph("floating"), "󰔶")
+  assert.equal(model.layoutGlyph(""), "󱓻", "an unknown mode reads as tiling")
+  assert.equal(model.layoutName("dwindle"), "Tiling")
+  assert.equal(model.layoutName("scrolling"), "Scrolling")
+  assert.equal(model.layoutName("floating"), "Floating")
+})

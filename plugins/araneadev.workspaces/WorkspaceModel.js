@@ -511,6 +511,29 @@ function tabState(dot) {
 }
 
 /**
+ * The glyph Omarchy's switcher shows for a workspace layout: a square tiles,
+ * a circle scrolls and a triangle floats.
+ * @param {string} mode - "dwindle", "scrolling" or "floating".
+ * @returns {string} The layout glyph; an unknown mode reads as tiling.
+ */
+function layoutGlyph(mode) {
+  if (mode === "scrolling") return "󰝥"
+  if (mode === "floating") return "󰔶"
+  return "󱓻"
+}
+
+/**
+ * The name of a workspace layout as the menu and Omarchy's bar say it.
+ * @param {string} mode - "dwindle", "scrolling" or "floating".
+ * @returns {string} "Tiling", "Scrolling" or "Floating".
+ */
+function layoutName(mode) {
+  if (mode === "scrolling") return "Scrolling"
+  if (mode === "floating") return "Floating"
+  return "Tiling"
+}
+
+/**
  * Select the next visible normal workspace in a direction.
  * @param {*} states - Normalized workspace states.
  * @param {*} currentId - Current workspace id.
@@ -701,6 +724,8 @@ if (typeof module !== "undefined") {
     overviewWorkspaces,
     indicatorDots,
     tabState,
+    layoutGlyph,
+    layoutName,
     cycleTarget,
     workspaceKey,
     workspaceKeys,

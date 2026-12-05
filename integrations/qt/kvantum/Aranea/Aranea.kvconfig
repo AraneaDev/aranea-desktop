@@ -4,11 +4,11 @@ Comment=Straylight: obsidian surfaces, lit mint selection and focus
 Author=AraneaDev
 
 [Colors]
-BackgroundNormal=#08090b
+BackgroundNormal=#0e231c
 ForegroundNormal=#ffffff
-BackgroundAlternate=#151c24
+BackgroundAlternate=#122b23
 ForegroundInactive=#8b96a6
-Highlight=#163326
+Highlight=#245a44
 HighlightedText=#edf3f6
 FocusColor=#3bff9e
 PositiveText=#3bff9e
