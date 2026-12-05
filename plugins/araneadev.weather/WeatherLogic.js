@@ -979,8 +979,44 @@ function cursorSections(fetchedAtMs) {
   return Number(fetchedAtMs) > 0 ? ["place", "refresh"] : ["place"]
 }
 
+/**
+ * The omarchy-weather-location command that saves a place: a name with
+ * coordinates, a name alone, or a clear back to auto-detect. The place's
+ * country code rides along so units follow the place itself rather than
+ * whichever provider answers first.
+ * @param {string} name - the place name, "" to clear
+ * @param {?number} latitude - the latitude, null when unknown
+ * @param {?number} longitude - the longitude, null when unknown
+ * @param {string} country - the ISO country code, "" when unknown
+ * @returns {Array<string>} the command
+ */
+function locationSaveCommand(name, latitude, longitude, country) {
+  var args = ["omarchy-weather-location"]
+  if (!name) return args.concat(["--clear"])
+  args = args.concat(["--set", name])
+  if (latitude !== null && longitude !== null) args.push(latitude + "," + longitude)
+  if (country) args = args.concat(["--country", country])
+  return args
+}
+
+/**
+ * wttr.in's resolved area, only when the report was fetched for the location
+ * now shown: a report kept from the previous place must not name it or pick
+ * its units.
+ * @param {*} report - the parsed wttr.in j1 report
+ * @param {string} reportQuery - the location query the report was fetched for
+ * @param {string} locationQuery - the current location query
+ * @returns {*} the nearest_area entry, or null
+ */
+function reportArea(report, reportQuery, locationQuery) {
+  if (!report || reportQuery !== locationQuery) return null
+  return report.nearest_area && report.nearest_area[0] ? report.nearest_area[0] : null
+}
+
 if (typeof module !== "undefined")
   module.exports = {
+    locationSaveCommand: locationSaveCommand,
+    reportArea: reportArea,
     buildForecastUrl: buildForecastUrl,
     buildAirUrl: buildAirUrl,
     parseOpenMeteo: parseOpenMeteo,

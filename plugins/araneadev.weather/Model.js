@@ -4,16 +4,31 @@
 // Qt.formatDate/Qt.formatDateTime.
 
 /**
- * weather.json holds {"name": ..., "latitude": ..., "longitude": ...} (see
- * omarchy-weather-location, which owns the format). Missing, blank, or
- * unparseable means the location is auto-detected from the IP address.
+ * An ISO 3166-1 alpha-2 country code, upper-cased. Anything else, a country
+ * name included, means unknown: units cannot be answered from a place only
+ * known by name.
+ * @param {*} value - the raw code
+ * @returns {string} the code, or "" when it is not one
+ */
+function countryCode(value) {
+  var code = String(value || "")
+    .replace(/^\s+|\s+$/g, "")
+    .toUpperCase()
+  return /^[A-Z]{2}$/.test(code) ? code : ""
+}
+
+/**
+ * weather.json holds {"name": ..., "latitude": ..., "longitude": ...,
+ * "country": ...} (see omarchy-weather-location, which owns the format;
+ * geo.omarchy.org answers in the same shape). Missing, blank, or unparseable
+ * means the location is auto-detected from the IP address.
  * @param {string} raw - the file's raw text
- * @returns {{name: string, latitude: ?number, longitude: ?number}} the
- *   parsed location, or the unset ("", null, null) triple
+ * @returns {{name: string, latitude: ?number, longitude: ?number,
+ *   country: string}} the parsed location, or the unset one
  */
 function parseLocationFile(raw) {
-  /** @type {{name: string, latitude: ?number, longitude: ?number}} */
-  var unset = { name: "", latitude: null, longitude: null }
+  /** @type {{name: string, latitude: ?number, longitude: ?number, country: string}} */
+  var unset = { name: "", latitude: null, longitude: null, country: "" }
   try {
     var data = JSON.parse(String(raw || ""))
     if (!data || typeof data !== "object" || Array.isArray(data)) return unset
@@ -36,7 +51,8 @@ function parseLocationFile(raw) {
     return {
       name: typeof data.name === "string" ? data.name.replace(/^\s+|\s+$/g, "") : "",
       latitude: hasCoordinates ? latitude : null,
-      longitude: hasCoordinates ? longitude : null
+      longitude: hasCoordinates ? longitude : null,
+      country: countryCode(data.country)
     }
   } catch (e) {
     return unset
@@ -85,7 +101,8 @@ function wttrLocationQuery(location, latitude, longitude) {
  * Open-Meteo geocoding response to suggestion rows for the location picker.
  * @param {string} raw - the response body
  * @returns {Array<{name: string, description: string, latitude: number,
- *   longitude: number}>} the matching places, [] on any parse failure
+ *   longitude: number, country: string}>} the matching places, [] on any
+ *   parse failure
  */
 function parseGeocodingResults(raw) {
   try {
@@ -106,7 +123,8 @@ function parseGeocodingResults(raw) {
         name: String(r.name),
         description: region,
         latitude: r.latitude,
-        longitude: r.longitude
+        longitude: r.longitude,
+        country: countryCode(r.country_code)
       })
     }
     return out
@@ -122,19 +140,19 @@ function parseGeocodingResults(raw) {
  * @param {string} text - the location field's text
  * @param {*} suggestions - the current geocoding suggestions
  * @param {*} selectedIndex - the highlighted suggestion's index
- * @returns {{name: string, latitude: ?number, longitude: ?number}} the
- *   place to persist
+ * @returns {{name: string, latitude: ?number, longitude: ?number,
+ *   country: string}} the place to persist
  */
 function locationCommit(text, suggestions, selectedIndex) {
   var name = String(text || "").replace(/^\s+|\s+$/g, "")
-  if (name === "") return { name: "", latitude: null, longitude: null }
+  if (name === "") return { name: "", latitude: null, longitude: null, country: "" }
 
   var choices = suggestions || []
   var index = Math.max(0, Math.min(parseInt(selectedIndex, 10) || 0, choices.length - 1))
   var suggestion = choices[index]
   if (suggestion) return suggestion
 
-  return { name: name, latitude: null, longitude: null }
+  return { name: name, latitude: null, longitude: null, country: "" }
 }
 
 /**
@@ -196,18 +214,16 @@ function normalizedUnit(value) {
 /**
  * Whether a Qt locale name's country conventionally uses imperial units.
  * @param {string} localeName - the locale name (e.g. "en_US")
- * @returns {boolean} true for the US, Liberia and Myanmar locales
+ * @returns {boolean} true for any language's US, Liberia and Myanmar locales
  */
 function localeUsesImperial(localeName) {
   var name = String(localeName || "").replace(".", "_")
-  return (
-    /^en[_-]US($|[_.-])/.test(name) || /^en[_-]LR($|[_.-])/.test(name) || /^my($|[_.-])/.test(name)
-  )
+  return /^[a-z]{2,3}[_-](US|LR|MM)($|[_.-])/i.test(name) || /^my($|[_.-])/i.test(name)
 }
 
 /**
- * Whether a country name conventionally uses imperial units.
- * @param {string} countryName - the resolved location's country name
+ * Whether a country conventionally uses imperial units.
+ * @param {string} countryName - the place's country code or name
  * @returns {?boolean} true/false for a recognized country, null when the
  *   name is empty or not recognized
  */
@@ -224,8 +240,27 @@ function countryUsesImperial(countryName) {
     country === "united states of america"
   )
     return true
-  if (country === "liberia" || country === "myanmar" || country === "burma") return true
+  if (
+    country === "liberia" ||
+    country === "lr" ||
+    country === "myanmar" ||
+    country === "mm" ||
+    country === "burma"
+  )
+    return true
   return false
+}
+
+/**
+ * The locale measurement units follow: LC_ALL, then LC_MEASUREMENT, then the
+ * fallback (LANG or Qt's locale), as glibc resolves LC_MEASUREMENT.
+ * @param {*} lcAll - LC_ALL
+ * @param {*} lcMeasurement - LC_MEASUREMENT
+ * @param {*} fallbackLocale - LANG, or Qt's locale name
+ * @returns {string} the locale name, trimmed
+ */
+function measurementLocale(lcAll, lcMeasurement, fallbackLocale) {
+  return String(lcAll || lcMeasurement || fallbackLocale || "").replace(/^\s+|\s+$/g, "")
 }
 
 /**
@@ -233,7 +268,7 @@ function countryUsesImperial(countryName) {
  * resolved location's country, else the system locale.
  * @param {*} unitOverride - the raw unit setting ("metric"/"imperial"/"")
  * @param {string} localeName - the system locale name
- * @param {string} countryName - the resolved location's country name
+ * @param {string} countryName - the place's country code or name
  * @returns {boolean} true to show imperial units
  */
 function shouldUseImperial(unitOverride, localeName, countryName) {
@@ -547,6 +582,8 @@ if (typeof module !== "undefined") {
     normalizedUnit: normalizedUnit,
     localeUsesImperial: localeUsesImperial,
     countryUsesImperial: countryUsesImperial,
+    countryCode: countryCode,
+    measurementLocale: measurementLocale,
     shouldUseImperial: shouldUseImperial,
     dayName: dayName,
     openMeteoForecastDays: openMeteoForecastDays,
