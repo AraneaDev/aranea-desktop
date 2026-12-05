@@ -948,7 +948,7 @@ capture_tray_surface() {
   }
   trap tray_cleanup_fixtures EXIT
 
-  "$repo_root/tools/fixture-tray-item" --name Courier >/dev/null 2>&1 &
+  "$repo_root/tools/fixture-tray-item" --name Courier --icon mail-send-symbolic >/dev/null 2>&1 &
   courier_pid=$!
   courier_name="org.kde.StatusNotifierItem-$courier_pid-1"
   if ! tray_wait_for_registration "$courier_name"; then

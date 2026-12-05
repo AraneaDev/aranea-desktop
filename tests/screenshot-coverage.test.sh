@@ -294,3 +294,8 @@ grep -Fq 'rm -f -- "$btop_config"' "$capture_script"
 grep -Fq 'bar_capture_update_status="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-update-status.json"' "$capture_script"
 # shellcheck disable=SC2016 # a literal, not an expansion
 grep -Fq 'rm -f -- "$bar_capture_update_status"' "$capture_script"
+
+# Both tray stand-ins use symbolic icons, which Adwaita (the fallback under
+# Aranea's icon theme) ships; a full-colour name draws an empty tray slot.
+grep -Fq 'fixture-tray-item" --name Courier --icon mail-send-symbolic' "$capture_script"
+grep -Fq 'fixture-tray-item" --name Syncbox --icon folder-download-symbolic' "$capture_script"
