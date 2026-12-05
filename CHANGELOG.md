@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.2](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.1...v6.0.2) (2026-12-05)
+
+
+### Fixes
+
+* port Omarchy 4.6.0's weather units and app word-prefix search ([#282](https://github.com/AraneaDev/aranea-desktop/issues/282)) ([568b189](https://github.com/AraneaDev/aranea-desktop/commit/568b18968e684de971079cf6b15c0cac3bc048ce))
+
 ## [6.0.1](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.0...v6.0.1) (2026-12-05)
 
 
