@@ -2,6 +2,7 @@
 // panel host dropping its cursor key when that workspace goes away.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "lib"
 import "plugins/araneadev.workspaces" as Workspace
 
@@ -109,6 +110,49 @@ ShellRoot {
     testLayoutMode: "scrolling"
   }
 
+  // A stand-in layout reader: it reads the mode file, then answers slowly.
+  readonly property string modeFile: Quickshell.env("TMPDIR") + "/aranea-layout-mode"
+  Process {
+    id: modeWriter
+  }
+  // Writes MODE to the stand-in reader's file.
+  function writeMode(mode) {
+    modeWriter.command = ["sh", "-c", "printf %s \"$1\" > \"$2\"", "sh", mode, testRoot.modeFile]
+    modeWriter.running = true
+  }
+
+  Workspace.BarWidget {
+    id: raceWidget
+    bar: fakeBar
+    testWorkspaces: [
+      {
+        id: 1,
+        windows: []
+      }
+    ]
+    testFocusedWorkspace: 1
+    layoutReader: ["sh", "-c", "m=$(cat \"$1\"); sleep 0.4; printf %s \"$m\"", "sh", testRoot.modeFile]
+  }
+
+  // A refresh that arrives while a read is running is not lost: the widget
+  // reads again and ends on the new mode.
+  function checkLayoutRace() {
+    testRoot.writeMode("dwindle")
+    t.step(100, function () {
+      raceWidget.refreshLayout()
+      t.step(100, function () {
+        testRoot.writeMode("floating")
+        t.step(100, function () {
+          raceWidget.refreshLayout()
+          t.step(1500, function () {
+            t.equal(raceWidget.layoutMode, "floating", "a refresh during a read ends on the new layout")
+            t.done()
+          })
+        })
+      })
+    })
+  }
+
   Component.onCompleted: {
     var states = [1, 2, 3, 4, 5].map(function (id) {
       var tab = t.findChild(tabsWidget, "workspaceTab" + id)
@@ -182,7 +226,7 @@ ShellRoot {
     t.equal(panelHost.cursorRow, -1, "the workspace is gone")
     t.step(50, function () {
       t.equal(panelHost.cursorKey, "", "a workspace that goes away clears the cursor key")
-      t.done()
+      testRoot.checkLayoutRace()
     })
   }
 }

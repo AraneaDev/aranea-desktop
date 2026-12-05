@@ -32,6 +32,10 @@ Item {
   property string layoutMode: "dwindle"
   // Workspace id the running layout read is for.
   property int layoutReadId: -1
+  // A refresh arrived while a read was running; read again when it ends.
+  property bool layoutStale: false
+  // The command that prints a workspace's layout; tests swap in a stand-in.
+  property var layoutReader: ["omarchy-hyprland-workspace-layout-current"]
   // Whether the overview panel is open.
   property bool panelOpen: false
   // Open state exposed to the panel host.
@@ -138,10 +142,15 @@ Item {
       root.layoutMode = String(root.testLayoutMode)
       return
     }
-    if (root.activeWorkspaceId <= 0 || layoutProc.running)
+    if (root.activeWorkspaceId <= 0)
       return
+    if (layoutProc.running) {
+      root.layoutStale = true
+      return
+    }
+    root.layoutStale = false
     root.layoutReadId = root.activeWorkspaceId
-    layoutProc.command = ["omarchy-hyprland-workspace-layout-current", String(root.activeWorkspaceId)]
+    layoutProc.command = root.layoutReader.concat([String(root.activeWorkspaceId)])
     layoutProc.running = true
   }
   // Every bar's copy re-reads; only the first copy answers the IPC.
@@ -170,7 +179,7 @@ Item {
           root.layoutMode = mode
       }
     }
-    onExited: if (root.layoutReadId !== root.activeWorkspaceId)
+    onExited: if (root.layoutStale || root.layoutReadId !== root.activeWorkspaceId)
       Qt.callLater(root.refreshLayout)
   }
 
