@@ -79,7 +79,7 @@ label_tracking_em = 0.32
 web_radius_px = 8
 
 [shell.bar]
-background = "#06090d"
+background = "#06120e"
 background-alpha = 0.82
 text = "#edf3f6"
 active = "#3bff9e"
@@ -129,34 +129,34 @@ label-gap = 6
 base-size = 12
 
 [shell.popups]
-background = "#0b1016"
+background = "#0b1d17"
 background-alpha = 1.0
 text = "#edf3f6"
 border = "hyprland.active-border"
 border-alpha = 1.0
 
 [shell.tooltip]
-background = "#0b1016"
+background = "#0b1d17"
 background-alpha = 0.98
 text = "#edf3f6"
-border = "#33424b"
+border = "#2c5245"
 border-alpha = 0.86
 
 [shell.notifications]
-background = "#0b1016"
+background = "#0b1d17"
 background-alpha = 1.0
 text = "#edf3f6"
-border = "#33424b"
+border = "#2c5245"
 border-alpha = 0.9
 countdown = "#3bff9e"
 
 [shell.launcher]
-background = "#0b1016"
+background = "#0b1d17"
 background-alpha = 0.98
 text = "#edf3f6"
-border = "#33424b"
+border = "#2c5245"
 border-alpha = 0.82
-scrim = "#06090d"
+scrim = "#06120e"
 scrim-alpha = 0.5
 selected-background = "#edf3f6"
 selected-background-alpha = 0.08
@@ -165,15 +165,15 @@ selected-border = "hyprland.active-border-foreground"
 selected-border-alpha = 0.25
 
 [shell.menu]
-background = "#0b1016"
+background = "#0b1d17"
 background-alpha = 0.98
 text = "#edf3f6"
 border = "hyprland.active-border"
 border-alpha = 1.0
-scrim = "#06090d"
+scrim = "#06120e"
 scrim-alpha = 0.5
 context-text = "#8b96a6"
-tile-background = "#121a20"
+tile-background = "#122b23"
 footer-text = "#8b96a6"
 node-alpha = 0.35
 selected-background = "#edf3f6"
@@ -183,23 +183,23 @@ selected-border = "hyprland.active-border-foreground"
 selected-border-alpha = 0.25
 
 [shell.polkit]
-background = "#0b1016"
+background = "#0b1d17"
 background-alpha = 1.0
 text = "#edf3f6"
 text-error = "#ff5f56"
 border = "hyprland.active-border"
 border-error = "#ff5f56"
 border-alpha = 1.0
-scrim = "#06090d"
+scrim = "#06120e"
 scrim-alpha = 0.5
 
 [shell.lock]
-background = "#06090d"
+background = "#06120e"
 background-alpha = 0.86
 text = "#edf3f6"
 placeholder = "#a3adbb"
 text-error = "#ff8a80"
-border = "#33424b"
+border = "#2c5245"
 border-active = "#3bff9e #7a5cff 0deg"
 border-error = "#ff5f56"
 border-alpha = 1.0
@@ -207,7 +207,7 @@ selection = "#3bff9e"
 selection-alpha = 0.45
 
 [shell.image-picker]
-scrim = "#06090d"
+scrim = "#06120e"
 scrim-alpha = 0.5
 text = "#edf3f6"
 selected-border = "#3bff9e"
