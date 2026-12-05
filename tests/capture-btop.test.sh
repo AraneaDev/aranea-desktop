@@ -75,8 +75,13 @@ shown_boxes = "cpu mem net proc"
 clock_format = "/user@/host %X"
 custom_cpu_name = "workstation"
 EOF
+mkdir -p "$XDG_CONFIG_HOME/btop/themes"
 run_capture
 grep -Fxq 'color_theme = "aranea"' "$ARANEA_TEST_SANDBOX/btop-config" || fail "the user's btop look is kept"
+# Given --config, btop looks for named themes beside that stand-in, so it is
+# pointed at the user's themes folder.
+grep -A1 -Fx -- '--themes-dir' "$ARANEA_TEST_SANDBOX/kitty-args" | tail -1 | grep -Fxq "$XDG_CONFIG_HOME/btop/themes" ||
+  fail "btop is pointed at the user's themes folder"
 
 # A btop.conf holding only shown_boxes still captures.
 printf 'shown_boxes = "proc"\n' >"$XDG_CONFIG_HOME/btop/btop.conf"

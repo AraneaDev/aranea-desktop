@@ -1417,7 +1417,13 @@ SH
     fi
     { grep -vE '^(shown_boxes|clock_format|custom_cpu_name)' "$btop_source" || true; } >"$btop_config"
     printf '%s\n' 'shown_boxes = "cpu mem"' 'clock_format = "%X"' 'custom_cpu_name = ""' >>"$btop_config"
-    capture_terminal_surface "Aranea Btop" btop --config "$btop_config"
+    # Given --config, btop looks for named themes beside that stand-in, so
+    # point it at the user's themes folder to keep their theme.
+    btop_args=(--config "$btop_config")
+    if [[ -d "$(xdg_config_home)/btop/themes" ]]; then
+      btop_args+=(--themes-dir "$(xdg_config_home)/btop/themes")
+    fi
+    capture_terminal_surface "Aranea Btop" btop "${btop_args[@]}"
     rm -f -- "$btop_config"
     exit 0
     ;;
