@@ -166,6 +166,8 @@ ShellRoot {
     t.equal(clock.displayText, "SUN 25 OCT 02:59", "the mockup's clock reads in capitals")
     var styled = t.findChild(clock, "clockLabel").text
     t.check(styled.indexOf("SUN 25 OCT ") === 0 && styled.indexOf(">02:59</font>") > 0, "the time is drawn apart, in mint: " + styled)
+    var drawn = t.findChild(clock, "clockLabel")
+    t.check(clock.openPanelIndicatorWidth > 0 && Math.abs(clock.openPanelIndicatorWidth - drawn.implicitWidth) < 1, "the open-panel marker spans the drawn clock: " + clock.openPanelIndicatorWidth)
     clock.settings = keptSettings
     clock.refresh()
     t.check(Math.abs(clock.displayDate.getTime() - Date.now()) < 1000, "explicit bar refresh restores the current epoch")

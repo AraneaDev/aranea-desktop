@@ -181,7 +181,7 @@ BarWidget {
   // dot takes the label width; vertically it is a stack of icon-sized lines,
   // so the dot takes one line - the same mark every icon widget gets, rather
   // than a rule running the height of the whole stack.
-  readonly property real openPanelIndicatorWidth: button.labelWidth
+  readonly property real openPanelIndicatorWidth: root.vertical ? button.labelWidth : clockLabel.implicitWidth
   // The open-panel dot's height at the vertical orientation (one icon line).
   readonly property real openPanelIndicatorHeight: Math.max(Style.space(10), Math.round(Style.bar.iconSlot * 0.55))
 
@@ -309,6 +309,7 @@ BarWidget {
     }
 
     Text {
+      id: clockLabel
       objectName: "clockLabel"
       visible: !root.vertical
       anchors.centerIn: parent
