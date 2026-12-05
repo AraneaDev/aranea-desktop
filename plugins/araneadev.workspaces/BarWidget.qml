@@ -1,5 +1,6 @@
 // Workspace bar widget with a native overview panel and direct workspace targets.
 pragma ComponentBehavior: Bound
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
@@ -180,42 +181,33 @@ Item {
     }
     readLayout()
   }
-  // The bar's copies of a module, or none without a bar that lists them.
-  function barWidgets(name) {
-    return bar && typeof bar.moduleWidgets === "function" ? bar.moduleWidgets(name) : []
-  }
-  // Every bar's copy re-reads. Only the first live handler answers the IPC,
-  // and Omarchy's stock workspaces widget shares the target, so whichever
-  // answers refreshes the other family as well.
+  // Every bar's copy re-reads; only the first copy answers the IPC.
   function refreshAllLayouts() {
-    var items = barWidgets(root.moduleName)
-    if (items.length === 0)
-      items = [root]
-    var stock = root.moduleName === "omarchy.workspaces" ? [] : barWidgets("omarchy.workspaces")
-    items = items.concat(stock)
-    for (let i = 0; i < items.length; i++) {
-      if (!items[i])
-        continue
-      if (typeof items[i].refreshLayout === "function")
+    var items = bar && typeof bar.moduleWidgets === "function" ? bar.moduleWidgets(root.moduleName) : [root]
+    for (let i = 0; i < items.length; i++)
+      if (items[i] && typeof items[i].refreshLayout === "function")
         items[i].refreshLayout()
-      else if (typeof items[i].refresh === "function")
-        items[i].refresh()
+  }
+  // Omarchy's folder of per-workspace layouts. The layout commands write or
+  // remove a workspace's file there on every change, so watching it keeps
+  // the chip right even when Omarchy's stock workspaces widget answered the
+  // shared refresh IPC. Empty (no watching) under test fixtures.
+  property string layoutStateDir: root.testWorkspaces === null ? (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/workspace-layouts" : ""
+  Process {
+    id: layoutWatcher
+    running: root.layoutStateDir !== ""
+    command: ["sh", "-c", "mkdir -p \"$1\" && exec inotifywait -m -q -e close_write,create,delete,move --format %f \"$1\"", "sh", root.layoutStateDir]
+    stdout: SplitParser {
+      onRead: function (name) {
+        layoutSettle.restart()
+      }
     }
   }
-  // The stock workspaces widget on this bar, when the shared IPC reached it
-  // first; its new layout tells this widget to read again.
-  readonly property var stockWorkspaces: {
-    var stock = root.moduleName === "omarchy.workspaces" ? [] : barWidgets("omarchy.workspaces")
-    return stock.length > 0 ? stock[0] : null
-  }
-  Connections {
-    target: root.stockWorkspaces
-    ignoreUnknownSignals: true
-    function onActiveModeChanged() {
-      var mode = String(root.stockWorkspaces.activeMode || "")
-      if (mode !== "" && mode !== root.layoutMode)
-        root.refreshLayout()
-    }
+  // One read after a burst of file changes.
+  Timer {
+    id: layoutSettle
+    interval: 150
+    onTriggered: root.refreshLayout()
   }
   // Cycle the focused workspace's layout, as Super + L does; the command
   // asks every bar to refresh when it has applied.
@@ -240,9 +232,15 @@ Item {
           root.layoutMode = mode
       }
     }
-    // Deferred: the process still reports running while it signals exit.
-    onExited: if (root.layoutStale || root.layoutReadId !== root.activeWorkspaceId)
-      Qt.callLater(root.showActiveLayout)
+    // Deferred: the process still reports running while it signals exit. A
+    // switch shows the new workspace; a refresh for the same one re-reads
+    // without blanking the chip meanwhile.
+    onExited: {
+      if (root.layoutReadId !== root.activeWorkspaceId)
+        Qt.callLater(root.showActiveLayout)
+      else if (root.layoutStale)
+        Qt.callLater(root.readLayout)
+    }
   }
 
   Commons.ShellIpc {

@@ -83,8 +83,9 @@ BarWidget {
 
   // Escapes a label for the styled clock line.
   function escapeMarkup(value) {
-    // Styled text folds runs of spaces into one; a format's own spacing is kept.
-    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/ /g, "&nbsp;")
+    // Styled text folds runs of spaces and line breaks into one space; a
+    // format's own spacing and lines are kept.
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/ /g, "&nbsp;").replace(/\n/g, "<br>")
   }
 
   // Renders date against activeFormat, substituting the ISO week token.
@@ -315,7 +316,7 @@ BarWidget {
       visible: !root.vertical
       anchors.centerIn: parent
       // Sits and renders like WidgetButton's own label: figures centred.
-      anchors.verticalCenterOffset: button.centerFigures ? (clockMetrics.descent - clockMetrics.ascent + clockMetrics.tightBoundingRect("0").height) / 2 : 0
+      anchors.verticalCenterOffset: button.centerFigures && root.displayText.indexOf("\n") === -1 ? (clockMetrics.descent - clockMetrics.ascent + clockMetrics.tightBoundingRect("0").height) / 2 : 0
       renderType: Text.NativeRendering
       textFormat: Text.StyledText
       readonly property bool split: root.timeText !== "" && root.displayText.endsWith(root.timeText)

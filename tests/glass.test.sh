@@ -39,10 +39,10 @@ fi
 
 # Windows take the picked mockup's glass: see-through with blur behind,
 # square corners and no glow (the user's no-glow rule for windows).
-grep -Fq 'hl.window_rule({ match = { class = ".*" }, opacity = "0.92 0.88" })' "$hyprctl_log"
+grep -Fq 'match = { class = ".*" }, opacity = "0.92 0.88" })' "$hyprctl_log"
 # A floating workspace stays opaque, as Omarchy keeps it: its rule comes after.
 rule_line="$(grep -nF 'match = { class = ".*" }' "$hyprctl_log" | head -1 | cut -d: -f1)"
-floating_line="$(grep -nF 'hl.window_rule({ match = { tag = "omarchy-floating-workspace" }, opacity = "1.0 override 1.0 override" })' "$hyprctl_log" | head -1 | cut -d: -f1)"
+floating_line="$(grep -nF 'match = { tag = "omarchy-floating-workspace" }, opacity = "1.0 override 1.0 override" })' "$hyprctl_log" | head -1 | cut -d: -f1)"
 [[ -n "$floating_line" && "$floating_line" -gt "$rule_line" ]]
 # Square corners and no shadow are Omarchy's defaults; the user's own
 # looknfeel and Omarchy's floating-workspace shadows are left alone.
@@ -66,9 +66,16 @@ for toggle in window-glassy window-opaque; do
   rm -f "$HOME/.local/state/omarchy/toggles/hypr/$toggle.lua"
 done
 
-# Applies repeat (post-boot, every config reload through GlassKeeper) in one
-# Lua state, so each apply switches off the rules the last one added: two
-# applies leave one live copy of each rule.
+# Applies can repeat in one Lua state (post-boot, then theme-set or a
+# GlassKeeper re-apply), so each apply switches off the rules the last one
+# added and names its window rules, which Hyprland merges when redeclared:
+# two applies leave one live copy of each rule.
+for name in aranea-glass-windows aranea-glass-floating-workspace; do
+  grep -Fq "name = \"$name\"" "$hyprctl_log" || {
+    echo "window rule $name is named" >&2
+    exit 1
+  }
+done
 lua_bin="$(command -v lua5.4 || command -v lua || true)"
 [[ -n "$lua_bin" ]] || {
   echo "lua is required to run the glass Lua" >&2

@@ -180,6 +180,13 @@ ShellRoot {
     var figureOffset = (clockMetrics.descent - clockMetrics.ascent + clockMetrics.tightBoundingRect("0").height) / 2
     t.check(Math.abs(drawn.anchors.verticalCenterOffset - figureOffset) < 0.01, "its figures are centred like the bar's labels: " + drawn.anchors.verticalCenterOffset + " vs " + figureOffset)
     t.equal(clock.escapeMarkup("SUN  25 <OCT>"), "SUN&nbsp;&nbsp;25&nbsp;&lt;OCT&gt;", "runs of spaces survive the styled text")
+    // A two-line format: lines stay lines and, as on the bar's labels, the
+    // figures are not shifted.
+    clock.settings = {
+      format: "ddd\nHH:mm"
+    }
+    t.check(drawn.text.indexOf("<br>") > 0, "a format's line break stays a line break: " + drawn.text)
+    t.equal(drawn.anchors.verticalCenterOffset, 0, "a two-line clock is centred as a block")
     clock.settings = keptSettings
     clock.refresh()
     t.check(Math.abs(clock.displayDate.getTime() - Date.now()) < 1000, "explicit bar refresh restores the current epoch")
