@@ -106,6 +106,7 @@ ShellRoot {
       }
     ]
     testFocusedWorkspace: 2
+    testLayoutMode: "scrolling"
   }
 
   Component.onCompleted: {
@@ -118,6 +119,23 @@ ShellRoot {
       return s === "active"
     }).length, 1, "only the focused workspace's tab is active")
     t.check(!t.findChild(widget, 'workspaceProjectContext'), 'the bar holds no project label beside the dots')
+    // Mockup chips: every workspace draws its slanted chip, the empty ones
+    // faintly, and the active one shows its layout instead of its number.
+    var emptyTab = t.findChild(tabsWidget, "workspaceTab5")
+    t.check(t.findChild(tabsWidget, "overviewChip") !== null, "the overview button is a chip too")
+    t.check(emptyTab.fillAlpha > 0, "an empty workspace still draws its chip")
+    t.check(t.findChild(tabsWidget, "workspaceTab3").fillAlpha > emptyTab.fillAlpha, "a workspace with windows is a step brighter")
+    var activeTab = t.findChild(tabsWidget, "workspaceTab2")
+    t.equal(t.findChild(activeTab, "tabLabel").text, "󰝥", "the active chip shows its workspace's layout")
+    t.equal(t.findChild(emptyTab, "tabLabel").text, "5", "other chips show their number")
+    tabsWidget.captureActive = false
+    activeTab.pressed(Qt.LeftButton)
+    t.equal(testRoot.lastCommand, "omarchy-hyprland-workspace-layout-toggle", "a click on the active chip cycles its layout")
+    emptyTab.pressed(Qt.LeftButton)
+    t.check(testRoot.lastCommand.indexOf('workspace = "5"') >= 0, "a click on another chip focuses it")
+    tabsWidget.testLayoutMode = "floating"
+    tabsWidget.refreshLayout()
+    t.equal(t.findChild(activeTab, "tabLabel").text, "󰔶", "a refresh re-reads the layout")
     widget.captureActive = false
     t.check(widget.activeWorkspaceId === 1, "active workspace is exposed")
     t.equal(widget.indicatorDots.length, 3, "all normal workspaces are dotted")

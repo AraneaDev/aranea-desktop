@@ -31,6 +31,10 @@ QtObject {
   readonly property real selectionAlpha: Tokens.values.selectionAlpha
   // Opacity of the neutral hover fill.
   readonly property real hoverAlpha: Tokens.values.hoverAlpha
+  // Opacity of an idle bar chip's fill.
+  readonly property real chipAlpha: Tokens.values.chipAlpha
+  // Opacity of the active bar chip's mint fill.
+  readonly property real chipActiveAlpha: Tokens.values.chipActiveAlpha
   // Surface label tracking, in em.
   readonly property real labelTracking: Tokens.values.labelTracking
   // Radius of one web-thread arc.

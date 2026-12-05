@@ -73,6 +73,8 @@ glow_opacity = 0.16
 outline_alpha = 0.85
 selection_alpha = 0.12
 hover_alpha = 0.05
+chip_alpha = 0.04
+chip_active_alpha = 0.22
 label_tracking_em = 0.32
 web_radius_px = 8
 

@@ -599,3 +599,13 @@ test("clock tick delays align to epoch boundaries across DST changes", () => {
     }
   }
 })
+
+test("the picked mockup's clock leads the formats and the bar draws its time in mint", () => {
+  const model = require(path.join(__dirname, "..", "..", "plugins/araneadev.clock/Model.js"))
+  assert.equal(model.clockFormats(false)[0], "ddd dd MMM HH:mm")
+  assert.equal(model.clockTimeFormat("ddd dd MMM HH:mm"), "HH:mm")
+  assert.equal(model.clockTimeFormat("yyyy-MM-dd HH:mm"), "HH:mm")
+  assert.equal(model.clockTimeFormat("dddd h:mm AP"), "h:mm AP")
+  assert.equal(model.clockTimeFormat("HH:mm"), "", "a time alone has no date to set it apart from")
+  assert.equal(model.clockTimeFormat("d MMMM 'W'ww yyyy"), "", "a date alone has no time")
+})

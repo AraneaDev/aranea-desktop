@@ -41,6 +41,8 @@ const fixture = {
     outline_alpha: 0.85,
     selection_alpha: 0.12,
     hover_alpha: 0.05,
+    chip_alpha: 0.04,
+    chip_active_alpha: 0.22,
     label_tracking_em: 0.32,
     web_radius_px: 8
   },
@@ -85,6 +87,8 @@ test("flattenTokens exposes canonical dotted token paths", async () => {
     "straylight.outline_alpha": 0.85,
     "straylight.selection_alpha": 0.12,
     "straylight.hover_alpha": 0.05,
+    "straylight.chip_alpha": 0.04,
+    "straylight.chip_active_alpha": 0.22,
     "straylight.label_tracking_em": 0.32,
     "straylight.web_radius_px": 8,
     "shell.bar.background": "#06090d",
@@ -226,6 +230,8 @@ test("renderStraylightTokens carries every straylight token for QML and Node", a
     outlineAlpha: 0.85,
     selectionAlpha: 0.12,
     hoverAlpha: 0.05,
+    chipAlpha: 0.04,
+    chipActiveAlpha: 0.22,
     labelTracking: 0.32,
     webRadius: 8
   })

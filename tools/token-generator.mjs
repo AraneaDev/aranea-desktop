@@ -436,6 +436,8 @@ const straylightNames = [
     "Opacity of the lit selection fill at its strong end."
   ],
   ["hover_alpha", "hoverAlpha", "real", "Opacity of the neutral hover fill."],
+  ["chip_alpha", "chipAlpha", "real", "Opacity of an idle bar chip's fill."],
+  ["chip_active_alpha", "chipActiveAlpha", "real", "Opacity of the active bar chip's mint fill."],
   ["label_tracking_em", "labelTracking", "real", "Surface label tracking, in em."],
   ["web_radius_px", "webRadius", "px", "Radius of one web-thread arc."]
 ]

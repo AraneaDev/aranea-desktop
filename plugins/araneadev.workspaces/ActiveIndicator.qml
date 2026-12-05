@@ -31,7 +31,8 @@ Rectangle {
   visible: presented && activeIndex >= 0
   width: vertical ? thickness : length
   height: vertical ? length : thickness
-  radius: thickness / 2
+  // Flat, as the picked mockup insets its lit edge inside the chip.
+  radius: 0
   x: vertical ? crossSize - thickness - edgeInset : position.value
   y: vertical ? position.value : crossSize - thickness - edgeInset
   Aranea.SpringValue {

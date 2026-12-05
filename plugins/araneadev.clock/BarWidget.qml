@@ -25,7 +25,7 @@ BarWidget {
 
   // The horizontal or vertical label format in effect, from shell.json or
   // its stock default.
-  readonly property string configuredFormat: vertical ? setting("verticalFormat", "HH\n—\nmm") : setting("format", "dddd HH:mm")
+  readonly property string configuredFormat: vertical ? setting("verticalFormat", "HH\n—\nmm") : setting("format", "ddd dd MMM HH:mm")
   // The alternate format right click cycles to next, same split by
   // orientation.
   readonly property string configuredAltFormat: vertical ? setting("verticalFormatAlt", "dd\nMMM\n'W'ww\n''yy") : setting("formatAlt", "d MMMM 'W'ww yyyy")
@@ -37,8 +37,14 @@ BarWidget {
   // What the bar shows is what shell.json stores, so a cycled format is the
   // format from then on rather than something that reverts on restart.
   readonly property string activeFormat: configuredFormat
-  // The formatted label text for the current minute.
-  readonly property string displayText: formatted(displayDate)
+  // The formatted label text for the current minute; a horizontal bar reads
+  // it in capitals, as the picked mockup's spaced mono clock does.
+  readonly property string displayText: vertical ? formatted(displayDate) : formatted(displayDate).toUpperCase()
+  // The time at the end of a label that also shows a date, drawn in mint.
+  readonly property string timeText: {
+    var timeFormat = vertical ? "" : Model.clockTimeFormat(activeFormat)
+    return timeFormat ? Qt.formatDateTime(displayDate, timeFormat).toUpperCase() : ""
+  }
   // displayText split into the vertical layout's stacked lines.
   readonly property var verticalLines: displayText.split("\n")
 
@@ -73,6 +79,11 @@ BarWidget {
     if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function")
       root.bar.shell.updateEntryInline(root.moduleName, entry)
     // qmllint enable missing-property
+  }
+
+  // Escapes a label for the styled clock line.
+  function escapeMarkup(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   }
 
   // Renders date against activeFormat, substituting the ISO week token.
@@ -276,7 +287,10 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: root.vertical ? "" : root.displayText
-    labelVisible: !root.vertical
+    // The label sizes the button; the styled line below draws it, the time
+    // in mint.
+    labelVisible: false
+    keepSpace: true
     hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
     horizontalMargin: 8.75
@@ -292,6 +306,19 @@ BarWidget {
         // qmllint enable missing-property
       } else
         root.togglePanel()
+    }
+
+    Text {
+      objectName: "clockLabel"
+      visible: !root.vertical
+      anchors.centerIn: parent
+      textFormat: Text.StyledText
+      readonly property bool split: root.timeText !== "" && root.displayText.endsWith(root.timeText)
+      readonly property string datePart: split ? root.displayText.slice(0, root.displayText.length - root.timeText.length) : root.displayText
+      text: root.escapeMarkup(datePart) + (split ? "<font color=\"" + Aranea.Straylight.edgeStart + "\">" + root.escapeMarkup(root.timeText) + "</font>" : "")
+      color: button.foreground
+      font.family: button.fontFamily
+      font.pixelSize: button.fontSize
     }
 
     Column {

@@ -24,10 +24,18 @@ WidgetButton {
   readonly property real crossSize: Math.round(barSize * 0.62)
   // The tab's colour for its label and edge.
   readonly property color stateColor: tabState === "active" ? Aranea.Straylight.edgeStart : (tabState === "urgent" ? Commons.Color.warning : foreground)
-  // The tab's fill opacity: lit, faint, or none, with a hover lift.
-  readonly property real fillAlpha: tabState === "active" ? Aranea.Straylight.selectionAlpha : (tabState === "occupied" || tooltipHovered ? Aranea.Straylight.hoverAlpha : 0)
+  // The focused workspace's layout ("dwindle", "scrolling" or "floating");
+  // its chip shows the layout glyph instead of its number.
+  property string layoutMode: "dwindle"
+  // The tab's fill opacity, as the picked mockup draws its chips: every chip
+  // faintly, one with windows a step brighter, hover a step more, and the
+  // active one in mint.
+  readonly property real fillAlpha: tabState === "active" ? Aranea.Straylight.chipActiveAlpha : Aranea.Straylight.chipAlpha + (tabState === "occupied" ? Aranea.Straylight.hoverAlpha : 0) + (tooltipHovered ? Aranea.Straylight.hoverAlpha : 0)
+  // The label: the layout glyph on the active chip, else the number.
+  readonly property string label: tabState === "active" ? WorkspaceModel.layoutGlyph(layoutMode) : String(dot.id)
 
-  text: String(dot.id)
+  text: label
+  tooltipText: tabState === "active" ? "Workspace " + dot.id + " · " + WorkspaceModel.layoutName(layoutMode) + " (click to change)" : ""
   labelVisible: false
   keepSpace: true
   horizontalMargin: 0
@@ -72,8 +80,9 @@ WidgetButton {
   }
 
   Text {
+    objectName: "tabLabel"
     anchors.centerIn: body
-    text: String(tab.dot.id)
+    text: tab.label
     color: tab.stateColor
     opacity: tab.tabState === "empty" ? 0.45 : 1
     font.family: Aranea.Typography.technicalFamily

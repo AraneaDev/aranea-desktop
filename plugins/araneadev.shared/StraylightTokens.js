@@ -16,6 +16,8 @@ var values = {
   outlineAlpha: 0.85,
   selectionAlpha: 0.12,
   hoverAlpha: 0.05,
+  chipAlpha: 0.04,
+  chipActiveAlpha: 0.22,
   labelTracking: 0.32,
   webRadius: 8
 }
