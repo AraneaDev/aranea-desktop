@@ -48,6 +48,7 @@ cat >"$bin/folio" <<'SH'
 printf 'changed\n' >"$XDG_CONFIG_HOME/folio/folio.conf" 2>/dev/null || true
 exit 0
 SH
+# shellcheck disable=SC2016 # the stand-in script expands at run time
 printf '#!/usr/bin/env bash\nprintf frame >"${@: -1}"\n' >"$bin/grim"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$bin/omarchy-shell"
 chmod +x "$bin"/*
@@ -58,6 +59,7 @@ ARANEA_CAPTURE_WORKSPACE=2 "$capture" --surface file-manager --output "$out" >/d
 [[ -s "$out/file-manager.png" ]] || fail "no frame was written"
 [[ -f "$seen" ]] || fail "Folio was not started"
 
+# Prints what the stand-in Folio recorded for the key $1.
 value() { sed -n "s/^$1=//p" "$seen"; }
 standin="$(value home)"
 [[ -n "$standin" && "$standin" != "$HOME" ]] || fail "Folio saw the user's own home"
