@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.1](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.0...v6.0.1) (2026-12-05)
+
+
+### Fixes
+
+* **straylight:** workspace layout cache, layout-file watch, clock overlay, strand and glass rules ([#278](https://github.com/AraneaDev/aranea-desktop/issues/278)) ([ec0ded8](https://github.com/AraneaDev/aranea-desktop/commit/ec0ded8f0f48e7815eac6b4423d30904a0ee9f40))
+
 ## [6.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v5.0.0...v6.0.0) (2026-12-05)
 
 
