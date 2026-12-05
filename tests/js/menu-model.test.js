@@ -1,5 +1,6 @@
 // Logic contract for the MenuModel module (split from plugin-state.test.js).
 // Run with `node --test tests/js/` (tools/check runs it with coverage).
+const assert = require("node:assert/strict")
 const { test } = require("node:test")
 const { loadPragma } = require("./lib/load-pragma.js")
 
@@ -261,4 +262,19 @@ test("menu reads distinguish invalid sources while preserving normalization", ()
   const replacement = menu.keepMenuRows(previous, '{"new":{"label":"New"}}', true)
   if (replacement.length !== 1 || replacement[0].id !== "new" || previous[0].id !== "old")
     throw new Error("complete replacement was not accepted without mutating previous rows")
+})
+
+test("the menu model ranks an app whose label word starts with the query above a contains-match", () => {
+  const items = {
+    root: { id: "root" },
+    setup: { id: "setup", parent: "root", label: "Setup", kind: "menu", order: 0 },
+    chromeSetup: { id: "setup.chrome", parent: "setup", label: "Chrome", kind: "action", order: 0 },
+    chrome: { id: "app.chrome", parent: "root", label: "Google Chrome", kind: "app", order: 1 }
+  }
+  assert.ok(
+    menu.searchScore(items, items.chrome, "chro") <
+      menu.searchScore(items, items.chromeSetup, "chro")
+  )
+  assert.equal(menu.termPrefixesWord("", "google chrome"), false)
+  assert.equal(menu.termPrefixesWord("hrom", "google chrome"), false)
 })

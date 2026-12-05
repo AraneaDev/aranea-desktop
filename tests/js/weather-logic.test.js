@@ -840,13 +840,18 @@ test("automatic weather location is ephemeral and configured coordinates or name
     assert.equal(model.isAutoLocation(saved), false)
     assert.deepEqual(model.effectiveLocation(saved, detected), saved)
   }
-  assert.deepEqual(unset, { name: "", latitude: null, longitude: null })
+  assert.deepEqual(unset, { name: "", latitude: null, longitude: null, country: "" })
 })
 
 test("weather location parser rejects non-finite, out-of-range and partial coordinates", () => {
   const model = require("../../plugins/araneadev.weather/Model.js")
   for (const raw of ["", "{}", "[]", "null", "not JSON"])
-    assert.deepEqual(model.parseLocationFile(raw), { name: "", latitude: null, longitude: null })
+    assert.deepEqual(model.parseLocationFile(raw), {
+      name: "",
+      latitude: null,
+      longitude: null,
+      country: ""
+    })
   for (const [latitude, longitude] of [
     [91, 0],
     [0, 181],
@@ -862,7 +867,8 @@ test("weather location parser rejects non-finite, out-of-range and partial coord
       {
         name: "City",
         latitude: null,
-        longitude: null
+        longitude: null,
+        country: ""
       }
     )
   }
@@ -871,7 +877,8 @@ test("weather location parser rejects non-finite, out-of-range and partial coord
     {
       name: "City",
       latitude: -90,
-      longitude: 180
+      longitude: 180,
+      country: ""
     }
   )
 })
