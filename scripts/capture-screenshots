@@ -948,7 +948,7 @@ capture_tray_surface() {
   }
   trap tray_cleanup_fixtures EXIT
 
-  "$repo_root/tools/fixture-tray-item" --name Courier >/dev/null 2>&1 &
+  "$repo_root/tools/fixture-tray-item" --name Courier --icon mail-send-symbolic >/dev/null 2>&1 &
   courier_pid=$!
   courier_name="org.kde.StatusNotifierItem-$courier_pid-1"
   if ! tray_wait_for_registration "$courier_name"; then
@@ -1505,12 +1505,26 @@ SH
     exit 0
     ;;
   file-manager)
-    command -v nautilus >/dev/null 2>&1 || {
-      echo 'nautilus is required to capture file-manager' >&2
+    # Omarchy's file manager (Folio) in a stand-in home of sample folders and
+    # Aranea wallpapers: Folio's columns run from / and its sidebar lists the
+    # home, so it never sees the user's home, config, state or /tmp. Only the
+    # Omarchy theme is linked in; the stand-in home goes after the capture.
+    command -v folio >/dev/null 2>&1 || {
+      echo 'folio is required to capture file-manager' >&2
       exit 3
     }
+    standin_home="$(mktemp -d "${TMPDIR:-/tmp}/aranea-capture-home.XXXXXX")"
+    trap 'rm -rf -- "$standin_home"' EXIT
+    mkdir -p "$standin_home"/{Documents,Downloads,Music,Pictures,Projects/aranea,Videos} \
+      "$standin_home/.config" "$standin_home/.local/share" "$standin_home/.local/state/omarchy"
+    ln -s "$(xdg_config_home)/omarchy" "$standin_home/.config/omarchy"
+    ln -s "$(xdg_state_home)/omarchy/current" "$standin_home/.local/state/omarchy/current"
+    cp -- "$repo_root/backgrounds/variants/silken-vault.png" "$repo_root/backgrounds/00-default.png" "$standin_home/Pictures/"
+    cp -- "$repo_root/README.md" "$repo_root/LICENSE" "$standin_home/Projects/aranea/"
+    printf '# Notes\n' >"$standin_home/Documents/notes.md"
     windows_before="$(capture_window_addresses)"
-    nautilus --new-window "$repo_root" >/dev/null 2>&1 &
+    HOME="$standin_home" XDG_CONFIG_HOME="$standin_home/.config" XDG_DATA_HOME="$standin_home/.local/share" \
+      XDG_STATE_HOME="$standin_home/.local/state" folio "$standin_home/Pictures" >/dev/null 2>&1 &
     child_pid=$!
     sleep 1
     hyprctl dismissnotify >/dev/null 2>&1 || true
@@ -1519,6 +1533,7 @@ SH
     close_new_windows "$windows_before"
     kill "$child_pid" >/dev/null 2>&1 || true
     wait "$child_pid" >/dev/null 2>&1 || true
+    rm -rf -- "$standin_home"
     printf 'captured: %s\n' "$output/$surface.png"
     exit 0
     ;;
