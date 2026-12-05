@@ -128,9 +128,9 @@ or the tagline changes. It redraws the card that link previews show.
 `.omarchy-version` pins the Omarchy release last reviewed. Plugins declaring
 `omarchy.clonedFrom` are forks, and all plugins depend on Omarchy shell modules.
 
-The supported host is **Omarchy v4.6.0-rc3**, tested from dereferenced commit
-`68a637db93ab5bdfcb839bff3005814445533ab4`. Its annotated tag object is
-`9437b191bc307ee219ee51a0e1d10c403daebce2`; compare checkout HEAD with the
+The supported host is **Omarchy v4.6.0**, tested from dereferenced commit
+`1b37ae97a9c2f52ed8ad156182f6b6505175d10e`. Its annotated tag object is
+`6b6da2112e2a08afdd92313d41f02ba011beeaa1`; compare checkout HEAD with the
 commit, not the tag object. Keep Qt 6.12 and CI's reviewed Quickshell build.
 Point `ARANEA_QML_SHELL_DIR` at that checkout's `shell` for compatibility
 checks, rather than the live desktop. Omarchy 4.5 is no longer supported.
