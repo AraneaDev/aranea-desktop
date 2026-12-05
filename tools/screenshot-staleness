@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Refuses a branch that changes how the desktop looks without recaptured
+# screenshots: screenshots/ and the hero GIF are what the README and the docs
+# site show, so they go stale silently otherwise.
+#
+# Visual files are the design tokens and palettes, the shell and GTK themes,
+# the app integrations, aranea-glass, and QML or JS under plugins/. Tests,
+# docs and READMEs never count. A branch whose change does not alter the look
+# says so with a "Screenshots: unchanged" trailer in any of its commits.
+#
+# The pre-push hook runs it against origin/master. Recapture with
+#   scripts/capture-screenshots --all --output screenshots
+#   scripts/capture-screenshots --hero --output screenshots
+#
+# Usage: tools/screenshot-staleness [BASE [HEAD]]
+#   BASE defaults to the merge base with origin/master, HEAD to HEAD.
+set -euo pipefail
+
+head_ref="${2:-HEAD}"
+if [[ -n "${1:-}" ]]; then
+  base="$(git merge-base "$1" "$head_ref")"
+else
+  base="$(git merge-base origin/master "$head_ref" 2>/dev/null)" || exit 0
+fi
+
+visual_pattern='^(design/tokens\.toml|colors\.toml|shell\.toml|gtk\.css|scripts/aranea-glass|integrations/.*|plugins/.*\.(qml|js))$'
+
+changed="$(git diff --name-only "$base" "$head_ref")"
+visual="$(grep -E "$visual_pattern" <<<"$changed" || true)"
+[[ -n "$visual" ]] || exit 0
+grep -q '^screenshots/' <<<"$changed" && exit 0
+if git log --format=%B "$base..$head_ref" | grep -Eqi '^Screenshots: unchanged[[:space:]]*$'; then
+  exit 0
+fi
+
+{
+  echo
+  echo "  This branch changes how the desktop looks, but no screenshots:"
+  echo
+  while IFS= read -r file; do
+    printf '    %s\n' "$file"
+  done < <(head -20 <<<"$visual")
+  echo
+  echo "  Recapture on an empty workspace 2, then commit screenshots/:"
+  echo "    scripts/capture-screenshots --all --output screenshots"
+  echo "    scripts/capture-screenshots --hero --output screenshots"
+  echo
+  echo "  If the look really is unchanged, add this trailer to a commit:"
+  echo "    Screenshots: unchanged"
+  echo
+} >&2
+exit 1

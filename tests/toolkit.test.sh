@@ -89,6 +89,11 @@ fi
 grep -Fq 'persist-credentials: false' "$repo_root/.github/workflows/release-please.yml"
 grep -Fq 'tools/check --staged --fast' "$repo_root/.githooks/pre-commit"
 grep -Fq 'tools/check --fast' "$repo_root/.githooks/pre-push"
+# A branch that changes the look carries recaptured screenshots.
+grep -Fq 'tools/screenshot-staleness' "$repo_root/.githooks/pre-push"
+# Git exports GIT_DIR to a hook run from a worktree; the checks' own
+# temporary repositories must not inherit it.
+grep -Fq 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX' "$repo_root/.githooks/pre-push"
 grep -Fq 'package-ecosystem: npm' "$repo_root/.github/dependabot.yml"
 # build: and revert: are real commit types here (this branch uses build:).
 "$repo_root/tools/check-commit-style.sh" "build: pin a tool"
