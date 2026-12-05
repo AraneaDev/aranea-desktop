@@ -454,7 +454,47 @@ else
   for file in "$repo_root"/tests/qml/*.qml; do [[ -f "$file" ]] && tests+=("$file"); done
 fi
 failed=0
+# ARANEA_QMLTEST_JOBS=N runs N tests at once, each in its own subshell (so
+# run_dir and qs_pid stay per test); results still print in listed order.
+qml_jobs="$(sandbox_inherited_value ARANEA_QMLTEST_JOBS)"
+qml_jobs="${qml_jobs:-1}"
+[[ "$qml_jobs" =~ ^[1-9][0-9]*$ ]] || qml_jobs=1
+if ((qml_jobs == 1)); then
+  for file in "${tests[@]}"; do
+    run_test "$file" || failed=1
+  done
+  exit "$failed"
+fi
+# Timing-sensitive tests carry "// qmltest: serial" and run alone, after the
+# parallel ones, so a loaded machine cannot fail them.
+parallel_tests=()
+serial_tests=()
 for file in "${tests[@]}"; do
-  run_test "$file" || failed=1
+  if grep -q '^// qmltest: serial' "$file"; then serial_tests+=("$file"); else parallel_tests+=("$file"); fi
 done
+tests=("${parallel_tests[@]}" "${serial_tests[@]}")
+results="$(mktemp -d)"
+running=0
+for i in "${!tests[@]}"; do
+  if grep -q '^// qmltest: serial' "${tests[$i]}"; then
+    wait
+    running=0
+  fi
+  while ((running >= qml_jobs)); do
+    wait -n
+    running=$((running - 1))
+  done
+  (
+    status=0
+    run_test "${tests[$i]}" >"$results/$i.out" 2>&1 || status=1
+    printf '%d' "$status" >"$results/$i.status"
+  ) &
+  running=$((running + 1))
+done
+wait
+for i in "${!tests[@]}"; do
+  cat "$results/$i.out"
+  [[ "$(cat "$results/$i.status" 2>/dev/null)" == 0 ]] || failed=1
+done
+rm -rf "$results"
 exit "$failed"

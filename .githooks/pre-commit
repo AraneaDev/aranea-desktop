@@ -37,10 +37,10 @@ MSG
   fi
 done
 
-# The staged content gets the same gates CI runs (format, lint, validate,
-# qml, and the fast tests when tests, scripts or plugin code are staged),
-# checked from a snapshot of the index rather than the working tree, so a
-# partial `git add -p` cannot pass here and fail there. Branches that predate
+# The staged content gets CI's static gates (format, lint, docs, validate,
+# qml), checked from a snapshot of the index rather than the working tree, so
+# a partial `git add -p` cannot pass here and fail there. The tests wait for
+# pre-push, which runs them in parallel: a commit takes seconds. Branches that predate
 # tools/check have nothing to run. See CONTRIBUTING.md; bypass once with
 # --no-verify.
 repo_root="$(git rev-parse --show-toplevel)"
@@ -50,4 +50,4 @@ if [ ! -d "$repo_root/node_modules" ]; then
   echo "  tools/check needs the JS tooling first: npm ci" >&2
   exit 1
 fi
-exec tools/check --staged --fast
+exec tools/check --staged --fast --skip qmltest,test

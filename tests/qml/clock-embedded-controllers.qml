@@ -1,4 +1,5 @@
 // Real optional clock controllers must remain idle until their host selects them.
+// qmltest: serial (timer and poll timing fail on a loaded machine)
 import QtQuick
 import Quickshell
 import Quickshell.Io

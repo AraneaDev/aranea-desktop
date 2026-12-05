@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Real notification keyboard grab/release acceptance on a private Wayland seat.
+# tests/run: serial (notification timing fails on a loaded machine)
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$repo_root/tests/lib/sandbox.sh"

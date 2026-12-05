@@ -1,4 +1,5 @@
 // Real command/poll lifetime: never overlap a slow read or cancel it on close.
+// qmltest: serial (timer and poll timing fail on a loaded machine)
 import QtQuick
 import Quickshell
 import "lib"
