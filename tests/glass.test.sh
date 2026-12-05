@@ -40,21 +40,31 @@ fi
 # Windows take the picked mockup's glass: see-through with blur behind,
 # square corners and no glow (the user's no-glow rule for windows).
 grep -Fq 'o.window(".*", { opacity = "0.92 0.88" })' "$hyprctl_log"
-grep -Fq 'rounding = 0' "$hyprctl_log"
-grep -Fq 'shadow = { enabled = false }' "$hyprctl_log"
-
-# Omarchy's own Glassy windows toggle keeps charge of window opacity.
-glassy_log="$work_dir/glassy.log"
-mkdir -p "$XDG_STATE_HOME/omarchy/toggles/hypr"
-: >"$XDG_STATE_HOME/omarchy/toggles/hypr/window-glassy.lua"
-PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$glassy_log" \
-  "$repo_root/scripts/aranea-glass" apply >/dev/null
-if grep -Fq 'o.window(".*"' "$glassy_log"; then
-  echo "the window opacity rule must defer to Omarchy's Glassy windows" >&2
+# A floating workspace stays opaque, as Omarchy keeps it: its rule comes after.
+rule_line="$(grep -n 'o.window(".\*"' "$hyprctl_log" | head -1 | cut -d: -f1)"
+floating_line="$(grep -nF 'o.window({ tag = "omarchy-floating-workspace" }, { opacity = "1.0 override 1.0 override" })' "$hyprctl_log" | head -1 | cut -d: -f1)"
+[[ -n "$floating_line" && "$floating_line" -gt "$rule_line" ]]
+# Square corners and no shadow are Omarchy's defaults; the user's own
+# looknfeel and Omarchy's floating-workspace shadows are left alone.
+if grep -Eq 'rounding|shadow' "$hyprctl_log"; then
+  echo "aranea-glass must not override rounding or shadows" >&2
   exit 1
 fi
-grep -Fq 'rounding = 0' "$glassy_log"
-rm -f "$XDG_STATE_HOME/omarchy/toggles/hypr/window-glassy.lua"
+
+# Omarchy's own window opacity toggles (Glassy or opaque) keep charge, in
+# the state folder Omarchy always writes them to.
+for toggle in window-glassy window-opaque; do
+  toggle_log="$work_dir/$toggle.log"
+  mkdir -p "$HOME/.local/state/omarchy/toggles/hypr"
+  : >"$HOME/.local/state/omarchy/toggles/hypr/$toggle.lua"
+  PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$toggle_log" \
+    "$repo_root/scripts/aranea-glass" apply >/dev/null
+  if grep -Fq 'o.window(".*"' "$toggle_log"; then
+    echo "the window opacity rule must defer to Omarchy's $toggle" >&2
+    exit 1
+  fi
+  rm -f "$HOME/.local/state/omarchy/toggles/hypr/$toggle.lua"
+done
 
 for hook in theme-set post-boot; do
   grep -Fq 'scripts/aranea-glass" apply' "$repo_root/hooks/$hook"
