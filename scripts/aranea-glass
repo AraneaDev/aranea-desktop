@@ -19,8 +19,8 @@ lua_code='require("default.hypr.glass")()
 hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|aranea-settings|omarchy-notifications|omarchy-osd)$" }, blur = true, ignore_alpha = 0.3 })
 hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 })'
 
-# Windows take the picked mockup's glass: see-through over the blur. Square
-# corners and no shadow are already Omarchy's defaults, so the user's own
+# Windows take the picked mockup's glass: see-through over the blur. Their
+# corners and depth are Omarchy's defaults (square, flat), so the user's own
 # looknfeel stays in charge of them. Omarchy's window opacity toggles (Glassy
 # or opaque; omarchy-hyprland-toggle always writes them under
 # ~/.local/state) keep charge of the opacity, and a floating workspace stays
