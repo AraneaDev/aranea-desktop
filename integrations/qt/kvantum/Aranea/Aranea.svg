@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
-  <rect width="256" height="256" fill="#08090b"/>
+  <rect width="256" height="256" fill="#0e231c"/>
   <g opacity=".28" stroke="#7a5cff" stroke-width="1">
     <path d="M0 32 64 96 128 32 192 96 256 32M0 224 64 160 128 224 192 160 256 224"/>
     <path d="M32 0 96 64 32 128 96 192 32 256M224 0 160 64 224 128 160 192 224 256"/>

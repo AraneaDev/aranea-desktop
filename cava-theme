@@ -26,7 +26,7 @@ synchronized_sync = 1
 show_idle_bar_heads = 0
 waveform = 0
 [color]
-background = '#08090b'
+background = '#0e231c'
 foreground = '#ffffff'
 gradient = 1
 gradient_color_1 = '#3bff9e'

@@ -14,13 +14,13 @@ gui:
     selectedLineBgColor:
       - "#163326"
     inactiveViewSelectedLineBgColor:
-      - "#10151b"
+      - "#143229"
     cherryPickedCommitBgColor:
       - "#163326"
     cherryPickedCommitFgColor:
       - "#3bff9e"
     markedBaseCommitBgColor:
-      - "#10151b"
+      - "#143229"
     markedBaseCommitFgColor:
       - "#7a5cff"
     unstagedChangesColor:

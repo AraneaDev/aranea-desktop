@@ -1,15 +1,15 @@
 # Aranea terminal palette; link this file into an Alacritty import list.
 [colors.primary]
-background = '#08090b'
+background = '#0e231c'
 foreground = '#edf3f6'
 [colors.cursor]
-text = '#08090b'
+text = '#0e231c'
 cursor = '#3bff9e'
 [colors.selection]
 text = '#edf3f6'
 background = '#163326'
 [colors.normal]
-black = '#030405'
+black = '#06120e'
 red = '#ff5f56'
 green = '#3bff9e'
 yellow = '#ffbd2e'

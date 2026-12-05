@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Applies the Straylight glass to Hyprland at runtime: Omarchy's own glass
 # setup plus blur layer rules for Aranea's bar, keyboard panels, toasts, OSD, menu,
-# clipboard and settings. The menu and clipboard are full-screen layers under
+# clipboard and settings, and see-through square windows without a glow.
+# The menu and clipboard are full-screen layers under
 # a 0.5 scrim, so their rule blurs only the glass (alpha above 0.6). A theme
 # installed from git may not ship Hyprland Lua, so this runs from the
 # theme-set and post-boot hooks instead, like scripts/aranea-motion. Omarchy
@@ -16,7 +17,16 @@ hyprctl_bin="${ARANEA_HYPRCTL:-hyprctl}"
 
 lua_code='require("default.hypr.glass")()
 hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|aranea-settings|omarchy-notifications|omarchy-osd)$" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 })'
+hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 })
+hl.config({ decoration = { rounding = 0, shadow = { enabled = false } } })'
+
+# Windows take the picked mockup's glass: see-through over the blur, square,
+# no glow. Omarchy's own Glassy windows toggle keeps charge of the opacity.
+window_glass='o.window(".*", { opacity = "0.92 0.88" })'
+glassy_toggle="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/toggles/hypr/window-glassy.lua"
+if [[ ! -f "$glassy_toggle" ]]; then
+  lua_code+=$'\n'"$window_glass"
+fi
 
 # Prints "applied" when Hyprland reports blur on, else "off".
 glass_status() {

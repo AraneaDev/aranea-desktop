@@ -37,6 +37,25 @@ if ARANEA_HYPRCTL="$rejecting" "$repo_root/scripts/aranea-glass" apply 2>/dev/nu
   exit 1
 fi
 
+# Windows take the picked mockup's glass: see-through with blur behind,
+# square corners and no glow (the user's no-glow rule for windows).
+grep -Fq 'o.window(".*", { opacity = "0.92 0.88" })' "$hyprctl_log"
+grep -Fq 'rounding = 0' "$hyprctl_log"
+grep -Fq 'shadow = { enabled = false }' "$hyprctl_log"
+
+# Omarchy's own Glassy windows toggle keeps charge of window opacity.
+glassy_log="$work_dir/glassy.log"
+mkdir -p "$XDG_STATE_HOME/omarchy/toggles/hypr"
+: >"$XDG_STATE_HOME/omarchy/toggles/hypr/window-glassy.lua"
+PATH="$repo_root/tests/fake-bin:$PATH" ARANEA_HYPRCTL_LOG="$glassy_log" \
+  "$repo_root/scripts/aranea-glass" apply >/dev/null
+if grep -Fq 'o.window(".*"' "$glassy_log"; then
+  echo "the window opacity rule must defer to Omarchy's Glassy windows" >&2
+  exit 1
+fi
+grep -Fq 'rounding = 0' "$glassy_log"
+rm -f "$XDG_STATE_HOME/omarchy/toggles/hypr/window-glassy.lua"
+
 for hook in theme-set post-boot; do
   grep -Fq 'scripts/aranea-glass" apply' "$repo_root/hooks/$hook"
 done

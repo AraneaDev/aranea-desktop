@@ -1,9 +1,9 @@
 /* Generated from design/tokens.toml. Do not edit directly. */
 :root {
-  --aranea-background: #08090b;
-  --aranea-surface: #10151b;
-  --aranea-surface-raised: #151c24;
-  --aranea-surface-glass: #0b1016;
+  --aranea-background: #0e231c;
+  --aranea-surface: #143229;
+  --aranea-surface-raised: #122b23;
+  --aranea-surface-glass: #0b1d17;
   --aranea-foreground: #edf3f6;
   --aranea-muted: #8b96a6;
   --aranea-accent: #3bff9e;
