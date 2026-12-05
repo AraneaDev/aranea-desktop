@@ -1,5 +1,28 @@
 # Changelog
 
+## [6.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v5.0.0...v6.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* the bar's workspaces entry becomes Aranea's widget on the next theme set or boot, replacing Omarchy's stock workspaces.
+
+### Features
+
+* Straylight across every bar dropdown ([#270](https://github.com/AraneaDev/aranea-desktop/issues/270)) ([67c98b1](https://github.com/AraneaDev/aranea-desktop/commit/67c98b1d9e4284c36662d276346f1f08772cdb12))
+* Straylight flagship: bar, workspaces and Network ([#267](https://github.com/AraneaDev/aranea-desktop/issues/267)) ([5e6fb29](https://github.com/AraneaDev/aranea-desktop/commit/5e6fb293425090984f542d6456e3e45060bb729d))
+* Straylight in apps (Hyprland, GTK, Qt, browser) ([#274](https://github.com/AraneaDev/aranea-desktop/issues/274)) ([eb6484f](https://github.com/AraneaDev/aranea-desktop/commit/eb6484f9f2201559e458b5a7e9e8826dbfef4232))
+* Straylight kit: tokens and the key-hint strip ([#269](https://github.com/AraneaDev/aranea-desktop/issues/269)) ([a81a661](https://github.com/AraneaDev/aranea-desktop/commit/a81a661370250fb9ba85d40834768d000e51b4b8))
+* Straylight lock screen and retired frames ([#273](https://github.com/AraneaDev/aranea-desktop/issues/273)) ([b1fcbf8](https://github.com/AraneaDev/aranea-desktop/commit/b1fcbf8112cbea65cd8eedb362603cbd189f2663))
+* Straylight menu, clipboard and settings ([#271](https://github.com/AraneaDev/aranea-desktop/issues/271)) ([6018ebe](https://github.com/AraneaDev/aranea-desktop/commit/6018ebee97fd6d3f04fad077adf823bc26b54a6f))
+* Straylight toasts, OSD and polkit prompt ([#272](https://github.com/AraneaDev/aranea-desktop/issues/272)) ([5f00780](https://github.com/AraneaDev/aranea-desktop/commit/5f00780676a140d89b6af61518290388f6005758))
+* **straylight:** match the picked mockup across whole screens ([#277](https://github.com/AraneaDev/aranea-desktop/issues/277)) ([dd3e855](https://github.com/AraneaDev/aranea-desktop/commit/dd3e85542c866e63d4f227c4b1c2b232dc9d09c6))
+
+
+### Fixes
+
+* **capture:** Folio file manager and Straylight tray captures ([#276](https://github.com/AraneaDev/aranea-desktop/issues/276)) ([137025b](https://github.com/AraneaDev/aranea-desktop/commit/137025b5277c755c817b8a506e741ae5670a035d))
+
 ## [5.0.0](https://github.com/AraneaDev/aranea-desktop/compare/v4.0.0...v5.0.0) (2026-12-04)
 
 
