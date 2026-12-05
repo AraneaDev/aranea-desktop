@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs the bash contract tests (tests/*.test.sh), each in its own sandbox, and
 # prints a pass/fail summary with timings. ARANEA_TESTS_SKIP=a,b skips tests
-# by name (tools/check uses it for tests it runs itself).
+# by name (tools/check uses it for tests it runs itself). -j N, or
+# ARANEA_TESTS_JOBS=N, runs N tests at once; results still print in order.
 #
-# Usage: tests/run [-v|--verbose] [name...]
+# Usage: tests/run [-v|--verbose] [-j N] [name...]
 #
 # No 'set -e': a failing test must not stop the runner from reporting the
 # rest, and the runner controls its own exit status at the end instead.
@@ -15,7 +16,7 @@ cd "$repo_root" || exit 1
 # Prints the runner's usage/help text to stdout.
 usage() {
   cat <<'EOF'
-Usage: tests/run [-v|--verbose] [name...]
+Usage: tests/run [-v|--verbose] [-j N] [name...]
 
 Runs every tests/*.test.sh file and prints a pass/fail summary. Pass one or
 more bare names (e.g. `tests/run ownership manifest`) to run only those.
@@ -23,14 +24,25 @@ Output from a passing test is hidden by default; -v/--verbose always shows
 it. A failing test always shows its output. Set NO_COLOR to disable color.
 Under GitHub Actions (GITHUB_ACTIONS=true), each test runs in its own
 collapsible log group and always shows its output, failure or not.
+-j N (or ARANEA_TESTS_JOBS=N) runs N tests at a time; results still print in
+the order the tests are listed.
 EOF
 }
 
 verbose=0
+jobs="${ARANEA_TESTS_JOBS:-1}"
 names=()
+expect_jobs=0
 for arg in "$@"; do
+  if ((expect_jobs)); then
+    jobs="$arg"
+    expect_jobs=0
+    continue
+  fi
   case "$arg" in
     -v | --verbose) verbose=1 ;;
+    -j) expect_jobs=1 ;;
+    -j*) jobs="${arg#-j}" ;;
     -h | --help)
       usage
       exit 0
@@ -77,42 +89,106 @@ fi
 in_actions=0
 [[ "${GITHUB_ACTIONS:-}" == "true" ]] && in_actions=1
 
+# Timing-sensitive tests carry "# tests/run: serial" and run alone, after
+# the parallel ones, so a loaded machine cannot fail them.
+if ((jobs > 1)); then
+  parallel_tests=()
+  serial_tests=()
+  for t in "${tests[@]}"; do
+    if grep -q '^# tests/run: serial' "$t"; then serial_tests+=("$t"); else parallel_tests+=("$t"); fi
+  done
+  tests=("${parallel_tests[@]}" "${serial_tests[@]}")
+fi
+
 pass=0
 fail=0
 failed_names=()
 start_all=$(date +%s.%N)
 
-for t in "${tests[@]}"; do
-  name="$(basename "$t" .test.sh)"
-  # ARANEA_TESTS_SKIP=a,b skips those tests (tools/check runs some itself).
-  if [[ ",${ARANEA_TESTS_SKIP:-}," == *",$name,"* ]]; then
-    printf '%s-%s %-32s %s(skipped)%s\n' "$dim" "$reset" "$name" "$dim" "$reset"
-    continue
-  fi
-  ((in_actions)) && printf '::group::%s\n' "$name"
-  out="$(mktemp)"
+[[ "$jobs" =~ ^[1-9][0-9]*$ ]] || {
+  printf 'tests/run: -j wants a positive number, not %s\n' "$jobs" >&2
+  exit 2
+}
+
+# Each test writes its output, exit status and time into its own files, so
+# tests can run side by side and still report in listed order.
+results="$(mktemp -d)"
+trap 'rm -rf "$results"' EXIT
+
+# Runs test file $1 as number $2, recording its output, status and time.
+run_one() {
+  local t="$1" i="$2" start status
   start=$(date +%s.%N)
-  if bash "$t" >"$out" 2>&1; then
+  if bash "$t" >"$results/$i.out" 2>&1; then
     status=0
   else
     status=$?
   fi
-  elapsed=$(awk -v s="$start" -v e="$(date +%s.%N)" 'BEGIN { printf "%.2f", e - s }')
+  awk -v s="$start" -v e="$(date +%s.%N)" 'BEGIN { printf "%.2f", e - s }' >"$results/$i.time"
+  printf '%d' "$status" >"$results/$i.status"
+}
 
+# Prints test number $1's result line (and output when it failed or -v).
+report_one() {
+  local t="$1" i="$2" name status elapsed
+  name="$(basename "$t" .test.sh)"
+  status="$(cat "$results/$i.status")"
+  elapsed="$(cat "$results/$i.time")"
+  ((in_actions)) && printf '::group::%s\n' "$name"
   if ((status == 0)); then
     pass=$((pass + 1))
     printf '%s✓%s %-32s %s(%ss)%s\n' "$green" "$reset" "$name" "$dim" "$elapsed" "$reset"
-    ((verbose || in_actions)) && sed 's/^/    /' "$out"
+    ((verbose || in_actions)) && sed 's/^/    /' "$results/$i.out"
   else
     fail=$((fail + 1))
     failed_names+=("$name")
     printf '%s✗%s %-32s %s(%ss, exit %d)%s\n' "$red" "$reset" "$name" "$dim" "$elapsed" "$status" "$reset"
-    sed 's/^/    /' "$out"
+    sed 's/^/    /' "$results/$i.out"
   fi
   ((in_actions)) && printf '::endgroup::\n'
   ((in_actions && status != 0)) && printf '::error::%s failed (exit %d)\n' "$name" "$status"
-  rm -f "$out"
+}
+
+next=0
+
+# Reports listed tests in order, up to the first one still running; skipped
+# tests are noted as they come.
+report_ready() {
+  while ((next < ${#tests[@]})); do
+    local t="${tests[$next]}" name
+    name="$(basename "$t" .test.sh)"
+    if [[ ",${ARANEA_TESTS_SKIP:-}," == *",$name,"* ]]; then
+      printf '%s-%s %-32s %s(skipped)%s\n' "$dim" "$reset" "$name" "$dim" "$reset"
+    elif [[ -f "$results/$next.status" ]]; then
+      report_one "$t" "$next"
+    else
+      return 0
+    fi
+    next=$((next + 1))
+  done
+}
+
+running=0
+for i in "${!tests[@]}"; do
+  name="$(basename "${tests[$i]}" .test.sh)"
+  # ARANEA_TESTS_SKIP=a,b skips those tests (tools/check runs some itself).
+  [[ ",${ARANEA_TESTS_SKIP:-}," == *",$name,"* ]] && continue
+  if ((jobs == 1)) || grep -q '^# tests/run: serial' "${tests[$i]}"; then
+    wait
+    running=0
+    run_one "${tests[$i]}" "$i"
+  else
+    while ((running >= jobs)); do
+      wait -n
+      running=$((running - 1))
+    done
+    run_one "${tests[$i]}" "$i" &
+    running=$((running + 1))
+  fi
+  report_ready
 done
+wait
+report_ready
 
 total=$(awk -v s="$start_all" -v e="$(date +%s.%N)" 'BEGIN { printf "%.2f", e - s }')
 

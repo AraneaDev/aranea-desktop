@@ -29,7 +29,10 @@ changed="$(git diff --name-only "$base" "$head_ref")"
 visual="$(grep -E "$visual_pattern" <<<"$changed" || true)"
 [[ -n "$visual" ]] || exit 0
 grep -q '^screenshots/' <<<"$changed" && exit 0
-if git log --format=%B "$base..$head_ref" | grep -Eqi '^Screenshots: unchanged[[:space:]]*$'; then
+# Read the messages whole first: grep -q stopping early would kill git log
+# with SIGPIPE, which pipefail reports as "no trailer".
+messages="$(git log --format=%B "$base..$head_ref")"
+if grep -Eqi '^Screenshots: unchanged[[:space:]]*$' <<<"$messages"; then
   exit 0
 fi
 

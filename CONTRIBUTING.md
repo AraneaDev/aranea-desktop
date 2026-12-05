@@ -21,10 +21,13 @@ tools/install-shfmt ~/.local/bin
 tools/install-actionlint ~/.local/bin
 ```
 
-`pre-commit` refuses a commit made directly on `master` and runs
-`tools/check --staged --fast` over the staged content. `pre-push` refuses a
-direct push to `master`, runs `tools/screenshot-staleness` and runs
-`tools/check --fast`. `tools/screenshot-staleness` refuses a branch that
+`pre-commit` refuses a commit made directly on `master` and runs the static
+gates (`tools/check --staged --fast --skip qmltest,test`) over the staged
+content, so a commit takes seconds; the tests run at push, one per core. `pre-push` refuses a
+direct push to `master`, runs `tools/screenshot-staleness` and runs the tests
+(`tools/check --fast --only qmltest,test`), one per core; tests marked
+`# tests/run: serial` or `// qmltest: serial` run alone afterwards, and the
+slowest end-to-end tests are left to CI. `tools/screenshot-staleness` refuses a branch that
 changes how the desktop looks (tokens, palettes, themes, integrations,
 `aranea-glass`, or QML and JS under `plugins/`) without recaptured
 screenshots; when the look really is unchanged, add a

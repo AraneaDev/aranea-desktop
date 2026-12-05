@@ -55,4 +55,8 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 if [ -x tools/screenshot-staleness ]; then
   tools/screenshot-staleness
 fi
-exec tools/check --fast
+# Only the tests: pre-commit already ran the static gates on every commit,
+# and CI runs everything. The bash and QML tests run side by side, one per
+# core; timing-sensitive ones are marked serial and run alone afterwards.
+jobs="$(nproc 2>/dev/null || echo 4)"
+ARANEA_TESTS_JOBS="$jobs" ARANEA_QMLTEST_JOBS="$jobs" exec tools/check --fast --only qmltest,test

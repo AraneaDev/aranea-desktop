@@ -67,6 +67,19 @@ if passes; then fail "a token change is visual"; fi
 change "Screenshots: unchanged" docs/notes.md
 passes || fail "a Screenshots: unchanged trailer satisfies it"
 
+# A trailer in the newest of many commits: the check stops reading the log
+# early, which must not count as "no trailer" (SIGPIPE under pipefail).
+fresh_repo
+change "" design/tokens.toml
+body="$(head -c 20000 /dev/zero | tr '\0' 'x')"
+for i in $(seq 1 60); do
+  printf '%s\n' "$i" >>docs/notes.md
+  git add -A
+  git commit -qm "padding $i" -m "$body"
+done
+change "Screenshots: unchanged" docs/notes.md
+passes || fail "a trailer in the newest of many commits satisfies it"
+
 fresh_repo
 change "" tests/qml/bar.qml docs/notes.md plugins/araneadev.bar/README.md
 passes || fail "tests, docs and READMEs are not visual: $(cat "$ARANEA_TEST_SANDBOX/out")"

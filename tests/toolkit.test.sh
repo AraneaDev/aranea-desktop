@@ -88,7 +88,11 @@ if grep -hE '^\s*-?\s*uses: [^@]+@v[0-9]' "$repo_root"/.github/workflows/*.yml; 
 fi
 grep -Fq 'persist-credentials: false' "$repo_root/.github/workflows/release-please.yml"
 grep -Fq 'tools/check --staged --fast' "$repo_root/.githooks/pre-commit"
-grep -Fq 'tools/check --fast' "$repo_root/.githooks/pre-push"
+# Commits stay quick: the tests run at push, on every core.
+grep -Fq -- '--skip qmltest,test' "$repo_root/.githooks/pre-commit"
+grep -Fq 'ARANEA_TESTS_JOBS=' "$repo_root/.githooks/pre-push"
+grep -Fq 'ARANEA_QMLTEST_JOBS=' "$repo_root/.githooks/pre-push"
+grep -Fq 'tools/check --fast --only qmltest,test' "$repo_root/.githooks/pre-push"
 # A branch that changes the look carries recaptured screenshots.
 grep -Fq 'tools/screenshot-staleness' "$repo_root/.githooks/pre-push"
 # Git exports GIT_DIR to a hook run from a worktree; the checks' own
