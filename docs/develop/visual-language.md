@@ -1,20 +1,78 @@
 # Visual language
 
-Aranea uses dark instrument surfaces, mint signals, and violet depth around a
-quiet working center. Signal Shrine places the spider in a rain-soaked alley;
-Neural Deck depicts a physical command room. The thirty wallpapers vary their
+Aranea's language is Straylight: smoked black glass with cut corners and one
+lit edge, named in spaced mono, inspired by the wallpapers and by Gibson's
+black glass. Mint marks what is active, violet carries identity and depth,
+and the wallpaper stays the quiet center. The thirty wallpapers vary their
 setting and contrast while leaving room for readable desktop controls.
 
-The launcher leads with identity, search, and Files and Terminal.
-Its commands form a compact single column of six groups. Search and submenus
-use smaller headers, and short screens compress the opening composition to
-preserve useful result space. Settings and dropdowns share the same
-shaded material. The bar's obsidian shelf keeps controls legible over bright
-wallpapers. Status graphics represent available system evidence.
+Every surface Aranea draws uses it: the bar and its workspaces, every bar
+dropdown, the command menu, the clipboard, settings, toasts, the OSD, the
+polkit prompt and the lock screen's password field. Apps carry as much of it
+as their toolkit allows (see [Where it reaches](#where-it-reaches)).
 
-Settings and popup reading surfaces use opaque fills. Decorative
-corner traces and header gradients stay dimmer than the keyboard focus reticle.
-Ordinary popups use neutral borders, preserving configured edge widths.
+## The language
+
+| Element  | Rule                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Material | Smoked black glass: a dark vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. |
+| Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                              |
+| Light    | One edge is lit mint fading to violet, with a soft outer glow. The bar lights the edge that faces your windows. Only the keyboard target is lit.                |
+| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                         |
+| Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                              |
+| Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                |
+| Colour   | Mint for active, violet for identity, amber and red for attention.                                                                                              |
+
+Its usability rules:
+
+1. **Readability floor.** Glass never gets so thin that text loses contrast,
+   on any wallpaper. Glow is for edges and selection, never body text.
+2. **One "you are here".** One lit state marks the current workspace and the
+   selected row.
+3. **Readouts on the bar.** Volume and Wi-Fi signal read as mono figures
+   beside their glyphs; a vertical bar shows the glyphs alone.
+4. **One key-hint strip.** A panel shows its keys in one mono footer.
+5. **Motion explains.** Opening motion shows where a panel came from and never
+   holds input back.
+
+## The kit
+
+`plugins/araneadev.shared` draws the language; its README lists the switches.
+
+- `StraylightSlab` is the cut glass with its lit edge. `glass: false` makes it
+  solid (settings, confirmation dialogs and the lock field), `tint` paints inside the cut, and
+  `alert` turns the edge and outline urgent: a critical toast, a failed
+  polkit attempt and a failed unlock all use it.
+- `SurfaceCard` (menu, clipboard, settings, OSD, polkit) and `SpringPanel`
+  (every bar dropdown, through `KeyboardPanelFrame`) are slabs.
+- `StraylightSelection` lights the selected row: a mint gradient fill and a
+  lit side bar. `StraylightLabel` is the spaced mono surface name,
+  `WebDivider` the web-thread divider and `KeyHintStrip` the key footer.
+- `FocusFrame` marks the keyboard target with four corner brackets, mint on
+  the left and violet on the right. It is drawn whenever Enter has a target;
+  hover gets only a faint neutral fill.
+
+Sizes, opacities and gradient stops are tokens in the `[straylight]` table
+of `design/tokens.toml` (a 14 px cut, 5 px on small elements; glass at 0.84,
+solid at 0.97; selection at 0.12). Change them there and run
+`scripts/generate-tokens --write`; the floor tests read the same values.
+
+## Where it reaches
+
+| Layer                                                       | What it gets                                                                                                                                                                               |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Aranea's shell                                              | Everything above.                                                                                                                                                                          |
+| Hyprland windows                                            | The focused window's square mint-to-violet border; a dim steel border on the others. No glow, no rounding.                                                                                 |
+| GTK apps                                                    | A faint mint selection tint, a mint rail on a selected row, lit edges under headerbars and over popovers and menus, hairline dividers, and the mint outline on the focused widget. Square. |
+| Qt apps                                                     | Aranea's colours through Omarchy's qtengine; the optional Kvantum palette matches the GTK selection.                                                                                       |
+| Browser                                                     | Opt-in fragments: square Firefox chrome with a lit toolbar edge and a mint rail on the selected tab; a lit edge on the new tab.                                                            |
+| Terminal, Neovim, btop                                      | Colours.                                                                                                                                                                                   |
+| Omarchy's own pickers and the stock widgets left on the bar | Colours, through the theme. They draw themselves.                                                                                                                                          |
+
+`scripts/aranea-glass` turns on Omarchy's glass (compositor blur behind any
+see-through surface) and adds blur rules for the bar, dropdowns, menu,
+clipboard, settings, toasts and OSD. The polkit prompt is left unblurred.
+Every slab reads correctly without blur.
 
 ## Material and color
 
@@ -26,42 +84,40 @@ Ordinary popups use neutral borders, preserving configured edge widths.
 | Mint                 | `#3bff9e` | Active, ready, healthy, and keyboard selection |
 | Violet               | `#7a5cff` | Identity and secondary emphasis                |
 
-Amber and red identify attention and critical states. Neutral frames let content
-lead; error and urgent surfaces retain semantic colors. Secondary captions and
-hints use the shared 64% foreground opacity role.
+Amber and red identify attention and critical states. Secondary captions and
+hints use the shared 64% foreground opacity role. The bar is a glass slab by
+default; its transparent switch chooses between that and a solid smoked slab.
+The bar's text always uses the theme foreground: the slab stays dark enough
+over any wallpaper.
 
 ## Proportion and rhythm
 
-Panels follow the desktop's configured window rounding and border width,
-including square corners and zero-width borders. Compact spacing separates
-sections, rows, and adjacent labels without crowding content. Long device details
-elide before colliding with names or trailing controls. Wallpaper choices reduce
-from four columns to two or one as width narrows.
+Shell surfaces cut two corners; apps stay square. Compact spacing separates
+sections, rows, and adjacent labels without crowding content. Long device
+details elide before colliding with names or trailing controls. Wallpaper
+choices reduce from four columns to two or one as width narrows.
 
-Inter is the default interface family, with JetBrains Mono for technical values.
-Regular carries body text; Medium and Semibold add emphasis. Appearance offers
-installed interface and monospace choices, samples, and explicit Apply. Shared
-`Typography` keeps those roles separate from the dedicated Nerd Font glyph face.
-Menu-specific font/payload overrides retain precedence.
+Inter is the default interface family, with JetBrains Mono for technical
+values, surface labels and key hints. Regular carries body text; Medium and
+Semibold add emphasis. Appearance offers installed interface and monospace
+choices, samples, and explicit Apply. Shared `Typography` keeps those roles
+separate from the dedicated Nerd Font glyph face. Menu-specific font/payload
+overrides retain precedence.
 
-Current choices use a soft mint/violet tint and inset marker. Tabs and actions
-use an illuminated underline, a restrained bezel, and clearance below the label.
-Keyboard targets use four corner brackets and a mint side tick. Shared focus
-components draw that treatment; hosts own cursor identity and activation.
+The current item (a connected network, the active output) keeps a mint marker
+and label without a fill; only the keyboard target is lit.
 
 ## Motion
 
 Dropdowns, modal cards, pickers, Settings, notifications, and OSD use a
-spring from 94% scale to full size. Opacity remains monotonic: 220 ms on opening
-and 120 ms on closing. Hover and selection feedback takes 120 ms. The permanent
-bar and lock screen do not spring; the workspace selection filament slides
-between fixed button positions.
+spring from 94% scale to full size, and a panel's edge light runs in as it
+opens. Opacity remains monotonic: 220 ms on opening and 120 ms on closing.
+Hover and selection feedback takes 120 ms. The permanent bar and lock screen
+do not spring; the workspace selection slides between fixed tab positions.
 
 The launcher reveals identity, then tiles, then results. Artwork moves while
-hit targets remain stationary. Its spider stays fixed inside moving bezel
-accents. Two thin halo layers turn at different speeds around that fixed mark.
-Reading surfaces keep ambient edge sweeps off; explicitly enabled sweeps
-stop when the window is hidden or motion is disabled.
+hit targets remain stationary; its spider stays fixed inside an orbital halo
+of two thin layers turning at different speeds.
 
 `SurfaceMotion` and `SpringValue` preserve the current presentation when a
 transition reverses. Reduced motion stops active transitions and ambient loops
@@ -92,60 +148,9 @@ See [Development](development.md#design-tokens) for the editing workflow.
 Health leads with identity and decision state, then compact context
 and optional details. Summary values use bold subtitle text. Shared spacing is
 16 units between sections, eight between rows, and four between adjacent labels.
-Neutral hairlines divide content; the fixed keyboard hint remains reachable.
+Web-thread dividers separate its groups; the fixed keyboard hint remains reachable.
 
 Health shows issue rows before Resource details. CPU history has a full trace;
 memory and disk sit side by side. Processes starts collapsed, and issues open
 guided diagnostics. Missing evidence uses an unavailable summary and a missing
 value marker.
-
-## Straylight (in progress)
-
-Straylight is the language Aranea is moving to, inspired by the wallpapers and
-by Gibson's black glass. So far the bar, the workspaces widget and every
-bar dropdown (Network, Audio, Bluetooth, VPN, Health, Notifications, Updates,
-Tray, Clock, World clock, Weather, Workspaces), the command menu, the
-clipboard, settings, toasts, the OSD, the polkit prompt and the lock screen's
-password field use it, and the frames of the language above are retired.
-A critical toast, a failed polkit attempt or a failed unlock lights the
-slab's edge and outline in the urgent colour. Omarchy's own pickers take
-Aranea's colours only.
-
-Apps carry what they can. Windows keep the square mint-to-violet border on
-the focused window and a dim steel border on the others, with no glow. GTK
-apps tint selection with faint mint, and a selected row also gets a mint rail
-on its leading edge. Headerbars (and libadwaita's top bars) have a lit bottom
-edge, popovers and menus a lit top edge, and dividers are hairlines. The mint
-outline marks the focused widget, the one Enter acts on; hover keeps the
-toolkit's own fill. Qt apps take Aranea's colours through Omarchy's qtengine;
-the optional Kvantum palette matches the GTK selection. The opt-in browser
-fragments are square, with a lit edge under the Firefox toolbar and the new
-tab's heading.
-
-| Element  | Rule                                                                                                                                                            |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Material | Smoked black glass: a dark vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. |
-| Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                              |
-| Light    | One edge is lit mint fading to violet, with a soft outer glow. The bar lights the edge that faces your windows. Only the selected item glows.                   |
-| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                         |
-| Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                              |
-| Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                |
-| Colour   | The palette is unchanged: mint for active, violet for identity, amber and red for attention.                                                                    |
-
-Its usability rules:
-
-1. **Readability floor.** Glass never gets so thin that text loses contrast,
-   on any wallpaper. Glow is for edges and selection, never body text.
-2. **One "you are here".** One lit state marks the current workspace and the
-   selected row.
-3. **Readouts on the bar.** Volume and Wi-Fi signal read as mono figures
-   beside their glyphs; a vertical bar shows the glyphs alone.
-4. **One key-hint strip.** A panel shows its keys in one mono footer.
-5. **Motion explains.** Opening motion shows where a panel came from and never
-   holds input back.
-
-`StraylightSlab`, `StraylightLabel`, `StraylightSelection`, `WebDivider` and
-`KeyHintStrip` in `plugins/araneadev.shared` draw it; see that README for the
-switches. Its sizes, opacities and gradient stops are tokens in the
-`[straylight]` table of `design/tokens.toml`: change them there and run
-`scripts/generate-tokens --write`. The floor tests read the same values.

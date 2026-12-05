@@ -71,4 +71,13 @@ if "$collector" >"$TMPDIR/status.json"; then
   exit 1
 fi
 jq -e '.error | contains("aur")' "$TMPDIR/status.json" >/dev/null
+
+# A screenshot capture stages stand-in updates in the runtime directory; the
+# collector prints them as they are and checks no real packages.
+mkdir -p "$TMPDIR/run"
+printf '%s\n' '{"updates":[{"source":"system","name":"linux","current":"6.1-1","latest":"6.2-1"}],"rebootRequired":true}' >"$TMPDIR/run/aranea-capture-update-status.json"
+: >"$UPDATE_FIXTURE/calls"
+XDG_RUNTIME_DIR="$TMPDIR/run" "$collector" >"$TMPDIR/standin.json"
+jq -e '.updates | length == 1 and .[0].name == "linux"' "$TMPDIR/standin.json" >/dev/null
+[[ ! -s "$UPDATE_FIXTURE/calls" ]]
 echo 'update status contract passed'

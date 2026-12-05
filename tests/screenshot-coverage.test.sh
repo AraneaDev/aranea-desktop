@@ -271,3 +271,26 @@ rc=0
 grep -Fq 'health_page="$(omarchy-shell shell summon araneadev.health 2>&1)"' "$capture_script"
 # shellcheck disable=SC2016 # a literal, not an expansion
 grep -Fq '[[ "$health_page" == ok ]]' "$capture_script"
+
+# btop shows no process list or network box: they would show the machine's
+# real processes, paths and address. The capture runs it on a stand-in config
+# with only the CPU and memory boxes.
+grep -Fq 'shown_boxes = "cpu mem"' "$capture_script"
+grep -Fq 'btop --config' "$capture_script"
+# The stand-in also clears settings that can print the host or user (clock
+# format, custom CPU name), survives a btop.conf with nothing else in it, and
+# it lives in one fixed runtime file, removed after the capture.
+grep -Fq 'clock_format = "%X"' "$capture_script"
+grep -Fq 'custom_cpu_name = ""' "$capture_script"
+grep -Fq "grep -vE '^(shown_boxes|clock_format|custom_cpu_name)'" "$capture_script"
+# shellcheck disable=SC2016 # literals, not expansions
+grep -Fq 'btop_config="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-btop.conf"' "$capture_script"
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'rm -f -- "$btop_config"' "$capture_script"
+
+# The updates capture shows stand-in updates, never the machine's packages:
+# it stages them for aranea-update-status and removes them afterwards.
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'bar_capture_update_status="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-update-status.json"' "$capture_script"
+# shellcheck disable=SC2016 # a literal, not an expansion
+grep -Fq 'rm -f -- "$bar_capture_update_status"' "$capture_script"

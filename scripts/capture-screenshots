@@ -59,6 +59,7 @@ set -euo pipefail
 #   ARANEA_CAPTURE_VPN_FIXTURE   JSON array of VPN fixture rows (default below)
 #   ARANEA_CAPTURE_CLOCK_PLACE   JSON {name, latitude, longitude} stand-in place (default below)
 #   ARANEA_CAPTURE_AUDIO_SHOWCASE JSON {outputs, inputs, apps, track} audio stand-ins (default below)
+#   ARANEA_CAPTURE_UPDATE_STATUS JSON {updates, rebootRequired} update stand-ins (default below)
 #
 # ARANEA_CAPTURE_SURFACE_COMMAND, when set, replaces each child capture of
 # --all: it is run as `<command> <surface> <output dir>` (tests use it).
@@ -86,6 +87,10 @@ bar_capture_target=""
 bar_capture_previous_workspace=""
 bar_capture_update_marker_created=0
 bar_capture_update_marker="$HOME/.local/state/omarchy/reboot-required"
+# Stand-in updates aranea-update-status prints during the updates capture.
+bar_capture_update_status="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-update-status.json"
+bar_capture_update_status_created=0
+default_update_status='{"updates":[{"source":"system","name":"linux","current":"6.12.1-1","latest":"6.12.3-1"},{"source":"system","name":"mesa","current":"25.1.2-1","latest":"25.1.4-1"},{"source":"system","name":"hyprland","current":"0.52.0-1","latest":"0.52.1-1"},{"source":"aur","name":"aranea-cursor","current":"2.1-1","latest":"2.2-1"}],"rebootRequired":true}'
 notification_state_dir="$HOME/.local/state/omarchy/notifications"
 notification_inbox_dir="$notification_state_dir/inbox"
 notification_images_dir="$notification_state_dir/images"
@@ -650,6 +655,7 @@ close_new_windows() {
 capture_terminal_surface() {
   local title="$1"
   local command_name="$2"
+  shift 2
   command -v kitty >/dev/null 2>&1 || {
     echo "kitty is required to capture $surface" >&2
     exit 3
@@ -664,7 +670,7 @@ capture_terminal_surface() {
   kitty --config "$repo_root/integrations/terminal/kitty.conf" \
     --class "aranea-screenshot-$surface" --title "$title" \
     --override initial_window_width=104c --override initial_window_height=34c \
-    -e "$command_name" &
+    -e "$command_name" "$@" &
   local child_pid=$!
   sleep 1
   hyprctl dismissnotify >/dev/null 2>&1 || true
@@ -1033,11 +1039,13 @@ capture_bar_widget_surface() {
   # Restores the workspace, temporary update marker and shell after capture.
   restore_bar_capture_workspace() {
     [[ -n "$bar_capture_target" ]] && omarchy-shell -q "$bar_capture_target" close || true
-    if ((bar_capture_update_marker_created)); then
-      rm -f -- "$bar_capture_update_marker"
+    if ((bar_capture_update_marker_created || bar_capture_update_status_created)); then
+      ((bar_capture_update_marker_created)) && rm -f -- "$bar_capture_update_marker"
+      rm -f -- "$bar_capture_update_status"
       omarchy restart shell >/dev/null 2>&1 || true
       sleep 3
       bar_capture_update_marker_created=0
+      bar_capture_update_status_created=0
     fi
     if [[ -n "$bar_capture_previous_workspace" ]]; then
       hyprctl dispatch "hl.dsp.focus({ workspace = \"$bar_capture_previous_workspace\" })" >/dev/null 2>&1 || true
@@ -1045,10 +1053,16 @@ capture_bar_widget_surface() {
   }
   trap restore_bar_capture_workspace EXIT
   hyprctl dispatch 'hl.dsp.focus({ workspace = "2" })' >/dev/null 2>&1 || true
-  if [[ "$bar_capture_target" == araneadev.updates && ! -e "$bar_capture_update_marker" ]]; then
-    mkdir -p "${bar_capture_update_marker%/*}"
-    touch "$bar_capture_update_marker"
-    bar_capture_update_marker_created=1
+  if [[ "$bar_capture_target" == araneadev.updates ]]; then
+    if [[ ! -e "$bar_capture_update_marker" ]]; then
+      mkdir -p "${bar_capture_update_marker%/*}"
+      touch "$bar_capture_update_marker"
+      bar_capture_update_marker_created=1
+    fi
+    # The restarted shell's first check reads the stand-in, so the panel opens
+    # settled with stand-in updates instead of checking the real packages.
+    printf '%s\n' "${ARANEA_CAPTURE_UPDATE_STATUS:-$default_update_status}" >"$bar_capture_update_status"
+    bar_capture_update_status_created=1
     omarchy restart shell >/dev/null 2>&1 || true
     sleep 3
   fi
@@ -1389,7 +1403,22 @@ SH
     ;;
   btop)
     hyprctl dismissnotify >/dev/null 2>&1 || true
-    capture_terminal_surface "Aranea Btop" btop
+    # A stand-in config with the user's btop look but only the CPU and memory
+    # boxes: the process list and network box would show the machine's real
+    # processes, paths and address.
+    # The clock format and a custom CPU name can print the host or user, so
+    # the stand-in clears them too.
+    # One fixed file, overwritten each run (the frame capture owns the EXIT
+    # trap, so a failed run cannot leave copies piling up).
+    btop_config="${XDG_RUNTIME_DIR:-/tmp}/aranea-capture-btop.conf"
+    btop_source="$(xdg_config_home)/btop/btop.conf"
+    if [[ ! -f "$btop_source" ]]; then
+      btop_source=<(btop --default-config)
+    fi
+    { grep -vE '^(shown_boxes|clock_format|custom_cpu_name)' "$btop_source" || true; } >"$btop_config"
+    printf '%s\n' 'shown_boxes = "cpu mem"' 'clock_format = "%X"' 'custom_cpu_name = ""' >>"$btop_config"
+    capture_terminal_surface "Aranea Btop" btop --config "$btop_config"
+    rm -f -- "$btop_config"
     exit 0
     ;;
   neovim)
