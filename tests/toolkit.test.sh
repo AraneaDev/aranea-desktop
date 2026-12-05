@@ -89,6 +89,8 @@ fi
 grep -Fq 'persist-credentials: false' "$repo_root/.github/workflows/release-please.yml"
 grep -Fq 'tools/check --staged --fast' "$repo_root/.githooks/pre-commit"
 grep -Fq 'tools/check --fast' "$repo_root/.githooks/pre-push"
+# A branch that changes the look carries recaptured screenshots.
+grep -Fq 'tools/screenshot-staleness' "$repo_root/.githooks/pre-push"
 grep -Fq 'package-ecosystem: npm' "$repo_root/.github/dependabot.yml"
 # build: and revert: are real commit types here (this branch uses build:).
 "$repo_root/tools/check-commit-style.sh" "build: pin a tool"

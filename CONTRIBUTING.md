@@ -23,7 +23,12 @@ tools/install-actionlint ~/.local/bin
 
 `pre-commit` refuses a commit made directly on `master` and runs
 `tools/check --staged --fast` over the staged content. `pre-push` refuses a
-direct push to `master` and runs `tools/check --fast`. Neither is a control. Anyone can pass `--no-verify`,
+direct push to `master`, runs `tools/screenshot-staleness` and runs
+`tools/check --fast`. `tools/screenshot-staleness` refuses a branch that
+changes how the desktop looks (tokens, palettes, themes, integrations,
+`aranea-glass`, or QML and JS under `plugins/`) without recaptured
+screenshots; when the look really is unchanged, add a
+`Screenshots: unchanged` trailer to one of the branch's commits. Neither is a control. Anyone can pass `--no-verify`,
 and a fresh clone will not have them until they are copied there too.
 Branch protection enforces the same rule server-side regardless.
 

@@ -47,4 +47,9 @@ done
 # have nothing to run.
 cd "$(git rev-parse --show-toplevel)"
 [ -x tools/check ] || exit 0
+# A branch that changes how the desktop looks carries recaptured screenshots
+# (or a "Screenshots: unchanged" trailer); the README and docs site show them.
+if [ -x tools/screenshot-staleness ]; then
+  tools/screenshot-staleness
+fi
 exec tools/check --fast
