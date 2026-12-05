@@ -88,7 +88,8 @@ chmod +x "$saving"
 for _ in 1 2; do
   ARANEA_EVAL_DIR="$eval_dir" ARANEA_HYPRCTL="$saving" "$repo_root/scripts/aranea-glass" apply >/dev/null
 done
-live="$("$lua_bin" - "$eval_dir/1.lua" "$eval_dir/2.lua" <<'LUA'
+live="$(
+  "$lua_bin" - "$eval_dir/1.lua" "$eval_dir/2.lua" <<'LUA'
 local rules = {}
 local function rule(kind)
   return function(spec)
