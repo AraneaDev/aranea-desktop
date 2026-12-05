@@ -110,6 +110,50 @@ ShellRoot {
     testLayoutMode: "scrolling"
   }
 
+  // A left bar, for the chips' geometry when the slant runs down the tab.
+  QtObject {
+    id: sideBar
+    property string position: "left"
+    property bool vertical: true
+    property int barSize: 26
+    property color foreground: "white"
+    property color barForeground: "white"
+    property color background: "#17151f"
+    property string fontFamily: "monospace"
+    property bool foregroundAnimationEnabled: false
+    property color urgent: "#ff6688"
+    property var activePopout: null
+    function run(command) {
+    }
+    function requestPopout(owner) {
+    }
+    function releasePopout(owner) {
+    }
+    function hideTooltip(owner) {
+    }
+  }
+  Workspace.BarWidget {
+    id: sideWidget
+    bar: sideBar
+    testWorkspaces: [
+      {
+        id: 1,
+        windows: []
+      },
+      {
+        id: 2,
+        windows: []
+      },
+      {
+        id: 3,
+        windows: [],
+        urgent: true
+      }
+    ]
+    testFocusedWorkspace: 2
+    testLayoutMode: "dwindle"
+  }
+
   // A stand-in layout reader: it reads the mode file, then answers slowly.
   readonly property string modeFile: Quickshell.env("TMPDIR") + "/aranea-layout-mode"
   Process {
@@ -134,19 +178,133 @@ ShellRoot {
     layoutReader: ["sh", "-c", "m=$(cat \"$1\"); sleep 0.4; printf %s \"$m\"", "sh", testRoot.modeFile]
   }
 
+  // A bar that, like the real one, lists only this plugin's own copies.
+  QtObject {
+    id: sharedBar
+    property string position: "top"
+    property bool vertical: false
+    property int barSize: 26
+    property color foreground: "white"
+    property color barForeground: "white"
+    property color background: "#17151f"
+    property string fontFamily: "monospace"
+    property bool foregroundAnimationEnabled: false
+    property color urgent: "#ff6688"
+    property var activePopout: null
+    function run(command) {
+    }
+    function requestPopout(owner) {
+    }
+    function releasePopout(owner) {
+    }
+    function hideTooltip(owner) {
+    }
+    function moduleWidgets(name) {
+      return name === "araneadev.workspaces" ? [cacheWidget] : []
+    }
+  }
+
+  // One line per layout read, so the cache test can count them.
+  readonly property string readLog: Quickshell.env("TMPDIR") + "/aranea-layout-reads"
+  Workspace.BarWidget {
+    id: cacheWidget
+    bar: sharedBar
+    testWorkspaces: [
+      {
+        id: 1,
+        windows: []
+      },
+      {
+        id: 2,
+        windows: []
+      }
+    ]
+    testFocusedWorkspace: 1
+    layoutReader: ["sh", "-c", "echo \"$2\" >> \"$1\"; sleep 0.2; cat \"$3\"", "sh", testRoot.readLog, "", testRoot.modeFile]
+    layoutStateDir: Quickshell.env("TMPDIR") + "/aranea-workspace-layouts"
+  }
+  Process {
+    id: logReader
+    property string text: ""
+    stdout: StdioCollector {
+      onStreamFinished: logReader.text = text
+    }
+  }
+
+  // Each workspace's layout is read once and kept; a workspace not read yet
+  // shows its number rather than another workspace's glyph.
+  function checkLayoutCache() {
+    var tab2 = t.findChild(cacheWidget, "workspaceTab2")
+    modeWriter.command = ["rm", "-f", testRoot.readLog]
+    modeWriter.running = true
+    t.step(100, function () {
+      cacheWidget.refreshLayout()
+    })
+    t.step(800, function () {
+      t.equal(cacheWidget.layoutMode, "floating", "the first workspace's layout is read")
+      cacheWidget.testFocusedWorkspace = 2
+      t.equal(cacheWidget.layoutMode, "", "a workspace not read yet has no layout")
+      t.equal(t.findChild(tab2, "tabLabel").text, "2", "so its chip shows its number, not another glyph")
+      t.step(600, function () {
+        cacheWidget.testFocusedWorkspace = 1
+        t.equal(cacheWidget.layoutMode, "floating", "going back shows the kept layout at once")
+        logReader.command = ["sh", "-c", "wc -l < \"$1\"", "sh", testRoot.readLog]
+        logReader.running = true
+        t.step(300, function () {
+          t.equal(logReader.text.trim(), "2", "a workspace seen before is not read again")
+          testRoot.checkLayoutWatch()
+        })
+      })
+    })
+  }
+
+  // The layout commands write or remove a workspace's file in Omarchy's
+  // workspace-layouts folder; the widget reads again when one changes, so it
+  // follows a change even when another widget answered the refresh IPC.
+  function checkLayoutWatch() {
+    testRoot.writeMode("scrolling")
+    t.step(200, function () {
+      modeWriter.command = ["sh", "-c", "mkdir -p \"$1\" && printf x > \"$1/1.lua\"", "sh", cacheWidget.layoutStateDir]
+      modeWriter.running = true
+      t.step(1200, function () {
+        t.equal(cacheWidget.layoutMode, "scrolling", "a changed layout file makes the widget read again")
+        t.done()
+      })
+    })
+  }
+
+  // Set once the race's second refresh is sent; a blank layout after that
+  // would flash the chip's number.
+  property bool watchBlank: false
+  // Whether the race widget's layout went blank while watched.
+  property bool sawBlank: false
+  Connections {
+    target: raceWidget
+    function onLayoutModeChanged() {
+      if (testRoot.watchBlank && raceWidget.layoutMode === "")
+        testRoot.sawBlank = true
+    }
+  }
+
   // A refresh that arrives while a read is running is not lost: the widget
   // reads again and ends on the new mode.
   function checkLayoutRace() {
     testRoot.writeMode("dwindle")
     t.step(100, function () {
       raceWidget.refreshLayout()
+    })
+    t.step(800, function () {
+      t.equal(raceWidget.layoutMode, "dwindle", "the race starts from a read layout")
+      raceWidget.refreshLayout()
       t.step(100, function () {
         testRoot.writeMode("floating")
         t.step(100, function () {
+          testRoot.watchBlank = true
           raceWidget.refreshLayout()
           t.step(1500, function () {
             t.equal(raceWidget.layoutMode, "floating", "a refresh during a read ends on the new layout")
-            t.done()
+            t.check(!testRoot.sawBlank, "and the chip keeps its glyph meanwhile, never dropping to the number")
+            testRoot.checkLayoutCache()
           })
         })
       })
@@ -166,6 +324,23 @@ ShellRoot {
     // Mockup chips: every workspace draws its slanted chip, the empty ones
     // faintly, and the active one shows its layout instead of its number.
     var emptyTab = t.findChild(tabsWidget, "workspaceTab5")
+    // The slanted chip's bottom edge runs from its left side to its width
+    // less the slant; the strand and an urgent edge both sit on it.
+    var strand = t.findChild(tabsWidget, "workspaceActiveIndicator")
+    var activeTab = t.findChild(tabsWidget, "workspaceTab2")
+    var tabLeft = activeTab.mapToItem(strand.parent, 0, 0).x
+    t.check(Math.abs(strand.destination - tabLeft) < 0.5, "the strand starts where the chip's bottom edge does: " + strand.destination + " vs " + tabLeft)
+    // On a side bar the slant runs down the tab: the inner edge starts at the
+    // tab's top.
+    var sideStrand = t.findChild(sideWidget, "workspaceActiveIndicator")
+    var sideTab = t.findChild(sideWidget, "workspaceTab2")
+    t.check(sideWidget.vertical, "the side widget lies along a side bar")
+    var sideTop = sideTab.mapToItem(sideStrand.parent, 0, 0).y
+    t.check(Math.abs(sideStrand.destination - sideTop) < 0.5, "a side bar's strand starts at the chip's top: " + sideStrand.destination + " vs " + sideTop)
+    var sideUrgent = t.findChild(t.findChild(sideWidget, "workspaceTab3"), "urgentEdge")
+    t.check(sideUrgent !== null && Math.abs(sideUrgent.y) < 0.5, "a side bar's urgent edge starts at the chip's top: " + (sideUrgent ? sideUrgent.y : "missing"))
+    var urgentEdge = t.findChild(t.findChild(tabsWidget, "workspaceTab4"), "urgentEdge")
+    t.check(urgentEdge !== null && Math.abs(urgentEdge.x) < 0.5, "an urgent edge starts at the chip's bottom-left too: " + (urgentEdge ? urgentEdge.x : "missing"))
     t.check(t.findChild(tabsWidget, "overviewChip") !== null, "the overview button is a chip too")
     t.check(emptyTab.fillAlpha > 0, "an empty workspace still draws its chip")
     t.check(t.findChild(tabsWidget, "workspaceTab3").fillAlpha > emptyTab.fillAlpha, "a workspace with windows is a step brighter")

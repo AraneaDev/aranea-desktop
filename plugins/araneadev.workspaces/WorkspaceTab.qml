@@ -26,16 +26,17 @@ WidgetButton {
   readonly property color stateColor: tabState === "active" ? Aranea.Straylight.edgeStart : (tabState === "urgent" ? Commons.Color.warning : foreground)
   // The focused workspace's layout ("dwindle", "scrolling" or "floating");
   // its chip shows the layout glyph instead of its number.
-  property string layoutMode: "dwindle"
+  property string layoutMode: ""
   // The tab's fill opacity, as the picked mockup draws its chips: every chip
   // faintly, one with windows a step brighter, hover a step more, and the
   // active one in mint.
   readonly property real fillAlpha: tabState === "active" ? Aranea.Straylight.chipActiveAlpha : Aranea.Straylight.chipAlpha + (tabState === "occupied" ? Aranea.Straylight.hoverAlpha : 0) + (tooltipHovered ? Aranea.Straylight.hoverAlpha : 0)
-  // The label: the layout glyph on the active chip, else the number.
-  readonly property string label: tabState === "active" ? WorkspaceModel.layoutGlyph(layoutMode) : String(dot.id)
+  // The label: the layout glyph on the active chip once its layout is
+  // known, else the number.
+  readonly property string label: tabState === "active" && layoutMode !== "" ? WorkspaceModel.layoutGlyph(layoutMode) : String(dot.id)
 
   text: label
-  tooltipText: tabState === "active" ? "Workspace " + dot.id + " · " + WorkspaceModel.layoutName(layoutMode) + " (click to change)" : ""
+  tooltipText: tabState !== "active" ? "" : layoutMode !== "" ? "Workspace " + dot.id + " · " + WorkspaceModel.layoutName(layoutMode) + " (click to change)" : "Workspace " + dot.id + " (click to change the layout)"
   labelVisible: false
   keepSpace: true
   horizontalMargin: 0
@@ -70,11 +71,14 @@ WidgetButton {
 
   // An urgent tab carries its own amber edge; the focused tab's edge is the
   // sliding ActiveIndicator, so focus visibly travels.
+  // It runs along the chip's inner edge, which starts at the chip's corner
+  // and stops a slant short of the far one.
   Rectangle {
+    objectName: "urgentEdge"
     visible: tab.tabState === "urgent"
     color: Commons.Color.warning
-    x: tab.vertical ? body.x + body.width - width : body.x + Aranea.Straylight.smallCut / 2
-    y: tab.vertical ? body.y + Aranea.Straylight.smallCut / 2 : body.y + body.height - height
+    x: tab.vertical ? body.x + body.width - width : body.x
+    y: tab.vertical ? body.y : body.y + body.height - height
     width: tab.vertical ? 2 : body.width - Aranea.Straylight.smallCut
     height: tab.vertical ? body.height - Aranea.Straylight.smallCut : 2
   }

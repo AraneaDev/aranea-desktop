@@ -1,5 +1,6 @@
 // Workspace bar widget with a native overview panel and direct workspace targets.
 pragma ComponentBehavior: Bound
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
@@ -28,12 +29,20 @@ Item {
   property bool captureActive: testWorkspaces !== null
   // Test-only layout mode; set, it replaces reading the live layout.
   property var testLayoutMode: null
-  // The focused workspace's layout: "dwindle", "scrolling" or "floating".
-  property string layoutMode: "dwindle"
+  // The focused workspace's layout: "dwindle", "scrolling" or "floating";
+  // empty until its first read returns.
+  property string layoutMode: ""
   // Workspace id the running layout read is for.
   property int layoutReadId: -1
   // A refresh arrived while a read was running; read again when it ends.
   property bool layoutStale: false
+  // Each workspace's layout, read once: a layout only changes through the
+  // layout commands (which refresh) or a config reload.
+  property var layoutCache: ({})
+  // Bumped by a refresh, so a read that started before it is dropped.
+  property int layoutGeneration: 0
+  // The generation the running read started in.
+  property int layoutReadGeneration: 0
   // The command that prints a workspace's layout; tests swap in a stand-in.
   property var layoutReader: ["omarchy-hyprland-workspace-layout-current"]
   // Whether the overview panel is open.
@@ -135,13 +144,20 @@ Item {
   function switchPanel(direction) {
     return bar && typeof bar.switchPanelFrom === "function" ? bar.switchPanelFrom(root, direction) : false
   }
-  // Read the focused workspace's layout again. The layout commands ask for
-  // this through the omarchy.workspaces refresh IPC.
-  function refreshLayout() {
+  // Show the focused workspace's kept layout, or read it the first time.
+  function showActiveLayout() {
     if (root.testLayoutMode !== null) {
       root.layoutMode = String(root.testLayoutMode)
       return
     }
+    var kept = root.layoutCache[root.activeWorkspaceId]
+    root.layoutMode = kept !== undefined ? kept : ""
+    if (kept === undefined)
+      readLayout()
+  }
+  // Read the focused workspace's layout; a request while a read runs is
+  // served when that read ends.
+  function readLayout() {
     if (root.activeWorkspaceId <= 0)
       return
     if (layoutProc.running) {
@@ -150,8 +166,20 @@ Item {
     }
     root.layoutStale = false
     root.layoutReadId = root.activeWorkspaceId
+    root.layoutReadGeneration = root.layoutGeneration
     layoutProc.command = root.layoutReader.concat([String(root.activeWorkspaceId)])
     layoutProc.running = true
+  }
+  // Forget every kept layout and read the focused one again. The layout
+  // commands ask for this through the omarchy.workspaces refresh IPC.
+  function refreshLayout() {
+    root.layoutCache = ({})
+    root.layoutGeneration++
+    if (root.testLayoutMode !== null) {
+      root.layoutMode = String(root.testLayoutMode)
+      return
+    }
+    readLayout()
   }
   // Every bar's copy re-reads; only the first copy answers the IPC.
   function refreshAllLayouts() {
@@ -159,6 +187,27 @@ Item {
     for (let i = 0; i < items.length; i++)
       if (items[i] && typeof items[i].refreshLayout === "function")
         items[i].refreshLayout()
+  }
+  // Omarchy's folder of per-workspace layouts. The layout commands write or
+  // remove a workspace's file there on every change, so watching it keeps
+  // the chip right even when Omarchy's stock workspaces widget answered the
+  // shared refresh IPC. Empty (no watching) under test fixtures.
+  property string layoutStateDir: root.testWorkspaces === null ? (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/workspace-layouts" : ""
+  Process {
+    id: layoutWatcher
+    running: root.layoutStateDir !== ""
+    command: ["sh", "-c", "mkdir -p \"$1\" && exec inotifywait -m -q -e close_write,create,delete,move --format %f \"$1\"", "sh", root.layoutStateDir]
+    stdout: SplitParser {
+      onRead: function (name) {
+        layoutSettle.restart()
+      }
+    }
+  }
+  // One read after a burst of file changes.
+  Timer {
+    id: layoutSettle
+    interval: 150
+    onTriggered: root.refreshLayout()
   }
   // Cycle the focused workspace's layout, as Super + L does; the command
   // asks every bar to refresh when it has applied.
@@ -168,19 +217,30 @@ Item {
     if (bar)
       bar.run("omarchy-hyprland-workspace-layout-toggle")
   }
-  onActiveWorkspaceIdChanged: refreshLayout()
+  onActiveWorkspaceIdChanged: showActiveLayout()
 
   Process {
     id: layoutProc
     stdout: StdioCollector {
       onStreamFinished: {
         var mode = text.trim()
-        if (mode && root.layoutReadId === root.activeWorkspaceId)
+        // A read that started before a refresh may predate the change.
+        if (!mode || root.layoutReadGeneration !== root.layoutGeneration)
+          return
+        root.layoutCache[root.layoutReadId] = mode
+        if (root.layoutReadId === root.activeWorkspaceId)
           root.layoutMode = mode
       }
     }
-    onExited: if (root.layoutStale || root.layoutReadId !== root.activeWorkspaceId)
-      Qt.callLater(root.refreshLayout)
+    // Deferred: the process still reports running while it signals exit. A
+    // switch shows the new workspace; a refresh for the same one re-reads
+    // without blanking the chip meanwhile.
+    onExited: {
+      if (root.layoutReadId !== root.activeWorkspaceId)
+        Qt.callLater(root.showActiveLayout)
+      else if (root.layoutStale)
+        Qt.callLater(root.readLayout)
+    }
   }
 
   Commons.ShellIpc {
@@ -319,6 +379,7 @@ Item {
       // The strand is the focused tab's lit edge: tab-long, on the tab's
       // inner edge (bottom, or the inner side of a vertical bar).
       length: root.tabSize - Aranea.Straylight.smallCut
+      edgeShift: Aranea.Straylight.smallCut / 2
       edgeInset: Math.round((root.barCross - Math.round(root.barCross * 0.62)) / 2)
       presented: root.visible && (!root.bar || !root.bar.barHidden) && (!root.Window.window || root.Window.window.visible)
       motionEnabled: root.motionEnabled

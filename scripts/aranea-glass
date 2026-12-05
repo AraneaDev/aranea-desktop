@@ -15,9 +15,19 @@ set -euo pipefail
 
 hyprctl_bin="${ARANEA_HYPRCTL:-hyprctl}"
 
+# Applies can repeat in one Lua state (post-boot, then theme-set or a
+# GlassKeeper re-apply), so each apply switches off the rules the last one
+# added, kept in aranea_glass_rules; after a reload that already dropped them
+# (or rebuilt the Lua state) that is a no-op. The window rules are also named,
+# which Hyprland merges when redeclared; layer rules take no name.
 lua_code='require("default.hypr.glass")()
-hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|aranea-settings|omarchy-notifications|omarchy-osd)$" }, blur = true, ignore_alpha = 0.3 })
-hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 })'
+for _, rule in ipairs(aranea_glass_rules or {}) do
+  pcall(function() rule:set_enabled(false) end)
+end
+aranea_glass_rules = {}
+local function keep(rule) table.insert(aranea_glass_rules, rule) end
+keep(hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|aranea-settings|omarchy-notifications|omarchy-osd)$" }, blur = true, ignore_alpha = 0.3 }))
+keep(hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 }))'
 
 # Windows take the picked mockup's glass: see-through over the blur. Their
 # corners and depth are Omarchy's defaults (square, flat), so the user's own
@@ -25,8 +35,8 @@ hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, bl
 # or opaque; omarchy-hyprland-toggle always writes them under
 # ~/.local/state) keep charge of the opacity, and a floating workspace stays
 # opaque as Omarchy keeps it: a later rule wins, so its rule is repeated after.
-window_glass='o.window(".*", { opacity = "0.92 0.88" })
-o.window({ tag = "omarchy-floating-workspace" }, { opacity = "1.0 override 1.0 override" })'
+window_glass='keep(hl.window_rule({ name = "aranea-glass-windows", match = { class = ".*" }, opacity = "0.92 0.88" }))
+keep(hl.window_rule({ name = "aranea-glass-floating-workspace", match = { tag = "omarchy-floating-workspace" }, opacity = "1.0 override 1.0 override" }))'
 toggles_dir="$HOME/.local/state/omarchy/toggles/hypr"
 if [[ ! -f "$toggles_dir/window-glassy.lua" && ! -f "$toggles_dir/window-opaque.lua" ]]; then
   lua_code+=$'\n'"$window_glass"

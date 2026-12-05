@@ -20,12 +20,16 @@ Rectangle {
   property real length: slotSize * 0.65
   // Gap between the strand and the far edge across the bar.
   property real edgeInset: 2
+  // How far the strand sits back from the slot's centre along the bar: the
+  // slanted chip's inner edge is shorter than the chip and starts at its
+  // leading corner.
+  property real edgeShift: 0
   // Logical host visibility and shared motion preference.
   property bool presented: true
   // Shared motion preference, overridable by inert fixtures.
   property bool motionEnabled: Aranea.MotionState.motionEnabled
   // Slot origin in the animated axis; absent slots stop and reset motion.
-  readonly property real destination: Math.max(0, activeIndex) * (slotSize + slotSpacing) + (slotSize - (vertical ? height : width)) / 2
+  readonly property real destination: Math.max(0, activeIndex) * (slotSize + slotSpacing) + (slotSize - (vertical ? height : width)) / 2 - edgeShift
   // Whether the selection strand is still settling.
   readonly property bool running: position.running
   visible: presented && activeIndex >= 0

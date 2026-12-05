@@ -18,6 +18,11 @@ ShellRoot {
   property var requestedIds: []
   // Detect focus acquired by a hidden Calendar editor.
   property bool staleLifeFocus: false
+  // Measures the drawn clock's font, as WidgetButton does for its label.
+  FontMetrics {
+    id: clockMetrics
+  }
+
   QmlTest {
     id: t
   }
@@ -165,9 +170,23 @@ ShellRoot {
     }
     t.equal(clock.displayText, "SUN 25 OCT 02:59", "the mockup's clock reads in capitals")
     var styled = t.findChild(clock, "clockLabel").text
-    t.check(styled.indexOf("SUN 25 OCT ") === 0 && styled.indexOf(">02:59</font>") > 0, "the time is drawn apart, in mint: " + styled)
+    t.check(styled.indexOf("SUN&nbsp;25&nbsp;OCT&nbsp;") === 0 && styled.indexOf(">02:59</font>") > 0, "the time is drawn apart, in mint: " + styled)
     var drawn = t.findChild(clock, "clockLabel")
     t.check(clock.openPanelIndicatorWidth > 0 && Math.abs(clock.openPanelIndicatorWidth - drawn.implicitWidth) < 1, "the open-panel marker spans the drawn clock: " + clock.openPanelIndicatorWidth)
+    // The drawn clock renders and sits like the bar's own labels: native
+    // rendering, figures centred, and a format's runs of spaces kept.
+    t.equal(drawn.renderType, Text.NativeRendering, "the drawn clock renders like the bar's labels")
+    clockMetrics.font = drawn.font
+    var figureOffset = (clockMetrics.descent - clockMetrics.ascent + clockMetrics.tightBoundingRect("0").height) / 2
+    t.check(Math.abs(drawn.anchors.verticalCenterOffset - figureOffset) < 0.01, "its figures are centred like the bar's labels: " + drawn.anchors.verticalCenterOffset + " vs " + figureOffset)
+    t.equal(clock.escapeMarkup("SUN  25 <OCT>"), "SUN&nbsp;&nbsp;25&nbsp;&lt;OCT&gt;", "runs of spaces survive the styled text")
+    // A two-line format: lines stay lines and, as on the bar's labels, the
+    // figures are not shifted.
+    clock.settings = {
+      format: "ddd\nHH:mm"
+    }
+    t.check(drawn.text.indexOf("<br>") > 0, "a format's line break stays a line break: " + drawn.text)
+    t.equal(drawn.anchors.verticalCenterOffset, 0, "a two-line clock is centred as a block")
     clock.settings = keptSettings
     clock.refresh()
     t.check(Math.abs(clock.displayDate.getTime() - Date.now()) < 1000, "explicit bar refresh restores the current epoch")
