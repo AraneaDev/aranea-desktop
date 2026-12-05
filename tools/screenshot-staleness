@@ -37,7 +37,9 @@ fi
   echo
   echo "  This branch changes how the desktop looks, but no screenshots:"
   echo
-  sed 's/^/    /' <<<"$visual" | head -20
+  while IFS= read -r file; do
+    printf '    %s\n' "$file"
+  done < <(head -20 <<<"$visual")
   echo
   echo "  Recapture on an empty workspace 2, then commit screenshots/:"
   echo "    scripts/capture-screenshots --all --output screenshots"

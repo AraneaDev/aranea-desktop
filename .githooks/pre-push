@@ -47,6 +47,9 @@ done
 # have nothing to run.
 cd "$(git rev-parse --show-toplevel)"
 [ -x tools/check ] || exit 0
+# Git exports GIT_DIR to a hook (from a worktree, at least); the checks build
+# temporary repositories of their own, which must not inherit it.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 # A branch that changes how the desktop looks carries recaptured screenshots
 # (or a "Screenshots: unchanged" trailer); the README and docs site show them.
 if [ -x tools/screenshot-staleness ]; then

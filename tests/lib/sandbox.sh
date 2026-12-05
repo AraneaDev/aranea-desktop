@@ -16,6 +16,10 @@
 
 sandbox_lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# A git hook (pre-commit, pre-push) exports GIT_DIR and friends; a test's own
+# repositories must not land in the real one.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_OBJECT_DIRECTORY
+
 # Start from the defaults: no inherited ARANEA_* overrides. The values are
 # kept for a test that deliberately honours one (see sandbox_inherited_value).
 declare -gA sandbox_inherited=()
