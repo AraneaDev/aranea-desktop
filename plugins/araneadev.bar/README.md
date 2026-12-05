@@ -56,10 +56,10 @@ The host supplies `barConfig`. The supported layout shape is:
 }
 ```
 
-The bar is a floating Straylight slab: cut corners, a lit inner edge, inset
-from the screen edge (the inset counts towards the space kept clear of
-windows). `transparent` chooses the glass slab (the default) or the solid
-smoked slab; either way the text uses the theme colour, because the slab is
+The bar is a floating Straylight slab: cut corners, a mint outline, a lit top
+edge (a side bar lights its inner side), inset from the screen edge (the inset
+counts towards the space kept clear of windows). `transparent` chooses the
+green glass slab (the default) or the solid green slab; either way the text uses the theme colour, because the slab is
 always dark enough to read over the wallpaper.
 
 Use the host commands for user configuration. Do not hard-code module order

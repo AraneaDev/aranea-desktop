@@ -1,8 +1,8 @@
 # Visual language
 
-Aranea's language is Straylight: smoked black glass with cut corners and one
-lit edge, named in spaced mono, inspired by the wallpapers and by Gibson's
-black glass. Mint marks what is active, violet carries identity and depth,
+Aranea's language is Straylight: green-tinted glass with cut corners, a mint
+outline and one lit edge, named in spaced mono, inspired by the wallpapers and
+by Gibson's Villa Straylight. Mint marks what is active, violet carries identity and depth,
 and the wallpaper stays the quiet center. The thirty wallpapers vary their
 setting and contrast while leaving room for readable desktop controls.
 
@@ -13,15 +13,15 @@ as their toolkit allows (see [Where it reaches](#where-it-reaches)).
 
 ## The language
 
-| Element  | Rule                                                                                                                                                            |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Material | Smoked black glass: a dark vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. |
-| Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                              |
-| Light    | One edge is lit mint fading to violet, with a soft outer glow. The bar lights the edge that faces your windows. Only the keyboard target is lit.                |
-| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                         |
-| Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                              |
-| Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                |
-| Colour   | Mint for active, violet for identity, amber and red for attention.                                                                                              |
+| Element  | Rule                                                                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Material | Green glass: a dark green vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. Windows and app backgrounds take the same green. |
+| Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                                                                              |
+| Light    | A mint outline runs round the whole cut shape, the top edge is lit mint fading to violet, and a soft glow sits outside. A side bar lights its inner side. Only the keyboard target is lit.                      |
+| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                                                                         |
+| Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                                                                              |
+| Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                                                                |
+| Colour   | Mint for active, violet for identity, amber and red for attention.                                                                                                                                              |
 
 Its usability rules:
 
@@ -39,7 +39,7 @@ Its usability rules:
 
 `plugins/araneadev.shared` draws the language; its README lists the switches.
 
-- `StraylightSlab` is the cut glass with its lit edge. `glass: false` makes it
+- `StraylightSlab` is the cut glass with its mint outline and lit edge. `glass: false` makes it
   solid (settings, confirmation dialogs and the lock field), `tint` paints inside the cut, and
   `alert` turns the edge and outline urgent: a critical toast, a failed
   polkit attempt and a failed unlock all use it.
@@ -59,15 +59,15 @@ solid at 0.97; selection at 0.12). Change them there and run
 
 ## Where it reaches
 
-| Layer                                                       | What it gets                                                                                                                                                                               |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Aranea's shell                                              | Everything above.                                                                                                                                                                          |
-| Hyprland windows                                            | The focused window's square mint-to-violet border; a dim steel border on the others. No glow, no rounding.                                                                                 |
-| GTK apps                                                    | A faint mint selection tint, a mint rail on a selected row, lit edges under headerbars and over popovers and menus, hairline dividers, and the mint outline on the focused widget. Square. |
-| Qt apps                                                     | Aranea's colours through Omarchy's qtengine; the optional Kvantum palette matches the GTK selection.                                                                                       |
-| Browser                                                     | Opt-in fragments: square Firefox chrome with a lit toolbar edge and a mint rail on the selected tab; a lit edge on the new tab.                                                            |
-| Terminal, Neovim, btop                                      | Colours.                                                                                                                                                                                   |
-| Omarchy's own pickers and the stock widgets left on the bar | Colours, through the theme. They draw themselves.                                                                                                                                          |
+| Layer                                                       | What it gets                                                                                                                                                                                              |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aranea's shell                                              | Everything above.                                                                                                                                                                                         |
+| Hyprland windows                                            | Slightly see-through over the blur (0.92 focused, 0.88 others; Omarchy's Glassy windows takes over when on), square, a solid mint border on the focused window and a dim mint one on the others. No glow. |
+| GTK apps                                                    | A faint mint selection tint, a mint rail on a selected row, lit edges under headerbars and over popovers and menus, hairline dividers, and the mint outline on the focused widget. Square.                |
+| Qt apps                                                     | Aranea's colours through Omarchy's qtengine; the optional Kvantum palette matches the GTK selection.                                                                                                      |
+| Browser                                                     | Opt-in fragments: square Firefox chrome with a lit toolbar edge and a mint rail on the selected tab; a lit edge on the new tab.                                                                           |
+| Terminal, Neovim, btop                                      | Colours, on the green glass background.                                                                                                                                                                   |
+| Omarchy's own pickers and the stock widgets left on the bar | Colours, through the theme. They draw themselves.                                                                                                                                                         |
 
 `scripts/aranea-glass` turns on Omarchy's glass (compositor blur behind any
 see-through surface) and adds blur rules for the bar, dropdowns, menu,
@@ -86,7 +86,10 @@ Every slab reads correctly without blur.
 
 Amber and red identify attention and critical states. Secondary captions and
 hints use the shared 64% foreground opacity role. The bar is a glass slab by
-default; its transparent switch chooses between that and a solid smoked slab.
+default; its transparent switch chooses between that and a solid green slab.
+Each workspace is a slanted chip; the focused one fills mint, shows its layout
+(a square tiles, a circle scrolls, a triangle floats) and cycles the layout
+when clicked. The clock's default reads `THU 04 DEC 15:52`, its time in mint.
 The bar's text always uses the theme foreground: the slab stays dark enough
 over any wallpaper.
 
