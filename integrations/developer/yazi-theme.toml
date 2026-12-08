@@ -1,0 +1,39 @@
+# Aranea Straylight theme for Yazi.
+[mgr]
+cwd = { fg = "#5ce0c6" }
+hovered = { fg = "#ffffff", bg = "#245a44", bold = true }
+preview_hovered = { underline = true }
+find_keyword = { fg = "#0e231c", bg = "#3bff9e", bold = true }
+find_position = { fg = "#7a5cff", bg = "reset", bold = true }
+marker_copied = { fg = "#3bff9e", bg = "#3bff9e" }
+marker_cut = { fg = "#ff5f56", bg = "#ff5f56" }
+marker_marked = { fg = "#5ce0c6", bg = "#5ce0c6" }
+marker_selected = { fg = "#ffbd2e", bg = "#ffbd2e" }
+tab_active = { fg = "#0e231c", bg = "#3bff9e", bold = true }
+tab_inactive = { fg = "#8b96a6", bg = "#122b23" }
+border_symbol = "│"
+border_style = { fg = "#33424b" }
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+overall = { fg = "#edf3f6", bg = "#06120e" }
+progress_label = { fg = "#ffffff", bold = true }
+progress_normal = { fg = "#3bff9e", bg = "#122b23" }
+progress_error = { fg = "#ff5f56", bg = "#122b23" }
+perm_type = { fg = "#5ce0c6" }
+perm_read = { fg = "#3bff9e" }
+perm_write = { fg = "#ffbd2e" }
+perm_exec = { fg = "#ff5f56" }
+perm_sep = { fg = "#6f8a80" }
+
+[input]
+border = { fg = "#3bff9e" }
+title = { fg = "#ffffff" }
+value = { fg = "#edf3f6" }
+selected = { reversed = true }
+
+[notify]
+title_info = { fg = "#3bff9e" }
+title_warn = { fg = "#ffbd2e" }
+title_error = { fg = "#ff5f56" }

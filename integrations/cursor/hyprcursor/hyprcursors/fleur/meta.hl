@@ -1,0 +1,8 @@
+resize_algorithm = bilinear
+hotspot_x = 0.5
+hotspot_y = 0.5
+define_override = move
+define_override = all-scroll
+define_override = size_all
+define_override = fleur
+define_size = 32, fleur.svg

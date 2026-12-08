@@ -494,6 +494,138 @@ ColumnLayout {
       opacity: 0.75
     }
   }
+  SettingsSection {
+    Layout.fillWidth: true
+    title: 'Playback and HUD'
+    SettingsLabel {
+      Layout.fillWidth: true
+      text: 'Choose shuffle filtering, battery throttling, corner HUD, and audio reactivity.'
+      font.pixelSize: Style.font.caption
+      opacity: 0.7
+    }
+    RowLayout {
+      Layout.fillWidth: true
+      spacing: Style.space(8)
+      SettingsLabel {
+        text: 'Shuffle filter'
+        font.bold: true
+      }
+      Item {
+        Layout.fillWidth: true
+      }
+      Repeater {
+        model: [
+          {
+            id: 'all',
+            label: 'All'
+          },
+          {
+            id: 'spider',
+            label: 'Spider'
+          },
+          {
+            id: 'ambient',
+            label: 'Ambient'
+          }
+        ]
+        SettingsButton {
+          required property var modelData
+          objectName: 'screensaverShuffleGroup:' + modelData.id
+          text: modelData.label
+          selected: (page.saver.shuffleGroup || 'all') === modelData.id
+          enabled: page.editable && page.saver.catalogAvailable === true
+          pointerGate: page.pointerGate
+          onClicked: page.request('configure screensaver-options', [modelData.id, page.saver.batterySaver === false ? 'off' : 'on', page.saver.hud || 'off', page.saver.audioReactive === true ? 'on' : 'off'])
+        }
+      }
+    }
+    RowLayout {
+      Layout.fillWidth: true
+      spacing: Style.space(8)
+      SettingsLabel {
+        text: 'Corner HUD'
+        font.bold: true
+      }
+      Item {
+        Layout.fillWidth: true
+      }
+      Repeater {
+        model: [
+          {
+            id: 'off',
+            label: 'Off'
+          },
+          {
+            id: 'clock',
+            label: 'Clock'
+          },
+          {
+            id: 'clock+media',
+            label: 'Clock + Media'
+          }
+        ]
+        SettingsButton {
+          required property var modelData
+          objectName: 'screensaverHud:' + modelData.id
+          text: modelData.label
+          selected: (page.saver.hud || 'off') === modelData.id
+          enabled: page.editable && page.saver.catalogAvailable === true
+          pointerGate: page.pointerGate
+          onClicked: page.request('configure screensaver-options', [page.saver.shuffleGroup || 'all', page.saver.batterySaver === false ? 'off' : 'on', modelData.id, page.saver.audioReactive === true ? 'on' : 'off'])
+        }
+      }
+    }
+    RowLayout {
+      Layout.fillWidth: true
+      SettingsLabel {
+        text: 'Battery saver'
+        font.bold: true
+      }
+      SettingsToggle {
+        objectName: 'screensaverBatterySaver'
+        Accessible.name: 'Screensaver battery saver'
+        checked: page.saver.batterySaver !== false
+        enabled: page.editable && page.saver.catalogAvailable === true
+        busy: page.pendingKey === 'screensaver-options'
+        pointerGate: page.pointerGate
+        onToggled: page.request('configure screensaver-options', [page.saver.shuffleGroup || 'all', checked ? 'off' : 'on', page.saver.hud || 'off', page.saver.audioReactive === true ? 'on' : 'off'])
+      }
+      Item {
+        Layout.fillWidth: true
+      }
+    }
+    RowLayout {
+      Layout.fillWidth: true
+      SettingsLabel {
+        text: 'Audio reactive'
+        font.bold: true
+      }
+      SettingsToggle {
+        objectName: 'screensaverAudioReactive'
+        Accessible.name: 'Screensaver audio reactive'
+        checked: page.saver.audioReactive === true
+        enabled: page.editable && page.saver.catalogAvailable === true
+        busy: page.pendingKey === 'screensaver-options'
+        pointerGate: page.pointerGate
+        onToggled: page.request('configure screensaver-options', [page.saver.shuffleGroup || 'all', page.saver.batterySaver === false ? 'off' : 'on', page.saver.hud || 'off', checked ? 'off' : 'on'])
+      }
+      Item {
+        Layout.fillWidth: true
+      }
+    }
+    SettingsLabel {
+      Layout.fillWidth: true
+      visible: !!page.feedback('screensaver-options')
+      text: page.feedback('screensaver-options')
+      opacity: 0.75
+    }
+    SettingsLabel {
+      Layout.fillWidth: true
+      visible: !!page.errors['screensaver-options']
+      text: page.errors['screensaver-options'] || ''
+      color: Aranea.DesignTokens.attention
+    }
+  }
   SettingsButton {
     text: strings.t('screensavers.retry')
     visible: !page.sceneAvailable || !!page.idle.error

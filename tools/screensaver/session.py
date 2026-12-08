@@ -22,9 +22,11 @@ from pathlib import Path
 
 from tools.screensaver.catalog import choose_scene, load_catalog, validate_id
 from tools.screensaver.http_server import SceneServer
+from tools.screensaver.telemetry import AudioEnergyTracker
 from tools.screensaver.hyprland import APP_ID, Hyprland
 from tools.screensaver.preferences import (
     read_last_scene,
+    read_options,
     read_preferences,
     write_last_scene,
 )
@@ -152,8 +154,9 @@ def read_last_crash(root):
 
 
 class Supervisor:
-    def __init__(self, scene, preview, root, hyprland, started):
+    def __init__(self, scene, preview, root, hyprland, started, runtime_options=None):
         self.started = started
+        self.runtime_options = dict(runtime_options or {})
         self.addresses = {}
         self.workspaces = {}
         self.scene = scene
@@ -607,8 +610,16 @@ class Supervisor:
                 accepted({"accepted": True, "sessionId": self.state["sessionId"]})
             with self.resources() as directory:
                 if self.scene.renderer == "web":
+                    tracker = None
+                    if self.runtime_options.get("audioReactive"):
+                        tracker = AudioEnergyTracker(enabled=True)
+                        tracker.start()
                     self.server = SceneServer(
-                        self.scene, secrets.token_urlsafe(32), list(self.expected)
+                        self.scene,
+                        secrets.token_urlsafe(32),
+                        list(self.expected),
+                        runtime_options=self.runtime_options,
+                        audio_tracker=tracker,
                     )
                     self.server.__enter__()
                 start = time.monotonic()
@@ -725,9 +736,17 @@ def start_session(
             raise ValueError("Screensaver busy: existing packaged or unowned surface")
         catalog = load_catalog(REPO)
         prefs = read_preferences(catalog=catalog)
+        opts = read_options()
+        runtime_options = {
+            "batterySaver": opts["batterySaver"],
+            "hud": opts["hud"],
+            "audioReactive": opts["audioReactive"],
+        }
         if scene_id is not None:
             validate_id(scene_id)
             prefs = {"selectedId": scene_id, "mode": "single"}
+        else:
+            prefs = {**prefs, "shuffleGroup": opts["shuffleGroup"]}
         if not any(scene.id == prefs["selectedId"] for scene in catalog):
             raise ValueError("Unknown screensaver selection")
         try:
@@ -753,7 +772,7 @@ def start_session(
             if result.returncode:
                 raise ValueError("Packaged screensaver launch failed")
             return
-        Supervisor(scene, preview, root, hypr, started).run(accepted)
+        Supervisor(scene, preview, root, hypr, started, runtime_options=runtime_options).run(accepted)
 
 
 def preview_scene(scene_id):

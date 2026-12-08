@@ -65,7 +65,7 @@ Keyboard hints appear inside the menu and panels.
 | **Clock**             | Open Calendar, World Clock, and Weather in one dropdown. Search for cities, view daylight on the globe, and choose your home city. |
 | **Display**           | Adjust brightness, Night Light, Keep Awake, keyboard backlight, text size, display scale, and multi-monitor outputs.               |
 | **Power**             | Inspect battery charge history, live power draw, and power profiles, or trigger Lock, Suspend, Reboot, and Power off.              |
-| **Agents**            | Track AI agent rate-limit meters, pace, usage history, model breakdown, and prepaid balances across providers.                     |
+| **Agents**            | Track AI agent rate-limit meters, multi-account subscriptions, local coding models, usage history, and prepaid balances.           |
 | **Network**           | Manage Wi-Fi, wired connections, VPN profiles, and Bluetooth devices.                                                              |
 | **Audio**             | Adjust outputs, microphones, and individual application streams.                                                                   |
 | **Health**            | Inspect resource usage and open health diagnostics.                                                                                |
@@ -73,7 +73,7 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-Emoji uses Omarchy's own picker.
+**Emojis**, **Reminders**, and the **Image picker** also render in Aranea's Straylight surfaces.
 
 See [Using the desktop](https://araneadev.github.io/aranea-desktop/all-pages#using-the-desktop) for every panel and its keys.
 
@@ -107,9 +107,11 @@ Three feature the rigged spider; six explore the same visual world without it.
 | **Crystal Bloom**      | Faceted mineral petals rise, scatter and reform around a luminous heart.  | No     |
 
 Open **Settings → Aranea → Screensavers** to apply one scene or shuffle the
-collection. **Preview** leaves your saved selection unchanged. Set the idle time
+collection (all scenes, spider-only, or ambient-only). **Preview** leaves your saved selection unchanged. Set the idle time
 before the screensaver and before locking separately; scene selection and timing
-have separate Apply controls. Move the pointer, click, or press a key to return.
+have separate Apply controls. Under **Playback and HUD**, enable battery-aware throttling,
+a subtle Straylight corner HUD (clock or clock + media), or audio-reactive modulation.
+Move the pointer, click, or press a key to return.
 
 The live scenes use local assets and a Chromium/WebGL renderer. Automatic
 activation uses the managed session integration and Omarchy's idle service.

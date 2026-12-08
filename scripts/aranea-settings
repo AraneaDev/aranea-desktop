@@ -6,6 +6,7 @@
 #        scripts/aranea-settings configure schedule DAWN DAY DUSK NIGHT --json
 #        scripts/aranea-settings configure schedule --entries JSON --json
 #        scripts/aranea-settings configure screensaver ID MODE --json | preview screensaver ID --json
+#        scripts/aranea-settings configure screensaver-options GROUP BATTERY HUD AUDIO --json
 #        scripts/aranea-settings configure screensaver-timing SCREENSAVER_SECONDS LOCK_SECONDS --json
 set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,6 +22,7 @@ case "${1:-} ${2:-}" in
   'configure schedule') operation='configure schedule' ;;
   'configure fonts') operation='configure fonts' ;;
   'configure screensaver') operation='configure screensaver' ;;
+  'configure screensaver-options') operation='configure screensaver-options' ;;
   'configure screensaver-timing') operation='configure screensaver-timing' ;;
   'preview screensaver') operation='preview screensaver' ;;
   'set display-scale') operation='set display-scale' ;;
@@ -66,6 +68,9 @@ case "$operation" in
     ;;
   'configure screensaver')
     [[ $# -eq 5 && "${5:-}" == --json && "${3:-}" =~ ^[a-z0-9-]+$ && ("${4:-}" == single || "${4:-}" == shuffle) ]] || invalid INVALID_ARGUMENTS 'Expected configure screensaver ID single|shuffle --json'
+    ;;
+  'configure screensaver-options')
+    [[ $# -eq 7 && "${7:-}" == --json && ("${3:-}" == all || "${3:-}" == spider || "${3:-}" == ambient) && ("${4:-}" == on || "${4:-}" == off) && ("${5:-}" == off || "${5:-}" == clock || "${5:-}" == clock+media) && ("${6:-}" == on || "${6:-}" == off) ]] || invalid INVALID_ARGUMENTS 'Expected configure screensaver-options all|spider|ambient on|off off|clock|clock+media on|off --json'
     ;;
   'configure screensaver-timing')
     [[ $# -eq 5 && "${5:-}" == --json && "${3:-}" =~ ^[0-9]{1,5}$ && "${4:-}" =~ ^[0-9]{1,5}$ ]] || invalid INVALID_ARGUMENTS 'Expected configure screensaver-timing SECONDS SECONDS --json'
@@ -209,6 +214,7 @@ if [[ -z "$error_code" && "$operation" != status ]]; then
   case "$operation" in
     'set display-scale') argv=("$display_owner" hyprland monitor scaling "$3") ;;
     'configure screensaver') argv=("$script_dir/aranea-screensaver" configure "$3" "$4" --json) ;;
+    'configure screensaver-options') argv=("$script_dir/aranea-screensaver" configure-options "$3" "$4" "$5" "$6" --json) ;;
     'configure screensaver-timing') argv=("$script_dir/aranea-screensaver" configure-idle "$3" "$4" --json) ;;
     'preview screensaver') argv=("$script_dir/aranea-screensaver" preview-scene "$3" --json) ;;
     'configure fonts') argv=("$script_dir/aranea-fonts" configure "$3" "$4") ;;
@@ -261,10 +267,14 @@ if [[ -z "$error_code" && "$operation" != status ]]; then
     if ! jq -e --arg id "$3" --arg mode "$4" '.screensaver.selectedId == $id and .screensaver.mode == $mode' "$scratch/state" >/dev/null; then
       invalid READBACK_FAILED 'Screensaver selection could not be confirmed; Retry before applying again.' 1
     fi
+  elif [[ -z "$error_code" && "$operation" == 'configure screensaver-options' ]]; then
+    if ! jq -e --arg group "$3" --argjson battery "$([[ "$4" == on ]] && echo true || echo false)" --arg hud "$5" --argjson audio "$([[ "$6" == on ]] && echo true || echo false)" '.screensaver.shuffleGroup == $group and .screensaver.batterySaver == $battery and .screensaver.hud == $hud and .screensaver.audioReactive == $audio' "$scratch/state" >/dev/null; then
+      invalid READBACK_FAILED 'Screensaver options could not be confirmed; Retry before applying again.' 1
+    fi
   fi
   if [[ "$operation" == 'set display-scale' ]]; then confirm_display_scale "$@"; fi
 fi
-if [[ -z "$error_code" && "$operation" != 'configure screensaver' && "$operation" != 'configure screensaver-timing' && "$operation" != 'preview screensaver' ]] && ((reads_failed)); then invalid STATE_UNAVAILABLE 'Some settings could not be read; retry the affected section' 1; fi
+if [[ -z "$error_code" && "$operation" != 'configure screensaver' && "$operation" != 'configure screensaver-options' && "$operation" != 'configure screensaver-timing' && "$operation" != 'preview screensaver' ]] && ((reads_failed)); then invalid STATE_UNAVAILABLE 'Some settings could not be read; retry the affected section' 1; fi
 jq -cn --arg operation "$operation" --argjson ok "$([[ "$result_status" == 0 ]] && echo true || echo false)" \
   --slurpfile result "$scratch/result" --slurpfile state "$scratch/state" --arg code "$error_code" --arg message "$error_message" \
   '{schemaVersion:1,ok:$ok,operation:$operation,state:$state[0],

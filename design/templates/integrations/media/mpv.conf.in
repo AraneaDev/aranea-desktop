@@ -1,0 +1,12 @@
+# Aranea Straylight OSD fragment for mpv. Include via `include=~/.config/mpv/aranea.conf`.
+osd-font='JetBrains Mono'
+osd-font-size=26
+osd-color='{{colors.foreground}}'
+osd-border-color='{{colors.darker_background}}'
+osd-border-size=1.5
+osd-back-color='#e6{{colors.surface_glass|hex}}'
+osd-bar-align-y=0.9
+osd-bar-h=1.8
+osd-bar-w=65
+sub-color='{{colors.foreground}}'
+sub-border-color='{{colors.darker_background}}'

@@ -4,10 +4,14 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
 [profile](../customize/profiles-and-state.md#profiles) or one by one under
 [Integrations](../customize/integrations.md).
 
-- **Lock screen** and the [boot splash colours](../get-started/first-look.md#use-the-boot-splash).
+- **Lock screen** with subtle animated Straylight filaments (respecting reduced
+  motion), two-step armed **Suspend / Power off** corner controls, and the
+  [boot splash colours](../get-started/first-look.md#use-the-boot-splash).
+- **Reminders** and the **Image picker** carousel for themes and wallpapers.
 - **On-screen display** for volume, brightness and the microphone.
-- **GTK**, cursor and icons.
-- **Browser**, terminal and media artwork or styling, and Cava.
+- **GTK**, a 15-role Hyprcursor/Xcursor set, and icons.
+- **Browser**, terminal, CLI/TUI (`fzf`, `bat`, `delta`, `yazi`, `zellij`),
+  media (`pavucontrol`, `mpv`, `zathura`), and Cava styling.
 
 Some integrations supply files to use by hand and do not rewrite an application's
 profile. Each folder under [integrations](../../integrations/) says which.

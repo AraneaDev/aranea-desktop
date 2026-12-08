@@ -279,9 +279,16 @@ function renderPlatformTemplates(tokens) {
     "integrations/terminal/ghostty.conf",
     "integrations/terminal/kitty.conf",
     "integrations/developer/btop.theme",
+    "integrations/developer/bat.tmTheme",
+    "integrations/developer/delta.gitconfig",
+    "integrations/developer/fzf.sh",
     "integrations/developer/lazygit.yml",
     "integrations/developer/starship.toml",
     "integrations/developer/tmux.conf",
+    "integrations/developer/yazi-theme.toml",
+    "integrations/developer/zellij.kdl",
+    "integrations/media/mpv.conf",
+    "integrations/media/zathurarc",
     "integrations/qt/kvantum/Aranea/Aranea.kvconfig"
   ]
   return new Map(
@@ -296,31 +303,34 @@ function renderPlatformTemplates(tokens) {
 }
 
 function renderCursorAssets(tokens) {
-  const families = {
-    left_ptr: [
-      "integrations/cursor/cursors/left_ptr.svg",
-      "integrations/cursor/hyprcursor/hyprcursors/left_ptr/left_ptr.svg"
-    ],
-    hand2: [
-      "integrations/cursor/cursors/hand2.svg",
-      "integrations/cursor/hyprcursor/hyprcursors/hand2/hand2.svg"
-    ],
-    crosshair: [
-      "integrations/cursor/cursors/crosshair.svg",
-      "integrations/cursor/hyprcursor/hyprcursors/crosshair/crosshair.svg"
-    ],
-    watch: [
-      "integrations/cursor/cursors/watch.svg",
-      "integrations/cursor/hyprcursor/hyprcursors/watch/watch.svg"
-    ]
-  }
+  const familyNames = [
+    "left_ptr",
+    "hand2",
+    "crosshair",
+    "watch",
+    "xterm",
+    "sb_v_double_arrow",
+    "sb_h_double_arrow",
+    "bd_double_arrow",
+    "fd_double_arrow",
+    "fleur",
+    "grab",
+    "grabbing",
+    "not-allowed",
+    "question_arrow",
+    "copy"
+  ]
   const outputs = new Map()
-  for (const [family, destinations] of Object.entries(families)) {
+  for (const family of familyNames) {
     const template = fs.readFileSync(
       path.join(root, "design/templates/assets", `cursor-${family}.svg.in`),
       "utf8"
     )
     const rendered = renderTemplate(template, tokens)
+    const destinations = [
+      `integrations/cursor/cursors/${family}.svg`,
+      `integrations/cursor/hyprcursor/hyprcursors/${family}/${family}.svg`
+    ]
     for (const destination of destinations) outputs.set(destination, rendered)
     if (family === "watch") {
       for (const frame of Array.from({ length: 8 }, (_, index) =>

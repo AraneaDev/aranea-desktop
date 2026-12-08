@@ -1,0 +1,39 @@
+# Aranea Straylight theme for Yazi.
+[mgr]
+cwd = { fg = "{{colors.cyan}}" }
+hovered = { fg = "{{colors.bright_foreground}}", bg = "{{colors.selection}}", bold = true }
+preview_hovered = { underline = true }
+find_keyword = { fg = "{{colors.background}}", bg = "{{colors.accent}}", bold = true }
+find_position = { fg = "{{colors.accent_secondary}}", bg = "reset", bold = true }
+marker_copied = { fg = "{{colors.accent}}", bg = "{{colors.accent}}" }
+marker_cut = { fg = "{{colors.red}}", bg = "{{colors.red}}" }
+marker_marked = { fg = "{{colors.cyan}}", bg = "{{colors.cyan}}" }
+marker_selected = { fg = "{{colors.yellow}}", bg = "{{colors.yellow}}" }
+tab_active = { fg = "{{colors.background}}", bg = "{{colors.accent}}", bold = true }
+tab_inactive = { fg = "{{colors.dark_foreground}}", bg = "{{colors.surface_raised}}" }
+border_symbol = "│"
+border_style = { fg = "{{dimensions.surface_border}}" }
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+overall = { fg = "{{colors.foreground}}", bg = "{{colors.darker_background}}" }
+progress_label = { fg = "{{colors.bright_foreground}}", bold = true }
+progress_normal = { fg = "{{colors.accent}}", bg = "{{colors.surface_raised}}" }
+progress_error = { fg = "{{colors.red}}", bg = "{{colors.surface_raised}}" }
+perm_type = { fg = "{{colors.cyan}}" }
+perm_read = { fg = "{{colors.accent}}" }
+perm_write = { fg = "{{colors.yellow}}" }
+perm_exec = { fg = "{{colors.red}}" }
+perm_sep = { fg = "{{colors.muted}}" }
+
+[input]
+border = { fg = "{{colors.accent}}" }
+title = { fg = "{{colors.bright_foreground}}" }
+value = { fg = "{{colors.foreground}}" }
+selected = { reversed = true }
+
+[notify]
+title_info = { fg = "{{colors.accent}}" }
+title_warn = { fg = "{{colors.yellow}}" }
+title_error = { fg = "{{colors.red}}" }

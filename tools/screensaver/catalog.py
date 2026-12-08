@@ -40,6 +40,7 @@ class Scene:
     entry: Path | None = None
     public_paths: tuple[Path, ...] = ()
     asset: Path | None = None
+    category: str = "ambient"
 
     def projection(self) -> dict:
         """Expose display data, never renderer internals or executable commands."""
@@ -135,8 +136,13 @@ def load_catalog(repo_root: Path) -> list[Scene]:
         expected = {"id", "label", "description", "renderer", "thumbnail"} | extra[
             renderer
         ]
-        if set(raw) != expected:
+        optional = {"category"}
+        keys = set(raw)
+        if not expected.issubset(keys) or not keys.issubset(expected | optional):
             raise CatalogError(f"Unexpected or missing catalog fields for {scene_id}")
+        category = raw.get("category")
+        if category is not None and category not in ("spider", "ambient"):
+            raise CatalogError(f"Unsupported category for {scene_id}: {category}")
         label = _text(raw["label"], "label", 128)
         description = _text(raw["description"], "description", 512)
         thumbnail = (
@@ -196,6 +202,11 @@ def load_catalog(repo_root: Path) -> list[Scene]:
             if missing
             else None
         )
+        inferred_category = category or (
+            "spider"
+            if any(p.name == "aranea-spider.glb" for p in public_paths)
+            else "ambient"
+        )
         scenes.append(
             Scene(
                 scene_id,
@@ -210,6 +221,7 @@ def load_catalog(repo_root: Path) -> list[Scene]:
                 entry,
                 public_paths,
                 asset,
+                inferred_category,
             )
         )
     return scenes
@@ -240,10 +252,15 @@ def validate_selection(catalog: list[Scene], prefs: dict) -> Scene:
 
 
 def choose_scene(catalog: list[Scene], prefs: dict, last_id: str | None, rng) -> Scene:
-    """Choose once per session; exclude stock and avoid the previous scene if possible."""
+    """Choose once per session; exclude stock, honor shuffleGroup, avoid repeats."""
     selected = validate_selection(catalog, prefs)
     if prefs["mode"] == "single":
         return selected
     pool = [scene for scene in catalog if scene.available and scene.shuffle_eligible]
+    group = prefs.get("shuffleGroup", "all")
+    if group in ("spider", "ambient"):
+        filtered = [scene for scene in pool if scene.category == group]
+        if filtered:
+            pool = filtered
     alternatives = [scene for scene in pool if scene.id != last_id]
     return rng.choice(alternatives or pool)

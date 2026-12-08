@@ -42,10 +42,12 @@ scene.environment = environment.texture
 scene.environmentIntensity = 0.45
 room.dispose()
 pmrem.dispose()
+const runtime = window.__araneaRuntime || { fps: 30, dprCap: null }
 function resize() {
   const w = window.innerWidth,
     h = window.innerHeight
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.4, Math.sqrt(2100000 / (w * h))))
+  const baseRatio = Math.min(window.devicePixelRatio, 1.4, Math.sqrt(2100000 / (w * h)))
+  renderer.setPixelRatio(runtime.dprCap ? Math.min(baseRatio, runtime.dprCap) : baseRatio)
   renderer.setSize(w, h)
   camera.aspect = w / h
   camera.updateProjectionMatrix()
@@ -93,8 +95,10 @@ try {
     lastFrame = 0,
     frames = 0,
     facing = journey(elapsed).heading
+  const runtime = window.__araneaRuntime || { fps: 30, dprCap: null }
+  const frameInterval = 1000 / Math.max(10, runtime.fps || 30) - 1
   function draw(now) {
-    if (!still && now - lastFrame < 1000 / 30 - 1) return
+    if (!still && now - lastFrame < frameInterval) return
     const delta = Math.min(0.1, Math.max(0, (now - last) / 1000))
     last = now
     lastFrame = now
@@ -145,7 +149,10 @@ try {
       particles[i * 3 + 2] = p[2] + 0.3 * Math.cos(elapsed * 0.1 + p[3])
     })
     particleGeometry.attributes.position.needsUpdate = true
-    movingLight.intensity = 34
+    const audio = window.__araneaAudio
+    const bassBoost = !still && audio && audio.active ? audio.bass : 0
+    renderer.toneMappingExposure = 1.2 + bassBoost * 0.4
+    movingLight.intensity = 34 + bassBoost * 22
     effects.update(elapsed, state, camera, silkMaterial, movingLight)
     renderer.render(scene, camera)
     document.body.dataset.ready = "true"

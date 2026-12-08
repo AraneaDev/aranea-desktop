@@ -5,7 +5,7 @@
 /** @typedef {{id:string,label?:string,path?:string,available:boolean}} WallpaperAsset */
 /** @typedef {{monitor?:string|null,scale?:number|null,width?:number|null,height?:number|null,availability?:string,persistenceSupport?:string,configuredScale?:number|null}} DisplayState */
 /** @typedef {{uiFamily:string,technicalFamily:string,families:Array<string>,monospaceFamilies:Array<string>,availability:string,catalogAvailable?:boolean}} FontsState */
-/** @typedef {{catalogAvailable?:boolean,selectedId?:string|null,mode?:string|null,choices?:Array<{id:string,available:boolean}>,idle?:{screensaverSeconds?:number|null,lockSeconds?:number|null}}} ScreensaverState */
+/** @typedef {{catalogAvailable?:boolean,selectedId?:string|null,mode?:string|null,shuffleGroup?:string|null,batterySaver?:boolean,hud?:string|null,audioReactive?:boolean,choices?:Array<{id:string,available:boolean}>,idle?:{screensaverSeconds?:number|null,lockSeconds?:number|null}}} ScreensaverState */
 /** @typedef {{screensaver?:ScreensaverState,fonts?:FontsState,display?:DisplayState,motion?:MotionState,wallpaper?:WallpaperState,schedule?:ScheduleState,integrations?:Array<IntegrationState>,wallpapers?:Array<WallpaperAsset>,integrationsAvailability?:string,wallpapersAvailability?:string}} SettingsState */
 /** @typedef {{requested:string,monitor:string,width:number,height:number,expectedScale:number,effectiveScale?:number|null,confirmed:boolean,persistence:string}} DisplayScaleResult */
 /** @typedef {{accepted?:boolean,sessionId?:string|null,delegated?:string}} ScreensaverPreviewResult */
@@ -173,6 +173,16 @@ function command(path, operation, args, state) {
         )
       }) ||
       (Number(args[0]) > 0 && Number(args[1]) > 0 && Number(args[1]) <= Number(args[0]))
+    )
+      return null
+  } else if (section === "screensaver-options") {
+    if (
+      operation !== "configure screensaver-options" ||
+      args.length !== 4 ||
+      ["all", "spider", "ambient"].indexOf(args[0]) < 0 ||
+      ["on", "off"].indexOf(args[1]) < 0 ||
+      ["off", "clock", "clock+media"].indexOf(args[2]) < 0 ||
+      ["on", "off"].indexOf(args[3]) < 0
     )
       return null
   } else if (section === "screensaver") {

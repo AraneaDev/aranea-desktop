@@ -11,6 +11,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "AgentsLogic.js" as AgentsLogic
+import "AgentsLocalModels.js" as AgentsLocalModels
 import "../araneadev.shared" as Aranea
 
 Panel {
@@ -23,6 +24,22 @@ Panel {
   property bool captureActive: false
   // Optional usage stand-in; collectors remain unloaded in captures.
   property var usageClient: null
+  // Optional local-models service stand-in for offscreen tests.
+  property var localModelsClient: null
+  // Live omarchy.local-models service exposed by the Omarchy shell, or stand-in.
+  readonly property var localModelsService: captureActive ? null : (localModelsClient || (bar && bar.shell && typeof bar.shell.firstPartyServiceFor === "function" ? bar.shell.firstPartyServiceFor("omarchy.local-models") : null))
+  // Normalized on-device, queued, and Tailnet local coding model rows.
+  readonly property var localModelRows: {
+    if (agentsShowcase || !localModelsService)
+      return []
+    var localData = localModelsService.localModel || ({})
+    var setupList = typeof localModelsService.setupRows === "function" ? localModelsService.setupRows() : []
+    return AgentsLocalModels.buildLocalModelRows(localData.models || ({}), setupList, localModelsService.networkModels || ({}))
+  }
+  // Detached process launcher; tests may override to record invocations.
+  property var runCommand: function (argv) {
+    Util.execArgv(argv)
+  }
   // Existing usage API, preserving discovery and selection.
   readonly property var usage: usageClient || usageLoader.item || ({
       enabledProviders: [],
@@ -38,9 +55,9 @@ Panel {
   // AgentsLogic.parseShowcase); null outside a capture, and cleared
   // whenever the dropdown opens or closes.
   property var agentsShowcase: null
-  // The enabled agents that have recorded usage, in Main's discovery order;
-  // the stand-ins instead while showcasing.
-  readonly property var providers: agentsShowcase ? agentsShowcase : usage.enabledProviders
+  // The enabled agents that have recorded usage, expanded per subscription
+  // account in Main's discovery order; the stand-ins instead while showcasing.
+  readonly property var providers: agentsShowcase ? agentsShowcase : AgentsLocalModels.expandAccounts(usage.enabledProviders)
   // The selection follows the provider, not the slot it happens to sit in: a
   // provider whose first scan lands while the panel is open would otherwise
   // shift the list underneath you and swap out what you were reading.
@@ -699,12 +716,16 @@ Panel {
       hero: {
         mark: markUrl,
         glyph: String.fromCodePoint(0xF16A3),
-        title: provider ? provider.providerName : "",
+        title: provider ? provider.providerName : (localModelRows.length > 0 ? "Local models" : ""),
         caption: heroCaption(provider),
-        problem: usageNote(provider)
+        problem: usageNote(provider),
+        canReauth: !agentsShowcase && AgentsLocalModels.needsReauth(provider)
       },
       refresh: {
         busy: !!refreshPending.busy
+      },
+      launch: {
+        available: !agentsShowcase && !!provider
       },
       agents: providers.map(function (p, i) {
         return {
@@ -715,12 +736,13 @@ Panel {
       }),
       limits: limitViewRows(provider),
       balance: balanceView(balance),
+      localModels: localModelRows,
       days: dayViewRows(provider),
       models: modelViewRows(models),
       details: root.details,
       // The sync footer speaks for the real machine, never for stand-ins.
       footer: agentsShowcase ? "" : footerText(),
-      empty: providers.length === 0,
+      empty: providers.length === 0 && localModelRows.length === 0,
       // The outline marks Enter's current keyed Refresh or detail target.
       cursor: AgentsLogic.cursorView(cursorActive && keyboardCursor, cursorKey),
       keyHint: AgentsLogic.keyHint(providers.length, cursorKey)
@@ -736,6 +758,47 @@ Panel {
     keyboardCursor = false
     if (name === "refresh") {
       requestRefresh()
+      return
+    }
+    if (name === "launchAgent") {
+      if (agentsShowcase)
+        return
+      let launchArgs = AgentsLocalModels.launchAgentCommand(provider)
+      if (launchArgs.length > 0)
+        runCommand(launchArgs)
+      return
+    }
+    if (name === "reauthAccount") {
+      if (agentsShowcase)
+        return
+      let authArgs = AgentsLocalModels.reauthCommand(provider)
+      if (authArgs.length > 0)
+        runCommand(authArgs)
+      return
+    }
+    if (name === "launchLocalModel") {
+      if (agentsShowcase || !arg)
+        return
+      let localArgs = AgentsLocalModels.launchLocalModelCommand(arg)
+      if (localArgs.length > 0)
+        runCommand(localArgs)
+      return
+    }
+    if (name === "startLocalModel" && arg && arg.id) {
+      if (!agentsShowcase)
+        runCommand(["omarchy-models", "start", String(arg.id)])
+      return
+    }
+    if (name === "stopLocalModel" && arg && arg.id) {
+      if (!agentsShowcase)
+        runCommand(["omarchy-models", "stop", String(arg.id)])
+      return
+    }
+    if (name === "dismissLocalSetup" && arg && arg.id && localModelsService) {
+      if (arg.tone === "urgent" && typeof localModelsService.dismissSetupFailure === "function")
+        localModelsService.dismissSetupFailure()
+      else if (typeof localModelsService.unqueueSetup === "function")
+        localModelsService.unqueueSetup(String(arg.id))
       return
     }
     if (name === "toggleDetails") {
@@ -759,7 +822,7 @@ Panel {
   // Nothing to report, nothing in the bar: Bar.qml collapses a slot whose item
   // is invisible, so the icon appears the moment the first scan finds usage and
   // stays away entirely on a machine that has never run either CLI.
-  visible: providers.length > 0
+  visible: providers.length > 0 || localModelRows.length > 0
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -780,8 +843,11 @@ Panel {
     keyboardCursor = false
     nowMs = Date.now()
     dropdown.scrollToTop()
-    if (!captureActive)
+    if (!captureActive) {
       usage.refreshLimits()
+      if (localModelsService && typeof localModelsService.refreshNetwork === "function")
+        localModelsService.refreshNetwork()
+    }
   }
 
   // The refresh landing baseline is taken here, before any click, so the

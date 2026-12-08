@@ -85,3 +85,30 @@ test("nowPlayingState projects player fields and hides when empty", () => {
     canNext: false
   })
 })
+
+test("armPowerAction enforces two-step confirmation and resolves systemctl argv", () => {
+  assert.deepEqual(plain(logic.armPowerAction("", "suspend")), { armed: "suspend", execute: "" })
+  assert.deepEqual(plain(logic.armPowerAction("suspend", "suspend")), {
+    armed: "",
+    execute: "suspend"
+  })
+  assert.deepEqual(plain(logic.armPowerAction("suspend", "poweroff")), {
+    armed: "poweroff",
+    execute: ""
+  })
+  assert.deepEqual(plain(logic.armPowerAction("poweroff", "poweroff")), {
+    armed: "",
+    execute: "poweroff"
+  })
+  assert.deepEqual(plain(logic.armPowerAction("suspend", "reboot")), { armed: "", execute: "" })
+
+  assert.equal(logic.powerActionLabel("suspend", ""), "SUSPEND")
+  assert.equal(logic.powerActionLabel("suspend", "suspend"), "CONFIRM SUSPEND?")
+  assert.equal(logic.powerActionLabel("poweroff", ""), "POWER OFF")
+  assert.equal(logic.powerActionLabel("poweroff", "poweroff"), "CONFIRM POWER OFF?")
+  assert.equal(logic.powerActionLabel("other", ""), "")
+
+  assert.deepEqual(plain(logic.powerActionCommand("suspend")), ["systemctl", "suspend"])
+  assert.deepEqual(plain(logic.powerActionCommand("poweroff")), ["systemctl", "poweroff"])
+  assert.deepEqual(plain(logic.powerActionCommand("other")), [])
+})

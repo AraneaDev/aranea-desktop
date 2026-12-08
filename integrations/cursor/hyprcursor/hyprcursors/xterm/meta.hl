@@ -1,0 +1,7 @@
+resize_algorithm = bilinear
+hotspot_x = 0.5
+hotspot_y = 0.5
+define_override = text
+define_override = ibeam
+define_override = xterm
+define_size = 32, xterm.svg

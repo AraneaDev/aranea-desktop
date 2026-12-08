@@ -34,7 +34,7 @@ fallback = "skip terminals that are not installed"
 [[integrations]]
 id = "developer"
 profile = "full"
-optional_command = "nvim|tmux|starship|btop|lazygit|git"
+optional_command = "nvim|tmux|starship|btop|lazygit|git|fzf|bat|delta|yazi|zellij"
 target_kind = "config-link"
 fallback = "skip each absent developer tool"
 
@@ -73,7 +73,7 @@ fallback = "document the detected session stack"
 [[integrations]]
 id = "media"
 profile = "full"
-optional_command = "pavucontrol|pwvucontrol"
+optional_command = "pavucontrol|pwvucontrol|mpv|zathura"
 target_kind = "application-assets"
 fallback = "skip optional media controls"
 

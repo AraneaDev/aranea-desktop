@@ -129,10 +129,51 @@ function nowPlayingState(player) {
   }
 }
 
+/**
+ * Advances the two-step arm-to-confirm state for lock screen power controls.
+ * The first click arms the action; a second click while armed confirms it.
+ * @param {string|null|undefined} currentArmed - currently armed action id or ""
+ * @param {string|null|undefined} action - clicked action ("suspend" or "poweroff")
+ * @returns {{armed: string, execute: string}} next armed state and confirmed action
+ */
+function armPowerAction(currentArmed, action) {
+  var target = String(action || "")
+  if (target !== "suspend" && target !== "poweroff") return { armed: "", execute: "" }
+  if (String(currentArmed || "") === target) return { armed: "", execute: target }
+  return { armed: target, execute: "" }
+}
+
+/**
+ * Formats the Straylight chip label for a lock power action.
+ * @param {string} action - "suspend" or "poweroff"
+ * @param {string|null|undefined} armedAction - currently armed action id or ""
+ * @returns {string} uppercase button label
+ */
+function powerActionLabel(action, armedAction) {
+  var armed = String(armedAction || "") === action
+  if (action === "suspend") return armed ? "CONFIRM SUSPEND?" : "SUSPEND"
+  if (action === "poweroff") return armed ? "CONFIRM POWER OFF?" : "POWER OFF"
+  return ""
+}
+
+/**
+ * Returns the systemctl argv for a confirmed lock power action.
+ * @param {string} action - "suspend" or "poweroff"
+ * @returns {Array<string>} command argv, or empty for unknown actions
+ */
+function powerActionCommand(action) {
+  if (action === "suspend") return ["systemctl", "suspend"]
+  if (action === "poweroff") return ["systemctl", "poweroff"]
+  return []
+}
+
 if (typeof module !== "undefined")
   module.exports = {
     shortLayoutLabel: shortLayoutLabel,
     parseKeyboardState: parseKeyboardState,
     selectMediaPlayer: selectMediaPlayer,
-    nowPlayingState: nowPlayingState
+    nowPlayingState: nowPlayingState,
+    armPowerAction: armPowerAction,
+    powerActionLabel: powerActionLabel,
+    powerActionCommand: powerActionCommand
   }

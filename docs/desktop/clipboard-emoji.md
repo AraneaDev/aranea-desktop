@@ -24,4 +24,7 @@ To keep secrets longer or shorter, set `ARANEA_CLIPBOARD_SECRET_TTL_MS`, see
 
 ## Emoji
 
-Emoji uses Omarchy's own picker.
+The emoji picker renders in Aranea's Straylight `SurfaceCard` and `OverlayChrome`
+frame with `FocusFrame` selection. Type one or more keywords to filter the grid,
+move with the arrow keys or `Page Up`/`Page Down`, press `Enter` to insert the
+selected glyph, and press `Esc` to clear the filter or close the picker.

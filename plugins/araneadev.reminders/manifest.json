@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.reminders",
+  "name": "Aranea reminders",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Straylight interactive reminder setup overlay",
+  "kinds": ["overlay"],
+  "entryPoints": {
+    "overlay": "ReminderFlow.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.reminders"
+  }
+}

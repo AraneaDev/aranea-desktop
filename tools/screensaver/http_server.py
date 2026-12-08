@@ -8,7 +8,9 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import quote, unquote, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
+
+from tools.screensaver.telemetry import EMPTY_AUDIO, is_on_battery, read_hud_state
 
 ASSET_LIMIT = 32 * 1024 * 1024
 EVENT_LIMIT = 8 * 1024
@@ -48,7 +50,16 @@ def asset_path(scene, url):
 class SceneServer:
     """Own a loopback server; legacy mode preserves standalone preview requests."""
 
-    def __init__(self, scene, token, screen_ids, *, legacy=False):
+    def __init__(
+        self,
+        scene,
+        token,
+        screen_ids,
+        *,
+        legacy=False,
+        runtime_options=None,
+        audio_tracker=None,
+    ):
         self.scene = scene
         self.token = token
         self.screen_ids = frozenset(screen_ids)
@@ -57,6 +68,8 @@ class SceneServer:
         self.legacy = legacy
         if legacy and len(self.screen_ids) != 1:
             raise ValueError("Legacy preview requires exactly one screen")
+        self.runtime_options = dict(runtime_options or {})
+        self.audio_tracker = audio_tracker
         self._events = queue.Queue()
         self._seen = set()
         self._lock = threading.Lock()
@@ -83,7 +96,42 @@ class SceneServer:
                     return False
                 return super().parse_request()
 
+            def _authorized(self, parsed):
+                header_token = self.headers.get("X-Aranea-Session", "")
+                query_token = (parse_qs(parsed.query).get("session") or [""])[0]
+                supplied = header_token or query_token
+                return bool(supplied) and hmac.compare_digest(
+                    supplied.encode("utf-8"), owner.token.encode("utf-8")
+                )
+
+            def _send_json(self, payload):
+                raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                try:
+                    self.wfile.write(raw)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+
             def do_GET(self):
+                parsed = urlsplit(self.path)
+                if parsed.path in ("/__hud", "/__audio"):
+                    if not self._authorized(parsed):
+                        self.send_error(403)
+                        return
+                    if parsed.path == "/__hud":
+                        hud_mode = str(owner.runtime_options.get("hud", "off"))
+                        self._send_json(read_hud_state(hud_mode))
+                    else:
+                        tracker = owner.audio_tracker
+                        self._send_json(
+                            tracker.snapshot() if tracker is not None else dict(EMPTY_AUDIO)
+                        )
+                    return
                 path = asset_path(owner.scene, self.path)
                 if path is None:
                     self.send_error(404)
@@ -221,6 +269,20 @@ class SceneServer:
         query = {"session": self.token}
         if not self.legacy:
             query["screen"] = screen_id
+        opts = self.runtime_options
+        on_battery = (
+            bool(opts["onBattery"])
+            if "onBattery" in opts
+            else bool(opts.get("batterySaver")) and is_on_battery()
+        )
+        if opts.get("batterySaver") and on_battery:
+            query["fps"] = "18"
+            query["dpr"] = "1"
+        hud_mode = opts.get("hud")
+        if hud_mode in ("clock", "clock+media"):
+            query["hud"] = hud_mode
+        if opts.get("audioReactive"):
+            query["audio"] = "1"
         return f"http://127.0.0.1:{self._server.server_port}/{quote(entry)}?{urlencode(query)}"
 
     def rearm(self, screen_id):
@@ -241,6 +303,8 @@ class SceneServer:
 
     def shutdown(self):
         """Release the listening socket and finish the server worker."""
+        if self.audio_tracker is not None:
+            self.audio_tracker.stop()
         if self._server is not None:
             self._server.shutdown()
             self._server.server_close()

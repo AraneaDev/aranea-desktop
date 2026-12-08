@@ -71,6 +71,9 @@ weather_installed=false
 tray_installed=false
 agents_installed=false
 settings_installed=false
+emojis_installed=false
+reminders_installed=false
+image_picker_installed=false
 vpn_installed=false
 sudo_installed=false
 sudo_marker="$state_root/sudo-widget-placed"
@@ -80,6 +83,9 @@ place_sudo=true
 for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.sudo/manifest.json" ]] && sudo_installed=true
   [[ -f "$dir/plugins/araneadev.settings/manifest.json" ]] && settings_installed=true
+  [[ -f "$dir/plugins/araneadev.emojis/manifest.json" ]] && emojis_installed=true
+  [[ -f "$dir/plugins/araneadev.reminders/manifest.json" ]] && reminders_installed=true
+  [[ -f "$dir/plugins/araneadev.image-picker/manifest.json" ]] && image_picker_installed=true
   [[ -f "$dir/plugins/araneadev.audio/manifest.json" ]] && audio_installed=true
   [[ -f "$dir/plugins/araneadev.bluetooth/manifest.json" ]] && bluetooth_installed=true
   [[ -f "$dir/plugins/araneadev.clock/manifest.json" ]] && clock_installed=true
@@ -113,7 +119,7 @@ note_polkit_handover() {
   fi
 }
 
-jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
+jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson emojis "$emojis_installed" --argjson reminders "$reminders_installed" --argjson imagePicker "$image_picker_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
   include "sudo-shell-config";
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
@@ -142,11 +148,10 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
             and (($layout[.] | map(entry_id)) as $ids
                  | ($ids | index("araneadev.network")) != null or ($ids | index("omarchy.network")) != null)))
         | .[0]);
-  # Clones Aranea retired for the stock Omarchy panels: the emoji picker
-  # returns to Omarchy. A legacy bar that had the old System popup
-  # (araneadev.power without Display) gets Display back just before power,
-  # and health shows in full again.
-  def retired: ["araneadev.emojis"];
+  # Legacy migration: a bar that had the old System popup (araneadev.power
+  # without Display) gets Display back just before power, and health shows in
+  # full again. Retired list drops undeployed clones if any remain.
+  def retired: [];
   def retire_forks:
     ([.bar.layout[]? | arrays | .[] | entry_id]) as $ids
     | (($ids | index("araneadev.power")) != null
@@ -166,8 +171,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
          else . end))
        else . end)
     | (if (.plugins | type) == "array" then .plugins |= map(select(entry_id as $id | retired | index($id) | not)) else . end)
-    | (if (.cloneSourceRestores | type) == "array" then .cloneSourceRestores |= map(select(. as $id | retired | index($id) | not)) else . end)
-    | (if (.disabledPlugins | type) == "array" then .disabledPlugins |= map(select(. != "omarchy.emojis")) else . end);
+    | (if (.cloneSourceRestores | type) == "array" then .cloneSourceRestores |= map(select(. as $id | retired | index($id) | not)) else . end);
   retire_forks
   | .bar = ((.bar // {}) + {id: "araneadev.bar"})
   # Aranea bar widgets take the place of their stock entries (release hands
@@ -242,7 +246,10 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       {id: "araneadev.polkit"},
       {id: "araneadev.workspaces"},
       {id: "araneadev.updates"}
-    ] + (if $settings then [{id: "araneadev.settings"}] else [] end) | dedupe_by_id)
+    ] + (if $settings then [{id: "araneadev.settings"}] else [] end)
+      + (if $emojis then [{id: "araneadev.emojis"}] else [] end)
+      + (if $reminders then [{id: "araneadev.reminders"}] else [] end)
+      + (if $imagePicker then [{id: "araneadev.image-picker"}] else [] end) | dedupe_by_id)
   | .disabledPlugins = (((.disabledPlugins // []) + [
       "omarchy.bar",
       "omarchy.clipboard",
@@ -251,12 +258,17 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       "omarchy.notifications",
       "omarchy.osd",
       "omarchy.polkit"
-    ]) | unique | sort)
+    ] + (if $emojis then ["omarchy.emojis"] else [] end)
+      + (if $reminders then ["omarchy.reminders"] else [] end)
+      + (if $imagePicker then ["omarchy.image-picker"] else [] end)) | unique | sort)
   # Tell the host to re-enable the Omarchy plugin if the user ever disables
   # an Aranea clone by hand (host bookkeeping for cloned plugins; for polkit
   # this keeps an agent registered).
   | .cloneSourceRestores = ((if (.cloneSourceRestores | type) == "array" then .cloneSourceRestores else [] end)
       + ["araneadev.notifications", "araneadev.clipboard", "araneadev.polkit", "araneadev.lock", "araneadev.osd", "araneadev.menu"]
+      + (if $emojis then ["araneadev.emojis"] else [] end)
+      + (if $reminders then ["araneadev.reminders"] else [] end)
+      + (if $imagePicker then ["araneadev.image-picker"] else [] end)
       + (if $audio then ["araneadev.audio"] else [] end)
       + (if $bluetooth then ["araneadev.bluetooth"] else [] end)
       + (if $clock then ["araneadev.clock"] else [] end)

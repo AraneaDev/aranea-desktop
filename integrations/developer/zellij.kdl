@@ -1,0 +1,16 @@
+// Aranea Straylight theme for Zellij.
+themes {
+    aranea {
+        fg "#edf3f6"
+        bg "#0e231c"
+        black "#06120e"
+        red "#ff5f56"
+        green "#3bff9e"
+        yellow "#ffbd2e"
+        blue "#5b8cff"
+        magenta "#7a5cff"
+        cyan "#5ce0c6"
+        white "#ffffff"
+        orange "#f5a97f"
+    }
+}
