@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.2.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.1.1...v6.2.0) (2026-12-08)
+
+
+### Features
+
+* Straylight overlays, local models, cursor set, lock and screensaver polish ([#297](https://github.com/AraneaDev/aranea-desktop/issues/297)) ([84fdd3c](https://github.com/AraneaDev/aranea-desktop/commit/84fdd3c6fb230ece10925927c440505a3ec93d99))
+
 ## [6.1.1](https://github.com/AraneaDev/aranea-desktop/compare/v6.1.0...v6.1.1) (2026-12-08)
 
 
