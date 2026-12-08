@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.3](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.2...v6.0.3) (2026-12-08)
+
+
+### Fixes
+
+* **screensaver:** hide cursor via cursor:invisible instead of cursor.move ([fbec69d](https://github.com/AraneaDev/aranea-desktop/commit/fbec69dbabf24fcc4843e90ab8f61992db2638c5))
+
 ## [6.0.2](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.1...v6.0.2) (2026-12-05)
 
 
