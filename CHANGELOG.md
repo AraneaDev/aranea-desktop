@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.1](https://github.com/AraneaDev/aranea-desktop/compare/v6.1.0...v6.1.1) (2026-12-08)
+
+
+### Fixes
+
+* **overlay:** prevent fractional-scale flash when opening overlays ([#295](https://github.com/AraneaDev/aranea-desktop/issues/295)) ([048cfc3](https://github.com/AraneaDev/aranea-desktop/commit/048cfc3e5c33dd4201a468fee06862bb01153fb6))
+
 ## [6.1.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.4...v6.1.0) (2026-12-08)
 
 
