@@ -107,6 +107,12 @@ PanelWindow {
       easing.type: Easing.OutQuad
     }
   }
+  Aranea.OverlayRevealGate {
+    id: revealGate
+    window: panel
+    active: panel.visible
+  }
+
   Aranea.SurfaceMotion {
     id: surfaceMotion
     opened: panel.root.dialogVisible && !panel.root.closing
