@@ -36,6 +36,19 @@ Item {
   // Current date (weekday, day, month), refreshed with the clock so a lock
   // left up past midnight shows the right day.
   property string dateText: ""
+  // Whether Caps Lock is currently active on the main keyboard.
+  property bool capsLockOn: false
+  // Short keyboard layout badge shown when multiple layouts are configured.
+  property string keyboardLayout: ""
+  // Compact Now Playing state ({visible, title, artist, playing, canPrevious, canNext}).
+  property var nowPlaying: ({
+      visible: false,
+      title: "",
+      artist: "",
+      playing: false,
+      canPrevious: false,
+      canNext: false
+    })
 
   // Placeholder shown in the empty field when nothing else needs saying.
   readonly property string placeholderText: "Enter Password"
@@ -76,6 +89,14 @@ Item {
   signal clearFailureRequested
   // Emitted on pointer movement, clicks, key presses and typing so the service can wake the display.
   signal wakeRequested
+  // Emitted when Caps Lock is pressed inside the password field.
+  signal capsLockToggled
+  // Emitted when the lock screen's Now Playing Previous button is clicked.
+  signal mediaPreviousRequested
+  // Emitted when the lock screen's Now Playing Play/Pause button is clicked.
+  signal mediaPlayPauseRequested
+  // Emitted when the lock screen's Now Playing Next button is clicked.
+  signal mediaNextRequested
 
   // Cache-busts the lock background by appending `?v=`. Adding a query
   // string keeps Image's loader happy while forcing it to reload when the
@@ -224,7 +245,61 @@ Item {
       }
       onClearFailureRequested: root.clearFailureRequested()
       onWakeRequested: root.wakeRequested()
+      onCapsLockToggled: root.capsLockToggled()
     }
+
+    // Host Style.font and Commons.Color.lock expose dynamic QObject tokens.
+    // qmllint disable missing-property
+    Row {
+      id: lockStatusRow
+      objectName: "lockStatusRow"
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: inputField.y - height - 10
+      spacing: Style.space(8)
+      visible: root.capsLockOn || root.keyboardLayout.length > 0
+      z: 2
+
+      Rectangle {
+        objectName: "capsLockBadge"
+        visible: root.capsLockOn
+        width: capsLabel.implicitWidth + Style.space(14)
+        height: capsLabel.implicitHeight + Style.space(6)
+        color: Util.alpha(Aranea.DesignTokens.attention, 0.16)
+        border.width: 1
+        border.color: Util.alpha(Aranea.DesignTokens.attention, 0.72)
+        Text {
+          id: capsLabel
+          anchors.centerIn: parent
+          text: "CAPS LOCK"
+          color: Aranea.DesignTokens.attention
+          font.family: Aranea.Typography.technicalFamily
+          font.pixelSize: Style.font.caption
+          font.bold: true
+          font.letterSpacing: 1
+        }
+      }
+
+      Rectangle {
+        objectName: "keyboardLayoutBadge"
+        visible: root.keyboardLayout.length > 0
+        width: layoutLabel.implicitWidth + Style.space(14)
+        height: layoutLabel.implicitHeight + Style.space(6)
+        color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
+        border.width: 1
+        border.color: Util.alpha(Aranea.DesignTokens.foreground, 0.28)
+        Text {
+          id: layoutLabel
+          anchors.centerIn: parent
+          text: root.keyboardLayout
+          color: Commons.Color.lock.text
+          font.family: Aranea.Typography.technicalFamily
+          font.pixelSize: Style.font.caption
+          font.bold: true
+          font.letterSpacing: 1
+        }
+      }
+    }
+    // qmllint enable missing-property
 
     LockBranding {
       width: parent.width
@@ -248,7 +323,139 @@ Item {
       placeholderColor: Commons.Color.lock.placeholder
     }
 
+    // Host Style.font and Commons.Color.lock expose dynamic QObject tokens.
+    // qmllint disable missing-property
+    Item {
+      id: lockNowPlaying
+      objectName: "lockNowPlaying"
+      readonly property var info: root.nowPlaying || ({
+          visible: false
+        })
+      visible: !!info.visible
+      width: Math.min(Style.space(360), parent.width - Style.space(32))
+      height: Style.space(52)
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: keyHintStrip.y - height - Style.space(16)
+      z: 2
+
+      Aranea.StraylightSlab {
+        anchors.fill: parent
+        glass: false
+        glow: false
+      }
+
+      Item {
+        anchors.fill: parent
+        anchors.leftMargin: Style.space(16)
+        anchors.rightMargin: Style.space(12)
+
+        Column {
+          anchors.left: parent.left
+          anchors.right: mediaButtons.left
+          anchors.rightMargin: Style.space(10)
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(2)
+
+          Text {
+            objectName: "lockMediaTitle"
+            width: parent.width
+            text: lockNowPlaying.info.title || ""
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Commons.Color.lock.text
+            font.family: Aranea.Typography.uiFamily
+            font.pixelSize: Style.font.bodySmall
+            font.bold: true
+          }
+          Text {
+            objectName: "lockMediaArtist"
+            width: parent.width
+            visible: text.length > 0
+            text: lockNowPlaying.info.artist || ""
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Commons.Color.lock.placeholder
+            font.family: Aranea.Typography.uiFamily
+            font.pixelSize: Style.font.caption
+          }
+        }
+
+        Row {
+          id: mediaButtons
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          spacing: Style.space(4)
+
+          Item {
+            objectName: "lockMediaPrev"
+            width: Style.space(28)
+            height: Style.space(28)
+            opacity: lockNowPlaying.info.canPrevious ? 1 : 0.35
+            Text {
+              anchors.centerIn: parent
+              text: String.fromCodePoint(0xf04ae)
+              color: Commons.Color.lock.text
+              font.family: Aranea.Typography.iconFamily
+              font.pixelSize: Style.font.body
+            }
+            MouseArea {
+              anchors.fill: parent
+              enabled: !!lockNowPlaying.info.canPrevious
+              onClicked: {
+                root.wakeRequested()
+                root.mediaPreviousRequested()
+              }
+            }
+          }
+
+          Item {
+            objectName: "lockMediaPlayPause"
+            width: Style.space(28)
+            height: Style.space(28)
+            Text {
+              anchors.centerIn: parent
+              text: String.fromCodePoint(lockNowPlaying.info.playing ? 0xf03e4 : 0xf040a)
+              color: Aranea.DesignTokens.accent
+              font.family: Aranea.Typography.iconFamily
+              font.pixelSize: Style.font.body
+            }
+            MouseArea {
+              anchors.fill: parent
+              onClicked: {
+                root.wakeRequested()
+                root.mediaPlayPauseRequested()
+              }
+            }
+          }
+
+          Item {
+            objectName: "lockMediaNext"
+            width: Style.space(28)
+            height: Style.space(28)
+            opacity: lockNowPlaying.info.canNext ? 1 : 0.35
+            Text {
+              anchors.centerIn: parent
+              text: String.fromCodePoint(0xf04ad)
+              color: Commons.Color.lock.text
+              font.family: Aranea.Typography.iconFamily
+              font.pixelSize: Style.font.body
+            }
+            MouseArea {
+              anchors.fill: parent
+              enabled: !!lockNowPlaying.info.canNext
+              onClicked: {
+                root.wakeRequested()
+                root.mediaNextRequested()
+              }
+            }
+          }
+        }
+      }
+    }
+    // qmllint enable missing-property
+
     Aranea.KeyHintStrip {
+      id: keyHintStrip
       objectName: "keyHint"
       anchors.horizontalCenter: parent.horizontalCenter
       y: parent.height - height - 54

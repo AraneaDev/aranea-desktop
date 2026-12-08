@@ -5,7 +5,8 @@ Wallpapers and idle scenes round out the appearance options.
 
 [Desktop](#desktop-surfaces) · [Command center](#command-center) · [Controls](#bar-controls) · [Wallpapers](#wallpapers) · [Screensavers](#screensavers)
 
-Desktop captures use **Silken Vault**.
+Desktop captures use **Silken Vault**. Agent usage captures show Codex with
+demonstration data.
 
 ## Desktop surfaces
 
@@ -31,20 +32,20 @@ from the command center.
 ### Bar controls
 
 Network and Audio group related controls into shared panels. The clock brings
-Calendar, World Clock, and Weather together; Health and the tray have their own
-views.
+Calendar, World Clock, and Weather together; Agents, Display, Power, Health,
+and the tray have their own views.
 
 | Network: Network                                   | Network: VPN                               | Network: Bluetooth                                     |
 | -------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------ |
 | ![Network controls](../../screenshots/network.png) | ![VPN controls](../../screenshots/vpn.png) | ![Bluetooth controls](../../screenshots/bluetooth.png) |
 
-| Audio                                          | Tray menu                                | Tray management                                       |
-| ---------------------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
-| ![Audio controls](../../screenshots/audio.png) | ![Tray menu](../../screenshots/tray.png) | ![Tray management](../../screenshots/tray-manage.png) |
+| Audio                                          | Agents: Codex                                 | Display                                            |
+| ---------------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
+| ![Audio controls](../../screenshots/audio.png) | ![Agent status](../../screenshots/agents.png) | ![Display controls](../../screenshots/monitor.png) |
 
-| Filament OSD                               |
-| ------------------------------------------ |
-| ![Filament OSD](../../screenshots/osd.png) |
+| Tray menu                                | Tray management                                       | Filament OSD                               |
+| ---------------------------------------- | ----------------------------------------------------- | ------------------------------------------ |
+| ![Tray menu](../../screenshots/tray.png) | ![Tray management](../../screenshots/tray-manage.png) | ![Filament OSD](../../screenshots/osd.png) |
 
 | Calendar                                 | World clock                                      | Weather                                   |
 | ---------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
@@ -59,13 +60,13 @@ Authentication, lock, and boot screens carry the same visual style.
 | ---------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
 | ![System health](../../screenshots/health.png) | ![Notifications](../../screenshots/notifications.png) | ![Empty notification center](../../screenshots/notifications-empty.png) |
 
-| Updates                                         | Workspaces                                              | Authentication                                         |
-| ----------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ |
-| ![Update center](../../screenshots/updates.png) | ![Workspace overview](../../screenshots/workspaces.png) | ![Authentication prompt](../../screenshots/polkit.png) |
+| Updates                                         | Workspaces                                              | Power                                          |
+| ----------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| ![Update center](../../screenshots/updates.png) | ![Workspace overview](../../screenshots/workspaces.png) | ![Power controls](../../screenshots/power.png) |
 
-| Lock screen                                |
-| ------------------------------------------ |
-| ![Lock screen](../../screenshots/lock.png) |
+| Authentication                                         | Lock screen                                |
+| ------------------------------------------------------ | ------------------------------------------ |
+| ![Authentication prompt](../../screenshots/polkit.png) | ![Lock screen](../../screenshots/lock.png) |
 
 ### Pickers and applications
 

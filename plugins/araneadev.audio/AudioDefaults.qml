@@ -34,6 +34,10 @@ Item {
   property string searchRequestId: ""
   // Exact output identity requested by search.
   property string searchTargetKey: ""
+  // Search request awaiting a confirmed input, independent of panel visibility.
+  property string inputSearchRequestId: ""
+  // Exact input identity requested by search.
+  property string inputSearchTargetKey: ""
   // Current output from the authoritative backend.
   readonly property var sink: backend ? backend.defaultAudioSink : null
   // Current input from the authoritative backend.
@@ -118,7 +122,12 @@ Item {
     applyDefault("output", AudioLogic.defaultEcho(outputPending, sinkKey))
     snapshotChanged()
   }
-  onSourceKeyChanged: applyDefault("input", AudioLogic.defaultEcho(inputPending, sourceKey))
+  onSourceKeyChanged: {
+    if (inputSearchRequestId && sourceKey === inputSearchTargetKey)
+      finishInputSearch(true, "")
+    applyDefault("input", AudioLogic.defaultEcho(inputPending, sourceKey))
+    snapshotChanged()
+  }
 
   // Acquire panel observations once per visible panel.
   function panelOpened(): void {
@@ -148,6 +157,7 @@ Item {
   function snapshot(): var {
     return {
       available: !!backend && sinkAvailabilityLoaded,
+      muted: sink && sink.audio && typeof sink.audio.muted === "boolean" ? sink.audio.muted : null,
       outputs: candidateSinks.filter(function (node) {
         return owner.sinkAvailable(node)
       }).map(function (node) {
@@ -157,8 +167,49 @@ Item {
           current: AudioLogic.deviceKey(node) === owner.sinkKey
         }
       }),
+      inputs: candidateSources.map(function (node) {
+        return {
+          key: AudioLogic.deviceKey(node),
+          label: Model.nodeLabel(node),
+          current: AudioLogic.deviceKey(node) === owner.sourceKey
+        }
+      }),
       busy: outputPending.target !== null
     }
+  }
+  // Toggles mute on the current default output sink for desktop search.
+  function requestMute(requestId: string): bool {
+    if (!requestId || !sink || !sink.audio)
+      return false
+    sink.audio.muted = !sink.audio.muted
+    snapshotChanged()
+    outputCompleted(requestId, true, "")
+    return true
+  }
+  // Submit an exact fresh input device for search.
+  function requestInput(key: string, requestId: string): bool {
+    if (!requestId || inputSearchRequestId || inputPending.target !== null)
+      return false
+    var node = AudioLogic.nodeByKey(candidateSources, key, true)
+    if (!node)
+      return false
+    if (key === sourceKey) {
+      outputCompleted(requestId, true, "")
+      return true
+    }
+    inputSearchRequestId = requestId
+    inputSearchTargetKey = key
+    requestDefault("input", node)
+    return true
+  }
+  // Settles an input search request once.
+  function finishInputSearch(ok: bool, message: string): void {
+    if (!inputSearchRequestId)
+      return
+    var id = inputSearchRequestId
+    inputSearchRequestId = ""
+    inputSearchTargetKey = ""
+    outputCompleted(id, ok, message)
   }
   // Submit an exact fresh device for search; repeated pending requests are refused.
   function requestOutput(key: string, requestId: string): bool {
@@ -238,6 +289,7 @@ Item {
     } else {
       inputPending = AudioLogic.defaultAfter("timeout", inputPending)
       inputTimer.stop()
+      finishInputSearch(false, message)
     }
   }
   Timer {

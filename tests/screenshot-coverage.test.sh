@@ -34,7 +34,7 @@ mapfile -t surfaces < <(
 expected_surfaces=(
   menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock gtk
   btop file-manager neovim notifications notifications-empty clipboard polkit
-  network vpn audio bluetooth
+  network vpn audio bluetooth agents power monitor
   tray tray-manage clock worldclock weather image-picker apps favorites recent
   dawn osd workspaces updates
   screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom
@@ -42,10 +42,10 @@ expected_surfaces=(
 expected_hero_frames=(
   desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent
   notifications notifications-empty health updates workspaces clipboard
-  image-picker network vpn audio bluetooth tray tray-manage clock worldclock weather lock osd
+  image-picker network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather lock osd
 )
 [[ "${surfaces[*]}" == "${expected_surfaces[*]}" ]]
-[[ "${#surfaces[@]}" == 45 && "${#expected_hero_frames[@]}" == 30 ]]
+[[ "${#surfaces[@]}" == 48 && "${#expected_hero_frames[@]}" == 33 ]]
 
 for surface in "${surfaces[@]}"; do
   test -f "$repo_root/screenshots/$surface.png"

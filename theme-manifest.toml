@@ -7,10 +7,10 @@ version = "6.0.4"
 integrations = ["core", "gtk"]
 
 [profiles.full]
-integrations = ["core", "gtk", "terminal", "developer", "cursor", "qt", "browser", "session", "media", "wallpapers", "branding", "showcase"]
+integrations = ["core", "gtk", "terminal", "developer", "cursor", "icons", "qt", "browser", "session", "media", "wallpapers", "branding", "showcase"]
 
 [profiles.no_apps]
-integrations = ["core", "gtk", "cursor", "wallpapers", "branding"]
+integrations = ["core", "gtk", "cursor", "icons", "wallpapers", "branding"]
 
 [[integrations]]
 id = "core"
@@ -27,14 +27,14 @@ fallback = "skip GTK links when GTK is unavailable"
 [[integrations]]
 id = "terminal"
 profile = "full"
-optional_command = "alacritty|kitty|foot"
+optional_command = "alacritty|kitty|foot|ghostty"
 target_kind = "config-link"
 fallback = "skip terminals that are not installed"
 
 [[integrations]]
 id = "developer"
 profile = "full"
-optional_command = "tmux|starship|btop|lazygit"
+optional_command = "nvim|tmux|starship|btop|lazygit|git"
 target_kind = "config-link"
 fallback = "skip each absent developer tool"
 

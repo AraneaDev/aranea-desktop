@@ -64,9 +64,12 @@ audio_installed=false
 bluetooth_installed=false
 clock_installed=false
 worldclock_installed=false
+monitor_installed=false
 network_installed=false
+power_installed=false
 weather_installed=false
 tray_installed=false
+agents_installed=false
 settings_installed=false
 vpn_installed=false
 sudo_installed=false
@@ -81,9 +84,12 @@ for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.bluetooth/manifest.json" ]] && bluetooth_installed=true
   [[ -f "$dir/plugins/araneadev.clock/manifest.json" ]] && clock_installed=true
   [[ -f "$dir/plugins/araneadev.worldclock/manifest.json" ]] && worldclock_installed=true
+  [[ -f "$dir/plugins/araneadev.monitor/manifest.json" ]] && monitor_installed=true
   [[ -f "$dir/plugins/araneadev.network/manifest.json" ]] && network_installed=true
+  [[ -f "$dir/plugins/araneadev.power/manifest.json" ]] && power_installed=true
   [[ -f "$dir/plugins/araneadev.weather/manifest.json" ]] && weather_installed=true
   [[ -f "$dir/plugins/araneadev.tray/manifest.json" ]] && tray_installed=true
+  [[ -f "$dir/plugins/araneadev.agents/manifest.json" ]] && agents_installed=true
   [[ -f "$dir/plugins/araneadev.vpn/manifest.json" ]] && vpn_installed=true
 done
 # Removes the temp file on exit.
@@ -107,7 +113,7 @@ note_polkit_handover() {
   fi
 }
 
-jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson network "$network_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
+jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
   include "sudo-shell-config";
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
@@ -136,30 +142,25 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
             and (($layout[.] | map(entry_id)) as $ids
                  | ($ids | index("araneadev.network")) != null or ($ids | index("omarchy.network")) != null)))
         | .[0]);
-  # Clones Aranea retired for the stock Omarchy panels: agents, display and
-  # power return to their stock bar entries (settings kept) and the emoji
-  # picker to Omarchy. The old System popup hosted Display, so a bar that had
-  # it gets Display back just before power, unless a Display entry exists.
-  def retired: ["araneadev.agents", "araneadev.emojis", "araneadev.monitor", "araneadev.power"];
-  def retire_id: {"araneadev.agents": "omarchy.agents", "araneadev.monitor": "omarchy.monitor", "araneadev.power": "omarchy.power"}[.] // .;
+  # Clones Aranea retired for the stock Omarchy panels: the emoji picker
+  # returns to Omarchy. A legacy bar that had the old System popup
+  # (araneadev.power without Display) gets Display back just before power,
+  # and health shows in full again.
+  def retired: ["araneadev.emojis"];
   def retire_forks:
     ([.bar.layout[]? | arrays | .[] | entry_id]) as $ids
     | (($ids | index("araneadev.power")) != null
        and ($ids | index("araneadev.monitor")) == null and ($ids | index("omarchy.monitor")) == null) as $restoreDisplay
-    | (if (.bar.layout | type) == "object" then
-         .bar.layout |= with_entries(.value |= (if type == "array" then
-           map(if type == "string" then retire_id elif type == "object" and (.id | type) == "string" then .id |= retire_id else . end)
-         else . end))
-       else . end)
     | (if $restoreDisplay and (.bar.layout | type) == "object" then
-         (first(.bar.layout | to_entries[] | select((.value | type) == "array" and ((.value | map(entry_id) | index("omarchy.power")) != null)) | .key) // null) as $section
+         (first(.bar.layout | to_entries[] | select((.value | type) == "array" and ((.value | map(entry_id) | index("araneadev.power")) != null)) | .key) // null) as $section
          | if $section == null then .
-           else .bar.layout[$section] |= ((map(entry_id) | index("omarchy.power")) as $at | .[:$at] + [{id: "omarchy.monitor"}] + .[$at:])
+           else .bar.layout[$section] |= ((map(entry_id) | index("araneadev.power")) as $at | .[:$at] + [{id: (if $monitor then "araneadev.monitor" else "omarchy.monitor" end)}] + .[$at:])
            end
        else . end)
-    # Health was alert-only inside the System popup; with the popup gone it
-    # shows in full. Only this migration drops it: a user may set it again.
-    | (if ($ids | index("araneadev.power")) != null and (.bar.layout | type) == "object" then
+    # Health was alert-only inside the old System popup; when migrating off it,
+    # show Health in full again. Only that migration drops it: a user may set
+    # alertOnly again afterwards.
+    | (if $restoreDisplay and (.bar.layout | type) == "object" then
          .bar.layout |= with_entries(.value |= (if type == "array" then
            map(if entry_id == "araneadev.health" and type == "object" then del(.alertOnly) else . end)
          else . end))
@@ -180,9 +181,12 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
              | if $bluetooth and . == "omarchy.bluetooth" then "araneadev.bluetooth" else . end
              | if $clock and . == "omarchy.clock" then "araneadev.clock" else . end
              | if $worldclock and . == "omarchy.elsewhen" then "araneadev.worldclock" else . end
+             | if $monitor and . == "omarchy.monitor" then "araneadev.monitor" else . end
              | if $network and . == "omarchy.network" then "araneadev.network" else . end
+             | if $power and . == "omarchy.power" then "araneadev.power" else . end
              | if $weather and . == "omarchy.weather" then "araneadev.weather" else . end
              | if $tray and . == "omarchy.tray" then "araneadev.tray" else . end
+             | if $agents and . == "omarchy.agents" then "araneadev.agents" else . end
              elif type == "object" and .id == "omarchy.menu" then .id = "araneadev.menu"
              elif type == "object" and .id == "omarchy.system-update" then .id = "araneadev.updates"
              elif type == "object" and .id == "omarchy.workspaces" then .id = "araneadev.workspaces"
@@ -190,9 +194,12 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
              elif $bluetooth and type == "object" and .id == "omarchy.bluetooth" then .id = "araneadev.bluetooth"
              elif $clock and type == "object" and .id == "omarchy.clock" then .id = "araneadev.clock"
              elif $worldclock and type == "object" and .id == "omarchy.elsewhen" then .id = "araneadev.worldclock"
+             elif $monitor and type == "object" and .id == "omarchy.monitor" then .id = "araneadev.monitor"
              elif $network and type == "object" and .id == "omarchy.network" then .id = "araneadev.network"
+             elif $power and type == "object" and .id == "omarchy.power" then .id = "araneadev.power"
              elif $weather and type == "object" and .id == "omarchy.weather" then .id = "araneadev.weather"
              elif $tray and type == "object" and .id == "omarchy.tray" then .id = "araneadev.tray"
+             elif $agents and type == "object" and .id == "omarchy.agents" then .id = "araneadev.agents"
              else . end)
        else . end))
      else . end)
@@ -254,9 +261,12 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       + (if $bluetooth then ["araneadev.bluetooth"] else [] end)
       + (if $clock then ["araneadev.clock"] else [] end)
       + (if $worldclock then ["araneadev.worldclock"] else [] end)
+      + (if $monitor then ["araneadev.monitor"] else [] end)
       + (if $network then ["araneadev.network"] else [] end)
+      + (if $power then ["araneadev.power"] else [] end)
       + (if $weather then ["araneadev.weather"] else [] end)
       + (if $tray then ["araneadev.tray"] else [] end)
+      + (if $agents then ["araneadev.agents"] else [] end)
  | unique)
   # Place the notification bell once, right after the tray (the tray leads
   # the right section, then health, then the bell). Layout entries may be

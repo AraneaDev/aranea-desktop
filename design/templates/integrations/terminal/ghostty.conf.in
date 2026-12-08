@@ -1,0 +1,24 @@
+# Aranea Ghostty palette
+background = {{colors.background}}
+foreground = {{colors.foreground}}
+cursor-color = {{colors.accent}}
+cursor-text = {{colors.background}}
+selection-background = {{colors.selection}}
+selection-foreground = {{colors.foreground}}
+
+palette = 0={{colors.darker_background}}
+palette = 1={{colors.red}}
+palette = 2={{colors.green}}
+palette = 3={{colors.yellow}}
+palette = 4={{colors.blue}}
+palette = 5={{colors.magenta}}
+palette = 6={{colors.cyan}}
+palette = 7={{colors.light_foreground}}
+palette = 8={{colors.muted}}
+palette = 9={{colors.bright_red}}
+palette = 10={{colors.bright_green}}
+palette = 11={{colors.bright_yellow}}
+palette = 12={{colors.bright_blue}}
+palette = 13={{colors.bright_magenta}}
+palette = 14={{colors.bright_cyan}}
+palette = 15={{colors.bright_foreground}}

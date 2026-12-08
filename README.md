@@ -63,6 +63,9 @@ Keyboard hints appear inside the menu and panels.
 | Surface               | What you can do                                                                                                                    |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **Clock**             | Open Calendar, World Clock, and Weather in one dropdown. Search for cities, view daylight on the globe, and choose your home city. |
+| **Display**           | Adjust brightness, Night Light, Keep Awake, keyboard backlight, text size, display scale, and multi-monitor outputs.               |
+| **Power**             | Inspect battery charge history, live power draw, and power profiles, or trigger Lock, Suspend, Reboot, and Power off.              |
+| **Agents**            | Track AI agent rate-limit meters, pace, usage history, model breakdown, and prepaid balances across providers.                     |
 | **Network**           | Manage Wi-Fi, wired connections, VPN profiles, and Bluetooth devices.                                                              |
 | **Audio**             | Adjust outputs, microphones, and individual application streams.                                                                   |
 | **Health**            | Inspect resource usage and open health diagnostics.                                                                                |
@@ -70,7 +73,7 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-Power, displays, agents, and emoji use Omarchy's own panels.
+Emoji uses Omarchy's own picker.
 
 See [Using the desktop](https://araneadev.github.io/aranea-desktop/all-pages#using-the-desktop) for every panel and its keys.
 
@@ -88,17 +91,20 @@ command rooms to ocean, orbit, and spider artwork. Browse them in the
 
 ## Screensavers
 
-Six live scenes share Aranea's dark, mint, violet, and restrained gold palette.
-Three feature the rigged spider; three explore the same visual world without it.
+Nine live scenes share Aranea's dark, mint, violet, and restrained gold palette.
+Three feature the rigged spider; six explore the same visual world without it.
 
-| Scene            | Visuals                                                    | Spider |
-| ---------------- | ---------------------------------------------------------- | ------ |
-| **Silk Journey** | An articulated spider explores a moving, silk-lit chamber. | Yes    |
-| **Neon Weaver**  | Luminous threads across dark cyberpunk architecture.       | Yes    |
-| **Spiderfall**   | Silk descents through a shifting neon-lit vertical shaft.  | Yes    |
-| **Kanji Drift**  | Layered kanji dissolve into drifting particles and reform. | No     |
-| **Silken Flow**  | Luminous ribbons flow through mint and violet auroras.     | No     |
-| **Neon Depths**  | A continuous journey through an evolving geometric city.   | No     |
+| Scene                  | Visuals                                                                   | Spider |
+| ---------------------- | ------------------------------------------------------------------------- | ------ |
+| **Silk Journey**       | An articulated spider explores a moving, silk-lit chamber.                | Yes    |
+| **Neon Weaver**        | Luminous threads across dark cyberpunk architecture.                      | Yes    |
+| **Spiderfall**         | Silk descents through a shifting neon-lit vertical shaft.                 | Yes    |
+| **Kanji Drift**        | Layered kanji dissolve into drifting particles and reform.                | No     |
+| **Silken Flow**        | Luminous ribbons flow through mint and violet auroras.                    | No     |
+| **Neon Depths**        | A continuous journey through an evolving geometric city.                  | No     |
+| **Orbital Loom**       | Celestial rings weave luminous orbital silk around an eclipsing core.     | No     |
+| **Blackglass Foundry** | Counterrotating obsidian machinery assembles around a surging molten core | No     |
+| **Crystal Bloom**      | Faceted mineral petals rise, scatter and reform around a luminous heart.  | No     |
 
 Open **Settings → Aranea → Screensavers** to apply one scene or shuffle the
 collection. **Preview** leaves your saved selection unchanged. Set the idle time

@@ -5,7 +5,7 @@ touches nothing on your desktop.
 
 ## Showcase captures
 
-The public batch produces 44 surface PNGs and a 30-frame hero GIF. It mixes live
+The public batch produces 48 surface PNGs and a 33-frame hero GIF. It mixes live
 shell captures with production QML rendered in isolated hosts; lock and boot
 previews never lock or reboot the active machine.
 

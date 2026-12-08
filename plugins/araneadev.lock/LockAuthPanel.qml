@@ -56,6 +56,8 @@ Item {
   signal clearFailureRequested
   // Public contract member.
   signal wakeRequested
+  // Emitted when the user presses Caps Lock inside the password field.
+  signal capsLockToggled
 
   // Public contract member.
   readonly property real fingerprintReserve: fingerprintConfigured ? Math.round(fingerprintIcon.implicitWidth + 12) : 0
@@ -167,6 +169,10 @@ Item {
 
       Keys.onPressed: function (event) {
         root.wakeRequested()
+        if (event.key === Qt.Key_CapsLock) {
+          root.capsLockToggled()
+          return
+        }
         if (event.key === Qt.Key_Escape || (event.modifiers & Qt.ControlModifier && event.key === Qt.Key_U)) {
           root.passwordTextEdited("")
           event.accepted = true

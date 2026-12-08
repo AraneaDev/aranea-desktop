@@ -490,10 +490,10 @@ jq -e '.bar.centerAnchor == "araneadev.clock" and .bar.layout.center == ["aranea
   exit 1
 }
 
-# --- retired clones (agents, display, power, emojis) go back to
-# Omarchy on every repair, installed copy or not: entries keep their settings,
-# Display returns just before power once its System popup host is gone, and
-# health shows in full again.
+# --- retired emoji picker goes back to Omarchy on every repair while
+# agents, display and power retarget to Aranea when deployed: entries keep
+# their settings, a legacy System-popup bar (power without display) gets
+# Display back just before power, and health shows in full again.
 retire_cfg="$test_root/retire-config/shell.json"
 for id in agents monitor power emojis workspaces tray audio network; do
   mkdir -p "$test_root/retire-config/plugins/araneadev.$id"
@@ -506,13 +506,14 @@ cat >"$retire_cfg" <<'EOF'
  "cloneSourceRestores": ["araneadev.agents", "araneadev.emojis", "araneadev.monitor", "araneadev.power", "araneadev.clipboard"]}
 EOF
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
-jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "araneadev.notifications", "omarchy.agents", "omarchy.monitor", "omarchy.power", "araneadev.audio", "araneadev.network"]
+jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "araneadev.notifications", "araneadev.agents", "araneadev.monitor", "araneadev.power", "araneadev.audio", "araneadev.network"]
   and (.bar.layout.right[1] | has("alertOnly") | not) and .bar.layout.right[1].custom == "keep"
   and .bar.layout.right[3].selectedProviderId == "claude" and .bar.layout.right[5].showPercentage == false
   and .bar.layout.left[1].id == "araneadev.workspaces"
   and ([.plugins[].id] | (index("araneadev.emojis") == null and index("araneadev.workspaces") != null and index("araneadev.clipboard") != null))
   and (.disabledPlugins | (index("omarchy.emojis") == null and index("omarchy.clipboard") != null))
-  and ([.cloneSourceRestores[] | select(. == "araneadev.agents" or . == "araneadev.emojis" or . == "araneadev.monitor" or . == "araneadev.power" or . == "araneadev.workspaces")] == [])' "$retire_cfg" >/dev/null || {
+  and ([.cloneSourceRestores[] | select(. == "araneadev.emojis" or . == "araneadev.workspaces")] == [])
+  and ([.cloneSourceRestores[] | select(. == "araneadev.agents" or . == "araneadev.monitor" or . == "araneadev.power")] | length == 3)' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
 }
@@ -520,18 +521,18 @@ cp "$retire_cfg" "$test_root/retire-once.json"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
 cmp "$retire_cfg" "$test_root/retire-once.json"
 
-# String entries stay strings; a Display entry already in the bar is
-# retargeted in place, never duplicated; stock power alone gains no Display.
-printf '%s\n' '{"bar": {"layout": {"left": ["araneadev.workspaces"], "right": ["araneadev.monitor", "araneadev.power", "araneadev.agents"]}}}' >"$retire_cfg"
+# String entries stay strings; deployed monitor, power and agents retarget
+# in place, never duplicated; stock power alone gains no Display.
+printf '%s\n' '{"bar": {"layout": {"left": ["araneadev.workspaces"], "right": ["omarchy.monitor", "omarchy.power", "omarchy.agents"]}}}' >"$retire_cfg"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
 jq -e '.bar.layout.left == ["araneadev.workspaces"]
-  and ([.bar.layout.right[] | select(type == "string")] == ["omarchy.monitor", "omarchy.power", "omarchy.agents"])' "$retire_cfg" >/dev/null || {
+  and ([.bar.layout.right[] | select(type == "string")] == ["araneadev.monitor", "araneadev.power", "araneadev.agents"])' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
 }
 printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.power"]}}}' >"$retire_cfg"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
-jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)] | index("omarchy.monitor") == null' "$retire_cfg" >/dev/null || {
+jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)] | (index("omarchy.monitor") == null and index("araneadev.monitor") == null and index("araneadev.power") != null)' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
 }

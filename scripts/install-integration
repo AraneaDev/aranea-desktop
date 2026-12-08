@@ -128,10 +128,15 @@ case "$integration" in
   terminal)
     if command -v alacritty >/dev/null 2>&1; then
       install_one "$repo_root/integrations/terminal/alacritty.toml" "$config_root/alacritty/themes/aranea.toml"
-    elif command -v kitty >/dev/null 2>&1; then
+    fi
+    if command -v kitty >/dev/null 2>&1; then
       install_one "$repo_root/integrations/terminal/kitty.conf" "$config_root/kitty/themes/aranea.conf"
-    elif command -v foot >/dev/null 2>&1; then
+    fi
+    if command -v foot >/dev/null 2>&1; then
       install_one "$repo_root/integrations/terminal/foot.ini" "$config_root/foot/themes/aranea.ini"
+    fi
+    if command -v ghostty >/dev/null 2>&1; then
+      install_one "$repo_root/integrations/terminal/ghostty.conf" "$config_root/ghostty/themes/aranea"
     fi
     ;;
   developer)
@@ -140,6 +145,7 @@ case "$integration" in
     if command -v tmux >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/tmux.conf" "$config_root/tmux/themes/aranea.conf"; fi
     if command -v btop >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/btop.theme" "$config_root/btop/themes/aranea.theme"; fi
     if command -v lazygit >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/lazygit.yml" "$config_root/lazygit/themes/aranea.yml"; fi
+    if command -v git >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/git-colors.conf" "$config_root/git/aranea-colors.conf"; fi
     ;;
   qt)
     if command -v kvantummanager >/dev/null 2>&1; then
@@ -154,7 +160,7 @@ case "$integration" in
       install_one "$repo_root/integrations/browser/firefox/userChrome.css" "$config_root/aranea/browser/firefox/userChrome.css"
       install_one "$repo_root/integrations/browser/firefox/userContent.css" "$config_root/aranea/browser/firefox/userContent.css"
     fi
-    if command -v chromium >/dev/null 2>&1; then
+    if command -v chromium >/dev/null 2>&1 || command -v google-chrome >/dev/null 2>&1; then
       install_one "$repo_root/integrations/browser/chromium/new-tab/index.html" "$config_root/aranea/browser/chromium/new-tab/index.html"
       install_one "$repo_root/integrations/browser/chromium/new-tab/style.css" "$config_root/aranea/browser/chromium/new-tab/style.css"
     fi

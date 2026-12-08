@@ -18,13 +18,14 @@ cat >"$config" <<'JSON'
 JSON
 "$repo_root/scripts/repair-shell-config" "$config" >/dev/null
 # Network hosts Bluetooth and Audio hosts the microphone; Display, Power and
-# Agents are Omarchy's own and keep their entries, and Health shows in full.
+# Agents retarget to their Aranea Straylight panels and stay standalone, and
+# Health shows in full.
 jq -e '([.bar.layout.right[] | .id] | index("omarchy.microphone")) == null and
   ([.bar.layout.right[] | .id] | index("araneadev.bluetooth")) == null and
-  ([.bar.layout.right[] | .id] | index("omarchy.monitor")) != null and
-  ([.bar.layout.right[] | .id] | index("omarchy.agents")) != null and
+  ([.bar.layout.right[] | .id] | index("araneadev.monitor")) != null and
+  ([.bar.layout.right[] | .id] | index("araneadev.agents")) != null and
   any(.bar.layout.right[]; .id == "araneadev.health" and (has("alertOnly") | not) and .custom == "keep") and
-  any(.bar.layout.right[]; .id == "omarchy.power" and .showPercentage == true) and
+  any(.bar.layout.right[]; .id == "araneadev.power" and .showPercentage == true) and
   any(.bar.layout.right[]; .id == "araneadev.network" and .custom == "network")' "$config" >/dev/null
 cp "$config" "$task_root/once.json"
 "$repo_root/scripts/repair-shell-config" "$config" >/dev/null
@@ -35,6 +36,6 @@ cat >"$config" <<'JSON'
 JSON
 "$repo_root/scripts/repair-shell-config" "$config" >/dev/null
 jq -e '([.bar.layout.right[] | (if type=="string" then . else .id end)] | index("araneadev.bluetooth")) != null and
-  ([.bar.layout.right[] | (if type=="string" then . else .id end)] | index("omarchy.monitor")) != null and
+  ([.bar.layout.right[] | (if type=="string" then . else .id end)] | index("araneadev.monitor")) != null and
   ([.bar.layout.right[] | (if type=="string" then . else .id end)] | index("omarchy.microphone")) != null' "$config" >/dev/null
 printf 'bar consolidation contract passed\n'
