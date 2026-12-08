@@ -34,12 +34,19 @@ PanelWindow {
   }
   // Confirm visible artwork and layout have settled.
   function captureReady() {
-    return surfaceMotion.opened && !surfaceMotion.running && surface.captureReady()
+    return revealGate.revealed && surfaceMotion.opened && !surfaceMotion.running && surface.captureReady()
   }
   // Remember the keyboard target for an already open Settings window.
   function captureFocus() {
     return surface.captureFocus()
   }
+  Aranea.OverlayRevealGate {
+    id: revealGate
+    window: panel
+    active: panel.visible
+    fullscreen: false
+  }
+
   Aranea.SurfaceMotion {
     id: surfaceMotion
     opened: panel.root.opened

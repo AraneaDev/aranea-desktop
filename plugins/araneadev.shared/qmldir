@@ -6,6 +6,7 @@ singleton DesignTokens 1.0 DesignTokens.qml
 singleton Straylight 1.0 Straylight.qml
 singleton BrandConfig 1.0 BrandConfig.qml
 OverlayChrome 1.0 OverlayChrome.qml
+OverlayRevealGate 1.0 OverlayRevealGate.qml
 SurfaceCard 1.0 SurfaceCard.qml
 DeckReveal 1.0 DeckReveal.qml
 DisclosureSection 1.0 DisclosureSection.qml

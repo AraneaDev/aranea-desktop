@@ -46,6 +46,12 @@ PanelWindow {
     referenceItem: card
   }
 
+  Aranea.OverlayRevealGate {
+    id: revealGate
+    window: panel
+    active: panel.visible
+  }
+
   Aranea.SurfaceMotion {
     id: surfaceMotion
     opened: panel.root.opened
