@@ -595,6 +595,9 @@ test("sessionActions: exposes lock, suspend, reboot and shutdown with destructiv
       ["shutdown", true]
     ]
   )
+  for (const a of actions) {
+    assert.equal(Array.from(a.glyph).length, 1, `glyph for ${a.key} must be a single code point`)
+  }
 })
 
 test("sessionCommand: maps known keys to argv and rejects unknown keys", () => {

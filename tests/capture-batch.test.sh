@@ -266,10 +266,10 @@ errors="$(run_batch)" || status=$?
 }
 [[ "$(cat "$out/osd.png")" == "new osd" ]]
 mapfile -t captured_surfaces <"$ARANEA_TEST_SANDBOX/surface-calls"
-[[ "${#captured_surfaces[@]}" == 45 ]]
+[[ "${#captured_surfaces[@]}" == 48 ]]
 [[ "${captured_surfaces[*]:2:5}" == 'settings settings-scaling settings-schedule settings-screensavers menu-search' ]]
 mapfile -t hero_inputs < <(grep '\.png$' "$ARANEA_TEST_SANDBOX/hero-args")
-[[ "${#hero_inputs[@]}" == 30 ]]
+[[ "${#hero_inputs[@]}" == 33 ]]
 [[ "${hero_inputs[*]:3:5}" == "$out/settings.png $out/settings-scaling.png $out/settings-schedule.png $out/settings-screensavers.png $out/menu-search.png" ]]
 [[ "$(cat "$out/hero-showcase.gif")" == "built" ]]
 assert_real_back 'clean batch'

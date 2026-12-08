@@ -334,10 +334,10 @@ function keyHint(section) {
  */
 function sessionActions() {
   return [
-    { key: "lock", label: "Lock", glyph: "\uf033e", destructive: false },
-    { key: "suspend", label: "Suspend", glyph: "\uf04b2", destructive: false },
-    { key: "reboot", label: "Reboot", glyph: "\uf0709", destructive: true },
-    { key: "shutdown", label: "Power off", glyph: "\uf0425", destructive: true }
+    { key: "lock", label: "Lock", glyph: String.fromCodePoint(0xf033e), destructive: false },
+    { key: "suspend", label: "Suspend", glyph: String.fromCodePoint(0xf04b2), destructive: false },
+    { key: "reboot", label: "Reboot", glyph: String.fromCodePoint(0xf0709), destructive: true },
+    { key: "shutdown", label: "Power off", glyph: String.fromCodePoint(0xf0425), destructive: true }
   ]
 }
 
