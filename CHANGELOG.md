@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.4...v6.1.0) (2026-12-08)
+
+
+### Features
+
+* Straylight Display, Power and Agents panels, lock polish, and quick actions ([#293](https://github.com/AraneaDev/aranea-desktop/issues/293)) ([29ad09a](https://github.com/AraneaDev/aranea-desktop/commit/29ad09a8a8dddb07f0af45adf6690becd7da1339))
+
 ## [6.0.4](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.3...v6.0.4) (2026-12-08)
 
 
