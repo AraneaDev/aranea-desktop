@@ -78,7 +78,7 @@ Every slab reads correctly without blur.
 
 | Role                 | Default   | Use                                            |
 | -------------------- | --------- | ---------------------------------------------- |
-| Background           | `#08090b` | Obsidian base                                  |
+| Background           | `#0e231c` | Straylight dark green base                     |
 | Foreground           | `#edf3f6` | Primary names, values, and decisions           |
 | Secondary foreground | `#8b96a6` | Supporting text                                |
 | Mint                 | `#3bff9e` | Active, ready, healthy, and keyboard selection |

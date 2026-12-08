@@ -3,6 +3,7 @@
   "scenes": [
     {
       "id": "silk-journey",
+      "category": "spider",
       "label": "Silk Journey",
       "description": "An articulated spider explores a moving silk-lit chamber.",
       "renderer": "web",
@@ -17,6 +18,7 @@
     },
     {
       "id": "neon-weaver",
+      "category": "spider",
       "label": "Neon Weaver",
       "description": "A spider weaves luminous threads across dark cyberpunk architecture.",
       "renderer": "web",
@@ -34,6 +36,7 @@
     },
     {
       "id": "spiderfall",
+      "category": "spider",
       "label": "Spiderfall",
       "description": "Silk descents through a shifting neon-lit vertical shaft.",
       "renderer": "web",
@@ -51,6 +54,7 @@
     },
     {
       "id": "kanji-drift",
+      "category": "ambient",
       "label": "Kanji Drift",
       "description": "Layered kanji dissolve into drifting particles and reform in the dark.",
       "renderer": "web",
@@ -67,6 +71,7 @@
     },
     {
       "id": "silken-flow",
+      "category": "ambient",
       "label": "Silken Flow",
       "description": "Luminous silk ribbons flow through mint and violet auroras.",
       "renderer": "web",
@@ -83,6 +88,7 @@
     },
     {
       "id": "neon-depths",
+      "category": "ambient",
       "label": "Neon Depths",
       "description": "A continuous journey through an evolving geometric city.",
       "renderer": "web",
@@ -99,6 +105,7 @@
     },
     {
       "id": "orbital-loom",
+      "category": "ambient",
       "label": "Orbital Loom",
       "description": "Celestial rings weave luminous orbital silk around an eclipsing core.",
       "renderer": "web",
@@ -115,6 +122,7 @@
     },
     {
       "id": "blackglass-foundry",
+      "category": "ambient",
       "label": "Blackglass Foundry",
       "description": "Counterrotating obsidian machinery assembles around a surging molten core.",
       "renderer": "web",
@@ -131,6 +139,7 @@
     },
     {
       "id": "crystal-bloom",
+      "category": "ambient",
       "label": "Crystal Bloom",
       "description": "Faceted mineral petals rise, scatter and reform around a luminous living heart.",
       "renderer": "web",

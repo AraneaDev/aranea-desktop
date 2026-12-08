@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.image-picker",
+  "name": "Aranea image picker",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Straylight image-carousel selector overlay for wallpapers, themes, and image directories",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "ImagePicker.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.image-picker"
+  }
+}

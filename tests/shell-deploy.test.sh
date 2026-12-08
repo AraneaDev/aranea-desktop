@@ -43,7 +43,7 @@ done
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir"
 
 jq -e '.bar.id == "araneadev.bar"' "$config_dir/shell.json" >/dev/null
-jq -e '([.plugins[].id] | sort) == (["araneadev.settings", "araneadev.clipboard", "araneadev.health", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config_dir/shell.json" >/dev/null
+jq -e '([.plugins[].id] | sort) == (["araneadev.settings", "araneadev.clipboard", "araneadev.emojis", "araneadev.health", "araneadev.image-picker", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.reminders", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config_dir/shell.json" >/dev/null
 
 # A settings plugin missing from the target is deployed and registered; the
 # unrelated plugin and its inline settings survive deployment/release/return.
@@ -113,47 +113,9 @@ cmp "$config_dir/shell.json" "$work_dir/sudo-repaired.json"
 jq -e '.bar.layout.center==[{id:"omarchy.indicators",items:["Dnd",{id:"PasswordlessSudo",duration:30}]}]
   and ([.plugins[].id]|index("araneadev.sudo"))==null and .userSettings.keep' "$config_dir/shell.json" >/dev/null
 
-# Copies of the plugins handed back to Omarchy are removed on deploy, even
-# when every kept plugin is already up to date; the kept ones are untouched.
-retired_ids=(araneadev.emojis)
-mkdir -p "$plugins_dir/araneadev.emojis"
-printf '{"id":"araneadev.emojis"}\n' >"$plugins_dir/araneadev.emojis/manifest.json"
+# Newly added Straylight overlay plugins deploy and stay in sync with source.
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
-[[ ! -e "$plugins_dir/araneadev.emojis" ]] || {
-  echo "retired plugin removed on deploy: araneadev.emojis is still there" >&2
-  exit 1
-}
-for plugin_id in araneadev.bar araneadev.clipboard araneadev.sudo araneadev.monitor araneadev.power araneadev.agents; do
+for plugin_id in araneadev.bar araneadev.clipboard araneadev.emojis araneadev.reminders araneadev.image-picker araneadev.sudo araneadev.monitor araneadev.power araneadev.agents; do
   diff -qr "$repo_root/plugins/$plugin_id" "$plugins_dir/$plugin_id"
 done
-
-# While the session is locked nothing is removed.
-printf '#!/usr/bin/env bash\nexit 0\n' >"$work_dir/bin/omarchy-hyprland-session-locked"
-for retired_id in "${retired_ids[@]}"; do
-  mkdir -p "$plugins_dir/$retired_id"
-  printf '{"id":"%s"}\n' "$retired_id" >"$plugins_dir/$retired_id/manifest.json"
-done
-"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" 2>/dev/null
-for retired_id in "${retired_ids[@]}"; do
-  [[ -f "$plugins_dir/$retired_id/manifest.json" ]] || {
-    echo "retired plugin kept while locked: $retired_id was removed" >&2
-    exit 1
-  }
-done
-printf '#!/usr/bin/env bash\nexit 1\n' >"$work_dir/bin/omarchy-hyprland-session-locked"
-# A dangling symlink left where a retired plugin was is removed too, and so
-# are the retired emoji picker's recents.
-"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
-ln -s "$work_dir/no-such-plugin" "$plugins_dir/araneadev.emojis"
-mkdir -p "$ARANEA_STATE_ROOT"
-printf '{"recent":[]}\n' >"$ARANEA_STATE_ROOT/emoji-recent.json"
-"$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
-[[ ! -L "$plugins_dir/araneadev.emojis" && ! -e "$plugins_dir/araneadev.emojis" ]] || {
-  echo "a dangling retired plugin link survived deploy" >&2
-  exit 1
-}
-[[ ! -e "$ARANEA_STATE_ROOT/emoji-recent.json" ]] || {
-  echo "the retired emoji recents survived deploy" >&2
-  exit 1
-}
-echo "retired plugin copies contract passed"
+echo "overlay plugin copies contract passed"

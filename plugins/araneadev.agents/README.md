@@ -79,11 +79,11 @@ oldest first, today last], models: [{id, input, output, cacheRead, cacheWrite}],
 ## View
 
 `AgentsDropdown.qml` is the pure Aranea view: one plain view
-object in (`hero`, `refresh`, `agents`, `limits`, `balance`, `days`, `models`, `footer`, `empty`,
-`details` (`historyExpanded`, `modelsExpanded`), `cursor`, `keyHint`), one `action(name, arg)` signal out (`refresh`, `selectAgent` with
-`{index, key}`, `toggleDetails` with `{section: "history" | "models"}`, `hover` with `{section, index}`). Its sections are `AgentsHeader.qml` (mark,
-tool, plan and the Refresh pill), `AgentsSwitch.qml` (agent pills), `AgentsBalanceSection.qml`,
-`AgentsLimitsSection.qml` and `AgentsUsageSection.qml` (days and models). `AgentsRing.qml` is
+object in (`hero`, `refresh`, `launch`, `agents`, `limits`, `balance`, `localModels`, `days`, `models`, `footer`, `empty`,
+`details` (`historyExpanded`, `modelsExpanded`), `cursor`, `keyHint`), one `action(name, arg)` signal out (`refresh`, `launchAgent`, `reauthAccount`, `selectAgent` with
+`{index, key}`, `toggleDetails` with `{section: "history" | "models"}`, `launchLocalModel`, `startLocalModel`, `stopLocalModel`, `dismissLocalSetup`, `hover` with `{section, index}`). Its sections are `AgentsHeader.qml` (mark,
+tool, plan, quick-launch pill and the Refresh pill), `AgentsSwitch.qml` (agent and multi-account pills), `AgentsBalanceSection.qml`,
+`AgentsLimitsSection.qml`, `AgentsLocalModelsSection.qml` (on-device, queued, and Tailnet-shared local coding models via `omarchy.local-models`), and `AgentsUsageSection.qml` (days and models). Pure multi-account and local-model normalization live in `AgentsLocalModels.js`. `AgentsRing.qml` is
 the bar ring: a canvas arc taking `fraction` and `tone` from `AgentsLogic.js`, hidden at tone
 `none`. `tests/qml/agents-dropdown.qml` covers both.
 

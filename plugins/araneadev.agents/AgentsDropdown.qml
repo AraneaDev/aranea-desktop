@@ -171,12 +171,14 @@ Column {
     title: dropdown.hero.title || ""
     caption: dropdown.hero.caption || ""
     busy: !!(dropdown.view.refresh && dropdown.view.refresh.busy)
+    canLaunch: !!(dropdown.view.launch && dropdown.view.launch.available)
     hasCursor: dropdown.cursorIn("refresh") >= 0
     pointerGate: dropdown.pointerGate
     // A taller or shorter header (a mark loading, a caption change) moves
     // the pills below it as surely as showing or hiding it does.
     onHeightChanged: dropdown.noteLayoutChange()
     onRefreshRequested: dropdown.action("refresh", null)
+    onLaunchRequested: dropdown.action("launchAgent", null)
     onEntered: dropdown.action("hover", {
       section: "refresh",
       index: 0
@@ -244,6 +246,17 @@ Column {
           font.family: Aranea.Typography.uiFamily
           font.pixelSize: Style.font.caption
         }
+        Aranea.FilamentPill {
+          refined: true
+          objectName: "reauthPill"
+          visible: !!dropdown.hero.canReauth
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          anchors.margins: Style.space(6)
+          text: "Sign in"
+          pointerGate: dropdown.pointerGate
+          onClicked: dropdown.action("reauthAccount", null)
+        }
       }
       Text {
         textFormat: Text.PlainText
@@ -276,6 +289,19 @@ Column {
         id: limitsSection
         width: parent.width
         rows: dropdown.view.limits || []
+      }
+      Aranea.WebDivider {
+        width: parent.width
+        visible: localModelsSection.visible
+      }
+      AgentsLocalModelsSection {
+        id: localModelsSection
+        width: parent.width
+        rows: dropdown.view.localModels || []
+        pointerGate: dropdown.pointerGate
+        onModelAction: function (kind, row) {
+          dropdown.action(kind, row)
+        }
       }
     }
   }

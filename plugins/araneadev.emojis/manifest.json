@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.emojis",
+  "name": "Aranea emojis",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Straylight emoji picker overlay",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "Emojis.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.emojis"
+  }
+}

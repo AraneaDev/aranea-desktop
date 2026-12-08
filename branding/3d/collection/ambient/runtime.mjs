@@ -22,8 +22,10 @@ try {
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2("#08090b", 0.014)
   const camera = new THREE.PerspectiveCamera(54, 1, 0.1, 360)
+  const runtime = window.__araneaRuntime || { fps: 30, dprCap: null }
   const resize = () => {
-    renderer.setPixelRatio(renderScale(innerWidth, innerHeight, devicePixelRatio))
+    const baseRatio = renderScale(innerWidth, innerHeight, devicePixelRatio)
+    renderer.setPixelRatio(runtime.dprCap ? Math.min(baseRatio, runtime.dprCap) : baseRatio)
     renderer.setSize(innerWidth, innerHeight)
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
@@ -33,12 +35,21 @@ try {
   const module = await import(`./${document.body.dataset.scene}.mjs`)
   const update = await module.createScene(scene, camera)
   let frames = 0,
-    previous = -Infinity
+    previous = -Infinity,
+    audioOffset = 0
   const origin = performance.now()
+  const frameInterval = 1000 / Math.max(10, runtime.fps || 30) - 0.2
   function draw(now) {
-    if (now - previous < 1000 / 30 - 0.2) return
+    if (now - previous < frameInterval) return
     previous = now
-    const time = startTime + (still ? 0 : (now - origin) / 1000)
+    const audio = window.__araneaAudio
+    if (!still && audio && audio.active) {
+      audioOffset += audio.rms * 0.018
+      renderer.toneMappingExposure = 1.2 + audio.bass * 0.45
+    } else {
+      renderer.toneMappingExposure = 1.2
+    }
+    const time = startTime + (still ? 0 : (now - origin) / 1000 + audioOffset)
     update(time)
     renderer.render(scene, camera)
     document.body.dataset.frames = String(++frames)

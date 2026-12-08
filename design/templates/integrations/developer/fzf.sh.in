@@ -1,0 +1,3 @@
+# shellcheck shell=bash
+# Aranea Straylight color palette for fzf. Source from your shell configuration.
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:-} --color=bg+:{{colors.selection}},bg:{{colors.background}},spinner:{{colors.accent}},hl:{{colors.accent}},fg:{{colors.foreground}},header:{{colors.accent_secondary}},info:{{colors.cyan}},pointer:{{colors.accent}},marker:{{colors.accent}},fg+:{{colors.bright_foreground}},prompt:{{colors.accent_secondary}},hl+:{{colors.bright_green}},border:{{dimensions.surface_border}},label:{{colors.accent}}"

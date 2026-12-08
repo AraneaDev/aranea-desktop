@@ -12,7 +12,9 @@ if __package__ in (None, ""):
 from tools.screensaver.catalog import load_catalog, validate_selection
 from tools.screensaver.idle import configure_idle, integration_status, read_idle
 from tools.screensaver.preferences import (
+    configure_options,
     configure_preferences,
+    read_options,
     read_preferences,
 )
 from tools.screensaver.session import (
@@ -30,6 +32,10 @@ def snapshot(repo_root: Path, config_home: Path | None = None) -> dict:
         "catalogAvailable": False,
         "selectedId": None,
         "mode": None,
+        "shuffleGroup": "all",
+        "batterySaver": True,
+        "hud": "off",
+        "audioReactive": False,
         "choices": [],
         "integration": integration_status(),
         "idle": read_idle(config_home),
@@ -41,8 +47,13 @@ def snapshot(repo_root: Path, config_home: Path | None = None) -> dict:
         state["catalogAvailable"] = True
         state["choices"] = [scene.projection() for scene in catalog]
         prefs = read_preferences(config_home, catalog=catalog)
+        opts = read_options(config_home)
         state["selectedId"] = prefs["selectedId"]
         state["mode"] = prefs["mode"]
+        state["shuffleGroup"] = opts["shuffleGroup"]
+        state["batterySaver"] = opts["batterySaver"]
+        state["hud"] = opts["hud"]
+        state["audioReactive"] = opts["audioReactive"]
         validate_selection(catalog, prefs)
         state["availability"] = "available"
     except (OSError, ValueError, TypeError) as error:
@@ -96,9 +107,20 @@ def main(argv: list[str] | None = None) -> int:
         elif len(args) == 4 and args[0] == "configure" and args[-1] == "--json":
             configure_preferences(None, args[1], args[2], load_catalog(repo))
             state = snapshot(repo)
+        elif len(args) == 6 and args[0] == "configure-options" and args[-1] == "--json":
+            if args[2] not in ("on", "off") or args[4] not in ("on", "off"):
+                raise ValueError("batterySaver and audioReactive must be on or off")
+            configure_options(
+                None,
+                args[1],
+                args[2] == "on",
+                args[3],
+                args[4] == "on",
+            )
+            state = snapshot(repo)
         else:
             raise ValueError(
-                "Usage: aranea-screensaver list|status|session --json | configure ID single|shuffle --json | configure-idle SECONDS SECONDS --json | start [force] | preview-scene ID --json | stop --json"
+                "Usage: aranea-screensaver list|status|session --json | configure ID single|shuffle --json | configure-options GROUP on|off HUD on|off --json | configure-idle SECONDS SECONDS --json | start [force] | preview-scene ID --json | stop --json"
             )
     except (OSError, ValueError, TypeError) as error:
         state = snapshot(repo)

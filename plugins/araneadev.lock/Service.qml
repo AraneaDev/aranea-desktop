@@ -293,6 +293,15 @@ Item {
     idleBlankTimer.restart()
   }
 
+  // Runs a confirmed Suspend or Power off action from the lock screen.
+  function runPowerAction(action: string): void {
+    var argv = LockLogic.powerActionCommand(action)
+    if (argv.length === 0)
+      return
+    logEvent("lock-power: " + action)
+    Quickshell.execDetached(argv)
+  }
+
   // Runs omarchy-system-wake and, while locked, re-arms the blank timer.
   function runWake(): void {
     if (!wakeProcess.running)
@@ -438,6 +447,8 @@ Item {
         onMediaPreviousRequested: root.runMediaAction("previous")
         onMediaPlayPauseRequested: root.runMediaAction("playPause")
         onMediaNextRequested: root.runMediaAction("next")
+        onSuspendRequested: root.runPowerAction("suspend")
+        onPowerOffRequested: root.runPowerAction("poweroff")
         // qmllint enable unqualified
       }
     }

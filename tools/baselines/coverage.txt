@@ -1,4 +1,5 @@
 plugins/araneadev.agents/AgentFleetAggregation.js 100
+plugins/araneadev.agents/AgentsLocalModels.js 100
 plugins/araneadev.agents/AgentsLogic.js 100
 plugins/araneadev.audio/AudioLogic.js 100
 plugins/araneadev.bar/BarModel.js 80
@@ -6,10 +7,12 @@ plugins/araneadev.bluetooth/BluetoothLogic.js 100
 plugins/araneadev.clipboard/ClipboardLogic.js 89
 plugins/araneadev.clipboard/ClipboardPresentation.js 50
 plugins/araneadev.clock/ClockLogic.js 100
+plugins/araneadev.emojis/EmojiLogic.js 100
 plugins/araneadev.health/HealthBridge.js 100
 plugins/araneadev.health/HealthLogic.js 96
 plugins/araneadev.health/HealthPresentation.js 100
 plugins/araneadev.health/MetricsLogic.js 100
+plugins/araneadev.image-picker/ImagePickerModel.js 100
 plugins/araneadev.lock/LockLogic.js 100
 plugins/araneadev.menu/MenuLayout.js 100
 plugins/araneadev.menu/MenuModel.js 100
@@ -21,6 +24,7 @@ plugins/araneadev.notifications/ServiceBridge.js 100
 plugins/araneadev.osd/OsdModel.js 100
 plugins/araneadev.polkit/PolkitLogic.js 100
 plugins/araneadev.power/PowerLogic.js 100
+plugins/araneadev.reminders/ReminderLogic.js 100
 plugins/araneadev.shared/ClickSettle.js 100
 plugins/araneadev.shared/CursorLogic.js 100
 plugins/araneadev.shared/GraphLogic.js 100

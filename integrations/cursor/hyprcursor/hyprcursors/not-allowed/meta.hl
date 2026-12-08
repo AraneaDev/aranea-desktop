@@ -1,0 +1,9 @@
+resize_algorithm = bilinear
+hotspot_x = 0.5
+hotspot_y = 0.5
+define_override = not-allowed
+define_override = no-drop
+define_override = crossed_circle
+define_override = forbidden
+define_override = circle
+define_size = 32, not-allowed.svg

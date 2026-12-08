@@ -1,0 +1,7 @@
+resize_algorithm = bilinear
+hotspot_x = 0.125
+hotspot_y = 0.0625
+define_override = copy
+define_override = dnd-copy
+define_override = plus
+define_size = 32, copy.svg

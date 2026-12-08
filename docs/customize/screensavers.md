@@ -71,6 +71,9 @@ timing, or launcher integration, so it remains available when configuration is i
 The session status also retains `lastCrash` after a browser-tab failure, including
 the numeric error code and recovery action. See [screensaver crash troubleshooting](../troubleshooting/screensavers.md).
 
-Saved selection lives in `~/.config/aranea/screensaver.json`; timing stays in
-Omarchy's `shell.json`. See the [session integration guide](../../integrations/session/README.md#automatic-screensavers-and-timing)
+Saved selection lives in `~/.config/aranea/screensaver.json`, playback and HUD
+options live in `~/.config/aranea/screensaver-options.json` (shuffle group,
+battery-aware throttling, corner clock/media HUD, and optional `cava`-driven
+audio reactivity), and timing stays in Omarchy's `shell.json`. See the
+[session integration guide](../../integrations/session/README.md#automatic-screensavers-and-timing)
 for launcher ownership, fallback and reload behavior.

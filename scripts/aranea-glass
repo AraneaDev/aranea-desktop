@@ -27,7 +27,7 @@ end
 aranea_glass_rules = {}
 local function keep(rule) table.insert(aranea_glass_rules, rule) end
 keep(hl.layer_rule({ match = { namespace = "^(omarchy-bar|omarchy-keyboard-panel|aranea-settings|omarchy-notifications|omarchy-osd)$" }, blur = true, ignore_alpha = 0.3 }))
-keep(hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard)$" }, blur = true, ignore_alpha = 0.6 }))'
+keep(hl.layer_rule({ match = { namespace = "^(omarchy-menu|omarchy-clipboard|omarchy-emojis|omarchy-reminders)$" }, blur = true, ignore_alpha = 0.6 }))'
 
 # Windows take the picked mockup's glass: see-through over the blur. Their
 # corners and depth are Omarchy's defaults (square, flat), so the user's own

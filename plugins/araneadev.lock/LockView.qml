@@ -9,6 +9,7 @@ import Quickshell
 import qs.Commons
 import qs.Commons as Commons
 import "../araneadev.shared" as Aranea
+import "LockLogic.js" as LockLogic
 
 Item {
   id: root
@@ -40,6 +41,14 @@ Item {
   property bool capsLockOn: false
   // Short keyboard layout badge shown when multiple layouts are configured.
   property string keyboardLayout: ""
+  // Whether ambient backdrop animation is enabled (follows desktop motion setting).
+  property bool motionEnabled: Aranea.MotionState.enabled
+  // Whether the subtle animated ambient backdrop layer is drawn.
+  property bool ambientBackdrop: true
+  // Whether corner Suspend and Power off controls are shown.
+  property bool powerControlsEnabled: true
+  // Currently armed two-step power action ("suspend", "poweroff", or "").
+  property string armedPowerAction: ""
   // Compact Now Playing state ({visible, title, artist, playing, canPrevious, canNext}).
   property var nowPlaying: ({
       visible: false,
@@ -97,6 +106,32 @@ Item {
   signal mediaPlayPauseRequested
   // Emitted when the lock screen's Now Playing Next button is clicked.
   signal mediaNextRequested
+  // Emitted after the two-step Suspend action is confirmed.
+  signal suspendRequested
+  // Emitted after the two-step Power off action is confirmed.
+  signal powerOffRequested
+
+  // Advances two-step arm-to-confirm for Suspend and Power off without stealing password focus.
+  function triggerPowerAction(action: string): void {
+    wakeRequested()
+    var next = LockLogic.armPowerAction(armedPowerAction, action)
+    armedPowerAction = next.armed
+    if (next.armed)
+      powerArmTimer.restart()
+    else
+      powerArmTimer.stop()
+    if (next.execute === "suspend")
+      suspendRequested()
+    else if (next.execute === "poweroff")
+      powerOffRequested()
+    forcePasswordFocus()
+  }
+
+  // Disarms any pending two-step power confirmation.
+  function disarmPowerAction(): void {
+    armedPowerAction = ""
+    powerArmTimer.stop()
+  }
 
   // Cache-busts the lock background by appending `?v=`. Adding a query
   // string keeps Image's loader happy while forcing it to reload when the
@@ -143,6 +178,12 @@ Item {
     var now = new Date()
     clockText = Qt.formatDateTime(now, "HH:mm")
     dateText = Qt.formatDate(now, "dddd • dd MMMM")
+  }
+
+  Timer {
+    id: powerArmTimer
+    interval: 4000
+    onTriggered: root.armedPowerAction = ""
   }
 
   Timer {
@@ -201,10 +242,19 @@ Item {
       }
     }
 
+    LockAmbientLayer {
+      id: ambientLayer
+      objectName: "lockAmbientLayer"
+      anchors.fill: parent
+      visible: root.ambientBackdrop
+      animated: root.motionEnabled && root.loadBackground
+    }
+
     MouseArea {
       anchors.fill: parent
       hoverEnabled: true
       onClicked: {
+        root.disarmPowerAction()
         root.wakeRequested()
         root.forcePasswordFocus()
       }
@@ -241,6 +291,7 @@ Item {
         root.submitPassword(password)
       }
       onPasswordTextEdited: function (password) {
+        root.disarmPowerAction()
         root.passwordTextEdited(password)
       }
       onClearFailureRequested: root.clearFailureRequested()
@@ -462,5 +513,86 @@ Item {
       text: root.fingerprintConfigured ? "TOUCH SENSOR OR ENTER PASSWORD" : "ENTER PASSWORD TO CONTINUE"
       z: 1
     }
+
+    // Host Style.font exposes dynamic QObject tokens.
+    // qmllint disable missing-property
+    Row {
+      id: lockPowerRow
+      objectName: "lockPowerRow"
+      visible: root.powerControlsEnabled
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      anchors.rightMargin: Style.space(24)
+      anchors.bottomMargin: Style.space(22)
+      spacing: Style.space(8)
+      z: 2
+
+      Item {
+        objectName: "lockSuspendButton"
+        width: suspendLabel.implicitWidth + Style.space(20)
+        height: Style.space(30)
+
+        Aranea.StraylightSlab {
+          anchors.fill: parent
+          cut: Aranea.Straylight.smallCut
+          glass: false
+          glow: root.armedPowerAction === "suspend"
+          alert: root.armedPowerAction === "suspend"
+        }
+
+        Text {
+          id: suspendLabel
+          anchors.centerIn: parent
+          text: LockLogic.powerActionLabel("suspend", root.armedPowerAction)
+          textFormat: Text.PlainText
+          color: root.armedPowerAction === "suspend" ? Aranea.DesignTokens.attention : Commons.Color.lock.text
+          font.family: Aranea.Typography.technicalFamily
+          font.pixelSize: Style.font.caption
+          font.bold: root.armedPowerAction === "suspend"
+          font.letterSpacing: 1
+        }
+
+        MouseArea {
+          anchors.fill: parent
+          enabled: root.inputEnabled
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.triggerPowerAction("suspend")
+        }
+      }
+
+      Item {
+        objectName: "lockPowerOffButton"
+        width: powerOffLabel.implicitWidth + Style.space(20)
+        height: Style.space(30)
+
+        Aranea.StraylightSlab {
+          anchors.fill: parent
+          cut: Aranea.Straylight.smallCut
+          glass: false
+          glow: root.armedPowerAction === "poweroff"
+          alert: root.armedPowerAction === "poweroff"
+        }
+
+        Text {
+          id: powerOffLabel
+          anchors.centerIn: parent
+          text: LockLogic.powerActionLabel("poweroff", root.armedPowerAction)
+          textFormat: Text.PlainText
+          color: root.armedPowerAction === "poweroff" ? Aranea.DesignTokens.urgent : Commons.Color.lock.text
+          font.family: Aranea.Typography.technicalFamily
+          font.pixelSize: Style.font.caption
+          font.bold: root.armedPowerAction === "poweroff"
+          font.letterSpacing: 1
+        }
+
+        MouseArea {
+          anchors.fill: parent
+          enabled: root.inputEnabled
+          cursorShape: Qt.PointingHandCursor
+          onClicked: root.triggerPowerAction("poweroff")
+        }
+      }
+    }
+    // qmllint enable missing-property
   }
 }

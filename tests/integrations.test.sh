@@ -27,7 +27,7 @@ grep -Eq 'would link .*integrations/terminal/alacritty\.toml -> .*/alacritty/the
 # Multiple installed terminals are all planned, including Ghostty.
 multi_bin="$ARANEA_TEST_SANDBOX/multi-term-bin"
 mkdir -p "$multi_bin"
-for cmd in alacritty kitty foot ghostty google-chrome git; do
+for cmd in alacritty kitty foot ghostty google-chrome git fzf bat delta yazi zellij mpv zathura; do
   printf '#!/bin/sh\nexit 0\n' >"$multi_bin/$cmd"
   chmod +x "$multi_bin/$cmd"
 done
@@ -51,10 +51,22 @@ grep -Eq 'would link .*Aranea\.kvconfig' <<<"$qt_output"
 developer_output="$(PATH="$multi_bin:$PATH" "$repo_root/scripts/install-integration" developer --dry-run)"
 grep -Fq 'nvim/lua/plugins/aranea-theme.lua' <<<"$developer_output"
 grep -Fq 'git/aranea-colors.conf' <<<"$developer_output"
+grep -Fq 'fzf/aranea.sh' <<<"$developer_output"
+grep -Fq 'bat/themes/Aranea.tmTheme' <<<"$developer_output"
+grep -Fq 'git/aranea-delta.conf' <<<"$developer_output"
+grep -Fq 'yazi/themes/aranea.toml' <<<"$developer_output"
+grep -Fq 'zellij/themes/aranea.kdl' <<<"$developer_output"
+
+media_multi_output="$(PATH="$multi_bin:$PATH" "$repo_root/scripts/install-integration" media --dry-run)"
+grep -Fq 'mpv/aranea.conf' <<<"$media_multi_output"
+grep -Fq 'zathura/aranea' <<<"$media_multi_output"
 
 cursor_output="$("$repo_root/scripts/install-integration" cursor --dry-run)"
 grep -Fq 'cursor/index.theme' <<<"$cursor_output"
 grep -Fq 'cursor/cursors/left_ptr.svg' <<<"$cursor_output"
+grep -Fq 'cursor/cursors/xterm.svg' <<<"$cursor_output"
+grep -Fq 'cursor/cursors/sb_v_double_arrow.svg' <<<"$cursor_output"
+grep -Fq 'cursor/cursors/not-allowed.svg' <<<"$cursor_output"
 
 icons_output="$("$repo_root/scripts/install-integration" icons --dry-run)"
 grep -Fq 'would set desktop icon theme to Aranea-icons' <<<"$icons_output"

@@ -495,7 +495,7 @@ jq -e '.bar.centerAnchor == "araneadev.clock" and .bar.layout.center == ["aranea
 # their settings, a legacy System-popup bar (power without display) gets
 # Display back just before power, and health shows in full again.
 retire_cfg="$test_root/retire-config/shell.json"
-for id in agents monitor power emojis workspaces tray audio network; do
+for id in agents monitor power emojis reminders image-picker workspaces tray audio network; do
   mkdir -p "$test_root/retire-config/plugins/araneadev.$id"
   : >"$test_root/retire-config/plugins/araneadev.$id/manifest.json"
 done
@@ -510,9 +510,9 @@ jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "arane
   and (.bar.layout.right[1] | has("alertOnly") | not) and .bar.layout.right[1].custom == "keep"
   and .bar.layout.right[3].selectedProviderId == "claude" and .bar.layout.right[5].showPercentage == false
   and .bar.layout.left[1].id == "araneadev.workspaces"
-  and ([.plugins[].id] | (index("araneadev.emojis") == null and index("araneadev.workspaces") != null and index("araneadev.clipboard") != null))
-  and (.disabledPlugins | (index("omarchy.emojis") == null and index("omarchy.clipboard") != null))
-  and ([.cloneSourceRestores[] | select(. == "araneadev.emojis" or . == "araneadev.workspaces")] == [])
+  and ([.plugins[].id] | (index("araneadev.emojis") != null and index("araneadev.reminders") != null and index("araneadev.image-picker") != null and index("araneadev.workspaces") != null and index("araneadev.clipboard") != null))
+  and (.disabledPlugins | (index("omarchy.emojis") != null and index("omarchy.reminders") != null and index("omarchy.image-picker") != null and index("omarchy.clipboard") != null))
+  and ([.cloneSourceRestores[] | select(. == "araneadev.emojis" or . == "araneadev.reminders" or . == "araneadev.image-picker")] | length == 3)
   and ([.cloneSourceRestores[] | select(. == "araneadev.agents" or . == "araneadev.monitor" or . == "araneadev.power")] | length == 3)' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1

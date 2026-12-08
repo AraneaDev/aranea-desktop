@@ -1,0 +1,22 @@
+# Aranea Straylight theme for git-delta. Include from ~/.gitconfig.
+[delta "aranea"]
+  dark = true
+  syntax-theme = Aranea
+  file-style = bold #3bff9e
+  file-decoration-style = #7a5cff ul
+  hunk-header-style = file line-number syntax
+  hunk-header-decoration-style = #33424b box
+  hunk-header-file-style = #5ce0c6
+  hunk-header-line-number-style = #7a5cff
+  line-numbers = true
+  line-numbers-left-style = #6f8a80
+  line-numbers-right-style = #6f8a80
+  line-numbers-minus-style = #ff5f56
+  line-numbers-plus-style = #3bff9e
+  line-numbers-zero-style = #6f8a80
+  minus-style = syntax #06120e
+  minus-emph-style = bold #ff8a80 #06120e
+  plus-style = syntax #143229
+  plus-emph-style = bold #7dffc0 #245a44
+  zero-style = syntax
+  blame-palette = "#0e231c #122b23 #143229"

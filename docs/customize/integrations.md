@@ -32,5 +32,10 @@ qt             inactive   unavailable
 ```
 
 The `icons` line above is off by choice. The `qt` line needs an application you do
-not have. Notes for one integration are in its folder under
+not have.
+
+The `developer` integration links optional Straylight configs for installed tools
+(`nvim`, `starship`, `tmux`, `btop`, `lazygit`, `git`, `fzf`, `bat`, `delta`,
+`yazi`, `zellij`), while `media` supplies optional fragments for `pavucontrol`,
+`mpv`, and `zathura`. Notes for each integration live in its folder under
 [integrations](../../integrations/).

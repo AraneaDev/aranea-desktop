@@ -146,6 +146,11 @@ case "$integration" in
     if command -v btop >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/btop.theme" "$config_root/btop/themes/aranea.theme"; fi
     if command -v lazygit >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/lazygit.yml" "$config_root/lazygit/themes/aranea.yml"; fi
     if command -v git >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/git-colors.conf" "$config_root/git/aranea-colors.conf"; fi
+    if command -v fzf >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/fzf.sh" "$config_root/fzf/aranea.sh"; fi
+    if command -v bat >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/bat.tmTheme" "$config_root/bat/themes/Aranea.tmTheme"; fi
+    if command -v delta >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/delta.gitconfig" "$config_root/git/aranea-delta.conf"; fi
+    if command -v yazi >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/yazi-theme.toml" "$config_root/yazi/themes/aranea.toml"; fi
+    if command -v zellij >/dev/null 2>&1; then install_one "$repo_root/integrations/developer/zellij.kdl" "$config_root/zellij/themes/aranea.kdl"; fi
     ;;
   qt)
     if command -v kvantummanager >/dev/null 2>&1; then
@@ -193,7 +198,11 @@ case "$integration" in
         fi
       fi
     fi
-    for cursor_asset in left_ptr.svg hand2.svg watch.svg crosshair.svg; do
+    for cursor_asset in \
+      left_ptr.svg hand2.svg watch.svg crosshair.svg \
+      xterm.svg sb_v_double_arrow.svg sb_h_double_arrow.svg \
+      bd_double_arrow.svg fd_double_arrow.svg fleur.svg \
+      grab.svg grabbing.svg not-allowed.svg question_arrow.svg copy.svg; do
       install_one "$repo_root/integrations/cursor/cursors/$cursor_asset" "$cursor_root/cursors/$cursor_asset"
     done
 
@@ -205,11 +214,22 @@ case "$integration" in
       cursor_tmp="$(mktemp -d)"
       cleanup_dirs+=("$cursor_tmp")
       for cursor_spec in \
-        "left_ptr 2 2" \
-        "hand2 16 16" \
-        "watch 16 16" \
-        "crosshair 16 16"; do
-        read -r cursor_name hotspot_x hotspot_y <<<"$cursor_spec"
+        "left_ptr 4 2 arrow default" \
+        "hand2 8 4 hand pointer hand1" \
+        "watch 16 16 wait progress left_ptr_watch" \
+        "crosshair 16 16 cross tcross" \
+        "xterm 16 16 text ibeam" \
+        "sb_v_double_arrow 16 16 ns-resize row-resize n-resize s-resize size_ver v_double_arrow" \
+        "sb_h_double_arrow 16 16 ew-resize col-resize e-resize w-resize size_hor h_double_arrow" \
+        "bd_double_arrow 16 16 nwse-resize nw-resize se-resize size_fdiag top_left_corner bottom_right_corner" \
+        "fd_double_arrow 16 16 nesw-resize ne-resize sw-resize size_bdiag top_right_corner bottom_left_corner" \
+        "fleur 16 16 move all-scroll size_all" \
+        "grab 16 16 openhand" \
+        "grabbing 16 16 closedhand dnd-move" \
+        "not-allowed 16 16 no-drop crossed_circle forbidden circle" \
+        "question_arrow 4 2 help whats_this" \
+        "copy 4 2 dnd-copy plus"; do
+        read -r cursor_name hotspot_x hotspot_y cursor_aliases <<<"$cursor_spec"
         cursor_cfg="$cursor_tmp/$cursor_name.cfg"
         : >"$cursor_cfg"
         if [[ "$cursor_name" == watch ]]; then
@@ -235,6 +255,10 @@ case "$integration" in
         fi
         xcursorgen "$cursor_cfg" "$cursor_root/cursors/$cursor_name"
         record_managed_file "$cursor_root/cursors/$cursor_name"
+        for cursor_alias in $cursor_aliases; do
+          ln -sfn "$cursor_name" "$cursor_root/cursors/$cursor_alias"
+          record_managed_file "$cursor_root/cursors/$cursor_alias"
+        done
       done
       if command -v gsettings >/dev/null 2>&1; then
         save_gsetting org.gnome.desktop.interface cursor-theme
@@ -298,6 +322,12 @@ case "$integration" in
     install_one "$repo_root/integrations/aranea-colors.css" "$config_root/aranea/media/aranea-colors.css"
     if command -v pavucontrol >/dev/null 2>&1 || command -v pwvucontrol >/dev/null 2>&1; then
       install_one "$repo_root/integrations/media/pavucontrol.css" "$config_root/aranea/media/pavucontrol.css"
+    fi
+    if command -v mpv >/dev/null 2>&1; then
+      install_one "$repo_root/integrations/media/mpv.conf" "$config_root/mpv/aranea.conf"
+    fi
+    if command -v zathura >/dev/null 2>&1; then
+      install_one "$repo_root/integrations/media/zathurarc" "$config_root/zathura/aranea"
     fi
     ;;
   *)

@@ -9,6 +9,15 @@ from pathlib import Path
 from .catalog import Scene, validate_id, validate_selection
 
 DEFAULT_PREFERENCES = {"version": 1, "selectedId": "silk-journey", "mode": "single"}
+DEFAULT_OPTIONS = {
+    "version": 1,
+    "shuffleGroup": "all",
+    "batterySaver": True,
+    "hud": "off",
+    "audioReactive": False,
+}
+SHUFFLE_GROUPS = ("all", "spider", "ambient")
+HUD_MODES = ("off", "clock", "clock+media")
 
 
 class PreferenceError(ValueError):
@@ -118,6 +127,62 @@ def configure_preferences(
     with (path.parent / "screensaver.json.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         read_preferences(config_home)
+        _atomic_write(path, value)
+    return value
+
+
+def read_options(config_home: Path | None = None) -> dict:
+    """Return version-1 playback/HUD options or defaults without creating files."""
+    path = config_directory(config_home) / "aranea/screensaver-options.json"
+    value = _read_object(path)
+    if value is None:
+        return dict(DEFAULT_OPTIONS)
+    expected = {"version", "shuffleGroup", "batterySaver", "hud", "audioReactive"}
+    if (
+        set(value) != expected
+        or type(value.get("version")) is not int
+        or value["version"] != 1
+    ):
+        raise PreferenceError(f"Unsupported screensaver options in {path}")
+    if value["shuffleGroup"] not in SHUFFLE_GROUPS:
+        raise PreferenceError(f"Invalid shuffleGroup in {path}")
+    if type(value["batterySaver"]) is not bool:
+        raise PreferenceError(f"Invalid batterySaver in {path}")
+    if value["hud"] not in HUD_MODES:
+        raise PreferenceError(f"Invalid hud in {path}")
+    if type(value["audioReactive"]) is not bool:
+        raise PreferenceError(f"Invalid audioReactive in {path}")
+    return value
+
+
+def configure_options(
+    config_home: Path | None,
+    shuffle_group: str,
+    battery_saver: bool,
+    hud: str,
+    audio_reactive: bool,
+) -> dict:
+    """Validate and persist screensaver runtime options independently of scene selection."""
+    if shuffle_group not in SHUFFLE_GROUPS:
+        raise PreferenceError("Invalid shuffleGroup; use all, spider, or ambient")
+    if type(battery_saver) is not bool:
+        raise PreferenceError("Invalid batterySaver; expected boolean")
+    if hud not in HUD_MODES:
+        raise PreferenceError("Invalid hud; use off, clock, or clock+media")
+    if type(audio_reactive) is not bool:
+        raise PreferenceError("Invalid audioReactive; expected boolean")
+    value = {
+        "version": 1,
+        "shuffleGroup": shuffle_group,
+        "batterySaver": battery_saver,
+        "hud": hud,
+        "audioReactive": audio_reactive,
+    }
+    path = config_directory(config_home) / "aranea/screensaver-options.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with (path.parent / "screensaver-options.json.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        read_options(config_home)
         _atomic_write(path, value)
     return value
 

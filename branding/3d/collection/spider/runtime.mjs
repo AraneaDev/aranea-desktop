@@ -327,10 +327,12 @@ try {
   gltf.scene.traverse((obj) => {
     if (obj.isBone && obj.name.endsWith("hip")) hips.push(obj)
   })
+  const runtime = window.__araneaRuntime || { fps: 30, dprCap: null }
   function resize() {
     const w = Math.max(1, innerWidth),
       h = Math.max(1, innerHeight)
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.4, Math.sqrt(2100000 / (w * h))))
+    const baseRatio = Math.min(devicePixelRatio, 1.4, Math.sqrt(2100000 / (w * h)))
+    renderer.setPixelRatio(runtime.dprCap ? Math.min(baseRatio, runtime.dprCap) : baseRatio)
     renderer.setSize(w, h)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
@@ -339,11 +341,15 @@ try {
   addEventListener("resize", resize)
   const initial = options.has("time") && Number.isFinite(fixed) ? fixed : fall ? 17 : 22
   const start = performance.now()
+  const frameInterval = 1000 / Math.max(10, runtime.fps || 30) - 1
   let previous = -Infinity,
     frames = 0
   function draw(now) {
-    if (!still && now - previous < 1000 / 30 - 1) return
+    if (!still && now - previous < frameInterval) return
     previous = now
+    const audio = window.__araneaAudio
+    const bassBoost = !still && audio && audio.active ? audio.bass : 0
+    renderer.toneMappingExposure = 1.35 + bassBoost * 0.4
     const t = initial + (still ? 0 : (now - start) / 1000)
     const state = sample(t)
     const loom = loomState(t, fall)
