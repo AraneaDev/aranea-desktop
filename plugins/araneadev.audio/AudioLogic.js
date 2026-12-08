@@ -378,6 +378,63 @@ function showcaseNowPlaying(showcase, real) {
 }
 
 /**
+ * Collapses duplicate PipeWire playback streams that share the same resolved
+ * application label (for example, Chromium opening a new stream before tearing
+ * down the outgoing one while skipping tracks) into one stable per-app group.
+ * @param {Array<{id: *, audio?: {volume?: number, muted?: boolean}}|null>|null|undefined} streams - snapshot of playback stream nodes
+ * @param {(node: *) => string} labelFor - resolves a node's display label
+ * @returns {Array<{key: string, label: string, nodes: Array<*>, volume: number, muted: boolean}>} grouped stream entries
+ */
+function groupStreams(streams, labelFor) {
+  var list = Array.isArray(streams) ? streams : []
+  var groups = []
+  /** @type {{[key: string]: number}} */
+  var byKey = {}
+  for (var i = 0; i < list.length; i++) {
+    var node = list[i]
+    if (!node) continue
+    var rawLabel = typeof labelFor === "function" ? String(labelFor(node) || "").trim() : ""
+    var normalized = rawLabel.toLowerCase()
+    var key = normalized ? "app:" + normalized : String(node.id)
+    var vol = node.audio && isFinite(Number(node.audio.volume)) ? Number(node.audio.volume) : 0
+    var muted = Boolean(node.audio && node.audio.muted)
+    if (byKey[key] !== undefined) {
+      var existing = groups[byKey[key]]
+      existing.nodes.push(node)
+      if (existing.muted && !muted) {
+        existing.muted = false
+        existing.volume = vol
+      }
+    } else {
+      byKey[key] = groups.length
+      groups.push({
+        key: key,
+        label: rawLabel || String(node.id),
+        nodes: [node],
+        volume: vol,
+        muted: muted
+      })
+    }
+  }
+  return groups
+}
+
+/**
+ * Keyed lookup for a grouped stream row: returns the group at INDEX only when
+ * its key still matches KEY, refusing actions whose row moved underneath.
+ * @param {Array<{key: string, nodes: Array<*>}>|null|undefined} groups - current stream groups
+ * @param {number} index - row index reported by the view
+ * @param {string} key - group key reported by the view
+ * @returns {{key: string, nodes: Array<*>}|null} matching group, or null
+ */
+function streamGroupAt(groups, index, key) {
+  if (!Array.isArray(groups) || !hasKey(key)) return null
+  if (index < 0 || index >= groups.length) return null
+  var group = groups[index]
+  return group && group.key === key ? group : null
+}
+
+/**
  * The key-hint line for the cursor's stop, naming what Enter does there:
  * mute all on the header, mute on a volume slider or a stream, use a
  * device, play or pause Now playing.
@@ -409,6 +466,8 @@ if (typeof module !== "undefined")
     deviceKey,
     nodeAt,
     nodeByKey,
+    groupStreams,
+    streamGroupAt,
     parseShowcase,
     showcaseCall,
     showcaseNowPlaying

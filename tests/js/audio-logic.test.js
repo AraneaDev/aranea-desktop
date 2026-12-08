@@ -338,3 +338,30 @@ test("keyHint names Enter's action on each stop", () => {
   assert.equal(logic.keyHint("output", -1), "↑↓ move · ←→ adjust · enter/m mute")
   assert.equal(logic.keyHint("streams", 0), "↑↓ move · ←→ adjust · enter/m mute")
 })
+
+test("groupStreams collapses overlapping streams from the same app with a stable key", () => {
+  const chromeOld = { id: 101, app: "Google Chrome", audio: { volume: 0.4, muted: true } }
+  const chromeNew = { id: 102, app: "Google Chrome", audio: { volume: 0.75, muted: false } }
+  const spotify = { id: 103, app: "Spotify", audio: { volume: 0.9, muted: false } }
+  const unlabeled = { id: 104, app: "", audio: { volume: 0.5, muted: false } }
+
+  const groups = logic.groupStreams([chromeOld, null, chromeNew, spotify, unlabeled], (n) => n.app)
+  assert.equal(groups.length, 3)
+  assert.equal(groups[0].key, "app:google chrome")
+  assert.equal(groups[0].label, "Google Chrome")
+  assert.equal(groups[0].nodes.length, 2)
+  assert.equal(groups[0].muted, false, "unmuted incoming stream keeps the app row unmuted")
+  assert.equal(groups[0].volume, 0.75)
+  assert.equal(groups[1].key, "app:spotify")
+  assert.equal(groups[2].key, "104")
+
+  assert.equal(logic.streamGroupAt(groups, 0, "app:google chrome"), groups[0])
+  assert.equal(logic.streamGroupAt(groups, 1, "app:google chrome"), null)
+  assert.equal(logic.streamGroupAt(groups, -1, "app:google chrome"), null)
+  assert.equal(logic.streamGroupAt(groups, 0, ""), null)
+  assert.equal(logic.streamGroupAt(null, 0, "app:google chrome"), null)
+  assert.deepEqual(
+    logic.groupStreams(null, () => ""),
+    []
+  )
+})

@@ -196,6 +196,8 @@ Panel {
   property var displayAudioSources: []
   // Display snapshot of the per-app playback streams.
   property var displayAudioStreams: []
+  // Playback streams collapsed by app label so track switches never show duplicate rows.
+  readonly property var displayStreamGroups: AudioLogic.groupStreams(displayAudioStreams, streamLabel)
   // Display snapshot of the unplugged outputs (see displayAudioSinks).
   property var displayUnpluggedSinks: []
 
@@ -296,7 +298,7 @@ Panel {
     if (section === "input")
       return displayAudioSources.length
     if (section === "streams")
-      return displayAudioStreams.length
+      return displayStreamGroups.length
     if (section === "nowplaying")
       return 1
     return 0
@@ -309,7 +311,7 @@ Panel {
     if (section === "input")
       return displayAudioSources.length > 0 || !!source
     if (section === "streams")
-      return displayAudioStreams.length > 0
+      return displayStreamGroups.length > 0
     if (section === "nowplaying")
       return nowPlaying.visible
     return false
@@ -413,6 +415,30 @@ Panel {
     cursorActive = true
   }
 
+  // Applies a clamped volume level to every PipeWire stream in GROUP.
+  function setStreamGroupVolume(group, value) {
+    if (!group || !group.nodes)
+      return
+    let clamped = Math.max(0, Math.min(1.5, value))
+    for (let i = 0; i < group.nodes.length; i++) {
+      let node = group.nodes[i]
+      if (node && node.audio)
+        node.audio.volume = clamped
+    }
+  }
+
+  // Toggles mute consistently across every PipeWire stream in GROUP.
+  function toggleStreamGroupMute(group) {
+    if (!group || !group.nodes)
+      return
+    let nextMuted = !group.muted
+    for (let i = 0; i < group.nodes.length; i++) {
+      let node = group.nodes[i]
+      if (node && node.audio)
+        node.audio.muted = nextMuted
+    }
+  }
+
   // Adjust the slider associated with the focused section. Output and
   // input sliders are real volume controls; on stream rows h/l adjusts
   // that stream's volume (so keyboard parity with the inline slider).
@@ -428,10 +454,10 @@ Panel {
       setInputVolume(inputVolume + delta)
       return
     }
-    if (focusSection === "streams" && selectedIndex >= 0 && selectedIndex < displayAudioStreams.length) {
-      let s = displayAudioStreams[selectedIndex]
-      if (s && s.audio)
-        s.audio.volume = Math.max(0, Math.min(1.5, s.audio.volume + delta))
+    if (focusSection === "streams" && selectedIndex >= 0 && selectedIndex < displayStreamGroups.length) {
+      let g = displayStreamGroups[selectedIndex]
+      if (g)
+        setStreamGroupVolume(g, g.volume + delta)
       return
     }
     if (focusSection === "nowplaying" && transportPlayer) {
@@ -468,10 +494,8 @@ Panel {
         requestDefault("input", src)
       return
     }
-    if (focusSection === "streams" && selectedIndex >= 0) {
-      let st = displayAudioStreams[selectedIndex]
-      if (st && st.audio)
-        st.audio.muted = !st.audio.muted
+    if (focusSection === "streams" && selectedIndex >= 0 && selectedIndex < displayStreamGroups.length) {
+      toggleStreamGroupMute(displayStreamGroups[selectedIndex])
       return
     }
     if (focusSection === "nowplaying" && transportPlayer && transportPlayer.canTogglePlaying)
@@ -842,13 +866,15 @@ Panel {
   // The view's input rows (see outputDeviceRows).
   readonly property var inputDeviceRows: Showcase.showcaseLabels(deviceRows(displayAudioSources, false, []), audioShowcase ? audioShowcase.inputs : [], "Input")
   // The view's stream rows (see outputDeviceRows).
-  readonly property var streamRows: Showcase.showcaseLabels(displayAudioStreams.map(function (s) {
+  readonly property var streamRows: Showcase.showcaseLabels(displayStreamGroups.map(function (g) {
     return {
-      key: String(s.id),
-      label: streamLabel(s),
-      volume: s.audio ? s.audio.volume : 0,
-      muted: s.audio ? s.audio.muted : false,
-      current: streamRepresentsPlayer(s, activeMediaPlayer)
+      key: g.key,
+      label: g.label,
+      volume: g.volume,
+      muted: g.muted,
+      current: g.nodes.some(function (s) {
+        return streamRepresentsPlayer(s, activeMediaPlayer)
+      })
     }
   }), audioShowcase ? audioShowcase.apps : [], "App")
   // Everything the Aranea view draws (AudioDropdown.view).
@@ -908,13 +934,9 @@ Panel {
     else if (name === "inputDevice")
       requestDefault("input", AudioLogic.nodeAt(displayAudioSources, arg.index, arg.key, true))
     else if (name === "streamVolume") {
-      let s = AudioLogic.nodeAt(displayAudioStreams, arg.index, arg.key)
-      if (s && s.audio)
-        s.audio.volume = Math.max(0, Math.min(1.5, arg.value))
+      setStreamGroupVolume(AudioLogic.streamGroupAt(displayStreamGroups, arg.index, arg.key), arg.value)
     } else if (name === "streamMute") {
-      let m = AudioLogic.nodeAt(displayAudioStreams, arg.index, arg.key)
-      if (m && m.audio)
-        m.audio.muted = !m.audio.muted
+      toggleStreamGroupMute(AudioLogic.streamGroupAt(displayStreamGroups, arg.index, arg.key))
     } else if (name === "previous" && transportPlayer && transportPlayer.canGoPrevious)
       transportPlayer.previous()
     else if (name === "playPause" && transportPlayer && transportPlayer.canTogglePlaying)
@@ -1076,10 +1098,8 @@ Panel {
         if (!root.cursorActive)
           return
         root.keyboardCursor = true
-        if (root.focusSection === "streams" && root.selectedIndex >= 0 && root.selectedIndex < root.displayAudioStreams.length) {
-          let s = root.displayAudioStreams[root.selectedIndex]
-          if (s && s.audio)
-            s.audio.muted = !s.audio.muted
+        if (root.focusSection === "streams" && root.selectedIndex >= 0 && root.selectedIndex < root.displayStreamGroups.length) {
+          root.toggleStreamGroupMute(root.displayStreamGroups[root.selectedIndex])
         } else if (root.focusSection === "input") {
           root.toggleInputMute()
         } else if (root.focusSection === "nowplaying") {
