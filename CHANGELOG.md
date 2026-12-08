@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.4](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.3...v6.0.4) (2026-12-08)
+
+
+### Fixes
+
+* **screensaver:** render WebGL scenes on wlr-layer-shell overlay ([9ef1a2c](https://github.com/AraneaDev/aranea-desktop/commit/9ef1a2cfd613c135129b71b48ad3b119bfbafade))
+
 ## [6.0.3](https://github.com/AraneaDev/aranea-desktop/compare/v6.0.2...v6.0.3) (2026-12-08)
 
 
