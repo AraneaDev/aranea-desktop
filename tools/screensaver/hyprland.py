@@ -85,6 +85,28 @@ class Hyprland:
             raise ValueError("Invalid client observation")
         return values
 
+    def layers(self):
+        values = self.query("layers")
+        if not isinstance(values, dict) or len(values) > 64:
+            raise ValueError("Invalid layer observation")
+        flattened = []
+        for monitor_name, entry in values.items():
+            if not isinstance(monitor_name, str) or not isinstance(entry, dict):
+                raise TypeError("Invalid layer observation")
+            levels = entry.get("levels", {})
+            if not isinstance(levels, dict):
+                raise TypeError("Invalid layer observation")
+            for level, items in levels.items():
+                if not isinstance(items, list):
+                    raise TypeError("Invalid layer observation")
+                for item in items:
+                    if not isinstance(item, dict):
+                        raise TypeError("Invalid layer observation")
+                    flattened.append(
+                        dict(item, monitor=monitor_name, level=str(level))
+                    )
+        return flattened
+
     def active_window(self):
         value = self.query("activewindow")
         if not isinstance(value, dict):

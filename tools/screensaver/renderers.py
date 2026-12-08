@@ -1,16 +1,60 @@
 """Fixed renderer argv and cleanup of sessions launched by this owner only."""
 
+import importlib.util
 import json
 import os
 import signal
 import socket
 import subprocess
 import sys
-from pathlib import Path
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 from tools.screensaver.browser_control import BrowserControl
+
+LAYER_SHELL_QML_PLUGIN = Path(
+    "/usr/lib/qt6/qml/org/kde/layershell/libLayerShellQtQml.so"
+)
+
+
+def layer_web_available():
+    """Return True when PySide6 QtWebEngine and LayerShellQt QML are usable."""
+    backend = os.environ.get("ARANEA_SCREENSAVER_WEB_BACKEND", "auto").strip().lower()
+    if backend == "chromium":
+        return False
+    if backend == "layer":
+        return True
+    try:
+        has_webengine = importlib.util.find_spec("PySide6.QtWebEngineQuick") is not None
+    except (ImportError, ValueError):
+        has_webengine = False
+    if not has_webengine:
+        return False
+    if LAYER_SHELL_QML_PLUGIN.is_file():
+        return True
+    for entry in os.environ.get("QML2_IMPORT_PATH", "").split(":"):
+        if entry and (Path(entry) / "org/kde/layershell/libLayerShellQtQml.so").is_file():
+            return True
+    return False
+
+
+def launch_layer_web(url, screen_name, app_id, *, popen=subprocess.Popen):
+    """Launch a wlr-layer-shell WebEngine overlay without creating a CWindow."""
+    process = popen(
+        [
+            sys.executable,
+            str(Path(__file__).with_name("layer_web.py")),
+            "--screen",
+            screen_name,
+            "--namespace",
+            app_id,
+            "--url",
+            url,
+        ],
+        start_new_session=True,
+    )
+    return OwnedProcess(process, process.pid)
 
 
 @dataclass

@@ -91,6 +91,20 @@ class Compositor:
                 result.append(child)
         return result
 
+    def layers(self):
+        result = []
+        extra = self.root / "extra-layers"
+        if extra.exists():
+            result.extend(json.loads(extra.read_text()))
+        for file in self.root.glob("layer-*"):
+            layer = json.loads(file.read_text())
+            try:
+                os.kill(layer["pid"], 0)
+            except ProcessLookupError:
+                continue
+            result.append(layer)
+        return result
+
     def dispatch(self, name, value):
         with (self.root / "dispatches").open("a") as stream:
             stream.write(json.dumps([name, value]) + "\n")
@@ -407,6 +421,7 @@ class SessionTests(unittest.TestCase):
                 "XDG_CONFIG_HOME": str(self.root / "config"),
                 "XDG_STATE_HOME": str(self.root / "state"),
                 "FIXTURE_ROOT": str(self.root),
+                "ARANEA_SCREENSAVER_WEB_BACKEND": "chromium",
                 "PATH": str(self.root / "bin") + os.pathsep + os.environ["PATH"],
             },
         )
@@ -868,7 +883,7 @@ class SessionTests(unittest.TestCase):
             + "import importlib.util, json, os, pathlib, sys\n"
             + f"spec=importlib.util.spec_from_file_location('fixture', {str(Path(__file__).resolve())!r})\n"
             + "module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\nroot=pathlib.Path(os.environ['FIXTURE_ROOT']);compositor=module.Compositor(root)\n"
-            + "name=pathlib.Path(sys.argv[0]).name\nif name == 'omarchy-shell':\n print(json.dumps(compositor.read('locked')))\nelif sys.argv[1] == 'monitors': print(json.dumps(compositor.monitors()))\nelif sys.argv[1] == 'clients': print(json.dumps(compositor.clients()))\nelif sys.argv[1] == 'activewindow': print(json.dumps(compositor.active_window()))\nelif sys.argv[1:4] == ['getoption', 'cursor:invisible', '-j']: print(json.dumps({'option': 'cursor:invisible', 'bool': compositor.cursor_invisible(), 'set': False}))\nelif sys.argv[1] == 'dispatch': module.native_dispatch(compositor, sys.argv)\nelif sys.argv[1] == 'eval': module.native_eval(compositor, sys.argv)\nelse: sys.exit(19)\n"
+            + "name=pathlib.Path(sys.argv[0]).name\nif name == 'omarchy-shell':\n print(json.dumps(compositor.read('locked')))\nelif sys.argv[1] == 'monitors': print(json.dumps(compositor.monitors()))\nelif sys.argv[1] == 'clients': print(json.dumps(compositor.clients()))\nelif sys.argv[1] == 'layers':\n nested = {}\n for item in compositor.layers():\n  m = item['monitor']; lvl = str(item.get('level', '3'))\n  nested.setdefault(m, {'levels': {'0': [], '1': [], '2': [], '3': []}})['levels'].setdefault(lvl, []).append({k: v for k, v in item.items() if k not in ('monitor', 'level')})\n print(json.dumps(nested))\nelif sys.argv[1] == 'activewindow': print(json.dumps(compositor.active_window()))\nelif sys.argv[1:4] == ['getoption', 'cursor:invisible', '-j']: print(json.dumps({'option': 'cursor:invisible', 'bool': compositor.cursor_invisible(), 'set': False}))\nelif sys.argv[1] == 'dispatch': module.native_dispatch(compositor, sys.argv)\nelif sys.argv[1] == 'eval': module.native_eval(compositor, sys.argv)\nelse: sys.exit(19)\n"
         )
         for name in ("hyprctl", "omarchy-shell"):
             path = self.root / "bin" / name
@@ -1097,6 +1112,139 @@ class SessionTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(TypeError):
                 adapter.set_cursor_invisible(invalid)
         self.assertFalse((self.root / "eval-argv").exists())
+
+    def test_native_layers_observation_flattens_monitors_and_levels(self):
+        from tools.screensaver.hyprland import Hyprland
+
+        self.native_boundary()
+        self.write(
+            "extra-layers",
+            [
+                {
+                    "monitor": "DP-1",
+                    "level": "3",
+                    "address": "0xaa11",
+                    "namespace": "org.omarchy.screensaver",
+                    "pid": 4242,
+                },
+                {
+                    "monitor": "HDMI-A-1",
+                    "level": "2",
+                    "address": "0xbb22",
+                    "namespace": "omarchy-bar",
+                    "pid": 1001,
+                },
+            ],
+        )
+        layers = Hyprland().layers()
+        self.assertEqual(len(layers), 2)
+        self.assertEqual(layers[0]["monitor"], "DP-1")
+        self.assertEqual(layers[0]["level"], "3")
+        self.assertEqual(layers[0]["namespace"], "org.omarchy.screensaver")
+        self.assertEqual(layers[1]["monitor"], "HDMI-A-1")
+        self.assertEqual(layers[1]["level"], "2")
+
+    def test_busy_refuses_existing_unowned_screensaver_layer_surface(self):
+        self.write(
+            "extra-layers",
+            [
+                {
+                    "monitor": "DP-1",
+                    "level": "3",
+                    "address": "0xdead",
+                    "namespace": "org.omarchy.screensaver",
+                    "pid": 999999,
+                }
+            ],
+        )
+        process = self.start()
+        process.join(3)
+        self.assertFalse(process.is_alive())
+        self.assertIn("busy", (self.root / "error").read_text().lower())
+
+    def test_layer_web_maps_overlay_without_workspace_or_focus_dispatches(self):
+        layer_script = self.root / "fake-layer-web.py"
+        layer_script.write_text(
+            "import json, os, pathlib, sys, time, urllib.parse, urllib.request\n"
+            "root = pathlib.Path(os.environ['FIXTURE_ROOT'])\n"
+            "screen = sys.argv[sys.argv.index('--screen') + 1]\n"
+            "ns = sys.argv[sys.argv.index('--namespace') + 1]\n"
+            "url = sys.argv[sys.argv.index('--url') + 1]\n"
+            "query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)\n"
+            "record = {'pid': os.getpid(), 'address': hex(os.getpid()), 'namespace': ns, 'monitor': screen, 'level': '3', 'url': url}\n"
+            "tmp = root / ('.layer-' + screen + '.tmp')\n"
+            "tmp.write_text(json.dumps(record))\n"
+            "tmp.replace(root / ('layer-' + screen))\n"
+            "req = urllib.request.Request(url.split('/live/')[0] + '/__ready', data=json.dumps({'screenId': screen}).encode(), headers={'X-Aranea-Session': query['session'][0]})\n"
+            "urllib.request.urlopen(req, timeout=2).close()\n"
+            "while True: time.sleep(0.05)\n"
+        )
+
+        from tools.screensaver.renderers import OwnedProcess
+
+        def fake_launch_layer(url, screen_name, app_id, *, popen=subprocess.Popen):
+            proc = popen(
+                [
+                    sys.executable,
+                    str(layer_script),
+                    "--screen",
+                    screen_name,
+                    "--namespace",
+                    app_id,
+                    "--url",
+                    url,
+                ],
+                start_new_session=True,
+            )
+            return OwnedProcess(proc, proc.pid)
+
+        with (
+            patch.dict(os.environ, ARANEA_SCREENSAVER_WEB_BACKEND="layer"),
+            patch.object(self.api, "launch_layer_web", fake_launch_layer),
+        ):
+            process = self.start()
+            self.ready()
+            self.assertFalse((self.root / "dispatches").exists())
+            self.assertEqual(len(list(self.root.glob("layer-*"))), 2)
+            self.assertEqual(
+                [
+                    json.loads(line)["invisible"]
+                    for line in (self.root / "cursor-updates").read_text().splitlines()
+                ],
+                [True],
+            )
+            self.api.stop_session()
+            self.assert_closed(process)
+            self.assertEqual(
+                [
+                    json.loads(line)["invisible"]
+                    for line in (self.root / "cursor-updates").read_text().splitlines()
+                ],
+                [True, False],
+            )
+
+    def test_layer_web_cli_argument_validation(self):
+        from tools.screensaver.layer_web import parse_args
+
+        parsed = parse_args(
+            [
+                "--screen",
+                "eDP-1",
+                "--namespace",
+                "org.omarchy.screensaver",
+                "--url",
+                "http://127.0.0.1:41234/live/?session=abc&screen=eDP-1",
+            ]
+        )
+        self.assertEqual(parsed.screen, "eDP-1")
+        for bad_args in (
+            ["--screen", "bad screen", "--namespace", "org.omarchy.screensaver", "--url", "http://127.0.0.1:1/"],
+            ["--screen", "eDP-1", "--namespace", "bad/ns", "--url", "http://127.0.0.1:1/"],
+            ["--screen", "eDP-1", "--namespace", "org.omarchy.screensaver", "--url", "https://example.com/"],
+            ["--screen", "eDP-1", "--namespace", "org.omarchy.screensaver", "--url", "file:///etc/passwd"],
+        ):
+            with self.subTest(bad_args=bad_args), self.assertRaises(ValueError):
+                parse_args(bad_args)
 
     def test_detached_preview_accepts_before_ready_and_reports_live_state(self):
         self.native_boundary()
