@@ -132,32 +132,29 @@ class Hyprland:
             expression = "hl.dsp.workspace.toggle_special(" + literal + ")"
         self.command(["hyprctl", "dispatch", expression])
 
-    def refresh_pointer(self, addresses):
-        """Retarget an owned fullscreen surface without moving or globally hiding the pointer."""
-        if (
-            not isinstance(addresses, (list, tuple))
-            or not 1 <= len(addresses) <= 64
-            or any(
-                not isinstance(address, str)
-                or not re.fullmatch(r"0x[0-9a-fA-F]+", address)
-                for address in addresses
+    def cursor_invisible(self):
+        """Read Hyprland's current cursor:invisible option."""
+        try:
+            value = json.loads(
+                self.command(["hyprctl", "getoption", "cursor:invisible", "-j"])
             )
-        ):
-            raise ValueError("Invalid owned window addresses")
-        owned = ", ".join("[" + lua_string(address) + "] = true" for address in addresses)
+        except ValueError as error:
+            raise ValueError("Invalid cursor option observation") from error
+        if not isinstance(value, dict) or type(value.get("bool")) is not bool:
+            raise ValueError("Invalid cursor option observation")
+        return value["bool"]
+
+    def set_cursor_invisible(self, invisible):
+        """Toggle cursor visibility without synthesizing pointer motion or resetting idle."""
+        if type(invisible) is not bool:
+            raise TypeError("Cursor visibility must be a boolean")
         expression = (
-            "local owned = { " + owned + " }; "
-            "local p = hl.get_cursor_pos(); "
-            "local m = p and hl.get_monitor_at(p); "
-            "local ws = m and m.active_special_workspace; "
-            "local w = ws and ws.fullscreen_window; "
-            "if w and owned[w.address] and w.class == " + lua_string(APP_ID) + " "
-            "and w.mapped and w.visible and not w.hidden and w.fullscreen == 2 "
-            "and w.monitor == m and w.workspace == ws then "
-            "hl.dispatch(hl.dsp.cursor.move({ x = p.x, y = p.y })) end"
+            "hl.config({ cursor = { invisible = "
+            + ("true" if invisible else "false")
+            + " } })"
         )
         if self.command(["hyprctl", "eval", expression]) != "ok":
-            raise ValueError("Pointer targeting refresh unavailable")
+            raise ValueError("Cursor visibility update unavailable")
 
     def subscribe(self):
         signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
