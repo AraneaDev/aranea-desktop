@@ -175,6 +175,8 @@ class Supervisor:
         self.monitors = []
         self.focus = {}
         self.shown = set()
+        self.cursor_checked = False
+        self.hid_cursor = False
         self.state = dict(
             EMPTY,
             version=1,
@@ -261,12 +263,25 @@ class Supervisor:
                 continue
         return None
 
-    def refresh_pointer(self):
-        """Give visible web pages pointer focus during loading and after readiness settles."""
-        if self.scene.renderer == "web":
-            self.hypr.refresh_pointer(
-                [self.addresses[name] for name in self.expected if name in self.addresses]
-            )
+    def hide_cursor(self):
+        """Hide the compositor cursor once without synthesizing pointer motion."""
+        if self.cursor_checked:
+            return
+        if not self.hypr.cursor_invisible():
+            self.hypr.set_cursor_invisible(True)
+            self.hid_cursor = True
+        self.cursor_checked = True
+
+    def restore_cursor(self):
+        """Restore cursor visibility if this session hid it."""
+        if not self.hid_cursor:
+            return
+        try:
+            self.hypr.set_cursor_invisible(False)
+        except (OSError, ValueError):
+            pass  # A lost compositor must not prevent workspace and IPC cleanup.
+        finally:
+            self.hid_cursor = False
 
     def restore(self):
         try:
@@ -525,7 +540,6 @@ class Supervisor:
                     self.ready.add(name)
         if not self.state["ready"]:
             if all(self.surface_ready(name) for name in self.expected):
-                self.refresh_pointer()
                 if not self.state["preview"]:
                     write_last_scene(None, self.scene.id)
                 self.state["ready"] = True
@@ -599,7 +613,7 @@ class Supervisor:
                         return
                     if name not in self.expected:
                         continue
-                    self.refresh_pointer()
+                    self.hide_cursor()
                 while not self.stop.is_set() and self.expected:
                     events, observed, active = self._pump_events(observed)
                     if not active:
@@ -622,6 +636,7 @@ class Supervisor:
             if self.server:
                 self.server.shutdown()
             self.hypr.deadline = None
+            self.restore_cursor()
             self.restore()
             self.hypr.close()
             self.state.update(running=False, ready=False)
