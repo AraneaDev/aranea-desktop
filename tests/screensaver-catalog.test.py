@@ -64,7 +64,13 @@ class CatalogTests(unittest.TestCase):
         self.idle_service.parent.mkdir(parents=True)
         # Status probes only this file's presence; it never loads QML.
         self.idle_service.write_text("// Test host presence fixture.\n")
-        self.enterContext(patch.dict(os.environ, OMARCHY_PATH=str(self.packaged)))
+        self.enterContext(
+            patch.dict(
+                os.environ,
+                OMARCHY_PATH=str(self.packaged),
+                ARANEA_SCREENSAVER_WEB_BACKEND="chromium",
+            )
+        )
 
     def load(self):
         return self.catalog_api.load_catalog(self.repo)
@@ -202,6 +208,14 @@ class CatalogTests(unittest.TestCase):
                     all(s.available for i, s in enumerate(scenes) if i != index)
                 )
                 (self.bin / "removed").rename(self.bin / executable)
+
+    def test_layer_web_backend_enables_web_scenes_without_chromium(self):
+        (self.bin / "chromium").rename(self.bin / "removed")
+        with patch.dict(os.environ, ARANEA_SCREENSAVER_WEB_BACKEND="layer"):
+            scenes = self.load()
+            self.assertTrue(scenes[0].available)
+            self.assertIsNone(scenes[0].reason)
+        (self.bin / "removed").rename(self.bin / "chromium")
 
     def test_missing_asset_disables_only_affected_scene(self):
         (self.repo / "branding/3d/silk-chamber.mp4").unlink()

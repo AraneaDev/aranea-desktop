@@ -29,8 +29,10 @@ from tools.screensaver.preferences import (
     write_last_scene,
 )
 from tools.screensaver.renderers import (
+    launch_layer_web,
     launch_video,
     launch_web,
+    layer_web_available,
     terminate_group,
     video_ready,
 )
@@ -175,6 +177,7 @@ class Supervisor:
         self.monitors = []
         self.focus = {}
         self.shown = set()
+        self.use_layer_web = scene.renderer == "web" and layer_web_available()
         self.cursor_checked = False
         self.hid_cursor = False
         self.state = dict(
@@ -263,6 +266,29 @@ class Supervisor:
                 continue
         return None
 
+    def mapped_layer(self, owned, monitor_name, address=None):
+        for layer in self.hypr.layers():
+            if (
+                layer.get("namespace") != APP_ID
+                or layer.get("monitor") != monitor_name
+                or layer.get("level") != "3"
+            ):
+                continue
+            pid = layer.get("pid")
+            layer_address = layer.get("address", "")
+            if address is not None and layer_address != address:
+                continue
+            if type(pid) is not int or not re.fullmatch(
+                r"0x[0-9a-fA-F]+", layer_address
+            ):
+                continue
+            try:
+                if os.getpgid(pid) == owned.pgid:
+                    return layer
+            except ProcessLookupError:
+                continue
+        return None
+
     def hide_cursor(self):
         """Hide the compositor cursor once without synthesizing pointer motion."""
         if self.cursor_checked:
@@ -284,6 +310,8 @@ class Supervisor:
             self.hid_cursor = False
 
     def restore(self):
+        if self.use_layer_web:
+            return
         try:
             current = {m["name"]: m for m in self.hypr.monitors()}
             for saved in self.monitors:
@@ -348,6 +376,10 @@ class Supervisor:
 
     def surface_placed(self, name):
         """Observe the exact owned mapped surface after asynchronous placement."""
+        if self.use_layer_web:
+            return bool(
+                self.mapped_layer(self.children[name], name, self.addresses[name])
+            )
         client = self.mapped_client(self.children[name], self.addresses[name])
         return bool(
             client
@@ -430,6 +462,10 @@ class Supervisor:
 
     def _launch_renderer(self, name, index, directory):
         """Launch and retain the renderer for one observed monitor."""
+        if self.use_layer_web:
+            child = launch_layer_web(self.server.url(name), name, APP_ID)
+            self.children[name] = child
+            return child
         self.hypr.dispatch("focusmonitor", name)
         if self.scene.renderer == "web":
             child = launch_web(
@@ -473,7 +509,11 @@ class Supervisor:
                 break
             if child.process.poll() is not None:
                 raise ValueError("Renderer exited before mapping")
-            client = self.mapped_client(child)
+            client = (
+                self.mapped_layer(child, name)
+                if self.use_layer_web
+                else self.mapped_client(child)
+            )
             if client:
                 break
             time.sleep(0.025)
@@ -559,7 +599,8 @@ class Supervisor:
             if not self.monitors:
                 raise ValueError("No active monitors")
             self.expected = {m["name"]: m for m in self.monitors}
-            self.focus = self.hypr.active_window()
+            if not self.use_layer_web:
+                self.focus = self.hypr.active_window()
             self.hypr.subscribe()
             self.open_control()
             if accepted:
@@ -605,14 +646,15 @@ class Supervisor:
                     mapped_any = True
                     self.hypr.deadline = None
                     self.addresses[name] = client["address"]
-                    self._place_surface(name, monitor, client)
-                    observed, continuing = self._wait_for_placement(name, observed)
-                    if not continuing:
-                        return
-                    if self.stop.is_set():
-                        return
-                    if name not in self.expected:
-                        continue
+                    if not self.use_layer_web:
+                        self._place_surface(name, monitor, client)
+                        observed, continuing = self._wait_for_placement(name, observed)
+                        if not continuing:
+                            return
+                        if self.stop.is_set():
+                            return
+                        if name not in self.expected:
+                            continue
                     self.hide_cursor()
                 while not self.stop.is_set() and self.expected:
                     events, observed, active = self._pump_events(observed)
@@ -677,7 +719,9 @@ def start_session(
             and (Path.home() / ".local/state/omarchy/toggles/screensaver-off").exists()
         ):
             raise ValueError("Screensaver disabled")
-        if any(c.get("class") == APP_ID and c.get("mapped") for c in hypr.clients()):
+        if any(
+            c.get("class") == APP_ID and c.get("mapped") for c in hypr.clients()
+        ) or any(layer.get("namespace") == APP_ID for layer in hypr.layers()):
             raise ValueError("Screensaver busy: existing packaged or unowned surface")
         catalog = load_catalog(REPO)
         prefs = read_preferences(catalog=catalog)

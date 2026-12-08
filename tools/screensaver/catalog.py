@@ -6,6 +6,8 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools.screensaver.renderers import layer_web_available
+
 ID_PATTERN = re.compile(r"[a-z][a-z0-9-]{0,63}\Z")
 
 
@@ -184,9 +186,11 @@ def load_catalog(repo_root: Path) -> list[Scene]:
             asset = _path(repo, raw["asset"])
             required.append(asset)
         missing.extend(str(path) for path in required if _missing_file(path))
-        dependency = {"web": "chromium", "video": "mpv"}.get(renderer)
-        if dependency and not shutil.which(dependency):
-            missing.append(f"{dependency} executable (install {dependency})")
+        if renderer == "web":
+            if not layer_web_available() and not shutil.which("chromium"):
+                missing.append("chromium executable (install chromium)")
+        elif renderer == "video" and not shutil.which("mpv"):
+            missing.append("mpv executable (install mpv)")
         reason = (
             "Missing required screensaver resources: " + ", ".join(missing)
             if missing
