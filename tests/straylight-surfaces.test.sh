@@ -17,8 +17,10 @@ fail() {
 while IFS='|' read -r file label; do
   grep -Fq "surfaceLabel: \"$label\"" "$plugins/$file" || fail "$file must name its surface $label"
 done <<'LABELS'
+araneadev.agents/AgentsHeader.qml|AGENTS // USAGE
 araneadev.audio/AudioHeader.qml|AUDIO // MIXER
 araneadev.bluetooth/BluetoothHeader.qml|LINK // BLUETOOTH
+araneadev.monitor/DisplaysDropdown.qml|DISPLAY // OUTPUTS
 araneadev.vpn/VpnHeader.qml|TUNNEL // VPN
 araneadev.health/HealthDropdown.qml|VITALS // SYSTEM
 araneadev.notifications/NotificationCenterContent.qml|SIGNALS // INBOX
@@ -28,6 +30,7 @@ araneadev.worldclock/WorldClockDropdown.qml|TIME // WORLD
 araneadev.workspaces/WorkspacePanel.qml|GRID // WORKSPACES
 LABELS
 grep -Fq 'text: "SKY // FORECAST"' "$plugins/araneadev.weather/WeatherDropdown.qml" || fail "Weather must name its surface SKY // FORECAST"
+grep -Fq '"POWER // BATTERY"' "$plugins/araneadev.power/PowerDropdown.qml" || fail "Power must name its surface POWER // BATTERY"
 
 # Every footer key hint is a KeyHintStrip: the line before its objectName
 # (or id) opens the strip.
@@ -43,7 +46,7 @@ done < <(grep -rnE 'objectName: "keyHint"' "$plugins" --include=*.qml)
 # left is the tray menu's separator entry, which an app puts in its menu.
 # A plain one-pixel rule, however it is spelled.
 hairline_pattern='Style\.spacing\.hairline|component Separator: Rectangle|^\s*(Layout\.preferredHeight|height): 1$'
-for plugin in audio bluetooth clock health notifications tray updates vpn weather workspaces worldclock menu clipboard settings osd polkit; do
+for plugin in agents audio bluetooth clock health monitor notifications power tray updates vpn weather workspaces worldclock menu clipboard settings osd polkit; do
   while IFS= read -r hit; do
     file="${hit%%:*}"
     line="${hit#*:}"

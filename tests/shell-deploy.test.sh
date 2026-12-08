@@ -115,15 +115,15 @@ jq -e '.bar.layout.center==[{id:"omarchy.indicators",items:["Dnd",{id:"Passwordl
 
 # Copies of the plugins handed back to Omarchy are removed on deploy, even
 # when every kept plugin is already up to date; the kept ones are untouched.
-retired_ids=(araneadev.agents araneadev.emojis araneadev.monitor araneadev.power araneadev.workspaces)
-mkdir -p "$plugins_dir/araneadev.power"
-printf '{"id":"araneadev.power"}\n' >"$plugins_dir/araneadev.power/manifest.json"
+retired_ids=(araneadev.emojis)
+mkdir -p "$plugins_dir/araneadev.emojis"
+printf '{"id":"araneadev.emojis"}\n' >"$plugins_dir/araneadev.emojis/manifest.json"
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
-[[ ! -e "$plugins_dir/araneadev.power" ]] || {
-  echo "retired plugin removed on deploy: araneadev.power is still there" >&2
+[[ ! -e "$plugins_dir/araneadev.emojis" ]] || {
+  echo "retired plugin removed on deploy: araneadev.emojis is still there" >&2
   exit 1
 }
-for plugin_id in araneadev.bar araneadev.clipboard araneadev.sudo; do
+for plugin_id in araneadev.bar araneadev.clipboard araneadev.sudo araneadev.monitor araneadev.power araneadev.agents; do
   diff -qr "$repo_root/plugins/$plugin_id" "$plugins_dir/$plugin_id"
 done
 

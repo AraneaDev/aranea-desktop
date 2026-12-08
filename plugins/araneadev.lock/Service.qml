@@ -8,10 +8,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.Commons as Commons
 import "../araneadev.shared" as Aranea
+import "LockLogic.js" as LockLogic
 
 Item {
   id: root
@@ -75,6 +77,41 @@ Item {
   property bool strandedLock: false
   // True once the stranded-lock check has a definitive answer; stops further checks.
   property bool strandedLockResolved: false
+  // Whether Caps Lock is active on the main keyboard.
+  property bool capsLockOn: false
+  // Active layout badge when multiple keyboard layouts are configured.
+  property string keyboardLayout: ""
+  // Active MPRIS player for the lock screen's compact Now Playing strip.
+  // qmllint disable unqualified
+  readonly property var activeMediaPlayer: LockLogic.selectMediaPlayer(Mpris.players ? Mpris.players.values : [])
+  // Plain Now Playing state passed into LockView.
+  readonly property var nowPlaying: LockLogic.nowPlayingState(root.activeMediaPlayer)
+  // qmllint enable unqualified
+
+  // Refreshes Caps Lock and keyboard layout from Hyprland.
+  function refreshKeyboardState(): void {
+    if (!keyboardStateProc.running)
+      keyboardStateProc.running = true
+  }
+
+  // Flips the optimistic Caps Lock state on keypress and re-probes Hyprland.
+  function handleCapsLockToggled(): void {
+    root.capsLockOn = !root.capsLockOn
+    root.refreshKeyboardState()
+  }
+
+  // Invokes a safe transport action on the active MPRIS player.
+  function runMediaAction(action: string): void {
+    var player = root.activeMediaPlayer
+    if (!player)
+      return
+    if (action === "previous" && player.canGoPrevious)
+      player.previous()
+    else if (action === "playPause")
+      player.togglePlaying()
+    else if (action === "next" && player.canGoNext)
+      player.next()
+  }
 
   // True when a lock is requested or the Wayland session lock is locked or secure.
   readonly property bool locked: lockRequested || sessionLock.locked || sessionLock.secure
@@ -222,6 +259,7 @@ Item {
     Qt.callLater(function () {
       root.refreshBackground()
       root.refreshFingerprintStatus()
+      root.refreshKeyboardState()
     })
 
     return true
@@ -382,6 +420,11 @@ Item {
         inputEnabled: root.lockRequested
         loadBackground: root.locked
         passwordText: root.enteredPassword
+        // qmllint disable unqualified
+        capsLockOn: root.capsLockOn
+        keyboardLayout: root.keyboardLayout
+        nowPlaying: root.nowPlaying
+        // qmllint enable unqualified
         onPasswordTextEdited: function (password) {
           root.enteredPassword = password
         }
@@ -390,6 +433,12 @@ Item {
         }
         onClearFailureRequested: root.failureMessage = ""
         onWakeRequested: root.runWake()
+        // qmllint disable unqualified
+        onCapsLockToggled: root.handleCapsLockToggled()
+        onMediaPreviousRequested: root.runMediaAction("previous")
+        onMediaPlayPauseRequested: root.runMediaAction("playPause")
+        onMediaNextRequested: root.runMediaAction("next")
+        // qmllint enable unqualified
       }
     }
   }
@@ -419,6 +468,9 @@ Item {
       inputEnabled: false
       loadBackground: root.previewVisible
       passwordText: ""
+      capsLockOn: root.capsLockOn
+      keyboardLayout: root.keyboardLayout
+      nowPlaying: root.nowPlaying
     }
 
     MouseArea {
@@ -553,6 +605,22 @@ Item {
       root.recoverStrandedLock()
     }
   }
+
+  // qmllint disable unqualified
+  Process {
+    id: keyboardStateProc
+    command: ["hyprctl", "devices", "-j"]
+    stdout: StdioCollector {
+      id: keyboardStateStdout
+      waitForEnd: true
+    }
+    onExited: {
+      var state = LockLogic.parseKeyboardState(keyboardStateStdout.text)
+      root.capsLockOn = state.capsLock
+      root.keyboardLayout = state.layout
+    }
+  }
+  // qmllint enable unqualified
 
   Process {
     id: wakeProcess
@@ -701,6 +769,7 @@ Item {
     function preview(): string {
       root.refreshBackground()
       root.refreshFingerprintStatus()
+      root.refreshKeyboardState()
       root.previewVisible = true
       return "ok"
     }

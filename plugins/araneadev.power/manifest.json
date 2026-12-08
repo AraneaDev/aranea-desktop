@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.power",
+  "name": "Aranea Battery / System",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Battery, power profiles, display controls and system health",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Aranea Battery / System",
+    "description": "Battery, power profiles, display controls and system health",
+    "category": "System",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.power"
+  }
+}

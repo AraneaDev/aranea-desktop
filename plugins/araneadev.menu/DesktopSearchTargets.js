@@ -96,8 +96,8 @@ function settingRecords(available) {
       "appearance",
       "Appearance",
       { section: "appearance" },
-      "Wallpaper and motion",
-      ["wallpaper", "motion"]
+      "Fonts, wallpaper and motion",
+      ["fonts", "wallpaper", "motion"]
     ),
     sourceRecord(
       "setting",

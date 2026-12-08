@@ -1,0 +1,10 @@
+DisplaysCaption 1.0 DisplaysCaption.qml
+DisplaysControlRow 1.0 DisplaysControlRow.qml
+DisplaysDropdown 1.0 DisplaysDropdown.qml
+DisplaysList 1.0 DisplaysList.qml
+DisplaysToggles 1.0 DisplaysToggles.qml
+DisplayPanel 1.0 Panel.qml
+TextSizeController 1.0 TextSizeController.qml
+NightlightController 1.0 NightlightController.qml
+StayAwakeController 1.0 StayAwakeController.qml
+KeyboardBacklightController 1.0 KeyboardBacklightController.qml

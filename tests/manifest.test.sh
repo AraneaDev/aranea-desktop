@@ -33,9 +33,17 @@ for profile in minimal full no_apps; do
 done
 
 for integration in "${integrations[@]}"; do
-  test -n "$(manifest_integration_field "$integration" profile)"
+  profiles_csv="$(manifest_integration_field "$integration" profile)"
+  test -n "$profiles_csv"
   test -n "$(manifest_integration_field "$integration" target_kind)"
   test -n "$(manifest_integration_field "$integration" fallback)"
+  IFS=',' read -r -a declared_profiles <<<"$profiles_csv"
+  for profile in "${declared_profiles[@]}"; do
+    manifest_profile_integrations "$profile" | grep -Fxq "$integration" || {
+      echo "integration $integration declares profile $profile but is missing from [profiles.$profile]" >&2
+      exit 1
+    }
+  done
 done
 
 for token in motion_enabled reduced_motion_fallback; do

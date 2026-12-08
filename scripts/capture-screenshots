@@ -179,9 +179,12 @@ default_clock_place='{"name":"Amsterdam","latitude":52.37,"longitude":4.90}'
 # Stand-in device and app labels and the track the Audio capture draws
 # instead of the user's own (AudioLogic.parseShowcase reads it).
 default_audio_showcase='{"outputs":["Studio Monitors","WH-1000XM5"],"inputs":["Desk Mic","WH-1000XM5"],"apps":["Spotify","Firefox"],"track":{"title":"Midnight City","artist":"M83","player":"Spotify","progress":0.4}}'
+# Stand-in agents the Agents capture draws instead of the user's real usage,
+# plans and balance (AgentsLogic.parseShowcase reads it).
+default_agents_showcase='{"agents":[{"id":"codex","name":"Codex","plan":"Plus","updatedMinutesAgo":3,"todayPrompts":18,"todaySessions":2,"limits":[{"label":"5h window","percent":0.12,"resetsInMinutes":251},{"label":"Weekly (7-day)","percent":0.86,"resetsInMinutes":1490}],"days":[42100000,0,63800000,51200000,88900000,37400000,22600000],"models":[{"id":"gpt-5.6-sol","input":2100000,"output":3900000,"cacheRead":241000000,"cacheWrite":0},{"id":"gpt-5.6-mini","input":600000,"output":900000,"cacheRead":38000000,"cacheWrite":0}]},{"id":"claude","name":"Claude Code","plan":"Pro","updatedMinutesAgo":3,"todayPrompts":46,"todaySessions":5,"limits":[{"label":"Session (5-hour)","percent":0.42,"resetsInMinutes":134},{"label":"Weekly (7-day)","percent":0.63,"resetsInMinutes":3720}],"days":[182400000,241700000,96300000,318900000,275200000,204600000,128300000],"models":[{"id":"claude-sonnet-5","input":4200000,"output":9800000,"cacheRead":1186000000,"cacheWrite":52000000},{"id":"claude-opus-5","input":1900000,"output":4100000,"cacheRead":512000000,"cacheWrite":23000000},{"id":"claude-haiku-4-5","input":800000,"output":1200000,"cacheRead":64000000,"cacheWrite":3100000}]},{"id":"fireworks","name":"Fireworks","plan":"Prepaid","updatedMinutesAgo":3,"todayPrompts":12,"todaySessions":2,"limits":[],"days":[3100000,4800000,0,6200000,2900000,5400000,1700000],"models":[{"id":"deepseek-v4","input":5200000,"output":2600000,"cacheRead":0,"cacheWrite":0},{"id":"llama-4-maverick","input":1800000,"output":900000,"cacheRead":0,"cacheWrite":0}],"balance":{"remaining":18.4,"funded":50,"spent":31.6,"currency":"USD"}}]}'
 
 # The surfaces --all captures.
-all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock gtk btop file-manager neovim notifications notifications-empty clipboard polkit network vpn audio bluetooth tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
+all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock gtk btop file-manager neovim notifications notifications-empty clipboard polkit network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
 
 # Builds $output/hero-showcase.gif from the listed frame PNGs; exits 3 when
 # magick or a frame is missing.
@@ -194,7 +197,7 @@ build_hero_showcase() {
   # application launchers, notifications and panels, then system controls and
   # the workspace/update finish. Terminal-heavy captures stay in the gallery
   # but are omitted from the short showcase loop.
-  local frames=(desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent notifications notifications-empty health updates workspaces clipboard image-picker network vpn audio bluetooth tray tray-manage clock worldclock weather lock osd)
+  local frames=(desktop menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input apps favorites recent notifications notifications-empty health updates workspaces clipboard image-picker network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather lock osd)
   local frame
   local frame_paths=()
   for frame in "${frames[@]}"; do
@@ -1453,6 +1456,20 @@ SH
     # Stand-in device names, and a few seconds more for the scan to find some.
     capture_showcase_surface omarchy.bluetooth "${ARANEA_CAPTURE_BT_NAMES:-$default_bt_names}" \
       "${ARANEA_SCREENSHOT_DELAY:-1}" "${ARANEA_BLUETOOTH_SCAN_DELAY:-3}"
+    exit 0
+    ;;
+  agents)
+    # Stand-in agents, plans, usage and balance: never the user's own.
+    capture_showcase_surface omarchy.agents "${ARANEA_CAPTURE_AGENTS_SHOWCASE:-$default_agents_showcase}" \
+      "${ARANEA_SCREENSHOT_DELAY:-1}"
+    exit 0
+    ;;
+  power)
+    capture_popup_surface omarchy.power
+    exit 0
+    ;;
+  monitor)
+    capture_popup_surface omarchy.monitor
     exit 0
     ;;
   tray | tray-manage)

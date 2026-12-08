@@ -61,6 +61,9 @@ test("missing compositor removes only live records and app identities survive du
 
 test("settings aliases discover scaling but dispatch only static section destinations", () => {
   const data = snapshot()
+  const appearance = records(data).find((r) => r.key === "setting:appearance")
+  for (const alias of ["fonts", "wallpaper", "motion"])
+    assert.ok(appearance && appearance.aliases.includes(alias))
   const display = records(data).find((r) => r.key === "setting:display")
   for (const alias of ["display", "scale", "scaling", "custom scale"])
     assert.ok(display && display.aliases.includes(alias))

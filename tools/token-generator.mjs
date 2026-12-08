@@ -276,6 +276,7 @@ function renderPlatformTemplates(tokens) {
     "gtk.css",
     "integrations/terminal/alacritty.toml",
     "integrations/terminal/foot.ini",
+    "integrations/terminal/ghostty.conf",
     "integrations/terminal/kitty.conf",
     "integrations/developer/btop.theme",
     "integrations/developer/lazygit.yml",

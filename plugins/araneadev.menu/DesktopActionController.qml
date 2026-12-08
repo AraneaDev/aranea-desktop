@@ -43,9 +43,19 @@ Item {
   property var wallpaperOwner: wallpaperController
   // Wallpaper boundary exposed to isolated fixtures without opening any window.
   readonly property alias wallpaper: wallpaperController
+  // Persistent system quick-actions owner (night light, keep awake, power, VPN, motion, glass, screensaver).
+  property var systemOwner: systemController
+  // System quick-actions boundary exposed to isolated fixtures.
+  readonly property alias systemActions: systemController
 
   DesktopWallpaperActions {
     id: wallpaperController
+    active: actions.active
+    observationsEnabled: actions.observationsEnabled
+    showcaseActive: actions.showcaseActive
+  }
+  DesktopSystemActions {
+    id: systemController
     active: actions.active
     observationsEnabled: actions.observationsEnabled
     showcaseActive: actions.showcaseActive
@@ -99,6 +109,7 @@ Item {
       return showcaseSnapshot || ({})
     if (!showcaseActive)
       discoverOwners()
+    var sys = systemOwner ? systemOwner.snapshot() : ({})
     return {
       dnd: notificationOwner ? {
         available: true,
@@ -112,7 +123,28 @@ Item {
       },
       wallpaper: wallpaperOwner ? wallpaperOwner.snapshot() : {
         available: false
-      }
+      },
+      nightlight: sys.nightlight || ({
+          available: false
+        }),
+      stayawake: sys.stayawake || ({
+          available: false
+        }),
+      power: sys.power || ({
+          available: false
+        }),
+      vpn: sys.vpn || ({
+          available: false
+        }),
+      motion: sys.motion || ({
+          available: false
+        }),
+      glass: sys.glass || ({
+          available: false
+        }),
+      screensaver: sys.screensaver || ({
+          available: false
+        })
     }
   }
   // Fresh selectable identities for activation, independent of coalesced rows.
@@ -178,7 +210,7 @@ Item {
       dndDeadline.stop()
       requestedNotificationOwner = null
     }
-    if (family === "audio" && !actionState.pending.audio)
+    if (family === "audio" && !actionState.pending.audio && !actionState.pending["audio-input"] && !actionState.pending["audio-mute"])
       requestedAudioOwner = null
   }
   // Observe the requested manual preference, including synchronous owner echoes.
@@ -197,7 +229,7 @@ Item {
     if (!row)
       return false
     var id = row.target.actionId
-    var family = id === "dnd" ? "dnd" : id.indexOf("audio:") === 0 ? "audio" : id.indexOf("wallpaper:") === 0 ? "wallpaper" : ""
+    var family = Records.actionFamily(id)
     if (!family)
       return false
     var next = State.begin(actionState, family, key, Date.now())
@@ -207,7 +239,7 @@ Item {
     if (family === "dnd") {
       requestedNotificationOwner = notificationOwner
       dndTarget = !notificationOwner.doNotDisturb
-    } else if (family === "audio") {
+    } else if (family === "audio" || family === "audio-input" || family === "audio-mute") {
       requestedAudioOwner = audioOwner
     }
     actionState = next.state
@@ -219,11 +251,20 @@ Item {
       } else if (family === "audio") {
         if (!audioOwner.requestOutput(id.slice(6), next.requestId))
           settle(family, next.requestId, false, "Audio output is busy or no longer available")
-      } else if (!wallpaperOwner.request(id.slice(10), next.requestId)) {
-        settle(family, next.requestId, false, "Previous wallpaper change is still running")
+      } else if (family === "audio-input") {
+        if (!audioOwner.requestInput || !audioOwner.requestInput(id.slice(12), next.requestId))
+          settle(family, next.requestId, false, "Audio input is busy or no longer available")
+      } else if (family === "audio-mute") {
+        if (!audioOwner.requestMute || !audioOwner.requestMute(next.requestId))
+          settle(family, next.requestId, false, "Audio device is no longer available")
+      } else if (family === "wallpaper") {
+        if (!wallpaperOwner.request(id.slice(10), next.requestId))
+          settle(family, next.requestId, false, "Previous wallpaper change is still running")
+      } else if (!systemOwner || !systemOwner.request(family, id, next.requestId)) {
+        settle(family, next.requestId, false, "Action is no longer available")
       }
     } catch (error) {
-      settle(family, next.requestId, false, family === "dnd" ? "Could not change Do not disturb" : family === "audio" ? "Could not change audio output" : "Could not apply wallpaper")
+      settle(family, next.requestId, false, family === "dnd" ? "Could not change Do not disturb" : family === "audio" ? "Could not change audio output" : family === "wallpaper" ? "Could not apply wallpaper" : "Could not complete action")
     }
     return true
   }
@@ -257,12 +298,14 @@ Item {
   }
   Connections {
     target: actions.audioOwner
-    enabled: actions.active || !!actions.actionState.pending.audio
+    enabled: actions.active || !!actions.actionState.pending.audio || !!actions.actionState.pending["audio-input"] || !!actions.actionState.pending["audio-mute"]
     function onSnapshotChanged() {
       actions.requestRefresh()
     }
     function onOutputCompleted(id, ok, message) {
-      actions.settle("audio", id, ok, message)
+      var prefix = String(id || "").split(":")[0]
+      var family = prefix === "audio-input" || prefix === "audio-mute" ? prefix : "audio"
+      actions.settle(family, id, ok, message)
     }
   }
   Connections {
@@ -273,6 +316,16 @@ Item {
     }
     function onCompleted(id, ok, message) {
       actions.settle("wallpaper", id, ok, message)
+    }
+  }
+  Connections {
+    target: actions.systemOwner
+    enabled: actions.active || !!actions.actionState.pending.nightlight || !!actions.actionState.pending.stayawake || !!actions.actionState.pending.power || !!actions.actionState.pending.vpn || !!actions.actionState.pending.motion || !!actions.actionState.pending.glass || !!actions.actionState.pending.screensaver
+    function onSnapshotChanged() {
+      actions.requestRefresh()
+    }
+    function onCompleted(family, id, ok, message) {
+      actions.settle(family, id, ok, message)
     }
   }
 }
