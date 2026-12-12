@@ -8,7 +8,7 @@ For a control you cannot find, or a panel that shows the wrong thing. Run the
 | Looking for…                                      | Open                                   |
 | ------------------------------------------------- | -------------------------------------- |
 | VPN / Bluetooth                                   | Network → VPN (`V`) / Bluetooth (`B`). |
-| Brightness, night light, keyboard light, monitors | Omarchy's display panel.               |
+| Brightness, night light, keyboard light, monitors | Display.                               |
 | Resources or issues                               | Health.                                |
 | Output or microphone controls                     | Audio.                                 |
 | Wallpaper, fonts, scaling preferences             | Command center → Settings → Aranea.    |
@@ -34,12 +34,12 @@ the slabs are still dark enough to read; they just don't blur what's behind.
 
 ## Display is missing from the bar
 
-Aranea 4.0 puts Omarchy's display panel back next to Power when it retires the
-old System popup. A bar that switched to another theme and back under an
-earlier Aranea can come back without it. Put it back with:
+A bar that switched to another theme and back under an earlier Aranea can come
+back without Display. Setting the theme again repairs the bar and puts Display
+back next to Power:
 
 ```bash
-omarchy bar put omarchy.monitor --before omarchy.power
+omarchy theme set aranea
 ```
 
 ## Use the native authentication prompt

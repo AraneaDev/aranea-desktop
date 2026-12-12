@@ -2,7 +2,8 @@
 
 The right side of the bar groups controls into Notifications, Network, Audio, and
 Health, with a tray disclosure. Workspaces are Aranea's own tabs on the left.
-Power, displays, agents, and emoji are Omarchy's own panels.
+Display, Power, and Agents are standalone Aranea panels that take the place of
+Omarchy's own.
 
 | Panel   | Keyboard tabs                        | Other controls                                 |
 | ------- | ------------------------------------ | ---------------------------------------------- |
