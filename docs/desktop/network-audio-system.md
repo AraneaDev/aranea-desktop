@@ -32,7 +32,8 @@ process details on request.
 
 ![System health](../../screenshots/health.png)
 
-Power, display controls, agents and emoji use Omarchy's own panels.
+Power, Display and Agents have their own Aranea panels on the bar. The emoji
+picker is described in [Clipboard and emoji](clipboard-emoji.md#emoji).
 
 To change how these controls are grouped, see
 [Bar and panel groups](../customize/bar-and-panels.md). For a Health

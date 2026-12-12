@@ -20,8 +20,8 @@ For a direct request:
 scripts/aranea-settings set display-scale 2.667 --json
 ```
 
-This uses Omarchy's existing scaling helper. Brightness, night light, and other monitor controls are in Omarchy's own
-display panel. See the [settings helper](../automation/desktop-state.md) for machine
+This uses Omarchy's existing scaling helper. Brightness, night light, and other monitor controls are in the
+Display panel on the bar. See the [settings helper](../automation/desktop-state.md) for machine
 readback and automation details.
 
 ![Display scaling](../../screenshots/settings-scaling.png)
