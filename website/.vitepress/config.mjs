@@ -196,7 +196,8 @@ export default defineConfig({
     footer: {
       message:
         'Built by <a href="https://tim-schipper.nl/en">Tim Schipper</a> and released as open source under <a href="https://aranea.dev">aranea.dev</a>.',
-      copyright: "Released under the MIT license."
+      copyright:
+        '<a href="https://aranea.dev/desktop">Aranea Desktop on aranea.dev</a> · Released under the MIT license.'
     }
   }
 })
