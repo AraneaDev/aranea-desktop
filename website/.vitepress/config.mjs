@@ -134,7 +134,7 @@ export default defineConfig({
   description: SITE_DESCRIPTION,
   lang: "en-US",
   // GitHub Pages serves a project site under the repository name.
-  base: "/aranea-desktop/",
+  base: "/",
   srcDir: "../docs",
   // GitHub Pages answers /page with page.html, so the addresses carry no extension.
   cleanUrls: true,
@@ -196,7 +196,8 @@ export default defineConfig({
     footer: {
       message:
         'Built by <a href="https://tim-schipper.nl/en">Tim Schipper</a> and released as open source under <a href="https://aranea.dev">aranea.dev</a>.',
-      copyright: "Released under the MIT license."
+      copyright:
+        '<a href="https://aranea.dev/desktop">Aranea Desktop on aranea.dev</a> · Released under the MIT license.'
     }
   }
 })

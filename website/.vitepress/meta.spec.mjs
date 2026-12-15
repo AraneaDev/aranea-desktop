@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { SITE_URL, absoluteUrl, describe, routeOfPage } from "./meta.mjs"
 
 test("addresses are built from the site URL", () => {
-  assert.equal(SITE_URL, "https://araneadev.github.io/aranea-desktop/")
+  assert.equal(SITE_URL, "https://aranea-desktop.aranea.dev/")
   assert.equal(absoluteUrl("desktop/gallery"), `${SITE_URL}desktop/gallery`)
   assert.equal(absoluteUrl("/desktop/gallery"), `${SITE_URL}desktop/gallery`)
   assert.equal(absoluteUrl(""), SITE_URL)
