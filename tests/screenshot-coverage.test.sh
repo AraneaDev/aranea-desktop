@@ -18,7 +18,7 @@ gallery="$repo_root/docs/desktop/gallery.md"
 
 # The concise README links to the complete gallery on the documentation site;
 # every surface remains discoverable there.
-grep -Fq '(https://araneadev.github.io/aranea-desktop/desktop/gallery)' "$readme"
+grep -Fq '(https://aranea-desktop.aranea.dev/desktop/gallery)' "$readme"
 grep -Fq '(desktop/gallery.md)' "$repo_root/docs/README.md"
 test -f "$gallery"
 

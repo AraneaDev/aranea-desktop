@@ -134,7 +134,7 @@ export default defineConfig({
   description: SITE_DESCRIPTION,
   lang: "en-US",
   // GitHub Pages serves a project site under the repository name.
-  base: "/aranea-desktop/",
+  base: "/",
   srcDir: "../docs",
   // GitHub Pages answers /page with page.html, so the addresses carry no extension.
   cleanUrls: true,
