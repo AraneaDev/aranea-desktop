@@ -5,8 +5,8 @@ titleTemplate: false
 
 hero:
   name: Aranea Desktop
-  text: A web of light on obsidian
-  tagline: The desktop theme for Omarchy, with its own bar, command center, panels, wallpapers and screensavers.
+  text: Make Omarchy your own
+  tagline: Launch apps, switch windows and adjust audio from one bar. Choose how much of your desktop Aranea styles, from GTK controls to terminal colors.
   actions:
     - theme: brand
       text: Install
@@ -24,11 +24,11 @@ hero:
 
 Aranea gives [Omarchy](https://omarchy.org) one look and one set of controls, from the bar and its panels to the lock screen and the terminal. It installs from a checkout, and removes itself the same way.
 
-## What you get
+## Tour the desktop
 
 <div class="ar-tiles">
 <div class="ar-tile">
-<div class="ar-tile-title"><span class="glyph">◎</span>Command center</div>
+<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">◎</span>Command center</h3>
 
 ![The command center open over the desktop](../screenshots/menu.png)
 
@@ -38,7 +38,7 @@ Press the spider to launch apps, find windows and reach every setting.
 
 </div>
 <div class="ar-tile">
-<div class="ar-tile-title"><span class="glyph">≡</span>Bar controls</div>
+<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">≡</span>Bar controls</h3>
 
 ![The audio panel open under the bar](../screenshots/audio.png)
 
@@ -48,7 +48,7 @@ Network, audio and health, each one press away.
 
 </div>
 <div class="ar-tile">
-<div class="ar-tile-title"><span class="glyph">◇</span>Wallpapers</div>
+<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">◇</span>Wallpapers</h3>
 
 ![The Orbital Sigil wallpaper](../backgrounds/variants/orbital-sigil.png)
 
@@ -58,7 +58,7 @@ Thirty scenes, picked by hand or changed through the day on a schedule.
 
 </div>
 <div class="ar-tile">
-<div class="ar-tile-title"><span class="glyph">✦</span>Screensavers</div>
+<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">✦</span>Screensavers</h3>
 
 ![The Neon Weaver screensaver](../screenshots/screensaver-neon-weaver.png)
 
@@ -69,9 +69,13 @@ Nine animated scenes that start when the desktop is idle.
 </div>
 </div>
 
-## Install
+## Choose an installation profile
 
-Aranea runs on Omarchy. Clone the repository and open the guided installer:
+- **minimal** sets up the desktop and GTK styling.
+- **no_apps** adds the cursor, icons and artwork while leaving application integrations alone.
+- **full** includes supported integrations for applications you already have.
+
+On Omarchy, check that Git, `gum` and `jq` are available. Then open the guided installer.
 
 ```bash
 git clone https://github.com/AraneaDev/aranea-desktop.git
