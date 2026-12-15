@@ -138,13 +138,13 @@ Read the documentation at
 starting from [all pages](https://aranea-desktop.aranea.dev/all-pages), or go
 directly to your task:
 
-| Task                                            | Guide                                                                                                                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install, update, activate, or remove            | [Installation](https://aranea-desktop.aranea.dev/get-started/installation)                                                                                                               |
-| Learn the controls                              | [Using the desktop](https://aranea-desktop.aranea.dev/all-pages#using-the-desktop)                                                                                                       |
-| Change settings, screensavers, and integrations | [Aranea settings](https://aranea-desktop.aranea.dev/customize/settings)                                                                                                                  |
-| Diagnose or repair an installation              | [Troubleshooting](https://aranea-desktop.aranea.dev/troubleshooting/doctor)                                                                                                              |
-| Drive the scripts from other tools              | [Automation](https://aranea-desktop.aranea.dev/automation/scripts)                                                                                                                       |
+| Task                                            | Guide                                                                                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install, update, activate, or remove            | [Installation](https://aranea-desktop.aranea.dev/get-started/installation)                                                                                                      |
+| Learn the controls                              | [Using the desktop](https://aranea-desktop.aranea.dev/all-pages#using-the-desktop)                                                                                              |
+| Change settings, screensavers, and integrations | [Aranea settings](https://aranea-desktop.aranea.dev/customize/settings)                                                                                                         |
+| Diagnose or repair an installation              | [Troubleshooting](https://aranea-desktop.aranea.dev/troubleshooting/doctor)                                                                                                     |
+| Drive the scripts from other tools              | [Automation](https://aranea-desktop.aranea.dev/automation/scripts)                                                                                                              |
 | Browse the visual system and assets             | [Visual language](https://aranea-desktop.aranea.dev/develop/visual-language) · [Fonts](fonts/README.md) · [Icons](https://aranea-desktop.aranea.dev/develop/icons)              |
 | Develop, test, capture, or release              | [Development](https://aranea-desktop.aranea.dev/develop/development) · [Architecture](https://aranea-desktop.aranea.dev/develop/architecture) · [Contributing](CONTRIBUTING.md) |
 
