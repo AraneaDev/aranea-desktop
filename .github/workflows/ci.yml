@@ -15,24 +15,71 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Only nonempty pull requests confined to the listed docs paths qualify.
+  # Both sides of a rename count. Pushes and release evidence stay unchanged.
+  docs-scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - name: Keep full checks outside pull requests
+        if: github.event_name != 'pull_request'
+        run: echo "Full checks requested."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check every path in the proposed merge
+        id: classify
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          paths=$(mktemp)
+          trap 'rm -f "$paths"' EXIT
+          git diff --no-ext-diff --no-textconv --name-only --no-renames -z HEAD^1 HEAD > "$paths"
+          [[ -s "$paths" ]] || exit 0
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              website/.vitepress/* | website/public/* | docs/*.md | docs/images/*) ;;
+              *) exit 0 ;;
+            esac
+          done < "$paths"
+          echo "docs_only=true" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/docs-site
+        if: steps.classify.outputs.docs_only == 'true'
+
   check:
+    needs: docs-scope
+    if: ${{ !cancelled() }}
     name: tools/check
     runs-on: ubuntu-latest
     # Leave headroom for the complete serial suite and installer checks.
     timeout-minutes: 30
     steps:
+      - name: Require a successful documentation check or classification
+        env:
+          RESULT: ${{ needs.docs-scope.result }}
+        shell: bash
+        run: test "$RESULT" = success
       - name: Check out repository
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Node
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install tools
+        if: needs.docs-scope.outputs.docs_only != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends --yes jq libxml2-utils imagemagick librsvg2-bin ripgrep python3 lua5.4 fontconfig
@@ -47,9 +94,11 @@ jobs:
       # QML formatting, qmllint and the runtime smoke test run in the Arch
       # job below (the format stage notes the skipped QML part).
       - name: Run tools/check
+        if: needs.docs-scope.outputs.docs_only != 'true'
         run: tools/check --skip smoke,qml
 
       - name: Exercise installer profiles
+        if: needs.docs-scope.outputs.docs_only != 'true'
         env:
           OMARCHY_INSTALLER_TEST: "1"
         run: |
@@ -59,7 +108,7 @@ jobs:
           done
 
       - name: Upload diagnostics on failure
-        if: failure()
+        if: needs.docs-scope.outputs.docs_only != 'true' && (failure())
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: check-diagnostics
@@ -67,6 +116,8 @@ jobs:
           path: coverage/
 
   check-arch:
+    needs: docs-scope
+    if: ${{ !cancelled() && needs.docs-scope.outputs.docs_only != 'true' }}
     name: QML format, strict QML and smoke (Arch)
     runs-on: ubuntu-latest
     container: archlinux:latest
