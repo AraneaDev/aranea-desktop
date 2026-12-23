@@ -257,7 +257,7 @@ PanelWindow {
         text: panel.root.currentSupplementary
         color: panel.root.supplementaryIsError ? Commons.Color.polkit.textError : panel.root.dim
         font.family: panel.root.fontFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         wrapMode: Text.Wrap
       }
 

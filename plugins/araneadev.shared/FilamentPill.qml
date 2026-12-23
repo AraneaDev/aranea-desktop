@@ -37,7 +37,7 @@ Item {
   property bool borderVisible: true
   // Draw the selected underline; Settings navigation uses a side marker.
   property bool underlineVisible: true
-  // Extra separation shared between the label and its inset indicator.
+  // Drops the underline towards the pill's edge, clear of the centred label.
   property real underlineTextGap: Style.space(3)
   // Show the centered label; Settings navigation supplies an icon-label row.
   property bool labelVisible: true
@@ -223,7 +223,6 @@ Item {
     id: labelRow
     visible: pill.labelVisible
     anchors.centerIn: parent
-    anchors.verticalCenterOffset: pill.underlineVisible ? -pill.underlineTextGap / 2 : 0
     readonly property real glyphSpace: glyphLabel.visible ? glyphLabel.implicitWidth + Style.space(4) : 0
     implicitWidth: label.implicitWidth + glyphSpace
     implicitHeight: Math.max(label.implicitHeight, glyphLabel.implicitHeight)
@@ -237,7 +236,7 @@ Item {
       text: pill.glyph
       color: pill.labelColor
       font.family: Typography.iconFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Text {
       id: label
@@ -251,7 +250,7 @@ Item {
       text: pill.text
       color: pill.labelColor
       font.family: pill.labelFontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.letterSpacing: pill.labelLetterSpacing
     }
   }

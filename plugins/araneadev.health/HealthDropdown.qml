@@ -128,7 +128,7 @@ Item {
       // Host font tokens are dynamic QObject properties.
       // qmllint disable missing-property
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       // qmllint enable missing-property
       elide: Text.ElideRight
     }

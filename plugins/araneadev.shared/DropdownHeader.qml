@@ -68,7 +68,8 @@ Item {
       border.width: 0
     }
 
-    Text {
+    // Centred on its ink: icon glyphs overhang their advance width.
+    InkText {
       id: glyphText
       textFormat: Text.PlainText
       objectName: "headerGlyph"
@@ -122,7 +123,7 @@ Item {
         elide: Text.ElideRight
         color: Util.alpha(DesignTokens.foreground, header.refined ? DesignTokens.secondaryOpacity : 0.55)
         font.family: header.refined ? Typography.technicalFamily : header.labelFontFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.bold: !header.refined
         font.letterSpacing: header.refined ? 0.4 : 1.2
       }

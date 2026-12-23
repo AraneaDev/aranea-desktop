@@ -128,7 +128,7 @@ Column {
     wrapMode: Text.WordWrap
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
   Aranea.WebDivider {
     // The web thread over the rows.

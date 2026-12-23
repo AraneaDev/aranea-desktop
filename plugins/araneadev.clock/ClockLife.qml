@@ -114,7 +114,7 @@ Column {
       text: strand.title
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
@@ -125,7 +125,7 @@ Column {
       text: Math.round(strand.percent) + "%"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Rectangle {
       id: strandTrack
@@ -213,7 +213,7 @@ Column {
       text: "BORN"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
@@ -223,7 +223,7 @@ Column {
       width: Style.space(70)
       anchors.verticalCenter: parent.verticalCenter
       placeholderText: "year"
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       inputMethodHints: Qt.ImhDigitsOnly
       Keys.onPressed: function (event) {
         life.handleKey(event, liveToField)
@@ -235,7 +235,7 @@ Column {
       text: "LIVE TO"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
@@ -245,7 +245,7 @@ Column {
       width: Style.space(60)
       anchors.verticalCenter: parent.verticalCenter
       placeholderText: "90"
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       inputMethodHints: Qt.ImhDigitsOnly
       Keys.onPressed: function (event) {
         life.handleKey(event, bornField)

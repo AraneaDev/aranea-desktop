@@ -711,7 +711,8 @@ ShellRoot {
       }], [400, function () {
         full.disarmPointer()
         var arows = rowsOf("available")
-        stillPoint = arows[1].mapToItem(full, 60, arows[1].height / 2)
+        // Low in the row, so the shifts below leave it on a row, not in a gap.
+        stillPoint = arows[1].mapToItem(full, 60, arows[1].height * 0.7)
         pointer.mouseMove(full, stillPoint.x, stillPoint.y)
       }], [80, function () {
         pointer.mouseMove(full, stillPoint.x + 4, stillPoint.y)

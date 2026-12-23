@@ -381,7 +381,7 @@ Column {
       // stop.
       readonly property real nodeWidth: Style.space(12)
       width: parent.width
-      implicitHeight: Style.font.caption + Style.space(4)
+      implicitHeight: Style.font.bodySmall + Style.space(4)
 
       Repeater {
         model: dropdown.textStops
@@ -397,7 +397,7 @@ Column {
           text: String(stopLabel.modelData)
           color: stopLabel.index === textSection.shownIndex ? Aranea.DesignTokens.foreground : Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
       }
     }

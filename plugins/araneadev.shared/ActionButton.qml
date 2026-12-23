@@ -75,7 +75,7 @@ Aranea.FilamentPill {
     color: button.labelColor
     text: button.text
     font.family: button.labelFontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.letterSpacing: 0
   }
 }

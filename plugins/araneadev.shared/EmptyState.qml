@@ -78,7 +78,7 @@ Item {
       text: empty.message
       elide: Text.ElideRight
       color: empty.foreground
-      opacity: 0.7
+      opacity: DesignTokens.secondaryOpacity
       font.family: empty.fontFamily
       font.pixelSize: empty.messageSize
       horizontalAlignment: Text.AlignHCenter

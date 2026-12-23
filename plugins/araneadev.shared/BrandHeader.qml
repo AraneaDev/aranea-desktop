@@ -31,7 +31,7 @@ RowLayout {
   // Heading font size.
   property int titleSize: Style.font.title
   // Subtitle font size.
-  property int subtitleSize: Style.font.caption
+  property int subtitleSize: Style.font.bodySmall
 
   spacing: Style.space(10)
 

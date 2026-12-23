@@ -175,9 +175,9 @@ Rectangle {
       horizontalAlignment: Text.AlignRight
       textFormat: Text.PlainText
       text: (row.pinned ? "📌 " : "") + row.detail
-      color: Util.alpha(row.foreground, 0.5)
+      color: Util.alpha(row.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: row.fontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       verticalAlignment: Text.AlignVCenter
     }
   }

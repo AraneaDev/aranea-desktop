@@ -246,6 +246,7 @@ Item {
     font.pixelSize: Style.font.body
   }
   Text {
+    id: labelText
     anchors.left: glyphText.right
     anchors.leftMargin: Style.space(10)
     anchors.right: detailText.left
@@ -260,16 +261,19 @@ Item {
   Text {
     id: detailText
     objectName: "detailText"
-    // A long status must leave a primary label column and trailing action.
-    width: row.refined ? Math.min(implicitWidth, Math.max(0, row.width - glyphText.x - glyphText.width - Style.space(26) - (trailingSlot.width > 0 ? trailingSlot.width + Style.space(8) : 0)) * 0.4) : implicitWidth
+    // A long status takes the room the label leaves, and never pushes the
+    // label below its own column.
+    readonly property real room: Math.max(0, row.width - glyphText.x - glyphText.width - Style.space(18) - (trailingSlot.width > 0 ? trailingSlot.width + Style.space(8) : 0))
+    width: row.refined ? Math.min(implicitWidth, Math.max(room * 0.4, room - labelText.implicitWidth)) : implicitWidth
     elide: row.refined ? Text.ElideRight : Text.ElideNone
     anchors.right: parent.right
-    anchors.rightMargin: Style.space(8) + (trailingSlot.width > 0 ? trailingSlot.width + Style.space(8) : 0)
+    // Ends on the content edge, like the headings, switches and trailing actions.
+    anchors.rightMargin: trailingSlot.width > 0 ? trailingSlot.width + Style.space(8) : 0
     anchors.verticalCenter: parent.verticalCenter
     text: row.detail
     color: row.detailColor
     font.family: row.detailFontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
   // Trailing action slot, flush with the row's right edge so a forget/
   // delete button reaches the same clickable edge as the row itself.

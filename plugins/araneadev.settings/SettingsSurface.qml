@@ -260,7 +260,7 @@ Item {
               Layout.fillWidth: true
               visible: !panel.shortScreen
               text: panel.controller.showcaseActive ? 'Preview · read-only' : 'Desktop preferences'
-              opacity: 0.7
+              opacity: Aranea.DesignTokens.secondaryOpacity
             }
           }
           SettingsButton {
@@ -436,8 +436,8 @@ Item {
           Layout.fillWidth: true
           objectName: 'settingsKeyboardHint'
           text: 'Tab navigate · Esc close'
-          opacity: 0.45
-          font.pixelSize: Style.font.caption
+          opacity: Aranea.DesignTokens.secondaryOpacity
+          font.pixelSize: Style.font.bodySmall
         }
       }
     }

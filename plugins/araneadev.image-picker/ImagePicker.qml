@@ -1260,7 +1260,7 @@ Item {
             text: "FILTER: " + root.filterText
             color: Aranea.DesignTokens.accent
             font.family: Aranea.Typography.technicalFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
           }

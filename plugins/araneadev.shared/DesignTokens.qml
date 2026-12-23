@@ -38,7 +38,7 @@ QtObject {
   // Shared row horizontal padding.
   readonly property int rowPadding: Style.spacing.rowPaddingX
   // Readable secondary labels, distinct from primary names and decisions.
-  readonly property real secondaryOpacity: 0.64
+  readonly property real secondaryOpacity: 0.78
   // Duration of existing hover and selection feedback.
   readonly property int feedbackDuration: 120
   // Duration of panel opacity settling.

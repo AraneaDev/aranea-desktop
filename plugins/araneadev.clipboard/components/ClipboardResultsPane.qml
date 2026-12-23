@@ -99,7 +99,7 @@ Item {
     visible: false
     text: "PINNED"
     font.family: pane.fontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.weight: Font.Medium
     font.letterSpacing: 0.20
   }
@@ -161,7 +161,7 @@ Item {
             text: parent.section === "pinned" ? "PINNED" : "RECENT"
             color: Util.alpha(pane.foreground, Aranea.DesignTokens.secondaryOpacity)
             font.family: pane.fontFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
             font.weight: Font.Medium
             font.letterSpacing: 0.20
           }
