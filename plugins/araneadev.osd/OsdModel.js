@@ -30,12 +30,15 @@ function clamp(value, min, max) {
  * gets a volume glyph chosen by percent.
  * @param {string} name - icon name, matched case-insensitively
  * @param {number} percent - progress percent, -1 without progress
+ * @param {{headphones?: boolean}} [port] - the output's active port; headphones replace the speaker glyphs
  * @returns {string} the glyph
  */
-function iconFor(name, percent) {
+function iconFor(name, percent, port) {
   var n = String(name || "").toLowerCase()
   if (n === "volume-muted" || n === "volume-mute" || n === "muted" || n === "mute")
     return String.fromCodePoint(0xeee8)
+  if (port && port.headphones && /^volume(-(low|medium|high))?$/.test(n))
+    return String.fromCodePoint(0xf02cb)
   if (n === "volume-low") return String.fromCodePoint(0xf026)
   if (n === "volume-medium") return String.fromCodePoint(0xf027)
   if (n === "volume-high" || n === "volume") return String.fromCodePoint(0xf028)
@@ -91,8 +94,9 @@ var iconNames = [
 // a caller can pass a glyph straight through `-i` (iconFor returns `name`
 // unchanged for any name it does not recognize). /usr/bin/omarchy-chromium-ytdlp-host
 // does this (`omarchy-osd -i <glyph> -p ...`) with the download glyph
-// U+F01DA, so the icon column's fixed width must cover it too.
-var extraIconGlyphs = [String.fromCodePoint(0xf01da)]
+// U+F01DA, so the icon column's fixed width must cover it too. The headphone
+// glyph (U+F02CB) comes from the output's port rather than a name.
+var extraIconGlyphs = [String.fromCodePoint(0xf01da), String.fromCodePoint(0xf02cb)]
 
 /**
  * Every glyph the OSD can show: one call to iconFor per name in iconNames,
@@ -148,9 +152,10 @@ function valueColumnWidth(floorWidth, valueInkWidth) {
  * @param {*} rawMax - progress maximum; 100 when not a number
  * @param {string} rawProgressText - text shown instead of "<percent>%"
  * @param {string} rawDuration - display time in ms, "1200" when empty or not a number
+ * @param {{headphones?: boolean}} [port] - the output's active port, for a volume level
  * @returns {OsdState} the state Osd.qml copies into its properties
  */
-function stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration) {
+function stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration, port) {
   // A maximum that is not a number means 100; a missing value (undefined,
   // null or "") means no progress bar.
   var parsedMax = parseInt(rawMax, 10)
@@ -168,7 +173,7 @@ function stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, r
     hasProgress: hasProgress,
     value: value,
     message: messageText || (hasProgress ? rawProgressText || percent + "%" : ""),
-    icon: iconFor(iconName, percent),
+    icon: iconFor(iconName, percent, hasProgress ? port : undefined),
     duration: isNaN(parsedDuration) ? 1200 : Math.max(0, parsedDuration)
   }
 }

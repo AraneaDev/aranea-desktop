@@ -793,6 +793,25 @@ Item {
     activePopout = owner
   }
 
+  // Close every open dropdown; Omarchy's shell calls this to clear overlays
+  // when all windows are closed.
+  function closePopouts() {
+    var popouts = activePopout ? [activePopout] : []
+    for (let i = 0; i < moduleSlots.length; i++) {
+      let widget = moduleSlots[i] ? moduleSlots[i].activeItem : null
+      if (widget && widget.opened === true && popouts.indexOf(widget) === -1)
+        popouts.push(widget)
+    }
+    for (let j = 0; j < popouts.length; j++) {
+      try {
+        if (typeof popouts[j].close === "function")
+          popouts[j].close()
+      } catch (error) {
+        console.warn("bar popout close() threw:", error)
+      }
+    }
+  }
+
   // Clear the active popout if owner holds it.
   function releasePopout(owner) {
     if (activePopout === owner)
