@@ -135,6 +135,14 @@ IpcHandler itself, so `omarchy-shell shell summon omarchy.network` still
 opens it. `omarchy.wifiqr` and `omarchy.speedtest` are summoned by id and
 need nothing from this plugin.
 
+## Components
+
+`Panel.qml` is the bar button, the popup, its pages and the view data. State and
+commands live in invisible children: `NetworkWifi` (scan, join, forget, prompt),
+`NetworkDnsBand` (DNS and band), `NetworkProfiles` (saved networks and the
+device poll), `NetworkTelemetry` (rates, ping, graph) and `NetworkCursor`
+(keyboard cursor).
+
 ## View sections
 
 Network, VPN and Bluetooth share one popup through `NetworkTabs`. The VPN page reuses
@@ -175,5 +183,5 @@ through the `pointerGate` each section receives.
 ## Validation
 
 Run `node --test tests/js/network-logic.test.js`,
-`tests/qml-behaviour.test.sh network-sections network-dropdown network-tabs bluetooth-embedded` and `tools/check-docs
+`tests/qml-behaviour.test.sh network-panel network-sections network-dropdown network-tabs bluetooth-embedded` and `tools/check-docs
 --root . plugins/araneadev.network/Panel.qml`.

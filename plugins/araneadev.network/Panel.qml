@@ -1,10 +1,10 @@
 // Aranea Network (araneadev.network, cloned from omarchy.network): the bar
-// Wi-Fi/Ethernet icon and its dropdown. Stock logic (connection details,
-// throughput/ping polling, Wi-Fi scanning and actions, DNS and band
-// selection, the cursor model and IPC), plus the extras (link history,
-// interfaces, saved profiles, a VPN status line); the Aranea view,
-// NetworkDropdown replaces the stock view; the VPN page hosts araneadev.vpn's
-// existing controller and pure view inside this same popup.
+// Wi-Fi/Ethernet icon and its dropdown. This file is the button, the popup
+// with its Network, VPN and Bluetooth pages, IPC, the view's data and what
+// Enter and clicks do. State and commands live in NetworkWifi,
+// NetworkDnsBand, NetworkProfiles, NetworkTelemetry and NetworkCursor;
+// NetworkDropdown draws. The VPN and Bluetooth pages host those plugins'
+// own controllers and views.
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
@@ -64,7 +64,7 @@ Panel {
     if (page === "bluetooth" && !root.bluetoothController)
       return
     root.activePage = page === "vpn" || page === "bluetooth" ? page : "network"
-    root.keyboardCursor = false
+    keyCursor.keyboardCursor = false
     wireless.cancelPasswordPrompt()
     dropdown.disarmPointer()
     if (root.vpnController)
@@ -204,12 +204,12 @@ Panel {
   property var networkDevices: Networking.devices ? Networking.devices.values : []
   // The Wi-Fi device to drive, preferring one that's actually connected.
   readonly property var wifiDevice: NetworkLogic.preferredDevice(networkDevices, DeviceType.Wifi)
-  // The networks in range, as rows (NetworkWifi.networks).
-  property alias wifiNetworks: wireless.networks
   // The SSID the passphrase prompt is open for, or "".
   property alias passwordSsid: wireless.passwordSsid
   // The passphrase typed into the prompt.
   property alias passwordText: wireless.passwordText
+  // The keyboard cursor (NetworkCursor).
+  readonly property NetworkCursor cursorModel: keyCursor
   // The passphrase prompt, as the view draws it.
   property alias promptView: wireless.promptView
   // SSID -> {text, failed, busy} for every Wi-Fi row.
@@ -220,56 +220,38 @@ Panel {
   property alias pendingDnsProvider: dnsBand.pendingDnsProvider
   // The DNS provider shown chosen.
   property alias selectedDnsProvider: dnsBand.selectedDnsProvider
-  // The bands to choose from.
-  property alias bandAvailable: dnsBand.bandAvailable
   // The band being pinned, or "".
   property alias pendingBand: dnsBand.pendingBand
 
-  // Index into `wifiNetworks` for keyboard navigation. -1 = no selection.
-  property int selectedIndex: -1
-  // Whether the forget/action affordance on the selected row has keyboard focus.
-  property bool wifiActionFocused: false
-  // Whether keyboard/mouse navigation has placed a cursor anywhere yet.
-  property bool cursorActive: false
-
-  // Keyboard focus zone for the panel. j/k crosses row boundaries:
-  // header actions ⇄ band ⇄ DNS row ⇄ Wi-Fi networks. h/l move
-  // within header actions, band pills, or DNS providers.
-  property string focusSection: "dns"  // "header" | "band" | "dns" | "wifi"
-  // Index into the header action row (QR / speed test / Wi-Fi toggle) for keyboard nav.
-  property int headerIndex: 0
   // Whether there's a connected Wi-Fi network to disconnect from.
   readonly property bool canDisconnect: !!wireless.connectedNetwork
-  // Kept for stock parity; the disconnect action lives on the row, not the header.
-  readonly property bool headerHasDisconnect: false
   // Whether the connected Wi-Fi network can be shared via QR code.
   readonly property bool canShareWifi: info.type === "wifi" && wireless.canShareNetwork(wireless.connectedNetwork)
   // The hero switch is the Wi-Fi radio, so it only exists when there is a
   // radio to switch. On a wired box it would otherwise sit there reading
   // "off" beside a perfectly live Ethernet connection.
   readonly property bool canToggleWifi: networkManagerAvailable && wireless.available
-  // Header action slot for the QR button, or -1 when it isn't shown.
-  readonly property int qrHeaderIndex: canShareWifi ? 0 : -1
-  // Header action slot for the speed test button, or -1 when it isn't shown.
-  readonly property int speedHeaderIndex: canRunSpeedTest ? (canShareWifi ? 1 : 0) : -1
-  // Header action slot for the Wi-Fi power switch, or -1 when it isn't shown.
-  readonly property int toggleHeaderIndex: canToggleWifi ? (canShareWifi ? 1 : 0) + (canRunSpeedTest ? 1 : 0) : -1
-  // Sign-in follows the existing header controls in keyboard order.
-  readonly property int portalHeaderIndex: hasCaptivePortal ? (canShareWifi ? 1 : 0) + (canRunSpeedTest ? 1 : 0) + (canToggleWifi ? 1 : 0) : -1
-  // How many header actions are currently shown.
-  readonly property int headerActionCount: (canShareWifi ? 1 : 0) + (canRunSpeedTest ? 1 : 0) + (canToggleWifi ? 1 : 0) + (hasCaptivePortal ? 1 : 0)
-  // Whether the keyboard cursor is on the QR header action.
-  readonly property bool qrHeaderHasCursor: cursorActive && focusSection === "header" && headerIndex === qrHeaderIndex
-  // Whether the keyboard cursor is on the speed test header action.
-  readonly property bool speedHeaderHasCursor: cursorActive && focusSection === "header" && headerIndex === speedHeaderIndex
-  // Whether the keyboard cursor is on the Wi-Fi power header action.
-  readonly property bool toggleHeaderHasCursor: cursorActive && focusSection === "header" && headerIndex === toggleHeaderIndex
+  // The shown header actions as {key}, in display order; sign-in comes last.
+  readonly property var headerRows: {
+    var keys = []
+    if (canShareWifi)
+      keys.push("qr")
+    if (canRunSpeedTest)
+      keys.push("speed")
+    if (canToggleWifi)
+      keys.push("toggle")
+    if (hasCaptivePortal)
+      keys.push("portal")
+    return keys.map(function (key) {
+      return {
+        key: key
+      }
+    })
+  }
   // Tooltip text for the Wi-Fi power switch.
   readonly property string toggleHint: Networking.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
   // The selectable DNS provider options, in display order.
   readonly property var dnsProviders: ["DHCP", "Cloudflare", "Google", "Custom"]
-  // Index into dnsProviders for keyboard nav.
-  property int dnsIndex: 0
   // ["2.4", "5", ...], or empty when there is nothing to choose between.
   // Wi-Fi only: on Ethernet the band of a secondary radio is not what the
   // panel is describing.
@@ -288,49 +270,6 @@ Panel {
   // The speed test needs an interface to test, so its hero action only
   // appears once there is one.
   readonly property bool canRunSpeedTest: !!info.iface
-  // Index into bandAvailable for keyboard nav within the band pills.
-  property int bandIndex: 0
-  // The band section has up to two cursor rows: the Automatic switch on the
-  // header line, then the pills. Same shape as wifiActionFocused.
-  property bool bandAutoFocused: true
-
-  onHeaderActionCountChanged: clampHeaderIndex()
-
-  // Availability shifts as scans land, so the option list can shrink out from
-  // under the cursor. Clamp the index and evacuate the section before it
-  // disappears, or the panel is left highlighting nothing.
-  onBandAvailableChanged: {
-    if (bandIndex > dnsBand.bandAvailable.length - 1)
-      bandIndex = Math.max(0, dnsBand.bandAvailable.length - 1)
-  }
-
-  onCanSelectBandChanged: {
-    if (!canSelectBand && focusSection === "band") {
-      focusSection = "dns"
-      bandAutoFocused = true
-    }
-  }
-
-  // Collapsing the pills out from under the cursor would leave it pointing at
-  // nothing, so send it up to the switch that is still on screen.
-  onBandPillsVisibleChanged: {
-    if (!bandPillsVisible)
-      bandAutoFocused = true
-  }
-
-  // Keeps headerIndex within [0, headerActionCount - 1].
-  function clampHeaderIndex() {
-    var max = Math.max(0, headerActionCount - 1)
-    if (headerIndex > max)
-      headerIndex = max
-    if (headerIndex < 0)
-      headerIndex = 0
-  }
-
-  // Moves the header cursor by delta, clamped to the available actions.
-  function selectHeaderByDelta(delta) {
-    headerIndex = Math.max(0, Math.min(headerActionCount - 1, headerIndex + delta))
-  }
 
   // Turns the Wi-Fi radio on or off via NetworkManager.
   function toggleNetwork() {
@@ -387,60 +326,36 @@ Panel {
   // outside a capture, and cleared whenever the dropdown closes.
   property var showcaseNames: []
 
-  // Runs whichever header action is under the keyboard cursor.
+  // Runs whichever header action is under the keyboard keyCursor.
   function activateHeader() {
-    if (headerIndex === qrHeaderIndex)
+    var row = headerRows[keyCursor.headerIndex]
+    var key = row ? row.key : ""
+    if (key === "qr")
       summonWifiQr()
-    else if (headerIndex === speedHeaderIndex)
+    else if (key === "speed")
       summonSpeedTest()
-    else if (headerIndex === toggleHeaderIndex)
+    else if (key === "toggle")
       toggleNetwork()
-    else if (headerIndex === portalHeaderIndex)
+    else if (key === "portal")
       openCaptivePortal()
   }
 
-  // Moves the keyboard cursor to a header action, from a mouse hover.
-  function setHeaderCursor(index) {
-    cursorActive = true
-    focusSection = "header"
-    headerIndex = index
-  }
-
-  // Moves the DNS provider cursor by delta, clamped to dnsProviders.
-  function selectDnsByDelta(delta) {
-    dnsIndex = Math.max(0, Math.min(dnsProviders.length - 1, dnsIndex + delta))
-  }
-
-  // Applies the DNS provider under the keyboard cursor.
+  // Applies the DNS provider under the keyboard keyCursor.
   function activateDns() {
-    if (dnsIndex < 0 || dnsIndex >= dnsProviders.length)
+    if (keyCursor.dnsIndex < 0 || keyCursor.dnsIndex >= dnsProviders.length)
       return
-    setDns(dnsProviders[dnsIndex])
+    setDns(dnsProviders[keyCursor.dnsIndex])
   }
 
-  // Moves the band pill cursor by delta, clamped to bandAvailable.
-  function selectBandByDelta(delta) {
-    bandIndex = Math.max(0, Math.min(dnsBand.bandAvailable.length - 1, bandIndex + delta))
-  }
-
-  // Applies the band pill or toggles Automatic, whichever is under the cursor.
+  // Applies the band pill or toggles Automatic, whichever is under the keyCursor.
   function activateBand() {
-    if (bandAutoFocused) {
+    if (keyCursor.bandAutoFocused) {
       dnsBand.toggleBandAuto()
       return
     }
-    if (bandIndex < 0 || bandIndex >= dnsBand.bandAvailable.length)
+    if (keyCursor.bandIndex < 0 || keyCursor.bandIndex >= dnsBand.bandAvailable.length)
       return
-    dnsBand.setBand(dnsBand.bandAvailable[bandIndex])
-  }
-
-  // Park the cursor on the pinned band, so opening the panel highlights the
-  // pill the user would expect. Under Automatic there are no pills, so the
-  // cursor belongs on the switch.
-  function syncBandIndex() {
-    var idx = dnsBand.bandAvailable.indexOf(dnsBand.bandSelected)
-    bandIndex = idx >= 0 ? idx : 0
-    bandAutoFocused = !bandPillsVisible
+    dnsBand.setBand(dnsBand.bandAvailable[keyCursor.bandIndex])
   }
 
   // Display label for a band value, delegating to Model.js.
@@ -453,11 +368,6 @@ Panel {
     return Model.bandTooltip(band)
   }
 
-  // Single cursor model: exactly one highlighted spot across the whole
-  // panel, located via `focusSection` + (`headerIndex` | `dnsIndex` |
-  // `selectedIndex`). Keyboard nav and clicks mutate this state at the
-  // root; hover only draws the controls' own fill and never moves it.
-  //
   // hoverFill and selectedFill fed stock's own rows and pills. The Aranea
   // view doesn't use them; they stay as stock wrote them so
   // tools/upstream-drift can line this file up with stock's.
@@ -474,14 +384,9 @@ Panel {
     wireless.active = opened
     if (opened) {
       refresh(true)
-      selectedIndex = wireless.networks.length > 0 ? 0 : -1
-      wifiActionFocused = false
-      focusSection = wireless.networks.length > 0 ? "wifi" : "dns"
-      let idx = dnsProviders.indexOf(dnsProvider)
-      dnsIndex = idx >= 0 ? idx : 0
-      syncBandIndex()
-      cursorActive = false
+      keyCursor.open()
     } else {
+      keyCursor.hide()
       // Reset throughput tracking so the next open doesn't compute a fake
       // rate from a sample taken minutes ago.
       telemetry.resetMeasurements()
@@ -489,55 +394,15 @@ Panel {
     }
   }
 
-  // Keep selectedIndex valid as scans refresh the network list.
-  // If the list empties (station gone, e.g. wifi off), bounce the cursor
-  // back to the DNS row so the panel doesn't end up with no cursor at all.
-  onWifiNetworksChanged: {
-    if (wireless.networks.length === 0) {
-      selectedIndex = -1
-      wifiActionFocused = false
-      if (focusSection === "wifi")
-        focusSection = "dns"
-    } else if (wireless.passwordSsid !== "") {
-      let passwordIndex = wireless.indexForSsid(wireless.passwordSsid)
-      if (passwordIndex >= 0) {
-        selectedIndex = passwordIndex
-        focusSection = "wifi"
-      }
-    } else if (selectedIndex >= wireless.networks.length) {
-      selectedIndex = wireless.networks.length - 1
-    } else if (selectedIndex < 0 && opened) {
-      selectedIndex = 0
-    }
-
-    if (selectedIndex < 0 || selectedIndex >= wireless.networks.length || !wireless.canForgetNetwork(wireless.networks[selectedIndex])) {
-      wifiActionFocused = false
-    }
-  }
-
-  // Moves focus onto/off of the selected row's forget action.
-  function selectWifiActionByDelta(delta) {
-    if (selectedIndex < 0 || selectedIndex >= wireless.networks.length)
-      return
-    if (!wireless.canForgetNetwork(wireless.networks[selectedIndex])) {
-      wifiActionFocused = false
-      return
-    }
-    if (delta > 0)
-      wifiActionFocused = true
-    else if (delta < 0)
-      wifiActionFocused = false
-  }
-
   // Enter/Space on the highlighted row: forgets on its forget button,
   // otherwise what a click does (NetworkWifi.activate).
   function activateSelected() {
-    if (wireless.busy || selectedIndex < 0 || selectedIndex >= wireless.networks.length)
+    if (wireless.busy || keyCursor.selectedIndex < 0 || keyCursor.selectedIndex >= wireless.networks.length)
       return
-    var net = wireless.networks[selectedIndex]
+    var net = wireless.networks[keyCursor.selectedIndex]
     if (!net)
       return
-    if (wifiActionFocused && wireless.canForgetNetwork(net)) {
+    if (keyCursor.wifiActionFocused && wireless.canForgetNetwork(net)) {
       wireless.forget(net)
       return
     }
@@ -752,6 +617,18 @@ Panel {
     onRefreshRequested: root.refresh()
   }
 
+  // Opened by onOpenedChanged, after the lists are refreshed.
+  NetworkCursor {
+    id: keyCursor
+    wifi: wireless
+    bands: dnsBand
+    headerRows: root.headerRows
+    savedRows: root.savedRows
+    dnsProviders: root.dnsProviders
+    canSelectBand: root.canSelectBand
+    bandPillsVisible: root.bandPillsVisible
+  }
+
   NetworkProfiles {
     id: profiles
     pollingEnabled: root.opened
@@ -842,165 +719,7 @@ Panel {
   // passphrase prompt closes (onPasswordSsidChanged); here it's the frame's
   // key catcher.
   readonly property Item keyCatcher: panel.focusTarget
-  // True while the keyboard drives the cursor; any pointer action clears it.
-  // The view outlines the cursor only then, so the mouse never shows one.
-  property bool keyboardCursor: false
-  // The cursor's row in the Saved section.
-  property int savedIndex: 0
-  // Whether the cursor sits on the Saved row's forget button.
-  property bool savedActionFocused: false
-  // The SSID of the Wi-Fi row the cursor was deliberately put on (a move,
-  // click, open or keyboard reveal; never a hover), so the cursor follows that
-  // network when a scan re-sorts the list. Never adopted from a clamp: when
-  // the network is gone it's "" and keyboard actions refuse until the user
-  // picks a row (CursorLogic.followCursor).
-  property string wifiCursorSsid: ""
-  // The uuid of the Saved row the cursor was put on (see wifiCursorSsid).
-  property string savedCursorKey: ""
-  // The header action ("qr", "speed" or "toggle") the cursor was put on, so
-  // an action appearing or vanishing never slides another under it.
-  property string headerCursorKey: ""
-  // The band control the cursor was put on: a pill's band, or "auto" for
-  // the Automatic switch (see headerCursorKey).
-  property string bandCursorKey: ""
-  // The section the user last deliberately put the cursor in (a move,
-  // click, a keyboard reveal, or "wifi" from open's row-0 placement; never
-  // a hover). An automatic move (a section emptying or hiding under the
-  // cursor) changes focusSection but not this, so keyboard actions there
-  // refuse until the user picks a row.
-  property string cursorChosenSection: ""
 
-  // Wi-Fi rows as {key} for the NetworkLogic cursor rules.
-  function wifiKeyRows() {
-    return wireless.networks.map(function (n) {
-      return {
-        key: n ? n.ssid : ""
-      }
-    })
-  }
-
-  // The shown header actions as {key}, in headerIndex order.
-  function headerKeyRows() {
-    var rows = []
-    if (canShareWifi)
-      rows.push({
-        key: "qr"
-      })
-    if (canRunSpeedTest)
-      rows.push({
-        key: "speed"
-      })
-    if (canToggleWifi)
-      rows.push({
-        key: "toggle"
-      })
-    if (hasCaptivePortal)
-      rows.push({
-        key: "portal"
-      })
-    return rows
-  }
-
-  // The band pills as {key}, in bandIndex order.
-  function bandKeyRows() {
-    return dnsBand.bandAvailable.map(function (b) {
-      return {
-        key: b
-      }
-    })
-  }
-
-  // SECTION's rows as {key}, or [] for a section without keyed rows.
-  function sectionKeyRows(section) {
-    if (section === "header")
-      return headerKeyRows()
-    if (section === "band")
-      return bandKeyRows()
-    if (section === "wifi")
-      return wifiKeyRows()
-    if (section === "saved")
-      return savedRows
-    return []
-  }
-
-  // The key SECTION's cursor was put on.
-  function sectionKey(section) {
-    if (section === "header")
-      return headerCursorKey
-    if (section === "band")
-      return bandCursorKey
-    if (section === "wifi")
-      return wifiCursorSsid
-    if (section === "saved")
-      return savedCursorKey
-    return ""
-  }
-
-  // Records KEY as the row SECTION's cursor was put on.
-  function setSectionKey(section, key) {
-    if (section === "header")
-      headerCursorKey = key
-    else if (section === "band")
-      bandCursorKey = key
-    else if (section === "wifi")
-      wifiCursorSsid = key
-    else if (section === "saved")
-      savedCursorKey = key
-  }
-
-  // Puts SECTION's cursor key on whatever row (or band control) it now
-  // shows and records SECTION as chosen: only for deliberate placements (a
-  // move or click).
-  function chooseCursorRow(section) {
-    cursorChosenSection = section
-    if (section === "band" && bandAutoFocused) {
-      bandCursorKey = "auto"
-      return
-    }
-    var row = sectionKeyRows(section)[cursorIndexIn(section)]
-    setSectionKey(section, row && typeof row.key === "string" ? row.key : "")
-  }
-
-  // Shows the keyboard cursor where it is and makes that its choice: the
-  // outline marks Enter's target, so the revealed section and row
-  // (NetworkLogic.revealTarget) are what the next Enter acts on. Nothing
-  // else changes.
-  function revealCursor() {
-    cursorActive = true
-    keyboardCursor = true
-    var next = NetworkLogic.revealTarget(cursorTarget(focusSection))
-    cursorChosenSection = next.chosen
-    if (!next.fixed)
-      setSectionKey(focusSection, next.key)
-  }
-
-  // Whether the keyboard may act on the cursor in SECTION: it's the section
-  // the user chose, and the cursor still sits on the row (or band control)
-  // they chose and can see (NetworkLogic.keyTargetConfirmed). DNS's pills
-  // never move. Keyboard actions refuse otherwise, so a re-sort, a vanished
-  // row or an automatic move never retargets a key press.
-  function cursorRowConfirmed(section) {
-    return NetworkLogic.keyTargetConfirmed(cursorTarget(section))
-  }
-
-  // The cursor's target in SECTION for NetworkLogic.keyTargetConfirmed and
-  // pressOutcome: the section, the one last chosen, whether its controls
-  // never move (DNS), and its rows, key and index.
-  function cursorTarget(section) {
-    var auto = section === "band" && bandAutoFocused
-    return {
-      section: section,
-      chosen: cursorChosenSection,
-      fixed: section === "dns",
-      rows: auto ? [
-        {
-          key: "auto"
-        }
-      ] : sectionKeyRows(section),
-      key: sectionKey(section),
-      index: auto ? 0 : cursorIndexIn(section)
-    }
-  }
   // The header caption's opacity, which connectionPhraseSwap fades between
   // phrases. Passed to the view on its own, outside networkView, so the fade
   // never rebuilds the view object.
@@ -1023,11 +742,7 @@ Panel {
     var net = wireless.networks[index]
     if (!net || wireless.busy)
       return
-    cursorActive = true
-    focusSection = "wifi"
-    selectedIndex = index
-    wifiActionFocused = false
-    chooseCursorRow("wifi")
+    keyCursor.placeOnWifi(index)
     wireless.activate(net)
   }
 
@@ -1055,7 +770,7 @@ Panel {
   readonly property var savedRows: CursorLogic.keepRows(rowCache, "saved", Showcase.showcaseLabels(NetworkLogic.savedRows(profiles.connections, profiles.ssidByUuid, wireless.networks.map(function (n) {
     return n.ssid
   }), Date.now() / 1000), showcaseNames, "Network", wireless.networks.length))
-  // The view's Wi-Fi rows, from stock's wifiNetworks. Their own binding,
+  // The view's Wi-Fi rows, from NetworkWifi.networks. Their own binding,
   // apart from networkView, so status, rates and the phrase never rebuild
   // them; a scan that changed nothing hands back the same array. Showcase
   // names relabel them in display order.
@@ -1158,21 +873,6 @@ Panel {
     }
   }))
 
-  // The cursor's index within its section.
-  function cursorIndexIn(section) {
-    if (section === "header")
-      return headerIndex
-    if (section === "band")
-      return bandIndex
-    if (section === "dns")
-      return dnsIndex
-    if (section === "wifi")
-      return selectedIndex
-    if (section === "saved")
-      return savedIndex
-    return -1
-  }
-
   // Everything the Aranea view draws (NetworkDropdown.view). Rates, the
   // graph, status, VPN state and the prompt are separate properties.
   // band.options and dns.options carry no selected flag (bandRows/dnsRows):
@@ -1220,11 +920,11 @@ Panel {
       },
       saved: savedRows,
       cursor: {
-        active: cursorActive && keyboardCursor,
-        section: focusSection,
-        index: cursorIndexIn(focusSection),
-        action: focusSection === "wifi" ? wifiActionFocused : focusSection === "saved" ? savedActionFocused : false,
-        bandAuto: bandAutoFocused
+        active: keyCursor.cursorActive && keyCursor.keyboardCursor,
+        section: keyCursor.focusSection,
+        index: keyCursor.cursorIndexIn(keyCursor.focusSection),
+        action: keyCursor.focusSection === "wifi" ? keyCursor.wifiActionFocused : keyCursor.focusSection === "saved" ? keyCursor.savedActionFocused : false,
+        bandAuto: keyCursor.bandAutoFocused
       },
       emptyText: networkManagerAvailable ? "" : "NetworkManager isn't running"
     })
@@ -1251,58 +951,9 @@ Panel {
   // Scrolls the keyboard cursor's row into the view's Wi-Fi/Saved scroll
   // area. Pointer moves leave the scroll position alone.
   function ensureCursorVisible() {
-    if (!opened || !cursorActive || !keyboardCursor)
+    if (!opened || !keyCursor.cursorActive || !keyCursor.keyboardCursor)
       return
-    dropdown.ensureVisible(focusSection, cursorIndexIn(focusSection))
-  }
-
-  // Moves the cursor one row up (DY < 0) or down through header, band,
-  // DNS, Wi-Fi and Saved, skipping whatever isn't on screen.
-  function moveVerticalBy(dy) {
-    var next = NetworkLogic.moveVertical({
-      section: focusSection,
-      index: cursorIndexIn(focusSection),
-      bandAuto: bandAutoFocused
-    }, dy, {
-      header: headerActionCount,
-      band: canSelectBand,
-      bandPills: bandPillsVisible,
-      wifi: wireless.networks.length,
-      saved: savedRows.length
-    })
-    if (next.section === "header" && focusSection !== "header")
-      headerIndex = 0
-    else if (next.section === "wifi")
-      selectedIndex = next.index
-    else if (next.section === "saved")
-      savedIndex = next.index
-    bandAutoFocused = next.bandAuto
-    wifiActionFocused = false
-    savedActionFocused = false
-    focusSection = next.section
-    // A keyboard move is a deliberate choice of the row it lands on.
-    chooseCursorRow(next.section)
-  }
-
-  // Moves the cursor sideways within its section, with stock's helpers. A
-  // pick in the header, band pills or DNS is a deliberate choice of what it
-  // lands on (NetworkLogic.sidewaysChooses).
-  function moveHorizontalBy(dx) {
-    var section = focusSection
-    var bandAuto = bandAutoFocused
-    if (section === "header")
-      selectHeaderByDelta(dx)
-    else if (section === "band") {
-      if (!bandAuto)
-        selectBandByDelta(dx)
-    } else if (section === "dns")
-      selectDnsByDelta(dx)
-    else if (section === "wifi")
-      selectWifiActionByDelta(dx)
-    else if (section === "saved" && savedIndex < savedRows.length)
-      savedActionFocused = dx > 0
-    if (NetworkLogic.sidewaysChooses(section, bandAuto))
-      chooseCursorRow(section)
+    dropdown.ensureVisible(keyCursor.focusSection, keyCursor.cursorIndexIn(keyCursor.focusSection))
   }
 
   // Enter: activates whatever the cursor sits on, refusing a row that isn't
@@ -1310,38 +961,38 @@ Panel {
   // forget action; on a Wi-Fi forget action it forgets, never anything else
   // (NetworkLogic.enterDecision).
   function activateCursor() {
-    if (!cursorRowConfirmed(focusSection))
+    if (!keyCursor.cursorRowConfirmed(keyCursor.focusSection))
       return
-    if (focusSection === "wifi") {
-      let wifiDecision = NetworkLogic.enterDecision("wifi", wifiActionFocused, wireless.canForgetNetwork(wireless.networks[selectedIndex]))
+    if (keyCursor.focusSection === "wifi") {
+      let wifiDecision = NetworkLogic.enterDecision("wifi", keyCursor.wifiActionFocused, wireless.canForgetNetwork(wireless.networks[keyCursor.selectedIndex]))
       if (wifiDecision === "forget")
-        wifiForget(selectedIndex)
+        wifiForget(keyCursor.selectedIndex)
       else if (wifiDecision === "activate")
         activateSelected()
       else
-        wifiActionFocused = false
-    } else if (focusSection === "saved") {
-      if (NetworkLogic.enterDecision("saved", savedActionFocused, true) === "forget")
-        forgetSaved(savedIndex)
+        keyCursor.wifiActionFocused = false
+    } else if (keyCursor.focusSection === "saved") {
+      if (NetworkLogic.enterDecision("saved", keyCursor.savedActionFocused, true) === "forget")
+        forgetSaved(keyCursor.savedIndex)
       else
-        savedActionFocused = true
-    } else if (focusSection === "header")
+        keyCursor.savedActionFocused = true
+    } else if (keyCursor.focusSection === "header")
       activateHeader()
-    else if (focusSection === "band")
+    else if (keyCursor.focusSection === "band")
       activateBand()
-    else if (focusSection === "dns")
+    else if (keyCursor.focusSection === "dns")
       activateDns()
   }
 
   // 'x': forgets the cursor's Wi-Fi row (when forgettable) or Saved row,
   // refusing a row the user didn't choose.
   function deleteCursor() {
-    if (!cursorRowConfirmed(focusSection))
+    if (!keyCursor.cursorRowConfirmed(keyCursor.focusSection))
       return
-    if (focusSection === "wifi")
-      wifiForget(selectedIndex)
-    else if (focusSection === "saved")
-      forgetSaved(savedIndex)
+    if (keyCursor.focusSection === "wifi")
+      wifiForget(keyCursor.selectedIndex)
+    else if (keyCursor.focusSection === "saved")
+      forgetSaved(keyCursor.savedIndex)
   }
 
   // Whether a pointer action ARG ({index, key}) still names the row it was
@@ -1359,7 +1010,7 @@ Panel {
       return
     var promptKey = name === "promptSubmit" || name === "promptCancel" || name === "passphraseEdited" || name === "identityEdited"
     if (!promptKey)
-      keyboardCursor = false
+      keyCursor.keyboardCursor = false
     if (name === "portal")
       openCaptivePortal()
     else if (name === "qr")
@@ -1379,10 +1030,10 @@ Panel {
     else if (name === "dns")
       setDns(arg.key)
     else if (name === "wifiPrimary") {
-      if (pointerRowMatches(wifiKeyRows(), arg))
+      if (pointerRowMatches(keyCursor.wifiKeyRows(), arg))
         wifiPrimary(arg.index)
     } else if (name === "wifiForget") {
-      if (pointerRowMatches(wifiKeyRows(), arg))
+      if (pointerRowMatches(keyCursor.wifiKeyRows(), arg))
         wifiForget(arg.index)
     } else if (name === "savedForget") {
       if (pointerRowMatches(savedRows, arg))
@@ -1400,124 +1051,22 @@ Panel {
     }
   }
 
-  // Additions to stock's open handler: a fresh open starts with the mouse's
-  // (outline-free) cursor and asks for the saved SSIDs; a close drops the
-  // Link history. When rows change, every keyed cursor follows the
-  // network, profile, action or band it was put on
-  // (CursorLogic.followCursor); when that's gone, the index is clamped
-  // but the key dropped, so keyboard actions refuse rather than hit the
-  // row that slid into its place.
+  // After stock's open handler and what follows from it: a close returns to
+  // the Network page and drops the Link history; an open asks for the saved
+  // SSIDs.
   Connections {
     target: root
     function onOpenedChanged() {
       if (!root.opened)
         root.activePage = "network"
       root.syncVpnPage()
-      root.keyboardCursor = false
-      root.savedActionFocused = false
       // Stand-in names never carry over into an open or past a close.
       root.showcaseNames = []
-      if (root.opened) {
+      if (root.opened)
         profiles.readSsids()
-        // Stock's open handler puts the Wi-Fi cursor on row 0, a deliberate
-        // placement, so that row is chosen (NetworkLogic.openChoice); with
-        // no Wi-Fi rows nothing is until the user moves, clicks or reveals
-        // the outline (which chooses what it shows). Saved starts on its first row
-        // too, followed until the user picks; the header and band take
-        // theirs on a move or click.
-        let open = NetworkLogic.openChoice(root.wifiKeyRows())
-        root.cursorChosenSection = open.chosen
-        root.wifiCursorSsid = open.key
-        root.savedIndex = 0
-        root.savedCursorKey = root.savedRows.length > 0 ? root.savedRows[0].key : ""
-        root.bandCursorKey = ""
-        root.headerCursorKey = ""
-      } else {
+      else
         telemetry.resetLinkHistory()
-      }
     }
-    function onWifiNetworksChanged() {
-      if (wireless.networks.length === 0) {
-        // The list emptied under the chosen Wi-Fi row (stock bounces the
-        // cursor to DNS): the outline hides until the next key.
-        if (root.cursorChosenSection === "wifi")
-          root.keyboardCursor = false
-        root.wifiCursorSsid = ""
-        return
-      }
-      // An open prompt pins its own row, as stock's handler does. A lost
-      // row under the outline hides it (CursorLogic.followShown).
-      var key = wireless.passwordSsid !== "" ? wireless.passwordSsid : root.wifiCursorSsid
-      var next = CursorLogic.followShown(root.wifiKeyRows(), key, root.selectedIndex, root.keyboardCursor)
-      root.selectedIndex = next.index
-      root.wifiCursorSsid = next.key
-      if (root.focusSection === "wifi")
-        root.keyboardCursor = next.keyboard
-      // A lost row, or one that can no longer be forgotten, drops the
-      // forget focus, so Enter can't turn into a disconnect.
-      if (!next.confirmed || !wireless.canForgetNetwork(wireless.networks[next.index]))
-        root.wifiActionFocused = false
-    }
-    function onSavedRowsChanged() {
-      var next = CursorLogic.followShown(root.savedRows, root.savedCursorKey, root.savedIndex, root.keyboardCursor)
-      root.savedIndex = Math.max(0, next.index)
-      root.savedCursorKey = next.key
-      if (!next.confirmed)
-        root.savedActionFocused = false
-      if (root.focusSection === "saved")
-        root.keyboardCursor = next.keyboard
-      if (root.focusSection === "saved" && root.savedRows.length === 0) {
-        // An automatic move: the outline hides until the next key.
-        let fallback = NetworkLogic.savedEmptyFallback(wireless.networks.length)
-        root.keyboardCursor = false
-        root.focusSection = fallback.section
-        if (fallback.section === "wifi") {
-          root.selectedIndex = fallback.index
-          root.wifiCursorSsid = fallback.key
-          root.wifiActionFocused = false
-        }
-      }
-    }
-    function onBandAvailableChanged() {
-      if (root.bandCursorKey === "auto")
-        return
-      var next = CursorLogic.followShown(root.bandKeyRows(), root.bandCursorKey, root.bandIndex, root.keyboardCursor)
-      if (next.index >= 0)
-        root.bandIndex = next.index
-      root.bandCursorKey = next.key
-      if (root.focusSection === "band")
-        root.keyboardCursor = next.keyboard
-    }
-    function onHasCaptivePortalChanged() {
-      root.followHeaderCursor()
-    }
-    function onCanShareWifiChanged() {
-      root.followHeaderCursor()
-    }
-    function onCanSelectBandChanged() {
-      // The band section hiding under the chosen band control (stock
-      // bounces the cursor to DNS): the outline hides until the next key.
-      if (!root.canSelectBand && root.cursorChosenSection === "band")
-        root.keyboardCursor = false
-    }
-    function onCanRunSpeedTestChanged() {
-      root.followHeaderCursor()
-    }
-    function onCanToggleWifiChanged() {
-      root.followHeaderCursor()
-    }
-  }
-
-  // Keeps the header cursor on the action it was put on as actions appear
-  // and vanish (stock only clamps the index); a lost action under the
-  // outline hides it (CursorLogic.followShown).
-  function followHeaderCursor() {
-    var next = CursorLogic.followShown(headerKeyRows(), headerCursorKey, headerIndex, keyboardCursor)
-    if (next.index >= 0)
-      headerIndex = next.index
-    headerCursorKey = next.key
-    if (focusSection === "header")
-      keyboardCursor = next.keyboard
   }
 
   // The Aranea view in the shared keyboard frame. The view pins the header
@@ -1542,7 +1091,7 @@ Panel {
       if (root.vpnPageActive)
         root.vpnController.disarmPointer()
       dropdown.disarmPointer()
-      root.keyboardCursor = true
+      keyCursor.keyboardCursor = true
       root.switchPanel(direction)
     }
     onMoveRequested: function (dx, dy) {
@@ -1555,23 +1104,10 @@ Panel {
         return
       }
       dropdown.disarmPointer()
-      // The first key after opening or after mouse use only reveals the
-      // cursor where it is; stock lets an upward first press move as well.
-      var revealing = !root.cursorActive || !root.keyboardCursor
-      if (revealing)
-        root.revealCursor()
-      if (!revealing || dy < 0) {
-        if (dy !== 0)
-          root.moveVerticalBy(dy)
-        if (dx !== 0)
-          root.moveHorizontalBy(dx)
-      }
+      keyCursor.navigate(dx, dy)
       Qt.callLater(root.ensureCursorVisible)
     }
-    // Enter and x act only on a cursor the keyboard is showing; on a hidden
-    // one (a fresh open, or after pointer use) they only reveal it, as
-    // arrows do, and the revealed row is Enter's next target. A row that
-    // changed under a shown outline is refused (NetworkLogic.pressOutcome).
+    // Enter and x act only where NetworkCursor.press allows it.
     onActivateRequested: {
       if (root.bluetoothPageActive) {
         root.bluetoothController.activateKeyboard()
@@ -1582,11 +1118,8 @@ Panel {
         return
       }
       dropdown.disarmPointer()
-      var outcome = NetworkLogic.pressOutcome(root.cursorTarget(root.focusSection), root.cursorActive, root.keyboardCursor)
-      if (outcome === "act")
+      if (keyCursor.press())
         root.activateCursor()
-      else if (outcome !== "refuse")
-        root.revealCursor()
       Qt.callLater(root.ensureCursorVisible)
     }
     onDeleteRequested: {
@@ -1600,11 +1133,8 @@ Panel {
         return
       }
       dropdown.disarmPointer()
-      var outcome = NetworkLogic.pressOutcome(root.cursorTarget(root.focusSection), root.cursorActive, root.keyboardCursor)
-      if (outcome === "act")
+      if (keyCursor.press())
         root.deleteCursor()
-      else if (outcome !== "refuse")
-        root.revealCursor()
       Qt.callLater(root.ensureCursorVisible)
     }
     onTextKey: function (t) {
@@ -1634,10 +1164,10 @@ Panel {
       }
       dropdown.disarmPointer()
       if (t === "r" || t === "R") {
-        root.keyboardCursor = true
+        keyCursor.keyboardCursor = true
         root.refresh()
       } else if (t === "w" || t === "W") {
-        root.keyboardCursor = true
+        keyCursor.keyboardCursor = true
         root.toggleNetwork()
       }
     }
