@@ -32,8 +32,10 @@ plugins/araneadev.shared/NmcliTerse.js 100
 plugins/araneadev.shared/ServiceRegistry.js 100
 plugins/araneadev.shared/ShowcaseLogic.js 100
 plugins/araneadev.shared/VpnApps.js 100
+plugins/araneadev.speedtest/SpeedLogic.js 100
 plugins/araneadev.tray/TrayLogic.js 100
 plugins/araneadev.vpn/VpnLogic.js 100
 plugins/araneadev.weather/WeatherLogic.js 100
-plugins/araneadev.worldclock/WorldClockLogic.js 100
+plugins/araneadev.wifiqr/QrLogic.js 100
 plugins/araneadev.worldclock/WorldCities.js 100
+plugins/araneadev.worldclock/WorldClockLogic.js 100

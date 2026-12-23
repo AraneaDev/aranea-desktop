@@ -74,6 +74,8 @@ settings_installed=false
 emojis_installed=false
 reminders_installed=false
 image_picker_installed=false
+# Summoned cards that replace an Omarchy one of the same name, as found.
+cards_installed=()
 vpn_installed=false
 sudo_installed=false
 sudo_marker="$state_root/sudo-widget-placed"
@@ -98,6 +100,14 @@ for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.agents/manifest.json" ]] && agents_installed=true
   [[ -f "$dir/plugins/araneadev.vpn/manifest.json" ]] && vpn_installed=true
 done
+for card in speedtest disk-speedtest wifiqr; do
+  for dir in "$given_config_dir" "$config_dir"; do
+    [[ -f "$dir/plugins/araneadev.$card/manifest.json" ]] || continue
+    cards_installed+=("$card")
+    break
+  done
+done
+cards_json="$(jq -cn '$ARGS.positional' --args -- ${cards_installed[@]+"${cards_installed[@]}"})"
 # Removes the temp file on exit.
 cleanup() { rm -f "$tmp_file"; }
 trap cleanup EXIT
@@ -119,7 +129,7 @@ note_polkit_handover() {
   fi
 }
 
-jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson emojis "$emojis_installed" --argjson reminders "$reminders_installed" --argjson imagePicker "$image_picker_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
+jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson emojis "$emojis_installed" --argjson reminders "$reminders_installed" --argjson imagePicker "$image_picker_installed" --argjson cards "$cards_json" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
   include "sudo-shell-config";
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
@@ -249,7 +259,8 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
     ] + (if $settings then [{id: "araneadev.settings"}] else [] end)
       + (if $emojis then [{id: "araneadev.emojis"}] else [] end)
       + (if $reminders then [{id: "araneadev.reminders"}] else [] end)
-      + (if $imagePicker then [{id: "araneadev.image-picker"}] else [] end) | dedupe_by_id)
+      + (if $imagePicker then [{id: "araneadev.image-picker"}] else [] end)
+      + ($cards | map({id: "araneadev.\(.)"})) | dedupe_by_id)
   | .disabledPlugins = (((.disabledPlugins // []) + [
       "omarchy.bar",
       "omarchy.clipboard",
@@ -260,7 +271,8 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       "omarchy.polkit"
     ] + (if $emojis then ["omarchy.emojis"] else [] end)
       + (if $reminders then ["omarchy.reminders"] else [] end)
-      + (if $imagePicker then ["omarchy.image-picker"] else [] end)) | unique | sort)
+      + (if $imagePicker then ["omarchy.image-picker"] else [] end)
+      + ($cards | map("omarchy.\(.)"))) | unique | sort)
   # Tell the host to re-enable the Omarchy plugin if the user ever disables
   # an Aranea clone by hand (host bookkeeping for cloned plugins; for polkit
   # this keeps an agent registered).
@@ -269,6 +281,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       + (if $emojis then ["araneadev.emojis"] else [] end)
       + (if $reminders then ["araneadev.reminders"] else [] end)
       + (if $imagePicker then ["araneadev.image-picker"] else [] end)
+      + ($cards | map("araneadev.\(.)"))
       + (if $audio then ["araneadev.audio"] else [] end)
       + (if $bluetooth then ["araneadev.bluetooth"] else [] end)
       + (if $clock then ["araneadev.clock"] else [] end)
