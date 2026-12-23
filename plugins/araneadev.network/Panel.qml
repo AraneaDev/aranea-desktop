@@ -65,7 +65,7 @@ Panel {
       return
     root.activePage = page === "vpn" || page === "bluetooth" ? page : "network"
     root.keyboardCursor = false
-    root.cancelPasswordPrompt()
+    wireless.cancelPasswordPrompt()
     dropdown.disarmPointer()
     if (root.vpnController)
       root.vpnController.disarmPointer()
@@ -120,14 +120,7 @@ Panel {
   // Centralized close so callers can't forget to drop the passphrase prompt.
   function close() {
     root.controller.hide()
-    cancelPasswordPrompt()
-  }
-
-  // Clears the inline passphrase prompt's state.
-  function cancelPasswordPrompt() {
-    passwordSsid = ""
-    passwordText = ""
-    identityText = ""
+    wireless.cancelPasswordPrompt()
   }
 
   // Live connection details from `ip` / /sys / iw.
@@ -208,17 +201,19 @@ Panel {
   }
 
   // All network devices NetworkManager reports, or [] before it's ready.
-  readonly property var networkDevices: Networking.devices ? Networking.devices.values : []
+  property var networkDevices: Networking.devices ? Networking.devices.values : []
   // The Wi-Fi device to drive, preferring one that's actually connected.
-  readonly property var wifiDevice: findDevice(DeviceType.Wifi)
-  // Raw WifiNetwork objects from wifiDevice, or [] when there's no device.
-  readonly property var wifiNetworkObjects: wifiDevice && wifiDevice.networks ? wifiDevice.networks.values : []
-  // The currently connected Wi-Fi network, or null.
-  readonly property var connectedWifiNetwork: findConnectedWifiNetwork()
-  // Plain-object snapshots of wifiNetworkObjects for the row list, sorted for display.
-  property var wifiNetworks: []
-  // Whether a Wi-Fi scan triggered by this panel is in flight.
-  property bool scanning: false
+  readonly property var wifiDevice: NetworkLogic.preferredDevice(networkDevices, DeviceType.Wifi)
+  // The networks in range, as rows (NetworkWifi.networks).
+  property alias wifiNetworks: wireless.networks
+  // The SSID the passphrase prompt is open for, or "".
+  property alias passwordSsid: wireless.passwordSsid
+  // The passphrase typed into the prompt.
+  property alias passwordText: wireless.passwordText
+  // The passphrase prompt, as the view draws it.
+  property alias promptView: wireless.promptView
+  // SSID -> {text, failed, busy} for every Wi-Fi row.
+  property alias wifiStatusView: wireless.statusView
   // What dnsBand has in force or in flight.
   property alias dnsProvider: dnsBand.dnsProvider
   // The DNS provider being set, or "".
@@ -229,44 +224,6 @@ Panel {
   property alias bandAvailable: dnsBand.bandAvailable
   // The band being pinned, or "".
   property alias pendingBand: dnsBand.pendingBand
-  // Whether a Wi-Fi device is present to scan and connect with.
-  property bool wifiStationAvailable: false
-
-  // Per-row in-flight state. `actionSsid` flips on for the row whose action
-  // is currently running so it can render "Connecting…" / "Disconnecting…" /
-  // "Forgetting…". `passwordSsid` is the row currently expanded into
-  // password-entry mode; we keep it open across refresh cycles so a slow scan
-  // doesn't collapse the input the user is typing into. Rows must gate
-  // comparisons on the matching `*Kind`/`*Reason` being non-empty so a
-  // hidden-SSID row (ssid == "") doesn't collide with the "" defaults.
-  property string actionSsid: ""
-  // Which action is running, or "" when idle.
-  property string actionKind: ""  // "connect" | "disconnect" | "forget"
-  // The SSID the last action failed for, until cleared.
-  property string failureSsid: ""
-  // Human-readable reason the last action failed, until cleared.
-  property string failureReason: ""
-  // The SSID whose row is expanded into the passphrase prompt, or "".
-  property string passwordSsid: ""
-  // The passphrase text currently typed into the inline prompt.
-  property string passwordText: ""
-  // The 802.1X identity text typed into the inline prompt (enterprise networks).
-  property string identityText: ""
-
-  // ConnectionFailReason values as a plain object, so Model.js helpers stay
-  // pure JS and Node-testable.
-  readonly property var connectionFailReasons: ({
-      NoSecrets: ConnectionFailReason.NoSecrets,
-      WifiAuthTimeout: ConnectionFailReason.WifiAuthTimeout,
-      WifiNetworkLost: ConnectionFailReason.WifiNetworkLost,
-      WifiClientDisconnected: ConnectionFailReason.WifiClientDisconnected,
-      WifiClientFailed: ConnectionFailReason.WifiClientFailed
-    })
-
-  // True while any wifi action is mid-flight. Rows
-  // disable themselves on this so clicks on the other rows don't silently
-  // no-op against runNetworkAction's serialized guard.
-  readonly property bool busy: actionKind !== ""
 
   // Index into `wifiNetworks` for keyboard navigation. -1 = no selection.
   property int selectedIndex: -1
@@ -282,15 +239,15 @@ Panel {
   // Index into the header action row (QR / speed test / Wi-Fi toggle) for keyboard nav.
   property int headerIndex: 0
   // Whether there's a connected Wi-Fi network to disconnect from.
-  readonly property bool canDisconnect: !!connectedWifiNetwork
+  readonly property bool canDisconnect: !!wireless.connectedNetwork
   // Kept for stock parity; the disconnect action lives on the row, not the header.
   readonly property bool headerHasDisconnect: false
   // Whether the connected Wi-Fi network can be shared via QR code.
-  readonly property bool canShareWifi: info.type === "wifi" && canShareNetwork(connectedWifiNetwork)
+  readonly property bool canShareWifi: info.type === "wifi" && wireless.canShareNetwork(wireless.connectedNetwork)
   // The hero switch is the Wi-Fi radio, so it only exists when there is a
   // radio to switch. On a wired box it would otherwise sit there reading
   // "off" beside a perfectly live Ethernet connection.
-  readonly property bool canToggleWifi: networkManagerAvailable && wifiStationAvailable
+  readonly property bool canToggleWifi: networkManagerAvailable && wireless.available
   // Header action slot for the QR button, or -1 when it isn't shown.
   readonly property int qrHeaderIndex: canShareWifi ? 0 : -1
   // Header action slot for the speed test button, or -1 when it isn't shown.
@@ -510,67 +467,25 @@ Panel {
   readonly property color selectedFill: bar ? Style.selectedFillFor(bar.foreground, Commons.Color.accent) : "transparent"
   // qmllint enable missing-property
 
-  // scannerEnabled lives on the shared WifiDevice, which has no reference
-  // counting, and a bar widget is instantiated once per monitor. Tracking the
-  // device this instance turned scanning on for keeps the release correct when
-  // the panel closes, the device is replaced, or the widget is destroyed —
-  // without a closed instance ever claiming the scanner.
-  property var scannerDevice: null
-
-  // Turns the Wi-Fi scanner on or off for whichever device this panel owns scanning for.
-  function setScannerEnabled(enabled) {
-    var nextDevice = opened ? wifiDevice : null
-
-    if (scannerDevice && scannerDevice !== nextDevice)
-      scannerDevice.scannerEnabled = false
-
-    scannerDevice = nextDevice
-
-    if (scannerDevice)
-      scannerDevice.scannerEnabled = enabled
-  }
-
-  Component.onDestruction: {
-    if (scannerDevice)
-      scannerDevice.scannerEnabled = false
-  }
-
   // KeyboardPanel primes layer-shell focus whenever the panel opens. That's
   // what makes the SUPER+CTRL+W keybind land here with navigation ready.
   onOpenedChanged: {
     root.syncBluetoothPage()
+    wireless.active = opened
     if (opened) {
       refresh(true)
-      selectedIndex = wifiNetworks.length > 0 ? 0 : -1
+      selectedIndex = wireless.networks.length > 0 ? 0 : -1
       wifiActionFocused = false
-      focusSection = wifiNetworks.length > 0 ? "wifi" : "dns"
+      focusSection = wireless.networks.length > 0 ? "wifi" : "dns"
       let idx = dnsProviders.indexOf(dnsProvider)
       dnsIndex = idx >= 0 ? idx : 0
       syncBandIndex()
       cursorActive = false
     } else {
-      // Drop a restart armed by this open: without it a close/reopen inside
-      // the 100ms window reuses the running timer and re-enables the scanner
-      // almost immediately, undoing the deferral #6605 restored.
-      scanRestart.stop()
       // Reset throughput tracking so the next open doesn't compute a fake
       // rate from a sample taken minutes ago.
       telemetry.resetMeasurements()
-      setScannerEnabled(false)
-    }
-  }
-
-  // When the passphrase prompt closes (Esc / Cancel / success) restore
-  // focus to the keyCatcher so j/k/Enter resume working without a click.
-  // The KeyboardPanel's focusTarget covers initial popup-open; this handles
-  // the inline-editor case where focus was handed off to a child.
-  onPasswordSsidChanged: {
-    if (passwordSsid === "" && opened) {
-      passwordText = ""
-      Qt.callLater(function () {
-        if (keyCatcher)
-          keyCatcher.forceActiveFocus()
-      })
+      wireless.stopScan()
     }
   }
 
@@ -578,52 +493,33 @@ Panel {
   // If the list empties (station gone, e.g. wifi off), bounce the cursor
   // back to the DNS row so the panel doesn't end up with no cursor at all.
   onWifiNetworksChanged: {
-    if (wifiNetworks.length === 0) {
+    if (wireless.networks.length === 0) {
       selectedIndex = -1
       wifiActionFocused = false
       if (focusSection === "wifi")
         focusSection = "dns"
-    } else if (passwordSsid !== "") {
-      let passwordIndex = wifiIndexForSsid(passwordSsid)
+    } else if (wireless.passwordSsid !== "") {
+      let passwordIndex = wireless.indexForSsid(wireless.passwordSsid)
       if (passwordIndex >= 0) {
         selectedIndex = passwordIndex
         focusSection = "wifi"
       }
-    } else if (selectedIndex >= wifiNetworks.length) {
-      selectedIndex = wifiNetworks.length - 1
+    } else if (selectedIndex >= wireless.networks.length) {
+      selectedIndex = wireless.networks.length - 1
     } else if (selectedIndex < 0 && opened) {
       selectedIndex = 0
     }
 
-    if (selectedIndex < 0 || selectedIndex >= wifiNetworks.length || !canForgetNetwork(wifiNetworks[selectedIndex])) {
+    if (selectedIndex < 0 || selectedIndex >= wireless.networks.length || !wireless.canForgetNetwork(wireless.networks[selectedIndex])) {
       wifiActionFocused = false
     }
   }
 
-  onWifiDeviceChanged: {
-    setScannerEnabled(true)
-    syncWifiNetworks()
-  }
-
-  onWifiNetworkObjectsChanged: syncWifiNetworks()
-
-  // Whether net can be forgotten, delegating to Model.js.
-  function canForgetNetwork(net) {
-    return Model.canForgetNetwork(net)
-  }
-
-  // Whether net is connected and not an enterprise (802.1X) network, so it can be shared via QR.
-  function canShareNetwork(net) {
-    if (!net || !net.connected)
-      return false
-    return net.security !== WifiSecurityType.Wpa2Eap && net.security !== WifiSecurityType.WpaEap
-  }
-
   // Moves focus onto/off of the selected row's forget action.
   function selectWifiActionByDelta(delta) {
-    if (selectedIndex < 0 || selectedIndex >= wifiNetworks.length)
+    if (selectedIndex < 0 || selectedIndex >= wireless.networks.length)
       return
-    if (!canForgetNetwork(wifiNetworks[selectedIndex])) {
+    if (!wireless.canForgetNetwork(wireless.networks[selectedIndex])) {
       wifiActionFocused = false
       return
     }
@@ -633,47 +529,35 @@ Panel {
       wifiActionFocused = false
   }
 
-  // Enter/Space on the highlighted row. Mirrors row-click semantics:
-  // connected → disconnect, credentials-required/unknown → prompt,
-  // passwordless/known → connect.
+  // Enter/Space on the highlighted row: forgets on its forget button,
+  // otherwise what a click does (NetworkWifi.activate).
   function activateSelected() {
-    if (busy || selectedIndex < 0 || selectedIndex >= wifiNetworks.length)
+    if (wireless.busy || selectedIndex < 0 || selectedIndex >= wireless.networks.length)
       return
-    var net = wifiNetworks[selectedIndex]
+    var net = wireless.networks[selectedIndex]
     if (!net)
       return
-    if (wifiActionFocused && canForgetNetwork(net)) {
-      forget(net)
+    if (wifiActionFocused && wireless.canForgetNetwork(net)) {
+      wireless.forget(net)
       return
     }
-    // Only act on a row that still resolves. disconnect() falls back to
-    // connectedWifiNetwork when handed null, so a row left stale by scan churn
-    // would otherwise tear down whatever is connected now instead.
-    if (net.connected) {
-      disconnectRow(net.ssid)
-      return
-    }
-    if (requiresCredentials(net.security) && !net.known) {
-      openPasswordPrompt(net.ssid)
-      return
-    }
-    connectDirectly(net.ssid)
+    wireless.activate(net)
   }
 
   // Bar pill state, derived from the native NetworkManager service so the
   // icon reflects connection changes without polling. Wired is preferred
   // when both are up, matching the default-route device.
-  readonly property var wiredDevice: findDevice(DeviceType.Wired)
+  readonly property var wiredDevice: NetworkLogic.preferredDevice(networkDevices, DeviceType.Wired)
   // The bar icon's connection kind: "ethernet" | "wifi" | "disconnected".
   readonly property string kind: {
     if (wiredDevice && wiredDevice.connected)
       return "ethernet"
-    if (connectedWifiNetwork)
+    if (wireless.connectedNetwork)
       return "wifi"
     return "disconnected"
   }
   // Connected Wi-Fi signal strength as a percentage, or -1 when not on Wi-Fi.
-  readonly property int signalStrength: connectedWifiNetwork ? Math.round((connectedWifiNetwork.signalStrength || 0) * 100) : -1
+  readonly property int signalStrength: wireless.connectedNetwork ? Math.round((wireless.connectedNetwork.signalStrength || 0) * 100) : -1
 
   // Copies value to the clipboard via wl-copy.
   function copyToClipboard(value) {
@@ -692,7 +576,7 @@ Panel {
   // panel is closed, so its cached interface can be stale.
   function summonWifiQr(forceDetect) {
     controller.hide()
-    cancelPasswordPrompt()
+    wireless.cancelPasswordPrompt()
     var payload = {}
     if (!forceDetect && info.type === "wifi" && info.iface) {
       payload.iface = info.iface
@@ -710,18 +594,7 @@ Panel {
       scanWifi = false
     telemetry.refresh()
     dnsBand.refresh()
-    // A closed panel has no nearby-network list to fill, and bare refresh()
-    // reaches here from action completion, timeouts and construction.
-    if (opened && wifiDevice) {
-      if (scanWifi) {
-        scanning = true
-        setScannerEnabled(false)
-        scanRestart.start()
-      } else {
-        setScannerEnabled(true)
-      }
-    }
-    syncWifiNetworks()
+    wireless.refresh(scanWifi)
   }
 
   // Formats a link speed (Mbps) for the header detail, delegating to Model.js.
@@ -774,56 +647,9 @@ Panel {
     return Model.formatPacketLoss(percent, hasInternetPing)
   }
 
-  // Prefer a connected device: a machine can expose several NICs of the
-  // same type (e.g. an idle onboard port alongside the active adapter),
-  // and the first-enumerated one may be carrierless.
-  function findDevice(type) {
-    var devices = networkDevices || []
-    var fallback = null
-    for (let i = 0; i < devices.length; i++) {
-      let device = devices[i]
-      if (!device || device.type !== type)
-        continue
-      if (device.connected)
-        return device
-      if (!fallback)
-        fallback = device
-    }
-    return fallback
-  }
-
-  // The Wi-Fi network object NetworkManager reports as connected, or null.
-  function findConnectedWifiNetwork() {
-    var networks = wifiNetworkObjects || []
-    for (let i = 0; i < networks.length; i++) {
-      if (networks[i] && networks[i].connected)
-        return networks[i]
-    }
-    return null
-  }
-
-  // Rebuilds wifiNetworks from the live WifiNetwork objects.
-  function syncWifiNetworks() {
-    var nets = []
-    var networks = wifiNetworkObjects || []
-
-    for (let i = 0; i < networks.length; i++) {
-      let network = networks[i]
-      if (!network)
-        continue
-      checkActionCompletion(network)
-      let row = Model.wifiRow(network)
-      if (row)
-        nets.push(row)
-    }
-    wifiNetworks = Model.sortWifiRows(nets)
-    wifiStationAvailable = !!wifiDevice
-    scanning = false
-  }
-
   // Section header text ("Connected"/"Known"/"Available") for a row index, delegating to Model.js.
   function wifiSectionTitle(index) {
-    return Model.wifiSectionTitle(wifiNetworks, index)
+    return Model.wifiSectionTitle(wireless.networks, index)
   }
 
   // Signal-strength glyph for a row, delegating to Model.js.
@@ -837,11 +663,10 @@ Panel {
   // panel knows it; the plugin looks it up itself otherwise.
   function summonSpeedTest() {
     controller.hide()
-    cancelPasswordPrompt()
+    wireless.cancelPasswordPrompt()
     // Release the scanner now rather than with the close, so no fresh scan
     // starts after the speed test aborts the one in flight.
-    scanRestart.stop()
-    setScannerEnabled(false)
+    wireless.stopScan()
     var connection = ""
     if (info.type === "wifi")
       connection = info.ssid || "Wi-Fi"
@@ -891,160 +716,6 @@ Panel {
     dnsBand.setDns(provider)
   }
 
-  // Whether security needs a passphrase, delegating to Model.js.
-  function requiresCredentials(security) {
-    return Model.requiresCredentials(security, WifiSecurityType.Open, WifiSecurityType.Owe)
-  }
-
-  // Expands ssid's row into the inline passphrase prompt.
-  function openPasswordPrompt(ssid) {
-    if (passwordSsid !== ssid) {
-      passwordText = ""
-      identityText = ""
-    }
-    passwordSsid = ssid
-  }
-
-  // The live WifiNetwork object for ssid, or null.
-  function networkForSsid(ssid) {
-    var networks = wifiNetworkObjects || []
-    for (let i = 0; i < networks.length; i++) {
-      if (networks[i] && networks[i].name === ssid)
-        return networks[i]
-    }
-    return null
-  }
-
-  // Index into wifiNetworks for ssid, or -1.
-  function wifiIndexForSsid(ssid) {
-    for (let i = 0; i < wifiNetworks.length; i++) {
-      if (wifiNetworks[i] && wifiNetworks[i].ssid === ssid)
-        return i
-    }
-    return -1
-  }
-
-  // Starts a tracked Wi-Fi action (connect/disconnect/forget) with a timeout safety net.
-  function runNetworkAction(kind, network, callback) {
-    if (actionKind !== "" || !network)
-      return
-    var ssid = network.name || ""
-    actionSsid = ssid
-    actionKind = kind
-    failureSsid = ""
-    failureReason = ""
-    callback(network)
-    // Safety net: if onExited never fires (process death, signal handler
-    // throws, etc.), clear the busy state so the row doesn't get stuck on
-    // "Connecting…" / "Disconnecting…" forever.
-    actionTimeout.restart()
-  }
-
-  // Clears in-flight action state once it completes.
-  function clearNetworkAction() {
-    actionTimeout.stop()
-    if (actionKind === "connect")
-      passwordSsid = ""
-    failureSsid = ""
-    failureReason = ""
-    actionSsid = ""
-    actionKind = ""
-    refresh()
-  }
-
-  // Records a failed action's reason so the row can show it.
-  function failNetworkAction(network, reason) {
-    if (!network || actionKind === "" || actionSsid !== (network.name || ""))
-      return
-    actionTimeout.stop()
-    failureSsid = actionSsid
-    failureReason = networkFailureReason(reason, requiresCredentials(network.security))
-    actionSsid = ""
-    actionKind = ""
-    refresh()
-  }
-
-  // Human-readable failure reason for a ConnectionFailReason, delegating to Model.js.
-  function networkFailureReason(reason, needsCredentials) {
-    return Model.networkFailureReason(reason, needsCredentials, connectionFailReasons)
-  }
-
-  // Whether a failure should reopen the passphrase prompt, delegating to Model.js.
-  function shouldRepromptPassphrase(reason, needsCredentials) {
-    return Model.shouldRepromptPassphrase(reason, needsCredentials, connectionFailReasons)
-  }
-
-  // Clears the in-flight action once network reflects its outcome.
-  function checkActionCompletion(network) {
-    if (!network || actionKind === "" || actionSsid !== (network.name || ""))
-      return
-    if (actionKind === "connect" && network.connected)
-      clearNetworkAction()
-    else if (actionKind === "disconnect" && !network.connected && !network.stateChanging)
-      clearNetworkAction()
-    else if (actionKind === "forget" && !network.known && !network.stateChanging)
-      clearNetworkAction()
-  }
-
-  // Connects to ssid without a passphrase.
-  function connectDirectly(ssid) {
-    runNetworkAction("connect", networkForSsid(ssid), function (network) {
-      network.connect()
-    })
-  }
-
-  // Connects to ssid using a PSK passphrase.
-  function connectWithPassphrase(ssid, passphrase) {
-    runNetworkAction("connect", networkForSsid(ssid), function (network) {
-      network.connectWithPsk(passphrase)
-    })
-  }
-
-  // Connects to ssid using 802.1X identity/passphrase credentials.
-  function connectEnterprise(ssid, identity, passphrase) {
-    runNetworkAction("connect", networkForSsid(ssid), function (network) {
-      enterpriseConnect.secret = passphrase
-      enterpriseConnect.command = ["bash", "-c", Model.enterpriseConnectScript, "nmcli-eap", ssid, identity]
-      enterpriseConnect.running = true
-    })
-  }
-
-  // Creates and activates the 802.1X profile (see Model.enterpriseConnectScript).
-  // The password goes over stdin, never argv.
-  Process {
-    id: enterpriseConnect
-    property string secret: ""
-    stdinEnabled: true
-    onStarted: {
-      write(secret + "\n")
-      secret = ""
-    }
-  }
-
-  // Disconnects network, or the currently connected network when network is null.
-  function disconnect(network) {
-    runNetworkAction("disconnect", network || connectedWifiNetwork, function (net) {
-      net.disconnect()
-    })
-  }
-
-  // Disconnect from a row's SSID. Rows are primitive snapshots that can outlive
-  // their WifiNetwork, and disconnect()'s null fallback targets whatever is
-  // connected now, so a stale row must do nothing rather than hit an unrelated
-  // network. Callers that mean "drop the current connection" call disconnect().
-  function disconnectRow(ssid) {
-    var network = networkForSsid(ssid)
-    if (network)
-      disconnect(network)
-  }
-
-  // Forgets net's saved connection.
-  function forget(net) {
-    runNetworkAction("forget", net ? networkForSsid(net.ssid) : null, function (network) {
-      network.forget()
-    })
-  }
-
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -1057,6 +728,24 @@ Panel {
     bandBusy: dnsBand.bandBusy
   }
 
+  // active is set by onOpenedChanged, before it refreshes or stops the scan.
+  NetworkWifi {
+    id: wireless
+    device: root.wifiDevice
+    onRefreshRequested: root.refresh()
+    // When the passphrase prompt closes (Esc / Cancel / success) restore
+    // focus to the keyCatcher so j/k/Enter resume working without a click.
+    // The KeyboardPanel's focusTarget covers initial popup-open; this handles
+    // the inline-editor case where focus was handed off to a child.
+    onPasswordSsidChanged: {
+      if (passwordSsid === "" && root.opened)
+        Qt.callLater(function () {
+          if (root.keyCatcher)
+            root.keyCatcher.forceActiveFocus()
+        })
+    }
+  }
+
   NetworkDnsBand {
     id: dnsBand
     pollingEnabled: root.opened
@@ -1066,25 +755,6 @@ Panel {
   NetworkProfiles {
     id: profiles
     pollingEnabled: root.opened
-  }
-
-  Timer {
-    id: scanRestart
-    interval: 100
-    repeat: false
-    onTriggered: {
-      if (root.opened && root.wifiDevice) {
-        root.setScannerEnabled(true)
-        scanDone.start()
-      }
-    }
-  }
-
-  Timer {
-    id: scanDone
-    interval: 1500
-    repeat: false
-    onTriggered: root.syncWifiNetworks()
   }
 
   Timer {
@@ -1123,32 +793,6 @@ Panel {
         connectionPhraseSwap.stop()
         root.captionOpacity = 1.0
       }
-    }
-  }
-
-  Timer {
-    id: actionTimeout
-    // Must outlast NetworkManager's 25s supplicant timeout: a wrong saved
-    // PSK fails with WifiAuthTimeout at ~25s, and that failure has to land
-    // while the action is still tracked to show "Wrong password" and reopen
-    // the passphrase prompt.
-    interval: 30000
-    repeat: false
-    onTriggered: {
-      if (!root.actionKind)
-        return
-      var reason
-      if (root.actionKind === "connect")
-        reason = "Timed out connecting"
-      else if (root.actionKind === "disconnect")
-        reason = "Timed out disconnecting"
-      else
-        reason = "Timed out forgetting"
-      root.failureSsid = root.actionSsid
-      root.failureReason = reason
-      root.actionSsid = ""
-      root.actionKind = ""
-      root.refresh()
     }
   }
 
@@ -1228,7 +872,7 @@ Panel {
 
   // Wi-Fi rows as {key} for the NetworkLogic cursor rules.
   function wifiKeyRows() {
-    return wifiNetworks.map(function (n) {
+    return wireless.networks.map(function (n) {
       return {
         key: n ? n.ssid : ""
       }
@@ -1373,54 +1017,26 @@ Panel {
     telemetry.recordLinkSample()
   }
 
-  // Whether SECURITY is 802.1X (WPA/WPA2-EAP), stock's isEnterprise.
-  function isEnterpriseSecurity(security) {
-    return security === WifiSecurityType.Wpa2Eap || security === WifiSecurityType.WpaEap
-  }
-
-  // Connects the prompt's network with what was typed: stock's row
-  // submitCredentials, moved to the root since the row is a pure view now.
-  function submitCredentials() {
-    var net = wifiNetworks[wifiIndexForSsid(passwordSsid)]
-    if (!net || passwordSsid === "" || busy || passwordText.length === 0)
-      return
-    if (!isEnterpriseSecurity(net.security)) {
-      connectWithPassphrase(net.ssid, passwordText)
-      return
-    }
-    if (identityText.length > 0)
-      connectEnterprise(net.ssid, identityText, passwordText)
-  }
-
-  // A Wi-Fi row's click (stock's NetworkRow semantics): connected
-  // disconnects, secured and unknown opens the prompt, anything else
-  // connects. Rows are disabled while an action runs.
+  // A Wi-Fi row's click (NetworkWifi.activate). Rows are disabled while an
+  // action runs.
   function wifiPrimary(index) {
-    var net = wifiNetworks[index]
-    if (!net || busy)
+    var net = wireless.networks[index]
+    if (!net || wireless.busy)
       return
     cursorActive = true
     focusSection = "wifi"
     selectedIndex = index
     wifiActionFocused = false
     chooseCursorRow("wifi")
-    if (net.connected) {
-      disconnectRow(net.ssid)
-      return
-    }
-    if (requiresCredentials(net.security) && !net.known) {
-      openPasswordPrompt(net.ssid)
-      return
-    }
-    connectDirectly(net.ssid)
+    wireless.activate(net)
   }
 
   // Forgets Wi-Fi row INDEX when it's forgettable and nothing is running.
   function wifiForget(index) {
-    var net = wifiNetworks[index]
-    if (!net || busy || !canForgetNetwork(net))
+    var net = wireless.networks[index]
+    if (!net || wireless.busy || !wireless.canForgetNetwork(net))
       return
-    forget(net)
+    wireless.forget(net)
   }
 
   // Forgets the saved Wi-Fi profile on Saved row INDEX.
@@ -1433,27 +1049,27 @@ Panel {
   // The view's interface rows (shown with two or more links).
   // With showcase names they take the names after the Wi-Fi and Saved
   // rows' (the offsets are read only then, so they never rebuild it).
-  readonly property var interfaceRows: CursorLogic.keepRows(rowCache, "interfaces", Showcase.showcaseLabels(NetworkLogic.interfaceRows(profiles.devices, profiles.addresses), showcaseNames, "Network", showcaseNames.length > 0 ? wifiNetworks.length + savedRows.length : 0))
+  readonly property var interfaceRows: CursorLogic.keepRows(rowCache, "interfaces", Showcase.showcaseLabels(NetworkLogic.interfaceRows(profiles.devices, profiles.addresses), showcaseNames, "Network", showcaseNames.length > 0 ? wireless.networks.length + savedRows.length : 0))
   // The view's Saved rows: saved Wi-Fi profiles not in the current scan;
   // showcase names after the Wi-Fi rows'.
-  readonly property var savedRows: CursorLogic.keepRows(rowCache, "saved", Showcase.showcaseLabels(NetworkLogic.savedRows(profiles.connections, profiles.ssidByUuid, wifiNetworks.map(function (n) {
+  readonly property var savedRows: CursorLogic.keepRows(rowCache, "saved", Showcase.showcaseLabels(NetworkLogic.savedRows(profiles.connections, profiles.ssidByUuid, wireless.networks.map(function (n) {
     return n.ssid
-  }), Date.now() / 1000), showcaseNames, "Network", wifiNetworks.length))
+  }), Date.now() / 1000), showcaseNames, "Network", wireless.networks.length))
   // The view's Wi-Fi rows, from stock's wifiNetworks. Their own binding,
   // apart from networkView, so status, rates and the phrase never rebuild
   // them; a scan that changed nothing hands back the same array. Showcase
   // names relabel them in display order.
-  readonly property var wifiViewRows: CursorLogic.keepRows(rowCache, "wifi", Showcase.showcaseLabels(wifiNetworks.map(function (net, i) {
+  readonly property var wifiViewRows: CursorLogic.keepRows(rowCache, "wifi", Showcase.showcaseLabels(wireless.networks.map(function (net, i) {
     return {
       key: net.ssid,
       label: net.ssid,
       glyph: wifiIconFor(net.signal),
       title: wifiSectionTitle(i),
-      secured: requiresCredentials(net.security),
+      secured: wireless.requiresCredentials(net.security),
       known: !!net.known,
       connected: !!net.connected,
-      forgettable: canForgetNetwork(net),
-      enterprise: isEnterpriseSecurity(net.security)
+      forgettable: wireless.canForgetNetwork(net),
+      enterprise: wireless.isEnterpriseSecurity(net.security)
     }
   }), showcaseNames, "Network"))
 
@@ -1473,7 +1089,7 @@ Panel {
     return {
       label: name
     }
-  }), showcaseNames, "VPN", wifiNetworks.length + savedRows.length + interfaceRows.length).map(function (row) {
+  }), showcaseNames, "VPN", wireless.networks.length + savedRows.length + interfaceRows.length).map(function (row) {
     return row.label
   }) : vpnUpNames)
 
@@ -1576,7 +1192,7 @@ Panel {
         canToggle: canToggleWifi,
         wifiOn: Networking.wifiEnabled,
         toggleHint: toggleHint,
-        scanning: scanning && wifiStationAvailable
+        scanning: wireless.scanning && wireless.available
       },
       interfaces: interfaceRows,
       vpnLine: vpnLine,
@@ -1596,11 +1212,11 @@ Panel {
         pendingProvider: pendingDnsProvider
       },
       wifi: {
-        available: wifiStationAvailable,
-        scanning: scanning,
+        available: wireless.available,
+        scanning: wireless.scanning,
         // Stock's rows were disabled while a Wi-Fi action runs.
-        disabled: busy,
-        rows: wifiStationAvailable ? wifiViewRows : []
+        disabled: wireless.busy,
+        rows: wireless.available ? wifiViewRows : []
       },
       saved: savedRows,
       cursor: {
@@ -1628,60 +1244,9 @@ Panel {
       gateway: info.gateway || "--"
     })
 
-  // A Wi-Fi row's status, stock's NetworkRow statusText / isBusy / isFailed
-  // keyed by SSID.
-  function wifiStatusFor(net) {
-    var ssid = net ? net.ssid : ""
-    var isBusy = actionKind !== "" && actionSsid === ssid
-    var isFailed = failureReason !== "" && failureSsid === ssid
-    var isPasswordOpen = passwordSsid !== "" && passwordSsid === ssid
-    var text = ""
-    if (!net || isPasswordOpen)
-      text = ""
-    else if (isBusy && actionKind === "connect")
-      text = "Connecting…"
-    else if (isBusy && actionKind === "disconnect")
-      text = "Disconnecting…"
-    else if (isBusy && actionKind === "forget")
-      text = "Forgetting…"
-    else if (isFailed)
-      text = failureReason || "Failed"
-    else if (net.connected)
-      text = "Connected"
-    return {
-      text: text,
-      failed: isFailed,
-      busy: isBusy
-    }
-  }
-
-  // SSID -> {text, failed, busy} for every Wi-Fi row (NetworkDropdown.wifiStatus).
-  readonly property var wifiStatusView: {
-    var out = {}
-    for (let i = 0; i < wifiNetworks.length; i++) {
-      let net = wifiNetworks[i]
-      if (net)
-        out[net.ssid] = wifiStatusFor(net)
-    }
-    return out
-  }
-
   // uuid -> {busy, failed, text} for the Saved rows
   // (NetworkDropdown.savedStatus, NetworkLogic.savedStatusMap).
   readonly property var savedStatusView: NetworkLogic.savedStatusMap(profiles.forgettingUuid, profiles.forgetFailedUuid)
-
-  // The passphrase prompt (NetworkDropdown.prompt); ssid "" while closed.
-  readonly property var promptView: {
-    var net = passwordSsid !== "" ? wifiNetworks[wifiIndexForSsid(passwordSsid)] : null
-    return {
-      ssid: passwordSsid,
-      enterprise: !!net && isEnterpriseSecurity(net.security),
-      busy: passwordSsid !== "" && actionKind !== "" && actionSsid === passwordSsid,
-      failed: passwordSsid !== "" && failureReason !== "" && failureSsid === passwordSsid,
-      passphrase: passwordText,
-      identity: identityText
-    }
-  }
 
   // Scrolls the keyboard cursor's row into the view's Wi-Fi/Saved scroll
   // area. Pointer moves leave the scroll position alone.
@@ -1702,7 +1267,7 @@ Panel {
       header: headerActionCount,
       band: canSelectBand,
       bandPills: bandPillsVisible,
-      wifi: wifiNetworks.length,
+      wifi: wireless.networks.length,
       saved: savedRows.length
     })
     if (next.section === "header" && focusSection !== "header")
@@ -1748,7 +1313,7 @@ Panel {
     if (!cursorRowConfirmed(focusSection))
       return
     if (focusSection === "wifi") {
-      let wifiDecision = NetworkLogic.enterDecision("wifi", wifiActionFocused, canForgetNetwork(wifiNetworks[selectedIndex]))
+      let wifiDecision = NetworkLogic.enterDecision("wifi", wifiActionFocused, wireless.canForgetNetwork(wireless.networks[selectedIndex]))
       if (wifiDecision === "forget")
         wifiForget(selectedIndex)
       else if (wifiDecision === "activate")
@@ -1823,15 +1388,15 @@ Panel {
       if (pointerRowMatches(savedRows, arg))
         forgetSaved(arg.index)
     } else if (name === "promptSubmit" || name === "promptConnect")
-      submitCredentials()
+      wireless.submitCredentials()
     else if (name === "promptCancel")
-      cancelPasswordPrompt()
+      wireless.cancelPasswordPrompt()
     else if (name === "passphraseEdited") {
-      if (passwordSsid !== "" && arg.text !== passwordText)
-        passwordText = arg.text
+      if (wireless.passwordSsid !== "" && arg.text !== wireless.passwordText)
+        wireless.passwordText = arg.text
     } else if (name === "identityEdited") {
-      if (passwordSsid !== "" && arg.text !== identityText)
-        identityText = arg.text
+      if (wireless.passwordSsid !== "" && arg.text !== wireless.identityText)
+        wireless.identityText = arg.text
     }
   }
 
@@ -1872,7 +1437,7 @@ Panel {
       }
     }
     function onWifiNetworksChanged() {
-      if (root.wifiNetworks.length === 0) {
+      if (wireless.networks.length === 0) {
         // The list emptied under the chosen Wi-Fi row (stock bounces the
         // cursor to DNS): the outline hides until the next key.
         if (root.cursorChosenSection === "wifi")
@@ -1882,7 +1447,7 @@ Panel {
       }
       // An open prompt pins its own row, as stock's handler does. A lost
       // row under the outline hides it (CursorLogic.followShown).
-      var key = root.passwordSsid !== "" ? root.passwordSsid : root.wifiCursorSsid
+      var key = wireless.passwordSsid !== "" ? wireless.passwordSsid : root.wifiCursorSsid
       var next = CursorLogic.followShown(root.wifiKeyRows(), key, root.selectedIndex, root.keyboardCursor)
       root.selectedIndex = next.index
       root.wifiCursorSsid = next.key
@@ -1890,7 +1455,7 @@ Panel {
         root.keyboardCursor = next.keyboard
       // A lost row, or one that can no longer be forgotten, drops the
       // forget focus, so Enter can't turn into a disconnect.
-      if (!next.confirmed || !root.canForgetNetwork(root.wifiNetworks[next.index]))
+      if (!next.confirmed || !wireless.canForgetNetwork(wireless.networks[next.index]))
         root.wifiActionFocused = false
     }
     function onSavedRowsChanged() {
@@ -1903,7 +1468,7 @@ Panel {
         root.keyboardCursor = next.keyboard
       if (root.focusSection === "saved" && root.savedRows.length === 0) {
         // An automatic move: the outline hides until the next key.
-        let fallback = NetworkLogic.savedEmptyFallback(root.wifiNetworks.length)
+        let fallback = NetworkLogic.savedEmptyFallback(wireless.networks.length)
         root.keyboardCursor = false
         root.focusSection = fallback.section
         if (fallback.section === "wifi") {
@@ -1955,46 +1520,6 @@ Panel {
       keyboardCursor = next.keyboard
   }
 
-  // Stock's per-row NetworkManager hooks, moved out of the stock row (the
-  // Aranea rows are pure views): a failed connect from this panel reports
-  // its reason and may reopen the prompt; state changes complete actions.
-  Instantiator {
-    model: root.wifiNetworks
-    delegate: Connections {
-      required property var modelData
-      target: root.networkForSsid(modelData.ssid)
-      function onConnectionFailed(reason) {
-        // Background auto-connect retries fire this too; only reprompt for
-        // the connect started from this panel. Checked before
-        // failNetworkAction, which clears the action state.
-        var ours = root.actionKind === "connect" && root.actionSsid === (modelData.ssid || "")
-        root.failNetworkAction(root.networkForSsid(modelData.ssid), reason)
-        if (ours && root.shouldRepromptPassphrase(reason, root.requiresCredentials(modelData.security)))
-          root.openPasswordPrompt(modelData.ssid)
-      }
-      function onConnectedChanged() {
-        root.checkActionCompletion(root.networkForSsid(modelData.ssid))
-      }
-      function onKnownChanged() {
-        root.checkActionCompletion(root.networkForSsid(modelData.ssid))
-      }
-      function onStateChangingChanged() {
-        root.checkActionCompletion(root.networkForSsid(modelData.ssid))
-      }
-    }
-  }
-
-  // Stock's row failureTimer: "Wrong password" shows for 2 s on the open
-  // prompt, then the fields come back (and the passphrase takes focus).
-  Timer {
-    interval: 2000
-    running: root.failureReason !== "" && root.passwordSsid !== "" && root.failureSsid === root.passwordSsid
-    onTriggered: {
-      root.failureSsid = ""
-      root.failureReason = ""
-    }
-  }
-
   // The Aranea view in the shared keyboard frame. The view pins the header
   // through DNS and scrolls Wi-Fi and Saved itself, so the frame only sizes
   // to it.
@@ -2009,7 +1534,7 @@ Panel {
     contentHeight: panel.fittedContentHeight(panelContentObject.implicitHeight)
     // Freeze the cursor model while the inline passphrase prompt is open;
     // its fields own input until Esc or Enter.
-    blocked: root.vpnPageActive ? root.vpnController.promptKey !== "" && !root.vpnController.promptBusy : !root.bluetoothPageActive && root.passwordSsid !== ""
+    blocked: root.vpnPageActive ? root.vpnController.promptKey !== "" && !root.vpnController.promptBusy : !root.bluetoothPageActive && wireless.passwordSsid !== ""
     onCloseRequested: root.close()
     onTabRequested: function (direction) {
       if (root.bluetoothPageActive)
@@ -2143,9 +1668,9 @@ Panel {
           view: root.networkView
           stats: root.statsView
           graph: root.linkHistory
-          wifiStatus: root.wifiStatusView
+          wifiStatus: wireless.statusView
           savedStatus: root.savedStatusView
-          prompt: root.promptView
+          prompt: wireless.promptView
           onAction: function (name, arg) {
             root.handleAction(name, arg)
           }
