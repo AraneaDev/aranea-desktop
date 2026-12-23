@@ -63,5 +63,48 @@ elif name == "omarchy-dns":
     if args:
         delay, code = update(lambda state: (state.get("dnsDelay", 0), state.get("dnsExit", 0)), read_only=True)
         time.sleep(delay)
+        def set_dns(state):
+            state.setdefault("log", []).append("dns " + args[0])
+            if code == 0:
+                state["dns"] = args[0]
+        update(set_dns)
         sys.exit(code)
-    print("DHCP")
+    print(update(lambda state: state.get("dns", "DHCP"), read_only=True))
+elif name == "omarchy-network-band":
+    if args:
+        delay, code = update(lambda state: (state.get("bandDelay", 0), state.get("bandExit", 0)), read_only=True)
+        time.sleep(delay)
+        def set_band(state):
+            state.setdefault("log", []).append("band " + args[0])
+            if code == 0:
+                state["band"]["selected"] = args[0]
+        update(set_band)
+        sys.exit(code)
+    band = update(lambda state: state.get("band"), read_only=True)
+    if band:
+        print("\n".join(f"{key}\t{value}" for key, value in band.items()))
+elif name == "nmcli":
+    profiles = update(lambda state: state.get("profiles", []), read_only=True)
+    if "DEVICE,TYPE,STATE,CONNECTION" in args:
+        print("wlan0:wifi:connected:Home")
+    elif args[:3] == ["-t", "-f", "NAME,UUID,TYPE,DEVICE,ACTIVE,TIMESTAMP,STATE"]:
+        for profile in profiles:
+            print(f"{profile['name']}:{profile['uuid']}:802-11-wireless::no:{profile['timestamp']}:")
+    elif args[:2] == ["-g", "802-11-wireless.ssid"]:
+        print(next((p["ssid"] for p in profiles if p["uuid"] == args[-1]), ""))
+    elif args[:3] == ["connection", "delete", "uuid"]:
+        delay, code = update(lambda state: (state.get("deleteDelay", 0), state.get("deleteExit", 0)), read_only=True)
+        time.sleep(delay)
+        def delete(state):
+            state.setdefault("log", []).append("delete " + args[3])
+            if code == 0:
+                state["profiles"] = [p for p in state["profiles"] if p["uuid"] != args[3]]
+        update(delete)
+        sys.exit(code)
+    elif args[:2] == ["connection", "edit"]:
+        text = sys.stdin.read()
+        update(lambda state: state.update(enterpriseInput=text))
+    elif args[:2] == ["connection", "add"]:
+        update(lambda state: state.update(enterpriseArgv=args))
+elif name == "ip":
+    print("[]")

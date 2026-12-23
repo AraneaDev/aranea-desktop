@@ -71,7 +71,7 @@ run_test() {
   ln -s "$repo_root/tests/qml/fixtures" "$run_dir/cfg/fixtures"
   for plugin in "$repo_root"/plugins/araneadev.*; do
     [[ -d "$plugin" ]] || continue
-    if [[ "$plugin" == */araneadev.shared && ("$name" == agents-provider-selection || "$name" == agents-provider-protocol || "$name" == display-persistent-commands || "$name" == spring-panel || "$name" == vpn-embedded || "$name" == bluetooth-embedded || "$name" == network-telemetry-panel || "$name" == bar-readouts || "$name" == weather-location || "$name" == health-alerts || "$name" == clock-civil-dates || "$name" == worldclock-panel || ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) || "$name" == updates-production-host || "$name" == production-widget-panels || "$name" == notification-center-keyboard) ]]; then
+    if [[ "$plugin" == */araneadev.shared && ("$name" == agents-provider-selection || "$name" == agents-provider-protocol || "$name" == display-persistent-commands || "$name" == spring-panel || "$name" == vpn-embedded || "$name" == bluetooth-embedded || "$name" == network-telemetry-panel || "$name" == network-panel || "$name" == bar-readouts || "$name" == weather-location || "$name" == health-alerts || "$name" == clock-civil-dates || "$name" == worldclock-panel || ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) || "$name" == updates-production-host || "$name" == production-widget-panels || "$name" == notification-center-keyboard) ]]; then
       # Adapt only native windows/attached layer-shell state. Placement, mask,
       # motion, coordinator, focus timer and production panel content stay real.
       mkdir -p "$run_dir/cfg/plugins/araneadev.shared"
@@ -89,20 +89,23 @@ source = source.replace('WlrLayershell.', 'nativeLayer.')
 source = re.sub(r'(?m)^(  |        )anchors \{', r'\1nativeAnchors {', source)
 pathlib.Path(sys.argv[2]).write_text(source)
 PYBOUNDARY
-    elif [[ "$plugin" == */araneadev.network && "$name" == network-telemetry-panel ]]; then
-      # Replace NetworkManager I/O only; retain production actions and telemetry.
+    elif [[ "$plugin" == */araneadev.network && ("$name" == network-telemetry-panel || "$name" == network-panel) ]]; then
+      # Replace NetworkManager I/O only, in whichever component reads it;
+      # retain production actions and telemetry.
       mkdir -p "$run_dir/cfg/plugins/araneadev.network"
       for source in "$plugin"/*; do
-        [[ "${source##*/}" == Panel.qml ]] && continue
-        ln -s "$source" "$run_dir/cfg/plugins/araneadev.network/${source##*/}"
-      done
-      python - "$plugin/Panel.qml" "$run_dir/cfg/plugins/araneadev.network/Panel.qml" <<'PYNETWORK'
+        if [[ "$source" != *.qml ]] || ! grep -q '^import Quickshell.Networking$' "$source"; then
+          ln -s "$source" "$run_dir/cfg/plugins/araneadev.network/${source##*/}"
+          continue
+        fi
+        python - "$source" "$run_dir/cfg/plugins/araneadev.network/${source##*/}" <<'PYNETWORK'
 import pathlib, re, sys
 source = pathlib.Path(sys.argv[1]).read_text()
 source = source.replace('import Quickshell.Networking\n', 'import Quickshell.Networking\nimport "../../fixtures/network-host" as NetworkBoundary\n')
 source = re.sub(r'\bNetworking\.', 'NetworkBoundary.Networking.', source)
 pathlib.Path(sys.argv[2]).write_text(source)
 PYNETWORK
+      done
     elif [[ "$plugin" == */araneadev.notifications && ("$name" == notifications || "$name" == notification-inbox-focus) ]]; then
       # Only replace native Hyprland records/dispatch; service matching,
       # keyboard identity, activation and inbox lifecycle run unchanged.
@@ -277,8 +280,10 @@ CLOCKCOMMAND
       ln -s "$repo_root/tests/qml/fixtures/weather-command.py" "$run_dir/display-bin/$display_command"
     done
   fi
-  if [[ "$name" == network-telemetry-panel || "$name" == network-telemetry ]]; then
+  if [[ "$name" == network-telemetry-panel || "$name" == network-telemetry || "$name" == network-panel ]]; then
     # Fake only command I/O; production telemetry and host lifecycle remain real.
+    # Each test starts from an empty fixture, whatever ran before it.
+    rm -rf "${ARANEA_TEST_SANDBOX:?}/network-fixture"
     for display_command in network-fixture omarchy-network-captive-portal omarchy-network-status omarchy-network-band omarchy-dns nmcli ip busctl; do
       ln -s "$repo_root/tests/qml/fixtures/network-command.py" "$run_dir/display-bin/$display_command"
     done
