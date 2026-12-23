@@ -54,7 +54,12 @@ function openViewer(opener) {
   const image = document.createElement("img")
   image.src = opener.currentSrc || opener.src
   image.alt = opener.alt
-  const fitted = () => Math.min(image.naturalWidth, dialog.clientWidth - 32, (dialog.clientHeight - 80) * image.naturalWidth / image.naturalHeight)
+  const fitted = () =>
+    Math.min(
+      image.naturalWidth,
+      dialog.clientWidth - 32,
+      ((dialog.clientHeight - 80) * image.naturalWidth) / image.naturalHeight
+    )
   const show = (zoomed) => {
     image.style.width = `${zoomed ? image.naturalWidth : fitted()}px`
     image.classList.toggle("zoomed", zoomed)
@@ -76,8 +81,10 @@ function openViewer(opener) {
     const full = !image.classList.contains("zoomed")
     show(full)
     image.setAttribute("aria-pressed", String(full))
-    dialog.scrollTo(full ? image.offsetLeft + x * image.width - dialog.clientWidth / 2 : 0,
-      full ? image.offsetTop + y * image.height - dialog.clientHeight / 2 : 0)
+    dialog.scrollTo(
+      full ? image.offsetLeft + x * image.width - dialog.clientWidth / 2 : 0,
+      full ? image.offsetTop + y * image.height - dialog.clientHeight / 2 : 0
+    )
   })
 
   dialog.append(bar, image)
