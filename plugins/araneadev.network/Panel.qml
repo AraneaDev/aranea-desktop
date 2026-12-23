@@ -219,37 +219,18 @@ Panel {
   property var wifiNetworks: []
   // Whether a Wi-Fi scan triggered by this panel is in flight.
   property bool scanning: false
+  // What dnsBand has in force or in flight.
+  property alias dnsProvider: dnsBand.dnsProvider
+  // The DNS provider being set, or "".
+  property alias pendingDnsProvider: dnsBand.pendingDnsProvider
+  // The DNS provider shown chosen.
+  property alias selectedDnsProvider: dnsBand.selectedDnsProvider
+  // The bands to choose from.
+  property alias bandAvailable: dnsBand.bandAvailable
+  // The band being pinned, or "".
+  property alias pendingBand: dnsBand.pendingBand
   // Whether a Wi-Fi device is present to scan and connect with.
   property bool wifiStationAvailable: false
-  // The DNS provider currently in effect, as reported by omarchy-dns.
-  property string dnsProvider: ""
-  // The DNS provider a change is in flight for, until actionProc exits.
-  // Shown chosen at once (selectedDnsProvider) rather than waiting for
-  // omarchy-dns to finish (the slow-command pill pattern).
-  property string pendingDnsProvider: ""
-  // The latest DNS provider requested while actionProc was already running
-  // (a DNS change or a band pin), run the moment it exits instead of being
-  // dropped (the last click wins); "" when nothing is queued. See
-  // setDns/runDnsCommand and actionProc.onExited.
-  property string queuedDnsProvider: ""
-  // Which action actionProc is currently running, "dns" or "band", so its
-  // onExited knows which pending state to settle -- needed once a queued
-  // DNS pick can land while pendingDnsProvider already holds a value that
-  // isn't what just ran. "" when actionProc isn't running.
-  property string actionProcKind: ""
-  // The key the DNS pills show chosen: pendingDnsProvider once set, else
-  // dnsProvider (NetworkLogic.selectedDnsProvider).
-  readonly property string selectedDnsProvider: NetworkLogic.selectedDnsProvider(pendingDnsProvider, dnsProvider)
-  // Wi-Fi band state from `omarchy-network-band`. `bandCurrent` is the band
-  // the radio is actually on; `bandSelected` is the pinned choice ("auto" when
-  // nothing is pinned), and the two differ whenever Auto is in effect.
-  property string bandCurrent: ""
-  // The pinned band choice, or "auto" when nothing is pinned.
-  property string bandSelected: "auto"
-  // Bands the current AP/radio can use, from omarchy-network-band.
-  property var bandAvailable: []
-  // The band a pin change is in flight for, until actionProc exits.
-  property string pendingBand: ""
 
   // Per-row in-flight state. `actionSsid` flips on for the row whose action
   // is currently running so it can render "Connecting…" / "Disconnecting…" /
@@ -341,20 +322,12 @@ Panel {
   // Worth showing when there is a real choice, or when a pin is in force even
   // though only one band answers right now -- otherwise the Automatic switch
   // vanishes and the pin becomes unclearable from the panel.
-  readonly property bool canSelectBand: (kind === "wifi" || bandBusy) && (bandAvailable.length > 1 || bandPinned)
-  // While a change is in flight, show the state that was asked for rather than
-  // the one still in force, so the row answers the click immediately instead of
-  // after the reconnect. actionProc puts it back if the change failed.
-  readonly property string bandEffective: pendingBand !== "" ? pendingBand : bandSelected
-  // Whether a specific band (not Automatic) is currently pinned.
-  readonly property bool bandPinned: bandEffective !== "auto"
+  readonly property bool canSelectBand: (kind === "wifi" || dnsBand.bandBusy) && (dnsBand.bandAvailable.length > 1 || dnsBand.bandPinned)
   // Under Automatic there is nothing to pick, so the pills collapse away and
   // the header states the live band instead.
-  readonly property bool bandPillsVisible: canSelectBand && bandPinned
+  readonly property bool bandPillsVisible: canSelectBand && dnsBand.bandPinned
   // Header text for the band section: the live band, or the pinned one.
-  readonly property string bandSectionTitle: Model.bandSectionTitle(bandEffective, bandCurrent)
-  // Whether a band pin change is in flight.
-  readonly property bool bandBusy: pendingBand !== ""
+  readonly property string bandSectionTitle: Model.bandSectionTitle(dnsBand.bandEffective, dnsBand.bandCurrent)
   // The speed test needs an interface to test, so its hero action only
   // appears once there is one.
   readonly property bool canRunSpeedTest: !!info.iface
@@ -370,8 +343,8 @@ Panel {
   // under the cursor. Clamp the index and evacuate the section before it
   // disappears, or the panel is left highlighting nothing.
   onBandAvailableChanged: {
-    if (bandIndex > bandAvailable.length - 1)
-      bandIndex = Math.max(0, bandAvailable.length - 1)
+    if (bandIndex > dnsBand.bandAvailable.length - 1)
+      bandIndex = Math.max(0, dnsBand.bandAvailable.length - 1)
   }
 
   onCanSelectBandChanged: {
@@ -490,37 +463,25 @@ Panel {
 
   // Moves the band pill cursor by delta, clamped to bandAvailable.
   function selectBandByDelta(delta) {
-    bandIndex = Math.max(0, Math.min(bandAvailable.length - 1, bandIndex + delta))
+    bandIndex = Math.max(0, Math.min(dnsBand.bandAvailable.length - 1, bandIndex + delta))
   }
 
   // Applies the band pill or toggles Automatic, whichever is under the cursor.
   function activateBand() {
     if (bandAutoFocused) {
-      toggleBandAuto()
+      dnsBand.toggleBandAuto()
       return
     }
-    if (bandIndex < 0 || bandIndex >= bandAvailable.length)
+    if (bandIndex < 0 || bandIndex >= dnsBand.bandAvailable.length)
       return
-    setBand(bandAvailable[bandIndex])
-  }
-
-  // Switching Automatic off has to commit to something, so it pins whatever
-  // band the radio already landed on -- the reading the pills are showing.
-  function toggleBandAuto() {
-    if (bandSelected !== "auto") {
-      setBand("auto")
-      return
-    }
-    if (bandCurrent === "")
-      return
-    setBand(bandCurrent)
+    dnsBand.setBand(dnsBand.bandAvailable[bandIndex])
   }
 
   // Park the cursor on the pinned band, so opening the panel highlights the
   // pill the user would expect. Under Automatic there are no pills, so the
   // cursor belongs on the switch.
   function syncBandIndex() {
-    var idx = bandAvailable.indexOf(bandSelected)
+    var idx = dnsBand.bandAvailable.indexOf(dnsBand.bandSelected)
     bandIndex = idx >= 0 ? idx : 0
     bandAutoFocused = !bandPillsVisible
   }
@@ -748,14 +709,7 @@ Panel {
     if (scanWifi === undefined)
       scanWifi = false
     telemetry.refresh()
-    if (!dnsProc.running) {
-      dnsProc.command = ["bash", "-c", root.dnsCommand("")]
-      dnsProc.running = true
-    }
-    if (!bandProc.running) {
-      bandProc.command = ["omarchy-network-band"]
-      bandProc.running = true
-    }
+    dnsBand.refresh()
     // A closed panel has no nearby-network list to fill, and bare refresh()
     // reaches here from action completion, timeouts and construction.
     if (opened && wifiDevice) {
@@ -877,38 +831,6 @@ Panel {
     return Model.wifiIconFor(strength)
   }
 
-  // Applies the DNS provider reported by omarchy-dns.
-  function updateDns(raw) {
-    var value = String(raw || "").trim()
-    dnsProvider = value || "DHCP"
-  }
-
-  // Applies a freshly parsed `omarchy-network-band` sample.
-  function updateBand(raw) {
-    var status = Model.parseBandStatus(raw)
-
-    // Mid-reconnect there is no connected station, so the command reports
-    // nothing. Publishing that would empty the option list and unmount the
-    // section on every toggle -- same guard as updateDetails.
-    if (bandBusy && status.available.length === 0)
-      return
-    bandCurrent = status.band
-    bandSelected = status.selected
-    bandAvailable = status.available
-  }
-
-  // Pinning a band reassociates, but the panel deliberately stays open: the
-  // reconnect is the thing you want to watch, and the details rows above
-  // report it as it happens.
-  function setBand(band) {
-    if (!band || actionProc.running)
-      return
-    root.pendingBand = band
-    root.actionProcKind = "band"
-    actionProc.command = ["omarchy-network-band", band]
-    actionProc.running = true
-  }
-
   // The speed test is its own panel plugin (omarchy.speedtest) so a
   // replacement design can take it over; summon() routes to whichever
   // implementation is enabled. The payload names the connection when this
@@ -944,14 +866,6 @@ Panel {
     root.open()
   }
 
-  // Shell command to query or set the DNS provider.
-  function dnsCommand(provider) {
-    var command = "omarchy-dns"
-    if (provider)
-      command += " " + Util.shellQuote(provider)
-    return command
-  }
-
   // Sets the DNS provider, or opens a terminal for a custom one. Unlike
   // stock, a provider pick leaves the dropdown open: the pill shows chosen
   // and pulses busy at once (selectedDnsProvider / pendingDnsProvider) so
@@ -968,25 +882,13 @@ Panel {
     if (provider === "Custom") {
       let launcher = "omarchy-launch-floating-terminal-with-presentation"
       // qmllint disable missing-property
-      root.bar.run(launcher + " " + Util.shellQuote(root.dnsCommand(provider)))
+      root.bar.run(launcher + " " + Util.shellQuote(dnsBand.dnsCommand(provider)))
       // qmllint enable missing-property
       root.close()
       return
     }
 
-    root.pendingDnsProvider = provider
-    if (actionProc.running) {
-      root.queuedDnsProvider = provider
-      return
-    }
-    runDnsCommand(provider)
-  }
-
-  // Starts the omarchy-dns command that sets PROVIDER.
-  function runDnsCommand(provider) {
-    root.actionProcKind = "dns"
-    actionProc.command = ["bash", "-c", root.dnsCommand(provider)]
-    actionProc.running = true
+    dnsBand.setDns(provider)
   }
 
   // Whether security needs a passphrase, delegating to Model.js.
@@ -1152,7 +1054,13 @@ Panel {
     id: telemetry
     pollingEnabled: root.opened
     connectivity: root.connectivity
-    bandBusy: root.bandBusy
+    bandBusy: dnsBand.bandBusy
+  }
+
+  NetworkDnsBand {
+    id: dnsBand
+    pollingEnabled: root.opened
+    onRefreshRequested: root.refresh()
   }
 
   NetworkProfiles {
@@ -1178,86 +1086,6 @@ Panel {
     repeat: false
     onTriggered: root.syncWifiNetworks()
   }
-
-  Process {
-    id: dnsProc
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.updateDns(text)
-    }
-  }
-
-  Process {
-    id: bandProc
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.updateBand(text)
-    }
-  }
-
-  // Slower than detailsPoll on purpose: this shells out to nmcli several times,
-  // and band availability only moves when a scan turns up a new BSSID.
-  Timer {
-    id: bandPoll
-    interval: 4000
-    repeat: true
-    running: root.opened
-    onTriggered: {
-      if (bandProc.running)
-        return
-      bandProc.command = ["omarchy-network-band"]
-      bandProc.running = true
-    }
-  }
-
-  // Action runner for DNS provider changes. Wi-Fi actions use the
-  // Quickshell.Networking NetworkManager backend directly.
-  // qmllint disable signal-handler-parameters
-  Process {
-    id: actionProc
-    stdout: StdioCollector {
-      id: actionStdout
-      waitForEnd: true
-    }
-    stderr: StdioCollector {
-      id: actionStderr
-      waitForEnd: true
-    }
-    onExited: function (exitCode) {
-      // actionProcKind says which of pendingDnsProvider/pendingBand this run
-      // was actually for: once a DNS pick can queue, pendingDnsProvider may
-      // already hold a newer, not-yet-run pick while a band pin is what just
-      // exited, and the reverse (a queued pick isn't settled by the run it
-      // queued behind -- see below).
-      var kind = root.actionProcKind
-      root.actionProcKind = ""
-      if (kind === "band") {
-        // A refused or reverted pin leaves bandSelected alone, so the pills
-        // keep showing what is actually in force rather than what was asked.
-        if (exitCode === 0)
-          root.bandSelected = root.pendingBand
-        root.pendingBand = ""
-        // The panel stayed open through the reconnect, so pull fresh state now
-        // instead of leaving stale readings until the next poll tick.
-        root.refresh()
-      } else if (kind === "dns" && root.queuedDnsProvider === "") {
-        if (exitCode === 0)
-          root.dnsProvider = root.pendingDnsProvider
-        root.pendingDnsProvider = ""
-      }
-      // A DNS pick queued while this ran (dns or band) runs now, last click
-      // wins. When the run that just exited was itself a superseded DNS
-      // pick (kind === "dns" with something queued), its result is skipped
-      // above rather than wrongly applied to the newer pick's
-      // pendingDnsProvider.
-      if (root.queuedDnsProvider !== "") {
-        let next = root.queuedDnsProvider
-        root.queuedDnsProvider = ""
-        root.runDnsCommand(next)
-      }
-    }
-  }
-  // qmllint enable signal-handler-parameters
 
   Timer {
     id: connectionPhraseTimer
@@ -1431,7 +1259,7 @@ Panel {
 
   // The band pills as {key}, in bandIndex order.
   function bandKeyRows() {
-    return bandAvailable.map(function (b) {
+    return dnsBand.bandAvailable.map(function (b) {
       return {
         key: b
       }
@@ -1706,7 +1534,7 @@ Panel {
   // The band pill rows: one per available band, keyed by its name. No
   // selected flag either, for the same reason as dnsRows; bandEffective is
   // the view's separate selected key.
-  readonly property var bandRows: CursorLogic.keepRows(rowCache, "band", bandAvailable.map(function (b) {
+  readonly property var bandRows: CursorLogic.keepRows(rowCache, "band", dnsBand.bandAvailable.map(function (b) {
     return {
       key: b,
       label: bandLabel(b),
@@ -1755,12 +1583,12 @@ Panel {
       band: {
         visible: canSelectBand,
         title: bandSectionTitle,
-        auto: !bandPinned,
-        currentLabel: bandLabel(bandCurrent),
+        auto: !dnsBand.bandPinned,
+        currentLabel: bandLabel(dnsBand.bandCurrent),
         pillsVisible: bandPillsVisible,
-        busy: bandBusy,
+        busy: dnsBand.bandBusy,
         options: bandRows,
-        selectedBand: bandEffective
+        selectedBand: dnsBand.bandEffective
       },
       dns: {
         options: dnsRows,
@@ -1980,9 +1808,9 @@ Panel {
     else if (name === "openVpn")
       openVpnDropdown()
     else if (name === "bandAuto")
-      toggleBandAuto()
+      dnsBand.toggleBandAuto()
     else if (name === "band")
-      setBand(arg.key)
+      dnsBand.setBand(arg.key)
     else if (name === "dns")
       setDns(arg.key)
     else if (name === "wifiPrimary") {
