@@ -29,21 +29,28 @@ backup_path() {
 ownership_lib_repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ownership_last_action=""
 
-# Prints the directories an Aranea integration symlink may point into: this
-# checkout, the stable installed theme and Omarchy's current-theme copy
-# (where older installs linked from).
+# Prints the directories an Aranea integration symlink may point into: the
+# integrations and branding of this checkout, of the stable installed theme and
+# of Omarchy's current-theme copy (where older installs linked from).
 aranea_link_roots() {
-  printf '%s\n' "$ownership_lib_repo/integrations" \
-    "$HOME/.config/omarchy/themes/aranea/integrations" \
-    "$HOME/.local/state/omarchy/current/theme/integrations"
+  local base
+  for base in "$ownership_lib_repo" "$HOME/.config/omarchy/themes/aranea" \
+    "$HOME/.local/state/omarchy/current/theme"; do
+    printf '%s\n' "$base/integrations" "$base/branding"
+  done
 }
 
 # True when TARGET is Aranea's: a symlink into one of aranea_link_roots, or a
-# file inside a directory Aranea owns outright (its cursor and icon themes).
+# file inside a directory Aranea owns outright (its cursor and icon themes),
+# including the relative links between those files (cursor aliases).
 is_aranea_target() {
-  local target="$1" destination root
+  local target="$1" destination root data_root
+  data_root="$(xdg_data_home)"
   if [[ -L "$target" ]]; then
     destination="$(readlink -- "$target")"
+    if [[ "$target" == "$data_root/icons/Aranea/"* && "$destination" != /* && "$destination" != *..* ]]; then
+      return 0
+    fi
     while IFS= read -r root; do
       [[ "$destination" == "$root"/* ]] && return 0
     done < <(aranea_link_roots)
@@ -60,8 +67,6 @@ is_aranea_target() {
     fi
     return 1
   fi
-  local data_root
-  data_root="$(xdg_data_home)"
   [[ "$target" == "$data_root/icons/Aranea/"* || "$target" == "$data_root/icons/Aranea-icons/"* ]]
 }
 
