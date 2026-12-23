@@ -38,6 +38,8 @@ ShellRoot {
     osd.show("volume", "", "62", "100", "62%", "0")
     t.check(strand.visible, "volume restores the level gauge after a message")
     t.equal(osd.contentWidth, volumeWidth, "volume restores its complete layout")
+    t.check(osd.open('{"icon":"volume","value":40}'), "a valid payload is accepted")
+    t.check(!osd.open("{broken"), "an invalid payload is reported")
     osd.close()
     t.done()
   }

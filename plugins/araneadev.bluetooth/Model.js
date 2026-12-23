@@ -173,29 +173,58 @@ function deviceRow(d) {
 /**
  * Splits known BlueZ devices into connected, known (paired/bonded/trusted
  * but not connected) and discovered (unremembered) lists, each sorted by
- * label. Devices without a human-chosen name are dropped entirely.
+ * label. Devices without a human-chosen name are dropped entirely, and an
+ * address BlueZ lists more than once keeps its most connected entry.
  * @param {*} devices - the list-like value of BlueZ devices
  * @returns {{connected: Array<*>, known: Array<*>, discovered: Array<*>}} the three lists
  */
 function deviceLists(devices) {
   var values = toArray(devices)
+  /** @type {Array<*>} */
   var connected = []
+  /** @type {Array<*>} */
   var known = []
+  /** @type {Array<*>} */
   var discovered = []
 
+  /** @type {Map<*, {device: *, rank: number}>} */
+  var unique = new Map()
   for (var i = 0; i < values.length; i++) {
     var d = values[i]
     if (!d || !hasHumanName(d)) continue
-    if (d.connected) connected.push(d)
-    else if (d.paired || d.bonded || d.trusted) known.push(d)
-    else discovered.push(d)
+    var key = String(d.address || "").toLowerCase() || d
+    var rank = d.connected ? 2 : d.paired || d.bonded || d.trusted ? 1 : 0
+    var held = unique.get(key)
+    if (!held || rank > held.rank) unique.set(key, { device: d, rank: rank })
   }
+  unique.forEach(function (entry) {
+    if (entry.rank === 2) connected.push(entry.device)
+    else if (entry.rank === 1) known.push(entry.device)
+    else discovered.push(entry.device)
+  })
 
   return {
     connected: sortedByLabel(connected),
     known: sortedByLabel(known),
     discovered: sortedByLabel(discovered)
   }
+}
+
+/**
+ * Tells whether another device in the list carries the same label, so its
+ * row needs the address to be told apart.
+ * @param {*} devices - the list-like value of devices or rows
+ * @param {*} device - the device or row, or falsy
+ * @returns {boolean} true when the label is not unique
+ */
+function sharesLabel(devices, device) {
+  var label = deviceLabel(device)
+  if (label === "") return false
+  return (
+    toArray(devices).filter(function (other) {
+      return deviceLabel(other) === label
+    }).length > 1
+  )
 }
 
 /**
@@ -280,6 +309,7 @@ if (typeof module !== "undefined") {
     sortedByLabel: sortedByLabel,
     deviceRow: deviceRow,
     deviceLists: deviceLists,
+    sharesLabel: sharesLabel,
     cloneMap: cloneMap,
     pendingAction: pendingAction,
     withPendingAction: withPendingAction,

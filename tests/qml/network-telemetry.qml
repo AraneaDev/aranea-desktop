@@ -15,6 +15,27 @@ ShellRoot {
   Network.NetworkTelemetry {
     id: telemetry
   }
+  // One link's portal is kept from a current read only.
+  function portalChecks() {
+    fixture.configure({
+      delay: 0,
+      response: "iface\twlan0\nportal_iface\twlan0"
+    }, function () {
+      telemetry.refresh()
+      t.waitFor(function () {
+        return telemetry.portalIface === "wlan0"
+      }, 2000, "a details read reports the link with a portal", function () {
+        telemetry.invalidatePortal()
+        t.waitFor(function () {
+          return telemetry.portalIface === ""
+        }, 1000, "a link change forgets the portal", function () {
+          telemetry.updateDetails("iface\twlan0\nportal_iface\twlan0")
+          t.equal(telemetry.portalIface, "", "a read from before the link change cannot restore it")
+          t.done()
+        })
+      })
+    })
+  }
   Component.onCompleted: fixture.configure({
     delay: 3,
     started: 0,
@@ -64,7 +85,7 @@ ShellRoot {
                     tx: 0
                   }
                 ], "polled result records the updated interface and rates")
-                t.done()
+                portalChecks()
               })
             })
           })

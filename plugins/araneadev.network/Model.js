@@ -6,13 +6,17 @@ var captivePortalUrl = "http://ping.omacom.io/nm-check.txt"
  * @param {*} connectivity - the NetworkConnectivity value
  * @param {{Portal: *, Limited: *, Full: *, None: *}} states - NetworkConnectivity enum values
  * @param {boolean} checksEnabled - whether NM probing is enabled
+ * @param {string} [portalIface] - an interface whose own state is portal, or ""
  * @returns {string} portal, limited, full, none or unknown
  */
-function connectivityState(kind, connectivity, states, checksEnabled) {
+function connectivityState(kind, connectivity, states, checksEnabled, portalIface) {
   if (kind === "disconnected") return "none"
   // Ignore stale cached results when the operator has disabled probing.
   if (!checksEnabled) return "unknown"
   if (connectivity === states.Portal) return "portal"
+  // NetworkManager ranks Limited above Portal, so another limited link hides
+  // one link's portal in the global state.
+  if (connectivity !== states.Full && portalIface) return "portal"
   if (connectivity === states.Limited) return "limited"
   if (connectivity === states.Full) return "full"
   if (connectivity === states.None) return "none"

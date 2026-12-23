@@ -657,13 +657,11 @@ Panel {
   function outputIcon(volume) {
     // Match the old Waybar pulseaudio glyph set. The Material Design speaker
     // icons render visually smaller in JetBrainsMono Nerd Font.
-    if (!sink || !sink.audio)
-      return String.fromCodePoint(0xEEE8)
-    if (isHeadphones(sink))
-      return String.fromCodePoint(0xF02CB)
-    if (outputMuted)
+    if (!volumeSink || !volumeSink.audio || outputMuted)
       return String.fromCodePoint(0xEEE8)
     var v = volume === undefined ? outputVolume : volume
+    if (v > 0 && isHeadphones(volumeSink))
+      return String.fromCodePoint(0xF02CB)
     if (v >= 0.67)
       return String.fromCodePoint(0xF028)
     if (v >= 0.34)
@@ -753,14 +751,19 @@ Panel {
     return Model.nodeProps(node)
   }
 
-  // Delegates to Model.js's headphone/headset detection.
+  // An output's label, naming its active port when it has several.
+  function sinkLabel(node) {
+    return Model.sinkLabel(node, PulseAudio.portFor(node))
+  }
+
+  // Model.js's headphone/headset detection, led by the active port.
   function isHeadphones(node) {
-    return Model.isHeadphones(node)
+    return Model.isHeadphones(node, PulseAudio.portFor(node))
   }
 
   // Delegates to Model.js's output-device glyph.
   function sinkGlyph(node) {
-    return Model.sinkGlyph(node)
+    return Model.sinkGlyph(node, PulseAudio.portFor(node))
   }
 
   // Delegates to Model.js's input-device glyph.
@@ -841,7 +844,7 @@ Panel {
       let n = nodes[i]
       rows.push({
         key: AudioLogic.deviceKey(n),
-        label: nodeLabel(n),
+        label: isSink ? sinkLabel(n) : nodeLabel(n),
         glyph: isSink ? sinkGlyph(n) : sourceGlyph(n),
         detail: AudioLogic.deviceDetail(nodeProps(n), isSink, isHeadphones(n)),
         available: true
@@ -851,7 +854,7 @@ Panel {
       let u = unplugged[j]
       rows.push({
         key: AudioLogic.deviceKey(u),
-        label: nodeLabel(u),
+        label: isSink ? sinkLabel(u) : nodeLabel(u),
         glyph: isSink ? sinkGlyph(u) : sourceGlyph(u),
         detail: "unplugged",
         available: false
