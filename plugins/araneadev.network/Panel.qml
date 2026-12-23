@@ -1155,6 +1155,11 @@ Panel {
     bandBusy: root.bandBusy
   }
 
+  NetworkProfiles {
+    id: profiles
+    pollingEnabled: root.opened
+  }
+
   Timer {
     id: scanRestart
     interval: 100
@@ -1531,37 +1536,6 @@ Panel {
   // Throughput samples for the Link graph, oldest first: [{iface, rx, tx}].
   // Cleared on close; pushSample restarts it on an interface change.
   property alias linkHistory: telemetry.linkHistory
-  // NetworkManager devices from the extras poll (NetworkLogic.parseDevices).
-  property var extraDevices: []
-  // NetworkManager connection profiles from the extras poll
-  // (NetworkLogic.parseConnections).
-  property var extraConnections: []
-  // Interface name -> IPv4 address from the extras poll (NetworkLogic.parseAddrs).
-  property var extraAddrs: ({})
-  // The same extras poll's `ip -j -4 -br addr` links, parsed for own-app VPN
-  // detection (NetworkLogic.parseLinks, VpnApps.appState/appInterface).
-  property var extraLinks: []
-  // The parsed own-app VPN config: {apps, profiles} (VpnApps.parseAppsConfig).
-  // Network only reads apps' name/label/detect for the status line; VPN
-  // control (profiles, connect/disconnect) lives in araneadev.vpn.
-  property var vpnAppsConfig: ({
-      apps: [],
-      profiles: {}
-    })
-  // The last apps-file error warned about, so each distinct one warns once.
-  property string vpnAppsError: ""
-  // Saved Wi-Fi profile uuid -> SSID, read on open and after a saved forget.
-  property var ssidByUuid: ({})
-  // Whether the next extras result should be followed by an SSID lookup.
-  property bool ssidLookupPending: false
-  // The Saved profile a forget is running for, until the next extras read
-  // that started after it finished; "" otherwise.
-  property string savedForgettingUuid: ""
-  // The Saved profile whose last forget failed, for savedForgetFailedTimer's
-  // 4 s ("Couldn't forget"), or "".
-  property string savedForgetFailedUuid: ""
-  // Whether another extras read was asked for while one ran.
-  property bool extrasDirty: false
   // Row arrays kept by CursorLogic.keepRows, so an unchanged refresh hands
   // the view the same array and its Repeaters keep their delegates.
   property var rowCache: ({})
@@ -1569,107 +1543,6 @@ Panel {
   // Records a Link graph sample through the persistent telemetry owner.
   function recordLinkSample() {
     telemetry.recordLinkSample()
-  }
-
-  // Applies the own-app VPN config file's text, or null when it's missing
-  // (no apps). A file with any error is ignored as a whole
-  // (VpnApps.appsToApply) and warns once per distinct error, as
-  // araneadev.vpn does, so both panels read the same file the same way.
-  function applyVpnAppsText(text) {
-    var parsed = text === null ? null : VpnApps.parseAppsConfig(text)
-    var error = parsed ? parsed.error : ""
-    if (error !== "" && error !== vpnAppsError)
-      console.warn("aranea network: ignoring " + Aranea.RuntimePaths.vpnAppsPath + ": " + error)
-    vpnAppsError = error
-    vpnAppsConfig = VpnApps.appsToApply(parsed)
-  }
-
-  // Starts the extras poll (devices, profiles, addresses), or marks it
-  // dirty when one is running so it reads again afterwards.
-  function runExtras() {
-    if (extrasProc.running) {
-      extrasDirty = true
-    } else {
-      // A read starting now covers every request so far.
-      extrasDirty = false
-      extrasProc.running = true
-    }
-  }
-
-  // Applies the extras poll's output. Anything unparsable leaves empty
-  // values; unchanged values aren't reassigned, so a quiet poll rebuilds
-  // nothing.
-  function updateExtras(raw) {
-    var devices = []
-    var connections = []
-    var addrs = {}
-    var links = []
-    try {
-      let parts = NetworkLogic.splitSections(raw)
-      devices = NetworkLogic.parseDevices(parts[0])
-      connections = NetworkLogic.parseConnections(parts[1])
-      addrs = NetworkLogic.parseAddrs(parts[2])
-      links = NetworkLogic.parseLinks(parts[2])
-    } catch (e) {
-      devices = []
-      connections = []
-      addrs = {}
-      links = []
-    }
-    if (JSON.stringify(devices) !== JSON.stringify(extraDevices))
-      extraDevices = devices
-    if (JSON.stringify(connections) !== JSON.stringify(extraConnections))
-      extraConnections = connections
-    if (JSON.stringify(addrs) !== JSON.stringify(extraAddrs))
-      extraAddrs = addrs
-    if (JSON.stringify(links) !== JSON.stringify(extraLinks))
-      extraLinks = links
-    // A read that ran while a forget landed may predate it: read again,
-    // and settle the forget and the SSID lookup only on a fresh read.
-    var follow = NetworkLogic.extrasFollowUp(extrasDirty, savedForgetProc.running)
-    extrasDirty = false
-    if (follow.settle) {
-      savedForgettingUuid = ""
-      if (ssidLookupPending) {
-        ssidLookupPending = false
-        runSsidLookup()
-      }
-    }
-    if (follow.rerun)
-      extrasRerun.restart()
-  }
-
-  // Reads each saved Wi-Fi profile's SSID (its name can differ from it).
-  function runSsidLookup() {
-    if (ssidProc.running)
-      return
-    var uuids = []
-    for (let i = 0; i < extraConnections.length; i++) {
-      let c = extraConnections[i]
-      if (c && c.type === "802-11-wireless" && c.uuid)
-        uuids.push(c.uuid)
-    }
-    if (uuids.length === 0) {
-      ssidByUuid = ({})
-      return
-    }
-    // One line per uuid even when nmcli fails (an empty SSID, which
-    // parseSsids skips), so a failure never glues two profiles together.
-    ssidProc.command = ["bash", "-c", "for u; do printf '%s\\t%s\\n' \"$u\" \"$(nmcli -g 802-11-wireless.ssid connection show uuid \"$u\" 2>/dev/null)\"; done", "_"].concat(uuids)
-    ssidProc.running = true
-  }
-
-  // Deletes the saved Wi-Fi profile on Saved row INDEX; the row breathes
-  // ("Forgetting…") until the next extras read settles it.
-  function forgetSaved(index) {
-    var row = savedRows[index]
-    if (!row || !row.key || savedForgetProc.running || savedForgettingUuid === row.key)
-      return
-    savedForgetFailedTimer.stop()
-    savedForgetFailedUuid = ""
-    savedForgettingUuid = row.key
-    savedForgetProc.command = ["nmcli", "connection", "delete", "uuid", row.key]
-    savedForgetProc.running = true
   }
 
   // Whether SECURITY is 802.1X (WPA/WPA2-EAP), stock's isEnterprise.
@@ -1722,13 +1595,20 @@ Panel {
     forget(net)
   }
 
+  // Forgets the saved Wi-Fi profile on Saved row INDEX.
+  function forgetSaved(index) {
+    var row = savedRows[index]
+    if (row)
+      profiles.forget(row.key)
+  }
+
   // The view's interface rows (shown with two or more links).
   // With showcase names they take the names after the Wi-Fi and Saved
   // rows' (the offsets are read only then, so they never rebuild it).
-  readonly property var interfaceRows: CursorLogic.keepRows(rowCache, "interfaces", Showcase.showcaseLabels(NetworkLogic.interfaceRows(extraDevices, extraAddrs), showcaseNames, "Network", showcaseNames.length > 0 ? wifiNetworks.length + savedRows.length : 0))
+  readonly property var interfaceRows: CursorLogic.keepRows(rowCache, "interfaces", Showcase.showcaseLabels(NetworkLogic.interfaceRows(profiles.devices, profiles.addresses), showcaseNames, "Network", showcaseNames.length > 0 ? wifiNetworks.length + savedRows.length : 0))
   // The view's Saved rows: saved Wi-Fi profiles not in the current scan;
   // showcase names after the Wi-Fi rows'.
-  readonly property var savedRows: CursorLogic.keepRows(rowCache, "saved", Showcase.showcaseLabels(NetworkLogic.savedRows(extraConnections, ssidByUuid, wifiNetworks.map(function (n) {
+  readonly property var savedRows: CursorLogic.keepRows(rowCache, "saved", Showcase.showcaseLabels(NetworkLogic.savedRows(profiles.connections, profiles.ssidByUuid, wifiNetworks.map(function (n) {
     return n.ssid
   }), Date.now() / 1000), showcaseNames, "Network", wifiNetworks.length))
   // The view's Wi-Fi rows, from stock's wifiNetworks. Their own binding,
@@ -1751,13 +1631,13 @@ Panel {
 
   // Own-app VPN entries from the apps file (vpnAppsFile), for the status
   // line only: VPN control itself lives in araneadev.vpn.
-  readonly property var vpnApps: vpnAppsConfig.apps || []
+  readonly property var vpnApps: profiles.vpnAppsConfig.apps || []
   // The names of VPNs currently up (VpnApps.upNames): activated
   // NetworkManager VPN/WireGuard connections from the extras poll, then
   // own-app entries, by name, whose detect.interface matches an up,
-  // addressed link in extraLinks (no process polling here, so a
+  // addressed link in profiles.links (no process polling here, so a
   // process-only or dual-detect app never shows as connected from Network).
-  readonly property var vpnUpNames: VpnApps.upNames(extraConnections, vpnApps, extraLinks)
+  readonly property var vpnUpNames: VpnApps.upNames(profiles.connections, vpnApps, profiles.links)
   // The VPN status line shown under the header, hidden ("") with nothing
   // up. With showcase names, the VPNs take stand-ins after the Wi-Fi,
   // Saved and interface rows' ("VPN N" past the list), never a real name.
@@ -1960,7 +1840,7 @@ Panel {
 
   // uuid -> {busy, failed, text} for the Saved rows
   // (NetworkDropdown.savedStatus, NetworkLogic.savedStatusMap).
-  readonly property var savedStatusView: NetworkLogic.savedStatusMap(savedForgettingUuid, savedForgetFailedUuid)
+  readonly property var savedStatusView: NetworkLogic.savedStatusMap(profiles.forgettingUuid, profiles.forgetFailedUuid)
 
   // The passphrase prompt (NetworkDropdown.prompt); ssid "" while closed.
   readonly property var promptView: {
@@ -2145,7 +2025,7 @@ Panel {
       // Stand-in names never carry over into an open or past a close.
       root.showcaseNames = []
       if (root.opened) {
-        root.ssidLookupPending = true
+        profiles.readSsids()
         // Stock's open handler puts the Wi-Fi cursor on row 0, a deliberate
         // placement, so that row is chosen (NetworkLogic.openChoice); with
         // no Wi-Fi rows nothing is until the user moves, clicks or reveals
@@ -2285,101 +2165,6 @@ Panel {
       root.failureSsid = ""
       root.failureReason = ""
     }
-  }
-
-  // Devices, connection profiles and IPv4 addresses in one shot, for the
-  // Interfaces, VPN and Saved sections. Prints nothing without nmcli. A
-  // request that arrived after the output was applied (a forget finishing
-  // before the exit) only marked it dirty: the exit reads again.
-  // qmllint disable signal-handler-parameters
-  Process {
-    id: extrasProc
-    command: ["bash", "-c", "command -v nmcli >/dev/null 2>&1 || exit 0; nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device; echo ---; nmcli -t -f NAME,UUID,TYPE,DEVICE,ACTIVE,TIMESTAMP,STATE connection show; echo ---; ip -j -4 -br addr"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.updateExtras(text)
-    }
-    onExited: {
-      if (NetworkLogic.extrasExitFollowUp(root.extrasDirty))
-        extrasRerun.restart()
-    }
-  }
-  // qmllint enable signal-handler-parameters
-
-  // Re-reads the extras once the read that was running when another was
-  // asked for has finished (see updateExtras).
-  Timer {
-    id: extrasRerun
-    interval: 50
-    onTriggered: {
-      if (extrasProc.running)
-        restart()
-      else
-        root.runExtras()
-    }
-  }
-
-  // Polls extrasProc every 4 s while open (and once on open).
-  Timer {
-    interval: 4000
-    repeat: true
-    triggeredOnStart: true
-    running: root.opened
-    onTriggered: root.runExtras()
-  }
-
-  // Each saved Wi-Fi profile's SSID, as "uuid<TAB>ssid" lines.
-  Process {
-    id: ssidProc
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.ssidByUuid = NetworkLogic.parseSsids(text)
-    }
-  }
-
-  // The optional own-app VPN config file, read only for the status line
-  // (root.vpnLine); a missing file reads as no apps. The directory is
-  // watched too, since a FileView can't watch a file that doesn't exist yet
-  // (araneadev.vpn does the same).
-  FileView {
-    id: vpnAppsFile
-    path: Aranea.RuntimePaths.vpnAppsPath
-    watchChanges: true
-    printErrors: false
-    onLoaded: root.applyVpnAppsText(vpnAppsFile.text())
-    onLoadFailed: root.applyVpnAppsText(null)
-    onFileChanged: vpnAppsFile.reload()
-  }
-  FileView {
-    path: Aranea.RuntimePaths.araneaConfigRoot
-    watchChanges: true
-    printErrors: false
-    onFileChanged: vpnAppsFile.reload()
-  }
-
-  // Deletes a saved Wi-Fi profile, then re-reads profiles and SSIDs; a read
-  // already running is followed by a fresh one (runExtras, extrasDirty). A
-  // failed delete reads "Couldn't forget" on its row for 4 s.
-  // qmllint disable signal-handler-parameters
-  Process {
-    id: savedForgetProc
-    onExited: function (exitCode) {
-      if (exitCode !== 0) {
-        root.savedForgetFailedUuid = root.savedForgettingUuid
-        root.savedForgettingUuid = ""
-        savedForgetFailedTimer.restart()
-      }
-      root.ssidLookupPending = true
-      root.runExtras()
-    }
-  }
-  // qmllint enable signal-handler-parameters
-
-  // Clears a Saved forget failure after 4 s.
-  Timer {
-    id: savedForgetFailedTimer
-    interval: 4000
-    onTriggered: root.savedForgetFailedUuid = ""
   }
 
   // The Aranea view in the shared keyboard frame. The view pins the header

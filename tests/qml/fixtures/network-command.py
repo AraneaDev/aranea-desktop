@@ -41,6 +41,10 @@ def update(fn, *, read_only=False):
 if name == "network-fixture":
     def configure(state):
         state.update(json.loads(args[1]))
+        if "vpnApps" in state:
+            config = Path(os.environ["XDG_CONFIG_HOME"]) / "aranea"
+            config.mkdir(parents=True, exist_ok=True)
+            (config / "vpn-apps.json").write_text(json.dumps(state["vpnApps"]))
         return state
     if args[0] == "configure":
         print(json.dumps(update(configure)))
@@ -107,4 +111,4 @@ elif name == "nmcli":
     elif args[:2] == ["connection", "add"]:
         update(lambda state: state.update(enterpriseArgv=args))
 elif name == "ip":
-    print("[]")
+    print(json.dumps(update(lambda state: state.get("links", []), read_only=True)))

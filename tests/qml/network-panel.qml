@@ -175,6 +175,38 @@ ShellRoot {
       bandDelay: 0.5,
       dnsDelay: 0.3,
       deleteDelay: 0.3,
+      vpnApps: {
+        apps: [
+          {
+            name: "Work VPN",
+            label: "Work VPN app",
+            open: ["work-vpn"],
+            detect: {
+              interface: "tun*"
+            }
+          }
+        ]
+      },
+      links: [
+        {
+          ifname: "wlan0",
+          operstate: "UP",
+          addr_info: [
+            {
+              local: "192.0.2.10"
+            }
+          ]
+        },
+        {
+          ifname: "tun0",
+          operstate: "UNKNOWN",
+          addr_info: [
+            {
+              local: "198.51.100.7"
+            }
+          ]
+        }
+      ],
       profiles: [
         {
           name: "Hotel profile",
@@ -228,6 +260,10 @@ ShellRoot {
   // Joining, a wrong password, stale rows and a completed join.
   function wifiChecks() {
     t.equal(savedKeys(), ["u-hotel", "u-train"], "saved leaves out networks in range, most recent first")
+    t.equal(network.networkView.interfaces.map(function (row) {
+      return [row.key, row.detail]
+    }), [["wlan0", "Wi-Fi · connected · 192.0.2.10"]], "the interface row carries its address")
+    t.equal(network.networkView.vpnLine, "VPN · Work VPN up", "a VPN app is seen by its interface")
     network.handleAction("wifiPrimary", {
       index: 2,
       key: "Cafe"
