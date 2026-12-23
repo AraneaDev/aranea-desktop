@@ -186,7 +186,18 @@ Panel {
     Limited: NetworkConnectivity.Limited,
     Full: NetworkConnectivity.Full,
     None: NetworkConnectivity.None
-  }, connectivityChecksEnabled)
+  }, connectivityChecksEnabled, telemetry.portalIface)
+  // Whether NetworkManager reports full Internet access, which ends a portal.
+  readonly property bool nativeFull: Networking.connectivity === NetworkConnectivity.Full
+  onNativeFullChanged: telemetry.invalidatePortal()
+  onConnectivityChecksEnabledChanged: telemetry.invalidatePortal()
+  // Names of the connected links; a portal belongs to one set of links only.
+  readonly property string connectedLinksKey: networkDevices.filter(function (device) {
+    return device && device.connected && device.name
+  }).map(function (device) {
+    return device.name
+  }).sort().join(",")
+  onConnectedLinksKeyChanged: telemetry.invalidatePortal()
   // A fixed helper opens the browser only after an explicit sign-in action.
   readonly property bool hasCaptivePortal: connectivity === "portal"
 
@@ -905,6 +916,10 @@ Panel {
   function summonSpeedTest() {
     controller.hide()
     cancelPasswordPrompt()
+    // Release the scanner now rather than with the close, so no fresh scan
+    // starts after the speed test aborts the one in flight.
+    scanRestart.stop()
+    setScannerEnabled(false)
     var connection = ""
     if (info.type === "wifi")
       connection = info.ssid || "Wi-Fi"

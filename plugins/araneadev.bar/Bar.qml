@@ -76,8 +76,6 @@ Item {
   property alias useTransparentForeground: foregroundController.useTransparentForeground
   // Whether the bar surface is drawn transparent right now.
   property alias transparent: foregroundController.transparent
-  // True while the pointer is over the center section.
-  property bool centerSectionHovered: false
   // One bar surface exists per monitor and each reports into this count, so a
   // pointer crossing from one monitor's bar to another's stays counted however
   // the enter and leave interleave. A single shared bool would be left false by
@@ -85,7 +83,7 @@ Item {
   property int barHoverCount: 0
   // True while the pointer is over any bar, widgets included.
   readonly property bool barHovered: barHoverCount > 0
-  // Keeps the center section's indicator peek open until the pointer leaves every bar.
+  // Whether hidden indicators show: from the pointer reaching any bar until it leaves every bar.
   property bool centerSectionRevealHeld: false
   // Set by widgets (via their plugin API) to stop hover from revealing the center section.
   property bool centerHoverRevealSuppressed: false
@@ -793,6 +791,25 @@ Item {
     activePopout = owner
   }
 
+  // Close every open dropdown; Omarchy's shell calls this to clear overlays
+  // when all windows are closed.
+  function closePopouts() {
+    var popouts = activePopout ? [activePopout] : []
+    for (let i = 0; i < moduleSlots.length; i++) {
+      let widget = moduleSlots[i] ? moduleSlots[i].activeItem : null
+      if (widget && widget.opened === true && popouts.indexOf(widget) === -1)
+        popouts.push(widget)
+    }
+    for (let j = 0; j < popouts.length; j++) {
+      try {
+        if (typeof popouts[j].close === "function")
+          popouts[j].close()
+      } catch (error) {
+        console.warn("bar popout close() threw:", error)
+      }
+    }
+  }
+
   // Clear the active popout if owner holds it.
   function releasePopout(owner) {
     if (activePopout === owner)
@@ -1198,31 +1215,17 @@ Item {
 
   Component.onCompleted: applyBarConfig()
 
-  // Revealing the indicators widens their section, which can slide a neighbour
-  // under a stationary pointer. Collapsing on that un-hover would move it back
-  // out and re-open the peek, so hold until the pointer leaves the bar.
-  function setCenterSectionHovered(hovered) {
-    centerSectionHovered = hovered
-    if (hovered) {
+  // Count a bar surface's pointer enter or leave. Hovering any part of the bar
+  // reveals the hidden indicators; they collapse only once no bar is hovered,
+  // so moving between widgets never resizes the center section.
+  function setBarHovered(hovered) {
+    barHoverCount = Math.max(0, barHoverCount + (hovered ? 1 : -1))
+    if (barHovered) {
       centerSectionRevealTimer.stop()
       centerSectionRevealHeld = true
     } else {
       centerSectionRevealTimer.restart()
     }
-  }
-
-  // Whether a pointer at pos along the center section opens its peek: either
-  // side of the anchor (or of an unanchored list), never over it. Hidden
-  // indicators sit on both sides, and empty neighbours share one spot.
-  function centerPeekAt(pos, startEdge, endEdge) {
-    return pos < startEdge || pos > endEdge
-  }
-
-  // Count a bar surface's pointer enter or leave; schedules the peek collapse when none is hovered.
-  function setBarHovered(hovered) {
-    barHoverCount = Math.max(0, barHoverCount + (hovered ? 1 : -1))
-    if (barHoverCount === 0)
-      centerSectionRevealTimer.restart()
   }
 
   // Set centerHoverRevealSuppressed.
@@ -1231,14 +1234,16 @@ Item {
   }
 
   // Omarchy's Indicators reveal their hidden icons only on their own hover
-  // (hoverRevealHeld). Hand them the center section's reveal as an area hover.
+  // (hoverRevealHeld). Hold them open as one more hovered item, keyed by this
+  // bar: their area hover is a single flag that their own hover zone clears
+  // whenever the pointer crosses from the zone to an icon or a neighbour.
   function syncIndicatorReveal() {
     var reveal = root.centerSectionRevealHeld && !root.centerHoverRevealSuppressed
     var items = root.moduleWidgets("omarchy.indicators")
     for (let i = 0; i < items.length; i++) {
       let item = items[i]
-      if (item && "hoverRevealHeld" in item && typeof item.setIndicatorAreaHovered === "function")
-        item.setIndicatorAreaHovered(reveal)
+      if (item && "hoverRevealHeld" in item && typeof item.setIndicatorItemHovered === "function")
+        item.setIndicatorItemHovered(reveal, root)
     }
   }
   onCenterSectionRevealHeldChanged: syncIndicatorReveal()
@@ -1247,10 +1252,8 @@ Item {
   Timer {
     id: centerSectionRevealTimer
     interval: 120
-    // Collapse only. Opening the peek is the center section's own gesture, done
-    // in setCenterSectionHovered, so a timer left pending by a pointer that dipped
-    // off the bar and came back cannot reveal indicators it never pointed at.
-    onTriggered: if (!root.centerSectionHovered && !root.barHovered)
+    // Collapse only: a pointer that dipped off the bar and came back keeps the reveal.
+    onTriggered: if (!root.barHovered)
       root.centerSectionRevealHeld = false
   }
 
@@ -2098,40 +2101,6 @@ Item {
           anchors.fill: parent
         }
 
-        HoverHandler {
-          id: centerHover
-          // Hold the boundary while indicators expand beneath a still pointer.
-          // This inline section shares the bar root and its sibling anchor.
-          // qmllint disable unqualified
-          readonly property real measuredEdge: centerRoot.hasAnchor ? centerAnchorModule.x : unanchoredCenter.x
-          readonly property real measuredEndEdge: centerRoot.hasAnchor ? centerAnchorModule.x + centerAnchorModule.width : unanchoredCenter.x + unanchoredCenter.width
-          property real peekEdge: 0
-          property real peekEndEdge: 0
-          readonly property bool peeking: hovered && root.centerPeekAt(point.position.x, peekEdge, peekEndEdge)
-          onMeasuredEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEdge = measuredEdge
-          onMeasuredEndEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEndEdge = measuredEndEdge
-          Component.onCompleted: {
-            peekEdge = measuredEdge
-            peekEndEdge = measuredEndEdge
-          }
-          onPeekingChanged: root.setCenterSectionHovered(peeking)
-          Component.onDestruction: if (peeking)
-            root.setCenterSectionHovered(false)
-        }
-        Connections {
-          target: root
-          function onCenterSectionRevealHeldChanged() {
-            if (!root.centerSectionRevealHeld) {
-              centerHover.peekEdge = centerHover.measuredEdge
-              centerHover.peekEndEdge = centerHover.measuredEndEdge
-            }
-          }
-        }
-
-        // qmllint enable unqualified
-
         ModuleList {
           id: unanchoredCenter
           visible: !centerRoot.hasAnchor
@@ -2179,40 +2148,6 @@ Item {
           bar: root
           anchors.fill: parent
         }
-
-        HoverHandler {
-          id: verticalCenterHover
-          // Hold the boundary while indicators expand beneath a still pointer.
-          // This inline section shares the bar root and its sibling anchor.
-          // qmllint disable unqualified
-          readonly property real measuredEdge: centerRoot.hasAnchor ? verticalCenterAnchorModule.y : unanchoredVerticalCenter.y
-          readonly property real measuredEndEdge: centerRoot.hasAnchor ? verticalCenterAnchorModule.y + verticalCenterAnchorModule.height : unanchoredVerticalCenter.y + unanchoredVerticalCenter.height
-          property real peekEdge: 0
-          property real peekEndEdge: 0
-          readonly property bool peeking: hovered && root.centerPeekAt(point.position.y, peekEdge, peekEndEdge)
-          onMeasuredEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEdge = measuredEdge
-          onMeasuredEndEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEndEdge = measuredEndEdge
-          Component.onCompleted: {
-            peekEdge = measuredEdge
-            peekEndEdge = measuredEndEdge
-          }
-          onPeekingChanged: root.setCenterSectionHovered(peeking)
-          Component.onDestruction: if (peeking)
-            root.setCenterSectionHovered(false)
-        }
-        Connections {
-          target: root
-          function onCenterSectionRevealHeldChanged() {
-            if (!root.centerSectionRevealHeld) {
-              verticalCenterHover.peekEdge = verticalCenterHover.measuredEdge
-              verticalCenterHover.peekEndEdge = verticalCenterHover.measuredEndEdge
-            }
-          }
-        }
-
-        // qmllint enable unqualified
 
         ModuleList {
           id: unanchoredVerticalCenter
