@@ -56,7 +56,7 @@ for surface in "${surfaces[@]}"; do
     exit 1
   fi
   if [[ "$surface" == dawn ]]; then
-    grep -Eq 'screenshots/dawn\.png|backgrounds/variants/dawn\.png' "$gallery"
+    grep -Eq 'screenshots/dawn\.png|backgrounds/variants/dawn\.jpg' "$gallery"
   else
     grep -Fq "../../screenshots/$surface.png" "$gallery"
   fi
