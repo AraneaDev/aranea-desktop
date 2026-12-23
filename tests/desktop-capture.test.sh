@@ -14,7 +14,7 @@ cat >"$bin/grim" <<'STUB'
 if [[ "${ARANEA_CAPTURE_WORKSPACE:-}" == 2 ]]; then
   [[ -f "$ARANEA_TEST_SANDBOX/focused" ]] || exit 9
 fi
-[[ "$(cat "$ARANEA_TEST_SANDBOX/live-background")" == */silken-vault.png ]] || exit 8
+[[ "$(cat "$ARANEA_TEST_SANDBOX/live-background")" == */silken-vault.jpg ]] || exit 8
 count=$(cat "$ARANEA_TEST_SANDBOX/count" 2>/dev/null || echo 0)
 count=$((count + 1))
 echo "$count" > "$ARANEA_TEST_SANDBOX/count"
@@ -30,8 +30,8 @@ cat >"$bin/omarchy-shell" <<'STUB'
 if [[ "$1" == shell ]]; then echo ok; exit 0; fi
 [[ "$1 $2" == 'background setInstant' ]] || exit 8
 printf '%s\n' "$3" >>"$ARANEA_TEST_SANDBOX/background-calls"
-[[ "${FAIL_CAPTURE_BACKGROUND:-0}" != 1 || "$3" != */silken-vault.png ]] || exit 7
-[[ "${FAIL_RESTORE_BACKGROUND:-0}" != 1 || "$3" == */silken-vault.png ]] || exit 7
+[[ "${FAIL_CAPTURE_BACKGROUND:-0}" != 1 || "$3" != */silken-vault.jpg ]] || exit 7
+[[ "${FAIL_RESTORE_BACKGROUND:-0}" != 1 || "$3" == */silken-vault.jpg ]] || exit 7
 printf '%s' "$3" >"$ARANEA_TEST_SANDBOX/live-background"
 STUB
 cat >"$bin/hyprctl" <<'STUB'

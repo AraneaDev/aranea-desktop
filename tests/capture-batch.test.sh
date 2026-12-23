@@ -44,7 +44,7 @@ SH
 cat >"$bin/fake-surface" <<'SH'
 #!/usr/bin/env bash
 [[ "${ARANEA_CAPTURE_BACKGROUND_MANAGED:-}" == 1 ]] || exit 8
-[[ "$(readlink "$HOME/.local/state/omarchy/current/background")" == */variants/silken-vault.png ]] || exit 8
+[[ "$(readlink "$HOME/.local/state/omarchy/current/background")" == */variants/silken-vault.jpg ]] || exit 8
 if [[ "${CAPTURE_TIMER_INACTIVE:-0}" != 1 ]]; then
   [[ -f "$ARANEA_TEST_SANDBOX/timer-paused" ]] || exit 8
 fi

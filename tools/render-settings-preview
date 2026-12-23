@@ -7,7 +7,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/lib/render-capture.sh
 source "$repo_root/tools/lib/render-capture.sh"
-output="" background="$repo_root/backgrounds/variants/silken-vault.png"
+output="" background="$repo_root/backgrounds/variants/silken-vault.jpg"
 fixture=wide
 requested_width="" requested_height=""
 while (($#)); do

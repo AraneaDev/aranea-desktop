@@ -108,51 +108,51 @@ See [wallpaper settings and titles](../customize/wallpapers.md#choose-one-from-a
 
 | Signal Shrine                                                  | Aranea Core                                                | Neural Deck                                            |
 | -------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ |
-| ![Signal Shrine](../../backgrounds/variants/signal-shrine.png) | ![Aranea Core](../../backgrounds/variants/aranea-core.png) | ![Neural Deck](../../backgrounds/variants/cockpit.png) |
+| ![Signal Shrine](../../backgrounds/variants/signal-shrine.jpg) | ![Aranea Core](../../backgrounds/variants/aranea-core.jpg) | ![Neural Deck](../../backgrounds/variants/cockpit.jpg) |
 
 | Rain City                                          | Silent Vault                                            | First Departure                                         |
 | -------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------- |
-| ![Rain City](../../backgrounds/background-day.png) | ![Silent Vault](../../backgrounds/background-night.png) | ![First Departure](../../backgrounds/variants/dawn.png) |
+| ![Rain City](../../backgrounds/background-day.jpg) | ![Silent Vault](../../backgrounds/background-night.jpg) | ![First Departure](../../backgrounds/variants/dawn.jpg) |
 
 | Dead Frequency                                         | Black Signal                                           | Undercity                                          |
 | ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------- |
-| ![Dead Frequency](../../backgrounds/variants/dusk.png) | ![Black Signal](../../backgrounds/variants/sparse.png) | ![Undercity](../../backgrounds/variants/dense.png) |
+| ![Dead Frequency](../../backgrounds/variants/dusk.jpg) | ![Black Signal](../../backgrounds/variants/sparse.jpg) | ![Undercity](../../backgrounds/variants/dense.jpg) |
 
 | Ghost in the Wire                                               | Violet Pursuit                                                   | Deep Current                                                 |
 | --------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Ghost in the Wire](../../backgrounds/variants/monochrome.png) | ![Violet Pursuit](../../backgrounds/variants/violet-pursuit.png) | ![Deep Current](../../backgrounds/variants/deep-current.png) |
+| ![Ghost in the Wire](../../backgrounds/variants/monochrome.jpg) | ![Violet Pursuit](../../backgrounds/variants/violet-pursuit.jpg) | ![Deep Current](../../backgrounds/variants/deep-current.jpg) |
 
 | Orbital Relay                                              | Canopy Circuit                                                   | Polar Freight                                                  |
 | ---------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Orbital Relay](../../backgrounds/variants/ultrawide.png) | ![Canopy Circuit](../../backgrounds/variants/canopy-circuit.png) | ![Polar Freight](../../backgrounds/variants/polar-freight.png) |
+| ![Orbital Relay](../../backgrounds/variants/ultrawide.jpg) | ![Canopy Circuit](../../backgrounds/variants/canopy-circuit.jpg) | ![Polar Freight](../../backgrounds/variants/polar-freight.jpg) |
 
 | Lunar Weaver                                                 | Abyssal Sanctum                                                    | Ghost Weaver                                                 |
 | ------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| ![Lunar Weaver](../../backgrounds/variants/lunar-weaver.png) | ![Abyssal Sanctum](../../backgrounds/variants/abyssal-sanctum.png) | ![Ghost Weaver](../../backgrounds/variants/ghost-weaver.png) |
+| ![Lunar Weaver](../../backgrounds/variants/lunar-weaver.jpg) | ![Abyssal Sanctum](../../backgrounds/variants/abyssal-sanctum.jpg) | ![Ghost Weaver](../../backgrounds/variants/ghost-weaver.jpg) |
 
 | Skyline Sentinel                                                     | Frostbound Nexus                                                     |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| ![Skyline Sentinel](../../backgrounds/variants/skyline-sentinel.png) | ![Frostbound Nexus](../../backgrounds/variants/frostbound-nexus.png) |
+| ![Skyline Sentinel](../../backgrounds/variants/skyline-sentinel.jpg) | ![Frostbound Nexus](../../backgrounds/variants/frostbound-nexus.jpg) |
 
 | Prism Weaver                                                 | Forge of Silk                                                  |
 | ------------------------------------------------------------ | -------------------------------------------------------------- |
-| ![Prism Weaver](../../backgrounds/variants/prism-weaver.png) | ![Forge of Silk](../../backgrounds/variants/forge-of-silk.png) |
+| ![Prism Weaver](../../backgrounds/variants/prism-weaver.jpg) | ![Forge of Silk](../../backgrounds/variants/forge-of-silk.jpg) |
 
 | Basalt Covenant                                                    | Silken Vault (default)                                       |
 | ------------------------------------------------------------------ | ------------------------------------------------------------ |
-| ![Basalt Covenant](../../backgrounds/variants/basalt-covenant.png) | ![Silken Vault](../../backgrounds/variants/silken-vault.png) |
+| ![Basalt Covenant](../../backgrounds/variants/basalt-covenant.jpg) | ![Silken Vault](../../backgrounds/variants/silken-vault.jpg) |
 
 | Orbital Sigil                                                  | Echo Basin                                               |
 | -------------------------------------------------------------- | -------------------------------------------------------- |
-| ![Orbital Sigil](../../backgrounds/variants/orbital-sigil.png) | ![Echo Basin](../../backgrounds/variants/echo-basin.png) |
+| ![Orbital Sigil](../../backgrounds/variants/orbital-sigil.jpg) | ![Echo Basin](../../backgrounds/variants/echo-basin.jpg) |
 
 | Glass Tide                                               | Vector Garden                                                  |
 | -------------------------------------------------------- | -------------------------------------------------------------- |
-| ![Glass Tide](../../backgrounds/variants/glass-tide.png) | ![Vector Garden](../../backgrounds/variants/vector-garden.png) |
+| ![Glass Tide](../../backgrounds/variants/glass-tide.jpg) | ![Vector Garden](../../backgrounds/variants/vector-garden.jpg) |
 
 | Midnight Switchyard                                                        | Quiet Singularity                                                      |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![Midnight Switchyard](../../backgrounds/variants/midnight-switchyard.png) | ![Quiet Singularity](../../backgrounds/variants/quiet-singularity.png) |
+| ![Midnight Switchyard](../../backgrounds/variants/midnight-switchyard.jpg) | ![Quiet Singularity](../../backgrounds/variants/quiet-singularity.jpg) |
 
 ## Screensavers
 

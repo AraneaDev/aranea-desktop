@@ -110,7 +110,7 @@ capture_frame() (
   staged="$(mktemp "$(dirname "$frame_path")/.capture-frame.XXXXXX.png")" || exit 3
   grab_args[${#grab_args[@]} - 1]="$staged"
   previous_background="$(readlink -f -- "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)"
-  [[ -f "$previous_background" ]] || previous_background="$repo_root/backgrounds/00-default.png"
+  [[ -f "$previous_background" ]] || previous_background="$repo_root/backgrounds/00-default.jpg"
   # shellcheck disable=SC2329 # Invoked by the EXIT trap.
   restore_capture_background() {
     # A schedule tick during the capture owns the latest saved selection.
@@ -123,7 +123,7 @@ capture_frame() (
   }
   trap 'status=$?; if [[ "${ARANEA_CAPTURE_BACKGROUND_MANAGED:-}" != 1 ]]; then restore_capture_background || status=3; fi; rm -f -- "$staged"; exit "$status"' EXIT
   if [[ "${ARANEA_CAPTURE_BACKGROUND_MANAGED:-}" != 1 ]]; then
-    omarchy-shell background setInstant "$repo_root/backgrounds/variants/silken-vault.png" >/dev/null || exit 3
+    omarchy-shell background setInstant "$repo_root/backgrounds/variants/silken-vault.jpg" >/dev/null || exit 3
     sleep 0.5
   fi
   focus_capture_workspace || exit 3
@@ -342,9 +342,9 @@ if ((capture_all)); then
     systemctl --user stop aranea-wallpaper-day-night.timer aranea-wallpaper-day-night.service || exit 3
   fi
   batch_background_staged=1
-  ln -nsf -- "$repo_root/backgrounds/variants/silken-vault.png" "$batch_background_link"
+  ln -nsf -- "$repo_root/backgrounds/variants/silken-vault.jpg" "$batch_background_link"
   sleep 3
-  omarchy-shell background setInstant "$repo_root/backgrounds/variants/silken-vault.png" >/dev/null || exit 3
+  omarchy-shell background setInstant "$repo_root/backgrounds/variants/silken-vault.jpg" >/dev/null || exit 3
   export ARANEA_CAPTURE_BACKGROUND_MANAGED=1
   sleep 1
   # Captures one surface in a child run; fails on a child error or no new PNG. The
@@ -1542,7 +1542,7 @@ SH
       "$standin_home/.config" "$standin_home/.local/share" "$standin_home/.local/state/omarchy"
     ln -s "$(xdg_config_home)/omarchy" "$standin_home/.config/omarchy"
     ln -s "$(xdg_state_home)/omarchy/current" "$standin_home/.local/state/omarchy/current"
-    cp -- "$repo_root/backgrounds/variants/silken-vault.png" "$repo_root/backgrounds/00-default.png" "$standin_home/Pictures/"
+    cp -- "$repo_root/backgrounds/variants/silken-vault.jpg" "$repo_root/backgrounds/00-default.jpg" "$standin_home/Pictures/"
     cp -- "$repo_root/README.md" "$repo_root/LICENSE" "$standin_home/Projects/aranea/"
     printf '# Notes\n' >"$standin_home/Documents/notes.md"
     windows_before="$(capture_window_addresses)"
@@ -1573,7 +1573,7 @@ SH
   lock)
     # The real LockView rendered offscreen with a stand-in clock; the session
     # is never locked. The renderer writes nothing when it fails.
-    "$repo_root/tools/render-lock-preview" --background "$repo_root/backgrounds/variants/silken-vault.png" --output "$output/$surface.png" >/dev/null || {
+    "$repo_root/tools/render-lock-preview" --background "$repo_root/backgrounds/variants/silken-vault.jpg" --output "$output/$surface.png" >/dev/null || {
       echo 'Unable to render the lock screen' >&2
       exit 1
     }
@@ -1581,7 +1581,7 @@ SH
     exit 0
     ;;
   dawn)
-    cp "$repo_root/backgrounds/variants/silken-vault.png" "$output/$surface.png"
+    magick "$repo_root/backgrounds/variants/silken-vault.jpg" "$output/$surface.png"
     printf 'captured: %s\n' "$output/$surface.png"
     exit 0
     ;;

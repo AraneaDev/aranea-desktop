@@ -100,7 +100,7 @@ quickshell_path="$(command -v "$quickshell_bin" 2>/dev/null)" || die "quickshell
 command -v magick >/dev/null 2>&1 || die "ImageMagick (magick) is required"
 
 if [[ -z "$background" ]]; then
-  background="$repo_root/backgrounds/variants/silken-vault.png"
+  background="$repo_root/backgrounds/variants/silken-vault.jpg"
 fi
 [[ -f "$background" ]] || die "missing background: $background"
 background="$(readlink -f -- "$background")"
