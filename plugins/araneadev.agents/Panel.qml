@@ -983,7 +983,7 @@ Panel {
     // pointer input, so every click still reaches the button.
     AgentsRing {
       anchors.centerIn: parent
-      width: Math.min(Style.space(22), button.width, button.height)
+      width: Math.min(Style.space(18), button.width, button.height)
       height: width
       fraction: root.ringFraction
       tone: root.ringTone
