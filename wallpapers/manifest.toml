@@ -189,6 +189,7 @@ motion = false
 id = "silken-vault"
 label = "Silken Vault"
 path = "backgrounds/variants/silken-vault.png"
+alias = "backgrounds/00-default.png"
 aspect = "16:9"
 contrast = "standard"
 motion = false

@@ -39,6 +39,9 @@ Item {
   property string selectionFile: Quickshell.env("OMARCHY_IMAGE_SELECTOR_SELECTION_FILE") || Quickshell.env("OMARCHY_BACKGROUND_SELECTION_FILE")
   // Initially highlighted image path.
   property string selectedImage: Quickshell.env("OMARCHY_IMAGE_SELECTOR_SELECTED")
+  // The active theme's wallpaper names by theme-relative path; empty when the
+  // theme ships no wallpaper manifest.
+  readonly property var wallpaperNames: ImagePickerModel.parseWallpaperNames(wallpaperManifest.loaded ? wallpaperManifest.text() : "")
   // Active index inside imageArray.
   property int selectedIndex: 0
   // True once rows have been loaded into imageArray.
@@ -243,9 +246,9 @@ Item {
     return ImagePickerModel.nameForPath(path)
   }
 
-  // Formats path into a title-cased label.
+  // Names path: its wallpaper name, else its title-cased file stem.
   function labelForPath(path: string): string {
-    return ImagePickerModel.labelForPath(path)
+    return ImagePickerModel.labelForPath(path, wallpaperNames)
   }
 
   // Returns the display label for the currently selected image.
@@ -781,11 +784,18 @@ Item {
   }
 
   FileView {
+    id: wallpaperManifest
+    path: root.stateHome + "/omarchy/current/theme/wallpapers/manifest.toml"
+    printErrors: false
+  }
+
+  FileView {
     id: themeNameFile
     path: root.stateHome + "/omarchy/current/theme.name"
     watchChanges: true
     onFileChanged: {
       reload()
+      wallpaperManifest.reload()
       root.backgroundRowsGeneration += 1
       root.backgroundRows = ""
       root.currentBackgroundPath = ""

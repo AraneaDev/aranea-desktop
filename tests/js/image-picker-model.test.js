@@ -94,3 +94,25 @@ test("headerTitle and footerHints format Straylight chrome labels", () => {
   assert.match(model.footerHints(true, true, true), /TYPE FILTER.*DEL REMOVE.*ESC CLEAR/)
   assert.match(model.footerHints(false, false, false), /ESC CLOSE/)
 })
+
+test("wallpapers in the manifest show their name, aliases included", () => {
+  const fs = require("node:fs")
+  const path = require("node:path")
+  const root = path.join(__dirname, "../..")
+  const names = model.parseWallpaperNames(
+    fs.readFileSync(path.join(root, "wallpapers/manifest.toml"), "utf8")
+  )
+  const themed = "/home/u/.local/state/omarchy/current/theme/backgrounds/"
+  assert.equal(model.labelForPath(themed + "background-day.png", names), "Rain City")
+  assert.equal(model.labelForPath(themed + "00-default.png", names), "Silken Vault")
+  // The alias names the wallpaper its link really points at.
+  const target = fs.readlinkSync(path.join(root, "backgrounds/00-default.png"))
+  assert.equal(names["backgrounds/00-default.png"], names["backgrounds/" + target])
+  // A file of the user's own keeps its file name, as does any without a manifest.
+  assert.equal(
+    model.labelForPath("/home/u/.config/omarchy/backgrounds/aranea/background-day.png", names),
+    "Background Day"
+  )
+  assert.equal(model.labelForPath(themed + "00-default.png"), "00 Default")
+  assert.deepEqual(model.parseWallpaperNames(""), {})
+})
