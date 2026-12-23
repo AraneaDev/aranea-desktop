@@ -123,8 +123,8 @@ ipc() { "$quickshell_bin" ipc --any-display -p "$stage/cfg" call native.fixture 
 wait_log 'NATIVE READY'
 if [[ $mode == bar ]]; then
   # This is a private virtual pointer, never uinput or a physical seat.
-  # The clock keeps the peek closed; the bar on either side of it opens it.
-  for probe in 400:false 100:true 700:true; do
+  # Any part of the bar reveals the hidden indicators, the clock included.
+  for probe in 400:true 100:true 700:true; do
     python3 "$repo_root/tests/lib/private-pointer.py" "${probe%%:*}" 10 &
     pointer_pid=$!
     sleep .2
