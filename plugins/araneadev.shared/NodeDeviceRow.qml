@@ -42,7 +42,7 @@ Item {
   // Trailing detail, e.g. "unplugged".
   property string detail: ""
   // The detail's colour; a host passes DesignTokens.urgent for a failure.
-  property color detailColor: Util.alpha(DesignTokens.foreground, refined ? DesignTokens.secondaryOpacity : 0.55)
+  property color detailColor: Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
   // Whether this is the active device.
   property bool active: false
   // The lit node's colour and glow; a host tints it by state (Health's

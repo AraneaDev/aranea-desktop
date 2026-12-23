@@ -121,7 +121,7 @@ Item {
         text: header.refined ? header.caption : header.caption.toUpperCase()
         opacity: header.captionOpacity
         elide: Text.ElideRight
-        color: Util.alpha(DesignTokens.foreground, header.refined ? DesignTokens.secondaryOpacity : 0.55)
+        color: Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
         font.family: header.refined ? Typography.technicalFamily : header.labelFontFamily
         font.pixelSize: Style.font.bodySmall
         font.bold: !header.refined
