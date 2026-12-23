@@ -1,0 +1,34 @@
+# What an installed desktop uses, as git pathspecs, for tools/build-bundle.
+# Only listed files reach the release bundle; tests/bundle.test.sh checks that
+# nothing the bundled scripts name is missing.
+installer
+LICENSE
+theme-manifest.toml
+colors.toml
+shell.toml
+gtk.css
+cava-theme
+hooks
+integrations
+plugins
+wallpapers/manifest.toml
+
+backgrounds
+:!backgrounds/sources
+
+fonts
+
+branding
+:!branding/3d/*.blend
+:!branding/3d/*.gif
+
+scripts
+:!scripts/capture-screenshots
+:!scripts/lib/capture-notifications.sh
+:!scripts/generate-*
+
+tools/screensaver
+tools/spider/preview.py
+
+# Documentation lives on the site; licences stay with what they cover.
+:!*.md
