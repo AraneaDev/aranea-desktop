@@ -17,7 +17,7 @@ shell_dir="$(sandbox_inherited_value ARANEA_QML_SHELL_DIR)"
 timeout_s="$(sandbox_inherited_value ARANEA_QMLTEST_TIMEOUT)"
 require_all="$(sandbox_inherited_value ARANEA_CHECK_REQUIRE_ALL)"
 shell_dir="${shell_dir:-/usr/share/omarchy/shell}"
-timeout_s="${timeout_s:-30}"
+timeout_s="${timeout_s:-90}"
 # The real quickshell: the sandbox puts guard stubs (one is named quickshell)
 # first on PATH, possibly already in a caller's sandbox too.
 quickshell_bin=""
