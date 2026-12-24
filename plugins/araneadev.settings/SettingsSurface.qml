@@ -142,8 +142,14 @@ Item {
     scroller.cancelFlick()
     scroller.contentY = Math.max(0, Math.min(position, Math.max(0, scroller.contentHeight - scroller.height)))
   }
+  // Whether the page keeps the focused control in view while its layout settles;
+  // scrolling elsewhere ends it.
+  property bool followFocus: false
+  // Whether revealFocus is the one scrolling now.
+  property bool revealing: false
   // Scroll a keyboard-focused control into the visible content area.
   function revealFocus(item) {
+    followFocus = false
     if (!item)
       return
     var parent = item.parent
@@ -152,10 +158,18 @@ Item {
     if (!parent)
       return
     var pos = item.mapToItem(scroller.contentItem, 0, 0)
+    revealing = true
     if (pos.y < scroller.contentY)
       scrollTo(pos.y)
     else if (pos.y + item.height > scroller.contentY + scroller.height)
       scrollTo(pos.y + item.height - scroller.height)
+    revealing = false
+    followFocus = true
+  }
+  // Reveal the focused control again after the page or viewport changed size.
+  function keepFocusVisible() {
+    if (followFocus)
+      revealFocus(windowFocusItem)
   }
   // Keyboard focus stays visible. A plain binding, deliberately not a Connections
   // on Window.window: retargeting one while the shell window is recreated crashed
@@ -300,8 +314,16 @@ Item {
             contentWidth: Math.max(1, width - Style.space(12))
             contentHeight: scrollContent.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            onContentYChanged: panel.stampLayout()
-            onContentHeightChanged: panel.stampLayout()
+            onContentYChanged: {
+              if (!panel.revealing)
+                panel.followFocus = false
+              panel.stampLayout()
+            }
+            onContentHeightChanged: {
+              panel.stampLayout()
+              Qt.callLater(panel.keepFocusVisible)
+            }
+            onHeightChanged: Qt.callLater(panel.keepFocusVisible)
             ScrollBar.vertical: ScrollBar {
               objectName: 'settingsScrollBar'
               width: Style.space(8)
