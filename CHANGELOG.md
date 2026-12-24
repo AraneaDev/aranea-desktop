@@ -1,5 +1,30 @@
 # Changelog
 
+## [6.3.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.2.0...v6.3.0) (2026-12-24)
+
+
+### Features
+
+* Aranea panels for Wi-Fi sharing, speed tests and the MV7+, and a one-line installer ([#318](https://github.com/AraneaDev/aranea-desktop/issues/318)) ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **install:** one-line installer with a release bundle that only holds what a desktop needs ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* port Omarchy 4.6.2 changes and move the pin ([#316](https://github.com/AraneaDev/aranea-desktop/issues/316)) ([0c50176](https://github.com/AraneaDev/aranea-desktop/commit/0c501760790b19cee15e98d6675ded4f0caced1a))
+* **tools:** say which upstream changes matter to Aranea ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+
+
+### Fixes
+
+* **agents:** a smaller usage ring and no missing provider icons ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **bar:** keep hidden indicators revealed while the bar is hovered ([#315](https://github.com/AraneaDev/aranea-desktop/issues/315)) ([4a2ed0b](https://github.com/AraneaDev/aranea-desktop/commit/4a2ed0baa82bed34d4cf241cdb94b671787471be))
+* **image-picker:** show proper wallpaper names ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **integrations:** recognise Aranea's own cursor aliases and branding link ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **settings:** keep a few lines in view on Page Down ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **shell:** readable small text on the theme's muted colour, with panels and web dividers lined up ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+
+
+### Performance
+
+* **wallpapers:** smaller wallpapers and screenshots ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+
 ## [6.2.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.1.1...v6.2.0) (2026-12-08)
 
 
