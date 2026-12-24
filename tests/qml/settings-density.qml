@@ -81,6 +81,7 @@ ShellRoot {
       t.check(!!t.findChild(categories[i], 'navigationIcon'), 'navigation has an icon ' + i)
     }
     t.check(t.findChild(shared, 'pillBorder').visible, 'shared pill keeps its default border')
+    t.check(shared.cut > 0, 'shared pill has the slab\'s cut corners')
     shared.selected = true
     t.check(t.findChild(shared, 'pillUnderline').visible, 'shared pill keeps selected underline')
     button.forceActiveFocus()

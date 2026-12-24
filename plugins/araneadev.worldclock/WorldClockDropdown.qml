@@ -64,7 +64,7 @@ Column {
     refined: true
     title: "World clock"
     glyph: String.fromCodePoint(0xf01e7)
-    caption: dropdown.rows.length + " ZONES · HOME " + String(dropdown.view.homeName || "").toUpperCase()
+    caption: dropdown.rows.length + " zones · home " + String(dropdown.view.homeName || "")
     Column {
       Text {
         objectName: "homeTime"

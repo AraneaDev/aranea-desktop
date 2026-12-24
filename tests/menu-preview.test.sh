@@ -19,6 +19,11 @@ for fixture in mixed no-match no-compositor vanished actions action-pending acti
   ARANEA_MENU_PREVIEW_QUICKSHELL="$quickshell_bin" "$repo_root/scripts/capture-screenshots" --surface "menu-search-$fixture" --output "$out"
   [[ "$(magick identify -format '%w' "$out/menu-search-$fixture.png")" == 540 ]]
 done
+# On a GPU display the selected row is lit: green clearly leads there, and the
+# picture is not the empty card Qt's offscreen platform draws.
+if command -v sway >/dev/null 2>&1 && [[ -e /dev/dri/renderD128 || -e /dev/dri/renderD129 ]]; then
+  [[ "$(magick "$out/menu-search-mixed.png" -crop 60x20+200+75 +repage -resize 1x1! -format '%[fx:g>r+0.08]' info:)" == 1 ]]
+fi
 # Isolated preview must never summon or mutate the active desktop owners.
 # Shared host Style probes compositor geometry read-only. With session sockets
 # removed these cannot contact the desktop; no menu owner commands may run.

@@ -1062,7 +1062,7 @@ Panel {
     bar: root.bar
     open: root.opened
     contentWidth: panel.fittedContentWidth(Style.space(380))
-    contentHeight: panel.fittedContentHeight(dropdown.implicitHeight, Style.space(560))
+    contentHeight: panel.fittedContentHeight(dropdown.implicitHeight)
     onCloseRequested: root.close()
     onTabRequested: function (direction) {
       dropdown.disarmPointer()

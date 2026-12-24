@@ -74,6 +74,12 @@ scripts/capture-screenshots --surface workspaces --output /tmp/aranea-previews
 Settings renderers accept `ARANEA_SETTINGS_RENDER_WIDTH`,
 `ARANEA_SETTINGS_RENDER_HEIGHT`, and `ARANEA_SETTINGS_RENDER_FONT_SCALE`.
 
+The menu, settings, workspace and lock previews draw inside a private headless
+`sway` when it is installed, because glass, gradients and blur need a GPU scene
+graph. Without `sway` they use Qt's offscreen platform and leave those parts
+out, which is enough for the geometry checks in CI but not for a published
+still. `ARANEA_RENDER_SOFTWARE=1` forces that route.
+
 ## Isolated screenshot sessions
 
 Select an intentionally empty workspace 2 before the public batch:

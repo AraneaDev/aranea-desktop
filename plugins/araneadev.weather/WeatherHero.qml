@@ -158,6 +158,10 @@ Column {
       }
     }
   }
+  Aranea.WebDivider {
+    width: hero.width
+    visible: hero.rainSoon !== ""
+  }
   Item {
     objectName: "rainSoonRow"
     width: hero.width

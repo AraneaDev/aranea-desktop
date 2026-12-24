@@ -9,10 +9,25 @@ Item {
 
   // Fill colour.
   property color color: "transparent"
+  // Fill colour at the right edge; the fill runs from color to this one.
+  property color endColor: color
   // Outline colour; transparent draws none.
   property color borderColor: "transparent"
   // Length of each cut corner.
   property real cut: Straylight.smallCut
+
+  LinearGradient {
+    id: sweep
+    x2: plate.width
+    GradientStop {
+      position: 0
+      color: plate.color
+    }
+    GradientStop {
+      position: 1
+      color: plate.endColor
+    }
+  }
 
   Shape {
     anchors.fill: parent
@@ -21,6 +36,7 @@ Item {
       strokeWidth: plate.borderColor.a > 0 ? 1 : -1
       strokeColor: plate.borderColor
       fillColor: plate.color
+      fillGradient: Qt.colorEqual(plate.color, plate.endColor) ? null : sweep
       PathPolyline {
         path: {
           let points = Logic.cutPolygon(plate.width - 1, plate.height - 1, plate.cut)

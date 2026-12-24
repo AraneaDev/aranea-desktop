@@ -80,11 +80,10 @@ function emptyState(state) {
   /** @type {{[key: string]: *}} */
   var s = state || {}
   var filter = String(s.filter || "")
-  if (filter)
-    return { icon: String.fromCodePoint(0xf0209), text: "No matches for “" + filter + "”" }
+  // No glyph: the surface hangs the spider there instead.
+  if (filter) return { icon: "", text: "No matches for “" + filter + "”" }
   if (s.loading) return { icon: String.fromCodePoint(0xf0450), text: "Loading…" }
   if (s.error) return { icon: String.fromCodePoint(0xf0026), text: "Couldn’t load this list" }
-  // No glyph: the surface hangs the spider there instead.
   return { icon: "", text: "Nothing here yet" }
 }
 

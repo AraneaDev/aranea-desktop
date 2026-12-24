@@ -824,20 +824,20 @@ Panel {
     var detail = headerDetail()
     return detail !== "" ? title + " (" + detail + ")" : title
   }
-  // The header caption, as stock's heroMeta: the rotating phrase while
-  // connected, "NOT CONNECTED", or nothing.
+  // The header caption: the rotating phrase while
+  // connected, "Not connected", or nothing.
   readonly property string heroCaption: {
     if (info.type === "wifi") {
       if (canDisconnect)
-        return connectionPhrase.toUpperCase()
+        return connectionPhrase
       if (kind === "disconnected")
-        return "NOT CONNECTED"
+        return "Not connected"
       return ""
     }
     if (info.type === "ethernet")
-      return connectionPhrase.toUpperCase()
+      return connectionPhrase
     if (kind === "disconnected")
-      return "NOT CONNECTED"
+      return "Not connected"
     return ""
   }
   // Tooltips for the DNS pills, as stock's.

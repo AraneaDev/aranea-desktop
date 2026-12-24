@@ -129,13 +129,31 @@ wait_log 'NATIVE READY'
 if [[ $mode == bar ]]; then
   # This is a private virtual pointer, never uinput or a physical seat.
   # Any part of the bar reveals the hidden indicators, the clock included.
-  for probe in 400:true 100:true 700:true; do
-    python3 "$repo_root/tests/lib/private-pointer.py" "${probe%%:*}" 10 &
-    pointer_pid=$!
-    sleep .2
-    ipc checkPeek "${probe##*:}"
+  # The pointer stays only briefly, so on a busy machine it visits again until
+  # the bar has seen it; the last visit is the one that is judged.
+  for x in 400 100 700; do
+    # Nothing left over from the previous spot may count.
+    for ((i = 0; i < 100; i++)); do
+      [[ $(ipc state | jq -r .peek) == false ]] && break
+      sleep .05
+    done
+    ipc checkPeek false
+    for ((visit = 0; visit < 8; visit++)); do
+      python3 "$repo_root/tests/lib/private-pointer.py" "$x" 10 &
+      pointer_pid=$!
+      peek=false
+      while kill -0 "$pointer_pid" 2>/dev/null; do
+        peek=$(ipc state | jq -r .peek)
+        [[ $peek == true ]] && break
+        sleep .05
+      done
+      [[ $peek == true || $visit == 7 ]] && break
+      wait "$pointer_pid"
+    done
+    [[ $peek == true ]] || ipc checkPeek true
     wait "$pointer_pid"
     pointer_pid=''
+    echo "PASS: hovering the bar at $x reveals the hidden indicators"
     sleep .2
   done
   sway_socket=$(find "$stage/runtime" -maxdepth 1 -type s -name "sway-ipc*" -print -quit)
