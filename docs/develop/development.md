@@ -16,7 +16,7 @@ how the runtime pieces fit together.
 | `hooks/`, `scripts/`        | Installation, activation, state backends, and desktop helpers          |
 | `tools/`                    | Quality gates, generators, preview renderers, and upstream reports     |
 | `tests/`                    | Sandboxed shell contracts, JavaScript tests, and QML behavior fixtures |
-| `screenshots/`              | Committed showcase PNGs and hero GIF                                   |
+| `screenshots/`              | Committed showcase stills (WebP) and hero GIF                          |
 | `docs/`, `website/`         | Documentation pages and the site that publishes them                   |
 
 ## Local checks
@@ -139,7 +139,14 @@ tools/upstream-drift
 tools/upstream-drift --diff
 tools/upstream-drift --json
 tools/upstream-drift --to quattro
+tools/upstream-drift --from v4.6.0
 ```
+
+The report opens with **Look at these first**: files where Omarchy changed code
+that Aranea still has, or removed something Aranea uses. The rest is marked as
+already in Aranea, replaced by Aranea's own version, or not used. It compares
+text, so treat it as a reading order. `--from` starts at another release than the
+pin, to check an earlier port again.
 
 The report watches forked plugin paths plus shell Commons, Ui, services, and
 `shell.qml`. Port the intent into Aranea's decomposed files, run `tools/check`,

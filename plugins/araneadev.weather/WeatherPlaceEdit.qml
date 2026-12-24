@@ -82,7 +82,7 @@ Row {
     anchors.verticalCenter: parent.verticalCenter
     enabled: !edit.saving
     placeholderText: "Search city"
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     onTextEdited: edit.query(placeField.text)
     Keys.onPressed: function (event) {
       edit.handleKey(event)

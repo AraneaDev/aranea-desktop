@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.mv7plus",
+  "name": "Aranea Shure MV7+",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Shure MV7+ microphone settings, shown while the microphone is connected",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Aranea Shure MV7+",
+    "description": "Shure MV7+ microphone settings, shown while the microphone is connected",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.mv7plus"
+  }
+}

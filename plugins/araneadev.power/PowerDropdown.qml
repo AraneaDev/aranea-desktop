@@ -140,7 +140,7 @@ Column {
       text: caption.title
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
@@ -152,7 +152,7 @@ Column {
       text: caption.trailing
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
   }
 
@@ -201,7 +201,7 @@ Column {
           elide: Text.ElideRight
           color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
         Text {
           id: pairValue
@@ -211,7 +211,7 @@ Column {
           text: pair.modelData.value || ""
           color: Aranea.DesignTokens.foreground
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
       }
     }
@@ -249,7 +249,7 @@ Column {
         text: dropdown.history.startLabel || ""
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
       }
       Text {
         id: nowLabel
@@ -258,7 +258,7 @@ Column {
         text: "now"
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
       }
     }
   }

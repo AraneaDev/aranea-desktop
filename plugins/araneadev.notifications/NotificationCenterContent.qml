@@ -128,6 +128,7 @@ ColumnLayout {
     Aranea.FilamentSwitch {
       id: dndSwitch
       objectName: "dndSwitch"
+      Accessible.name: "Do not disturb"
       checked: !!root.dnd.on
       busy: !!root.dnd.busy
       hasCursor: root.dndCursor

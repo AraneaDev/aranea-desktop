@@ -10,7 +10,7 @@ Choose the tab, or press **Super+Ctrl+Alt+E**. The Earth shows land, daylight an
 the point where the sun is overhead. Hover or select a city to turn the globe to
 it, or drag the globe yourself.
 
-![World clock](../../screenshots/worldclock.png)
+![World clock](../../screenshots/worldclock.webp)
 
 Each city shows its local time, time zone and a strip of daylight. A new list
 starts with Amsterdam, London, UTC, New York and Los Angeles.
@@ -33,4 +33,4 @@ MIT licence.
 
 The weather page has its own units and refresh controls.
 
-![Weather](../../screenshots/weather.png)
+![Weather](../../screenshots/weather.webp)

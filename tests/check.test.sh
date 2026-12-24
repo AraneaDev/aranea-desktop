@@ -543,7 +543,7 @@ if command -v quickshell >/dev/null && [[ -d /usr/share/omarchy/shell/Commons ]]
     echo "qmltest passed a wait that timed out" >&2
     exit 1
   fi
-  grep -Fq 'QMLTEST FAIL never (timed out after 300 ms)' "$ARANEA_TEST_SANDBOX/out"
+  grep -Fq 'QMLTEST FAIL never (timed out after 15000 ms)' "$ARANEA_TEST_SANDBOX/out"
   # Children a test started (a fake command still running) go with it.
   printf 'import QtQuick\nimport Quickshell\nimport Quickshell.Io\nimport "lib"\nShellRoot {\n  QmlTest {\n    id: t\n  }\n  Process {\n    running: true\n    command: ["sh", "-c", "sleep 313; :"]\n  }\n  Component.onCompleted: t.step(300, function () {\n    t.check(true, "started")\n    t.done()\n  })\n}\n' >tests/qml/fail.qml
   git add -A

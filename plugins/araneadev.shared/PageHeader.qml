@@ -22,6 +22,6 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: !!header.description
     text: header.description
-    opacity: 0.75
+    opacity: DesignTokens.secondaryOpacity
   }
 }

@@ -12,6 +12,7 @@
 // settled, as is a click right after the content grows (a side or bottom
 // bar moves the rows then). The resources draw strand bars (gradient stops
 // present) and the CPU trace on the shared LinkGraph (a non-empty grab).
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

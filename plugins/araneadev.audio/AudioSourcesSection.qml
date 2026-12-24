@@ -46,17 +46,17 @@ Column {
       text: "SOURCES"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
     Text {
       anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
+      anchors.baseline: captionText.baseline
       text: String(section.streams.length)
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.body
+      font.pixelSize: Style.font.bodySmall
     }
   }
   // The model is the row count, not the array: a stream's volume or mute
@@ -171,6 +171,7 @@ Column {
             Aranea.FilamentSlider {
               id: streamSlider
               objectName: "streamSlider"
+              Accessible.name: row.modelData.label + " volume"
               anchors.left: parent.left
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter

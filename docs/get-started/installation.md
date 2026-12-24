@@ -7,21 +7,22 @@ plugin files to copy by hand.
 ## Requirements
 
 - An [Omarchy](https://omarchy.org) installation with `omarchy` on `PATH`.
-- Git, to download the theme.
 - `gum` and `jq`, for the guided installer.
 
 Application integrations apply to supported applications you already have.
 Aranea does not install an editor, terminal, browser or agent CLI for you.
 
-## Install from a checkout
+## Install
 
-Download the repository and start the guided installer:
+This downloads the latest release and starts the guided installer:
 
 ```bash
-git clone https://github.com/AraneaDev/aranea-desktop.git
-cd aranea-desktop
-./installer
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash
 ```
+
+The download holds only what the desktop uses, and its checksum is verified
+before anything is installed. To read the script first, open
+[install.sh](https://aranea-desktop.aranea.dev/install.sh) in a browser.
 
 Choose **Install or update Aranea**, pick a profile and confirm it.
 
@@ -36,16 +37,17 @@ choose **Reconfigure installation profile** in the installer.
 
 ## Install without the menu
 
-Look at the steps first. A dry run changes nothing:
+Options after `bash -s --` skip the menu. Look at the steps first; a dry run
+changes nothing:
 
 ```bash
-scripts/install.sh --profile minimal --dry-run --yes
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash -s -- --profile minimal --dry-run --yes
 ```
 
 ```text
 profile: minimal
 would persist profile: minimal
-would install theme from: https://github.com/AraneaDev/aranea-desktop.git
+would install theme from: /tmp/aranea-download.x7Kq2P/aranea-desktop
 would install theme hooks
 would install bundled interface fonts
 would set theme to aranea
@@ -54,12 +56,20 @@ would set theme to aranea
 Then install:
 
 ```bash
-scripts/install.sh --profile full --yes
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash -s -- --profile full --yes
 ```
 
 Without `--profile`, `--yes` and a run outside a terminal use `full`.
 
-## Install your own version
+## Install from a checkout
+
+To work on Aranea, clone it without its history, which is several gigabytes of
+old images:
+
+```bash
+git clone --depth 1 https://github.com/AraneaDev/aranea-desktop.git
+cd aranea-desktop
+```
 
 The installer downloads the public repository again, even when you start it from
 a checkout. To install the committed version of your checkout instead, name it as
@@ -80,7 +90,7 @@ Omarchy clones the Git content, so changes you have not committed are left out.
 ## Check that it worked
 
 ```bash
-scripts/aranea-doctor
+~/.config/omarchy/themes/aranea/scripts/aranea-doctor
 ```
 
 Every line reads `ok`, or `skipped` for an optional command you do not have:

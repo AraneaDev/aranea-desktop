@@ -424,9 +424,8 @@ ShellRoot {
     t.check(!availableForget[0].visible, "available rows are never forgettable")
     var pairedDetail0 = t.findChild(pairedRows[0], "detailText")
     var availableDetail0 = t.findChild(availableRows[0], "detailText")
-    var detailMargin = Style.space(8)
-    t.check(Math.abs(rightEdge(pairedDetail0, pairedRows[0]) - (pairedRows[0].width - detailMargin)) < 0.5, "a hidden forget button doesn't push the paired row's detail text left")
-    t.check(Math.abs(rightEdge(availableDetail0, availableRows[0]) - (availableRows[0].width - detailMargin)) < 0.5, "an available row's detail text reaches its own row edge (forget never shows there)")
+    t.check(Math.abs(rightEdge(pairedDetail0, pairedRows[0]) - pairedRows[0].width) < 0.5, "a hidden forget button doesn't push the paired row's detail text left")
+    t.check(Math.abs(rightEdge(availableDetail0, availableRows[0]) - availableRows[0].width) < 0.5, "an available row's detail text reaches its own row edge (forget never shows there)")
 
     full.view = cursorTick(full.view, true, "connected", 0, false)
     t.step(50, function () {

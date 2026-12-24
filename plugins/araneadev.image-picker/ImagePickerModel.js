@@ -14,11 +14,35 @@ function nameForPath(path) {
 }
 
 /**
- * Formats a file path stem into a title-cased display label.
- * @param {string} path - absolute or relative image path
- * @returns {string} title-cased label
+ * Reads the wallpaper names out of wallpapers/manifest.toml.
+ * @param {string} text - manifest contents
+ * @returns {{[key: string]: string}} label by theme-relative path, aliases included
  */
-function labelForPath(path) {
+function parseWallpaperNames(text) {
+  /** @type {{[key: string]: string}} */
+  var names = {}
+  String(text || "")
+    .split("[[wallpapers]]")
+    .slice(1)
+    .forEach(function (entry) {
+      var label = /^label = "(.*)"$/m.exec(entry)
+      if (!label) return
+      var paths = /^(?:path|alias) = "(.*)"$/gm
+      for (var match = paths.exec(entry); match; match = paths.exec(entry))
+        names[match[1]] = label[1]
+    })
+  return names
+}
+
+/**
+ * Names an image: its wallpaper name when names has it, else its title-cased file stem.
+ * @param {string} path - absolute or relative image path
+ * @param {{[key: string]: string}} [names] - labels from parseWallpaperNames
+ * @returns {string} display label
+ */
+function labelForPath(path, names) {
+  var themed = /\/theme\/(backgrounds\/.*)$/.exec(String(path || ""))
+  if (names && themed && names[themed[1]]) return names[themed[1]]
   return nameForPath(path)
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, function (match) {
@@ -358,6 +382,7 @@ function footerHints(filterable, hasFilter, canDelete) {
 if (typeof module !== "undefined") {
   module.exports = {
     nameForPath: nameForPath,
+    parseWallpaperNames: parseWallpaperNames,
     labelForPath: labelForPath,
     parseThemeNames: parseThemeNames,
     canDeleteTheme: canDeleteTheme,

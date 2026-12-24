@@ -572,8 +572,28 @@ function keyHint(providerCount, key) {
   return parts.join(" " + String.fromCodePoint(0xb7) + " ")
 }
 
+/**
+ * The files that may hold a provider's mark, in the order to try them:
+ * Aranea's own, then Omarchy's, which ships one for every agent it knows.
+ * @param {string} id - icon or provider id
+ * @param {boolean} light - whether the mark sits on a light surface
+ * @param {Array<string>} roots - asset directory URLs, each ending in "/"
+ * @returns {Array<string>} candidate URLs
+ */
+function markCandidates(id, light, roots) {
+  if (!id) return []
+  /** @type {Array<string>} */
+  var candidates = []
+  roots.forEach(function (root) {
+    if (light) candidates.push(root + id + "-light.svg")
+    candidates.push(root + id + ".svg")
+  })
+  return candidates
+}
+
 if (typeof module !== "undefined")
   module.exports = {
+    markCandidates: markCandidates,
     cursorView: cursorView,
     detailsForProvider: detailsForProvider,
     keyboardStops: keyboardStops,

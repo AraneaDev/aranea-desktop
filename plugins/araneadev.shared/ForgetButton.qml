@@ -99,7 +99,7 @@ Item {
       text: String.fromCodePoint(0xf0156)
       color: forgetLabel.color
       font.family: Typography.iconFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Text {
       id: forgetLabel
@@ -107,7 +107,7 @@ Item {
       text: "Forget"
       color: forgetBtn.bright ? DesignTokens.urgent : Util.alpha(DesignTokens.urgent, 0.7)
       font.family: Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
   }
   MouseArea {

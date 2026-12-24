@@ -34,16 +34,20 @@ ShellRoot {
     property color background: "black"
     property color barForeground: "white"
     property string position: "top"
-    property var barDragSource: null
+    property QtObject drag: QtObject {
+      property var barDragSource: null
+    }
+    property QtObject clicks: QtObject {
+      function moduleClickTargetAt(item, x, y) {
+        return false
+      }
+    }
     property var activePopout: null
     property var barWidgetRegistry: null
     property var shell: null
     function registerModuleSlot(item) {
     }
     function unregisterModuleSlot(item) {
-    }
-    function moduleClickTargetAt(item, x, y) {
-      return false
     }
   }
 

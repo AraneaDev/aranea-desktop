@@ -63,17 +63,22 @@ for plugin in "$repo_root"/plugins/araneadev.*; do ln -s "$plugin" "$stage/cfg/p
 # input-region bindings, tooltip lifecycle and renderer code stay production.
 rm "$stage/cfg/plugins/araneadev.bar"
 cp -r "$repo_root/plugins/araneadev.bar" "$stage/cfg/plugins/"
-python3 - "$stage/cfg/plugins/araneadev.bar/Bar.qml" <<'PY'
+python3 - "$stage/cfg/plugins/araneadev.bar" <<'PY'
 import pathlib, sys
-p=pathlib.Path(sys.argv[1]); s=p.read_text()
+bar=pathlib.Path(sys.argv[1])
+def patch(name, *pairs):
+    p=bar/name; s=p.read_text()
+    for old, new in pairs:
+        assert old in s, (name, old)
+        s=s.replace(old, new, 1)
+    p.write_text(s)
+host=('import Quickshell.Hyprland', 'import "../../bar-host"')
+patch('Bar.qml', host, ('  id: root\n', '  id: root\n  property var nativeWindows: []\n'))
 # Sway keeps Top layers below fullscreen; emulate Hyprland lifting them.
 # This changes only stacking at the compositor boundary, never mask logic.
-s=s.replace('WlrLayershell.layer: WlrLayer.Top', 'WlrLayershell.layer: WlrLayer.Overlay')
-s=s.replace('import Quickshell.Hyprland', 'import "../../bar-host"')
-s=s.replace('  id: root\n', '  id: root\n  property var nativeWindows: []\n', 1)
-s=s.replace('    id: barWindow\n', '    id: barWindow\n    property alias nativeTooltip: tooltipWindow\n    Component.onCompleted: root.nativeWindows = root.nativeWindows.concat([barWindow])\n', 1)
-s=s.replace('      id: tooltipWindow\n', '      id: tooltipWindow\n      property alias nativeBubble: tooltipBubble\n', 1)
-p.write_text(s)
+patch('BarWindow.qml', host, ('WlrLayershell.layer: WlrLayer.Top', 'WlrLayershell.layer: WlrLayer.Overlay'),
+  ('  id: barWindow\n', '  id: barWindow\n  property alias nativeTooltip: tooltipWindow\n  Component.onCompleted: bar.nativeWindows = bar.nativeWindows.concat([barWindow])\n'))
+patch('BarTooltipWindow.qml', ('  id: tooltipWindow\n', '  id: tooltipWindow\n  property alias nativeBubble: tooltipBubble\n'))
 PY
 if [[ $mode == tray ]]; then
   ln -s "$repo_root/tests/qml/fixtures/native/tray-host" "$stage/cfg/tray-host"

@@ -116,7 +116,7 @@ Item {
       text: chrome.hints
       color: chrome.dim
       font.family: chrome.fontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.weight: Font.Medium
       font.letterSpacing: chrome.letterSpacing
       elide: Text.ElideRight

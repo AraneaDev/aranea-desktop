@@ -51,7 +51,7 @@ Column {
       text: parent.caption
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.5)
+      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     }
   }
   Aranea.DropdownHeader {
@@ -75,7 +75,7 @@ Column {
         objectName: "utcTime"
         anchors.right: parent.right
         text: "UTC " + (dropdown.view.utcTime || "-:-")
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.5)
+        color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: dropdown.fontSizes.caption
       }
@@ -166,7 +166,7 @@ Column {
         x: Style.space(32)
         anchors.verticalCenter: parent.verticalCenter
         text: "Add city"
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.6)
+        color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.pixelSize: dropdown.fontSizes.body
       }
       MouseArea {

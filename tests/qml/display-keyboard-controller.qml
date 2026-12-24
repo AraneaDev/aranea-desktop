@@ -97,16 +97,18 @@ ShellRoot {
         }, function () {
           owner.setKbd(2)
           t.waitFor(function () {
-            return owner.kbdSerial === 3 && owner.kbdPending < 0
+            return owner.kbdSerial === 3 && owner.kbdPending < 0 && fixture.state.kbdReadCount === 3
           }, 2000, "failed keyboard command drops pending level", function () {
             t.equal(owner.kbdValue, 3, "failed command retains confirmed keyboard level")
             fixture.configure({
               kbdFail: false,
-              kbdReadDelay: 0.45
+              // Long enough that a slow machine still sees the read in flight.
+              kbdReadDelay: 1.5
             }, function () {
               var before = fixture.state.kbdReadCount
-              owner.readKbd()
               t.waitFor(function () {
+                // Ignored while the read after the failed set is still exiting.
+                owner.readKbd()
                 return fixture.state.kbdReadCount > before
               }, 2000, "pre-command keyboard read is captured", function () {
                 owner.setKbd(2)

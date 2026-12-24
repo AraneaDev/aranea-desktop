@@ -68,7 +68,9 @@ upstream_git switch -q master
 # --- fake Aranea checkout: bar and lock forks, a fork with no upstream, and a
 # plugin that is not a fork.
 mkdir -p "$aranea/tools"
+mkdir -p "$aranea/tools/lib"
 cp "$repo_root/tools/upstream-drift" "$drift"
+cp "$repo_root/tools/lib/upstream-impact.py" "$aranea/tools/lib/"
 printf 'v1.0.0\n' >"$aranea/.omarchy-version"
 for plugin in bar lock ghost; do
   mkdir -p "$aranea/plugins/araneadev.$plugin"
@@ -213,6 +215,55 @@ upstream_git tag v1.2.0
 jq -e '.target == "v1.2.0"' <<<"$("$drift" --json)" >/dev/null
 printf 'v1.0.0\n' >"$aranea/.omarchy-version"
 jq -e '.target == "v1.2.0"' <<<"$("$drift" --json)" >/dev/null
+
+# --- what matters: each changed file is compared with Aranea's own code. Bar
+# still has the line upstream fixes, Lock already has the new one, Menu was
+# rewritten here, and Commons drops a function Aranea calls.
+fork="$aranea/plugins/araneadev.bar"
+printf 'property int spacingBetween: 4\nfunction placeModules() { arrange() }\n' >"$upstream/shell/plugins/bar/Bar.qml"
+cp "$upstream/shell/plugins/bar/Bar.qml" "$fork/Bar.qml"
+printf 'property bool lockedForever: true\n' >"$upstream/shell/plugins/lock/Lock.qml"
+printf 'property bool lockedForever: false\n' >"$aranea/plugins/araneadev.lock/Lock.qml"
+mkdir -p "$upstream"/shell/plugins/{menu,bar/widgets} "$aranea"/plugins/araneadev.{menu,tray}
+printf 'property string upstreamMenuTitle: "a"\n' >"$upstream/shell/plugins/menu/Menu.qml"
+printf 'property string ourOwnHeading: "b"\n' >"$aranea/plugins/araneadev.menu/Menu.qml"
+printf 'property int trayIconSpacing: 1\n' >"$upstream/shell/plugins/bar/widgets/Tray.qml"
+for plugin in menu tray; do
+  printf '{"id":"araneadev.%s","omarchy":{"clonedFrom":"omarchy.%s"}}\n' "$plugin" "$plugin" \
+    >"$aranea/plugins/araneadev.$plugin/manifest.json"
+done
+printf 'function fileUrl(path) {}\nfunction oldHelper(path) {}\n' >"$upstream/shell/Commons/Util.js"
+printf 'function unusedThing(path) {}\n' >"$upstream/shell/Ui/Panel.qml"
+printf 'Component.onCompleted: Util.oldHelper("x")\n' >>"$fork/Bar.qml"
+upstream_git add -A
+upstream_git commit -q -m 'Shapes to compare'
+upstream_git tag v2.0.0
+sed -i 's/spacingBetween: 4/spacingBetween: 6/' "$upstream/shell/plugins/bar/Bar.qml"
+sed -i 's/true/false/' "$upstream/shell/plugins/lock/Lock.qml"
+sed -i 's/"a"/"c"/' "$upstream/shell/plugins/menu/Menu.qml"
+sed -i 's/: 1/: 2/' "$upstream/shell/plugins/bar/widgets/Tray.qml"
+sed -i '/oldHelper/d' "$upstream/shell/Commons/Util.js"
+sed -i 's/unusedThing/otherThing/' "$upstream/shell/Ui/Panel.qml"
+upstream_git add -A
+upstream_git commit -q -m 'Change them all'
+upstream_git tag v2.1.0
+json="$("$drift" --json --from v2.0.0 --to v2.1.0)"
+# Prints the impact of upstream FILE ($2) for plugin or platform path $1.
+impact() {
+  jq -r --arg of "$1" --arg file "$2" \
+    '.paths[] | select((.plugin // .upstream) == $of) | .files[] | select(.file == $file) | .impact' <<<"$json"
+}
+[[ "$(impact araneadev.bar shell/plugins/bar/Bar.qml)" == check ]]
+[[ "$(impact araneadev.lock shell/plugins/lock/Lock.qml)" == "done" ]]
+[[ "$(impact araneadev.menu shell/plugins/menu/Menu.qml)" == own ]]
+[[ "$(impact araneadev.tray shell/plugins/bar/widgets/Tray.qml)" == own ]]
+[[ "$(impact shell/Commons shell/Commons/Util.js)" == break ]]
+[[ "$(impact shell/Ui shell/Ui/Panel.qml)" == other ]]
+md="$("$drift" --from v2.0.0 --to v2.1.0)"
+first="$(sed -n '/^## Look at these first$/,/^## araneadev/p' <<<"$md" | grep '^- ')"
+[[ "$first" == '- `shell/Commons/Util.js`: **may break Aranea** (gone: oldHelper)
+- `shell/plugins/bar/Bar.qml`: **compare** (1 of 1 changes touch code Aranea still has)' ]]
+[[ "$(exit_code "$drift" --from nope)" == 2 ]]
 
 # --- the weekly workflow: least privilege, pinned checkout, one issue
 workflow="$repo_root/.github/workflows/upstream-drift.yml"

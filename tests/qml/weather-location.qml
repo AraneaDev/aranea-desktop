@@ -458,24 +458,28 @@ ShellRoot {
           })[0]
           t.check(geoCall.argv.indexOf("--max-time") >= 0 && geoCall.argv[geoCall.argv.indexOf("--max-time") + 1] === "4", "location request has a bounded deadline")
           t.check(geoCall.argv.indexOf("--max-filesize") >= 0, "location response size is bounded")
-          t.step(250, function () {
-            t.equal(fixture.state.dailyStarted, 1, "wttr completion cannot duplicate the daily request for detected coordinates")
-            t.equal(fixture.state.airStarted, 1, "one air request owns each coordinate refresh")
-            t.equal(weather.sharedWeather.locationQuery, "", "automatic peers share the configured query identity")
-            peer.offerShared(weather.sharedWeather)
-            t.equal(peer.detectedLocationState.name, "Amsterdam", "an unresolved automatic peer adopts detected location")
-            t.equal(peer.forecast, weather.forecast, "automatic peer adopts the owner's forecast")
-            var keptReport = Object.assign({}, weather.sharedWeather, {
-              report: staleReport,
-              reportQuery: "old-place",
-              publishedAtMs: weather.sharedWeather.publishedAtMs + 1000
+          t.waitFor(function () {
+            return fixture.state.dailyStarted >= 1 && fixture.state.airStarted >= 1 && weather.forecast !== null && weather.dailyForecastReport !== null
+          }, 2000, "daily and air requests start", function () {
+            t.step(250, function () {
+              t.equal(fixture.state.dailyStarted, 1, "wttr completion cannot duplicate the daily request for detected coordinates")
+              t.equal(fixture.state.airStarted, 1, "one air request owns each coordinate refresh")
+              t.equal(weather.sharedWeather.locationQuery, "", "automatic peers share the configured query identity")
+              peer.offerShared(weather.sharedWeather)
+              t.equal(peer.detectedLocationState.name, "Amsterdam", "an unresolved automatic peer adopts detected location")
+              t.equal(peer.forecast, weather.forecast, "automatic peer adopts the owner's forecast")
+              var keptReport = Object.assign({}, weather.sharedWeather, {
+                report: staleReport,
+                reportQuery: "old-place",
+                publishedAtMs: weather.sharedWeather.publishedAtMs + 1000
+              })
+              peer.offerShared(keptReport)
+              t.equal(peer.areaInfo, null, "a peer does not take a report kept from the previous place as the current one")
+              staleForecast = weather.forecast
+              staleDaily = weather.dailyForecastReport
+              t.check(staleForecast !== null && staleDaily !== null, "successful requests establish last-good forecast data")
+              failDetection()
             })
-            peer.offerShared(keptReport)
-            t.equal(peer.areaInfo, null, "a peer does not take a report kept from the previous place as the current one")
-            staleForecast = weather.forecast
-            staleDaily = weather.dailyForecastReport
-            t.check(staleForecast !== null && staleDaily !== null, "successful requests establish last-good forecast data")
-            failDetection()
           })
         })
       })
