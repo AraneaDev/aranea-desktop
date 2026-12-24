@@ -212,9 +212,13 @@ grep -Fq "fixture: clicked Quit fixture" "$out" || {
 # shellcheck disable=SC2016 # expanded by the inner bash's own environment, not here
 dbus-run-session -- bash -c '
   set -uo pipefail
-  "$ARANEA_FIXTURE_BIN" --name Syncbox >/dev/null 2>&1 &
+  "$ARANEA_FIXTURE_BIN" --name Syncbox >"$ARANEA_FIXTURE_OUT.term" 2>&1 &
   pid=$!
-  sleep 0.5
+  # Its ready line comes after the signal handlers are in place.
+  for _ in {1..200}; do
+    grep -q " ready as " "$ARANEA_FIXTURE_OUT.term" && break
+    sleep 0.1
+  done
   kill -TERM "$pid"
   wait "$pid"
 '
