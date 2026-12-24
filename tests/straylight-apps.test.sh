@@ -104,6 +104,6 @@ grep -Fq -- '--toolbarbutton-border-radius: 0' "$chrome" || fail "Firefox: toolb
 grep -Eq 'linear-gradient\(90deg, var\(--aranea-accent\)' "$chrome" || fail "Firefox: the nav bar carries the lit edge"
 grep -Fq 'inset 0 2px 0 var(--aranea-accent)' "$chrome" || fail "Firefox: the selected tab carries the mint rail"
 newtab="$repo_root/integrations/browser/chromium/new-tab/style.css"
-grep -Eq 'linear-gradient\(90deg, var\(--accent\)' "$newtab" || fail "new tab: the lit edge under the mark"
+grep -Eq 'linear-gradient\(90deg, transparent, var\(--accent\)' "$newtab" || fail "new tab: the lit edge under the mark"
 
 echo "straylight apps contract passed"

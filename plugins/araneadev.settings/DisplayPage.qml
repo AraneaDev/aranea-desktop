@@ -79,7 +79,7 @@ ColumnLayout {
       Layout.preferredWidth: Math.min(Style.space(248), parent.width)
       Layout.preferredHeight: presetGrid.implicitHeight + Style.space(8)
       color: Util.alpha(Commons.Color.foreground, 0.025)
-      radius: Style.space(3)
+      radius: 0
       border.width: 1
       border.color: Util.alpha(Commons.Color.foreground, 0.08)
       GridLayout {
@@ -116,7 +116,7 @@ ColumnLayout {
       Rectangle {
         Layout.preferredWidth: Math.min(Style.space(136), parent.width)
         Layout.preferredHeight: Style.space(28)
-        radius: Style.space(3)
+        radius: 0
         color: Util.alpha(Commons.Color.foreground, 0.04)
         border.width: 1
         border.color: Util.alpha(Commons.Color.foreground, 0.15)

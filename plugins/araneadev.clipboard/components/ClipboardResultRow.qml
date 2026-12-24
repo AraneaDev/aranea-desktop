@@ -138,7 +138,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: Style.space(14)
         height: Style.space(14)
-        radius: Style.space(3)
+        radius: 0
         color: row.swatch.length > 0 ? row.swatch : "transparent"
         border.width: 1
         border.color: Util.alpha(row.foreground, 0.25)
@@ -174,9 +174,9 @@ Rectangle {
       height: parent.height
       horizontalAlignment: Text.AlignRight
       textFormat: Text.PlainText
-      text: (row.pinned ? "📌 " : "") + row.detail
+      text: (row.pinned ? "PIN · " : "") + row.detail
       color: Util.alpha(row.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: row.fontFamily
+      font.family: Aranea.Typography.technicalFamily
       font.pixelSize: Style.font.bodySmall
       verticalAlignment: Text.AlignVCenter
     }

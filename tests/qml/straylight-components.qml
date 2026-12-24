@@ -66,7 +66,17 @@ ShellRoot {
     t.equal(sel.selectionState, "cursor", "the keyboard cursor wins over hover")
     t.check(label.font.letterSpacing > 0, "a surface label is tracked")
     divider.width = 220
-    t.equal(divider.arcCount, Math.floor(220 / (Shared.Straylight.webRadius * 2.75)), "the web divider repeats its arc across its width")
+    t.equal(divider.webLength, Math.min(Commons.Style.space(90), 88), "a short divider keeps more thread than web")
+    t.equal(divider.hubX + divider.webLength, 220, "the divider's web ends at its far edge")
+    t.check(t.findChild(divider, "webThread").width > 0, "the divider draws its thread")
+    t.check(!t.findChild(slab, "slabWeb").visible, "a slab spins no web unless asked")
+    slab.web = true
+    t.check(!t.findChild(slab, "slabWeb").visible, "a slab too small for a web draws none")
+    slab.width = 400
+    slab.height = 400
+    var web = t.findChild(slab, "slabWeb")
+    t.check(web.visible && web.x + web.width === 400 && web.y === 0, "a panel's web is spun from its top-right corner")
+    t.check(web.height < 200, "the web stays in the top half")
     var cardSlab = t.findChild(glassCard, "straylightSlab")
     t.check(cardSlab !== null && cardSlab.visible, "a Straylight card draws the slab")
     t.equal(glassCard.color.a, 0, "a Straylight card draws no fill of its own")

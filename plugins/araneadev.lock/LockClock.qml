@@ -37,7 +37,7 @@ Column {
     anchors.horizontalCenterOffset: font.letterSpacing / 2
     text: clock.dateText
     color: clock.placeholderColor
-    font.family: clock.fontFamily
+    font.family: Aranea.Typography.technicalFamily
     font.pixelSize: Math.round(Style.font.bodySmall * 0.82)
     font.letterSpacing: 0
   }

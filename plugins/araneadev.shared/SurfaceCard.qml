@@ -24,6 +24,10 @@ BorderSurface {
   property color tint: "transparent"
   // Whether the slab's lit edge and outline run urgent.
   property bool alert: false
+  // Whether the slab spins its corner web.
+  property bool web: true
+  // Longest side of that web.
+  property alias webLimit: surfaceSlab.webLimit
   // Content rendered inside the card.
   default property alias content: body.data
 
@@ -34,6 +38,7 @@ BorderSurface {
   borderSpec: Border.none()
 
   StraylightSlab {
+    id: surfaceSlab
     objectName: "straylightSlab"
     parent: card
     anchors.fill: parent
@@ -41,6 +46,7 @@ BorderSurface {
     tint: card.tint
     alert: card.alert
     reveal: card.reveal
+    web: card.web
   }
 
   Item {

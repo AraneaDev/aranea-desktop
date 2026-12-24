@@ -36,7 +36,7 @@ Item {
       objectName: "batteryOutline"
       anchors.fill: parent
       color: "transparent"
-      radius: Style.space(3)
+      radius: 0
       border.width: Math.max(1, Style.space(1.5))
       border.color: Util.alpha(Aranea.DesignTokens.foreground, 0.8)
     }
@@ -46,7 +46,7 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       width: Style.space(3)
       height: Style.space(8)
-      radius: Style.space(1)
+      radius: 0
       color: Util.alpha(Aranea.DesignTokens.foreground, 0.8)
     }
     Item {
@@ -62,7 +62,7 @@ Item {
         y: -Style.space(2)
         width: fill.width + Style.space(4)
         height: track.height + Style.space(4)
-        radius: Style.space(3)
+        radius: 0
         visible: fill.width > 0
         color: Util.alpha(Aranea.DesignTokens.accent, 0.22)
       }
@@ -111,10 +111,10 @@ Item {
       opacity: hero.statusOpacity
       elide: Text.ElideRight
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
+      font.family: Aranea.Typography.technicalFamily
       font.pixelSize: Style.font.bodySmall
       font.capitalization: Font.AllUppercase
-      font.letterSpacing: 0
+      font.letterSpacing: 0.4
     }
   }
   Row {

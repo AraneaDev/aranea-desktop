@@ -121,6 +121,7 @@ Item {
         anchors.fill: parent
         glass: false
         glow: false
+        web: true
       }
 
       MouseArea {

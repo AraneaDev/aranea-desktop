@@ -99,7 +99,7 @@ ColumnLayout {
         Layout.preferredWidth: Math.min(Style.space(224), parent.width)
         Layout.preferredHeight: Style.space(126)
         color: Util.alpha(Commons.Color.foreground, 0.04)
-        radius: Style.space(3)
+        radius: 0
         clip: true
         Image {
           anchors.fill: parent

@@ -18,6 +18,9 @@ Item {
   readonly property string uiFamily: preferences.uiFamily || defaultUiFamily
   // Technical values use the user's monospace choice, then the theme default.
   readonly property string technicalFamily: preferences.technicalFamily || defaultTechnicalFamily
+  // Tracking of a section caption ("OUTPUT"): mono capitals, a step below the
+  // spaced surface label.
+  readonly property real captionTracking: 1
   // Icon glyphs always retain the host's dedicated Nerd Font alias.
   readonly property string iconFamily: Style.font.family
   // Reject malformed file contents without disrupting text rendering.

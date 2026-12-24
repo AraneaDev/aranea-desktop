@@ -149,7 +149,7 @@ PanelWindow {
       anchors.leftMargin: card.contentLeftInset
       title: "CLIPBOARD"
       subtitle: "HISTORY // PASTE // PIN"
-      counts: panel.root.history.length + " ITEMS" + (panel.root.pinnedCount > 0 ? "  ·  " + panel.root.pinnedCount + " 📌" : "")
+      counts: panel.root.history.length + " ITEMS" + (panel.root.pinnedCount > 0 ? "  ·  " + panel.root.pinnedCount + " PINNED" : "")
       searchText: panel.root.filterText
       searchPlaceholder: "Search clipboard…"
       hints: panel.root.opened ? panel.root.hintText() : ""

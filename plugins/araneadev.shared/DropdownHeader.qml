@@ -58,14 +58,13 @@ Item {
     width: header.width
     height: header.bodyHeight
 
-    Rectangle {
+    CutPlate {
       visible: header.refined
       width: glyphText.width
       height: width
       anchors.centerIn: glyphText
       color: Util.alpha(DesignTokens.accent, 0.08)
-      radius: Style.space(6)
-      border.width: 0
+      borderColor: Util.alpha(DesignTokens.accent, 0.22)
     }
 
     // Centred on its ink: icon glyphs overhang their advance width.

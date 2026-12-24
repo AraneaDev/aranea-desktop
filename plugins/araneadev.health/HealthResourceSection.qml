@@ -60,10 +60,10 @@ Item {
   // A section label in the Filament caption style.
   component Caption: Text {
     color: root.muted
-    font.family: root.fontFamily
+    font.family: Aranea.Typography.technicalFamily
     font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
 
   // The hairline between sections.

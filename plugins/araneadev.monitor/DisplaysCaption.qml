@@ -25,10 +25,10 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     text: caption.title
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
+    font.family: Aranea.Typography.technicalFamily
     font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
   Text {
     id: captionTrailing

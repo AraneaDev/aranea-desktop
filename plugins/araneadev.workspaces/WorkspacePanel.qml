@@ -160,7 +160,7 @@ Item {
       surfaceLabel: "GRID // WORKSPACES"
       refined: true
       Layout.fillWidth: true
-      glyph: String.fromCodePoint(0x283f)
+      glyph: String.fromCodePoint(0xf0bca)
       title: "Workspaces"
       caption: WorkspaceModel.openCaption(panel.workspaceStates.length)
     }

@@ -1,9 +1,12 @@
 import fs from "node:fs"
+import { createRequire } from "node:module"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parse } from "smol-toml"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+// The shell's own web geometry, so the new tab page draws the same web.
+const straylight = createRequire(import.meta.url)("../plugins/araneadev.shared/StraylightLogic.js")
 const sourcePath = path.join(root, "design/tokens.toml")
 // Aranea has one product identity and canonical spider mark.
 const identity = Object.freeze({
@@ -195,7 +198,10 @@ function renderBrandText() {
       "branding/about-card.txt",
       `${i.short_name}\n=======\n\nTheme: ${i.name}\nPalette: ${i.palette_name}\nSource mark: ${markSourcePath}\nTagline: ${i.tagline}\n`
     ],
-    ["branding/screensaver.txt", `${i.short_name}\n${i.tagline}\n`],
+    [
+      "branding/screensaver.txt",
+      `${spiderText()}\n\n${centred(i.short_name)}\n${centred(i.tagline)}\n`
+    ],
     ["branding/glyphs/theme-change.txt", `${i.ceremony_title}\n${i.ceremony_detail}\n`],
     ["branding/brand.env", renderBrandShellEnv()]
   ])
@@ -209,6 +215,13 @@ function htmlEscape(value) {
     .replaceAll('"', "&quot;")
 }
 
+// The panels' corner web, as SVG, for the new tab page.
+function newTabWeb() {
+  const paths = [straylight.cornerSpokes(320)]
+  straylight.CORNER_THREADS.forEach((_, thread) => paths.push(straylight.cornerThread(320, thread)))
+  return paths.map((d) => `<path d="${d}"/>`).join("")
+}
+
 function renderBrowserIndex() {
   const i = identity
   return `<!doctype html>
@@ -220,6 +233,7 @@ function renderBrowserIndex() {
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <svg class="web" viewBox="0 0 320 320" aria-hidden="true">${newTabWeb()}</svg>
   <main>
     <img class="mark" src="../../../branding/brand.svg" alt="">
     <h1>${htmlEscape(i.name)}</h1>
@@ -262,9 +276,19 @@ function tokenValue(tokens, expression) {
   return String(value)
 }
 
+// The spider in Braille dots, for terminals.
+function spiderText() {
+  return fs.readFileSync(path.join(root, "design/templates/assets/spider.txt"), "utf8").trimEnd()
+}
+
+// A line of text centred under the spider.
+function centred(text) {
+  return " ".repeat(Math.max(0, Math.floor((36 - text.length) / 2))) + text
+}
+
 function renderTemplate(template, tokens) {
   const rendered = template.replaceAll(/\{\{([^}]+)\}\}/g, (_, expression) =>
-    tokenValue(tokens, expression.trim())
+    expression.trim() === "artwork.spider" ? spiderText() : tokenValue(tokens, expression.trim())
   )
   if (rendered.includes("{{")) throw new Error("template contains unresolved token placeholders")
   return rendered
@@ -283,6 +307,7 @@ function renderPlatformTemplates(tokens) {
     "integrations/developer/delta.gitconfig",
     "integrations/developer/fzf.sh",
     "integrations/developer/lazygit.yml",
+    "integrations/developer/neovim.lua",
     "integrations/developer/starship.toml",
     "integrations/developer/tmux.conf",
     "integrations/developer/yazi-theme.toml",
@@ -291,7 +316,7 @@ function renderPlatformTemplates(tokens) {
     "integrations/media/zathurarc",
     "integrations/qt/kvantum/Aranea/Aranea.kvconfig"
   ]
-  return new Map(
+  const outputs = new Map(
     files.map((relative) => {
       const template = fs.readFileSync(
         path.join(root, "design/templates", `${relative}.in`),
@@ -300,6 +325,10 @@ function renderPlatformTemplates(tokens) {
       return [relative, renderTemplate(template, tokens)]
     })
   )
+  // Omarchy hands btop the theme's own btop.theme when there is one, and
+  // otherwise makes one whose bars run blue.
+  outputs.set("btop.theme", outputs.get("integrations/developer/btop.theme"))
+  return outputs
 }
 
 function renderCursorAssets(tokens) {
