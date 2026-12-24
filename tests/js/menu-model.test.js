@@ -178,7 +178,11 @@ test("menu model (4b)", () => {
   )
   // empty-state glyphs, by code point
   const cp = (state) => menu.emptyState(state).icon.codePointAt(0)
-  eq(cp({ filter: "fox" }), 0xf0209, "no-match glyph")
+  eq(
+    menu.emptyState({ filter: "x" }).icon,
+    "",
+    "a search without matches leaves the glyph to the spider"
+  )
   eq(cp({ loading: true }), 0xf0450, "loading glyph")
   eq(cp({ error: true }), 0xf0026, "error glyph")
   eq(menu.emptyState({}).icon, "", "an empty page leaves the glyph to the spider")

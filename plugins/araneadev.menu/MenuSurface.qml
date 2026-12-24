@@ -217,7 +217,7 @@ Aranea.SurfaceCard {
         anchors.fill: parent
         visible: card.root.displayModel.count === 0 && card.root.mode !== "input"
         icon: card.root.emptyStateInfo.icon
-        // An empty page shows the spider on its thread; a failed search keeps its glyph.
+        // An empty page or search shows the spider on its thread; loading and errors keep a glyph.
         imageSource: card.root.emptyStateInfo.icon === "" ? Aranea.RuntimePaths.glyphUrl : ""
         thread: true
         message: card.root.emptyStateInfo.text

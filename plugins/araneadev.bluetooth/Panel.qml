@@ -1188,7 +1188,8 @@ Panel {
 
   // Everything the Aranea view draws (BluetoothDropdown.view).
   readonly property var bluetoothView: ({
-      glyph: icon,
+      // The bar hides its button without an adapter; the header keeps a glyph.
+      glyph: icon || String.fromCodePoint(0xf00b2),
       caption: heroStatusText,
       enabled: !!adapter && adapter.enabled,
       hasAdapter: !!adapter,

@@ -157,7 +157,7 @@ Item {
           Repeater {
             model: [root.cancelText, root.confirmText]
 
-            BorderSurface {
+            Item {
               id: action
               required property int index
               required property string modelData
@@ -167,9 +167,14 @@ Item {
 
               width: Style.space(88)
               height: Style.space(34)
-              color: selected ? (destructive ? Util.alpha(Commons.Color.urgent, 0.22) : root.selectedBackground) : "transparent"
-              borderSpec: Border.flat(destructive ? (selected ? Commons.Color.urgent : Util.alpha(Commons.Color.urgent, 0.56)) : Util.alpha(root.foreground, selected ? 0.22 : 0.14), Style.normalBorderWidth)
-              radius: 0
+
+              // Cut like every other control; square under the focus brackets.
+              CutPlate {
+                anchors.fill: parent
+                cut: action.selected && !action.destructive ? 0 : Straylight.smallCut
+                color: action.selected ? (action.destructive ? Util.alpha(Commons.Color.urgent, 0.22) : root.selectedBackground) : "transparent"
+                borderColor: action.destructive ? (action.selected ? Commons.Color.urgent : Util.alpha(Commons.Color.urgent, 0.56)) : Util.alpha(DesignTokens.accent, 0.28)
+              }
 
               FocusFrame {
                 anchors.fill: parent
