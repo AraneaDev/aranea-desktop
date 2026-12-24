@@ -61,6 +61,13 @@ Panel {
   implicitWidth: visible ? button.implicitWidth : 0
   implicitHeight: visible ? button.implicitHeight : 0
 
+  // Opens the panel. The shell can ask at any time, but without the
+  // microphone there are no settings to show.
+  function open(): void {
+    if (connected)
+      controller.show()
+  }
+
   // Takes the shared state (called by MicBridge).
   function show(state): void {
     connected = state.connected

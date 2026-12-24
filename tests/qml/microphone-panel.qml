@@ -180,6 +180,9 @@ ShellRoot {
 
   Component.onCompleted: {
     t.check(!mic.visible, "without the microphone there is no button")
+    mic.open()
+    mic.toggle()
+    t.check(!mic.opened && !mic.frame.open, "and nothing to open")
     shell.devices = ["alsa_input.usb-Shure_Inc_Shure_MV7+-00.analog-stereo"]
     t.waitFor(function () {
       return mic.connected && other.connected
