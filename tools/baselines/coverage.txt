@@ -17,6 +17,8 @@ plugins/araneadev.lock/LockLogic.js 100
 plugins/araneadev.menu/MenuLayout.js 100
 plugins/araneadev.menu/MenuModel.js 100
 plugins/araneadev.monitor/DisplaysLogic.js 100
+plugins/araneadev.mv7plus/MicBridge.js 98
+plugins/araneadev.mv7plus/MicLogic.js 100
 plugins/araneadev.network/NetworkLogic.js 87
 plugins/araneadev.notifications/InboxLogic.js 100
 plugins/araneadev.notifications/NotificationLogic.js 97

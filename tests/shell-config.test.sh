@@ -495,7 +495,7 @@ jq -e '.bar.centerAnchor == "araneadev.clock" and .bar.layout.center == ["aranea
 # their settings, a legacy System-popup bar (power without display) gets
 # Display back just before power, and health shows in full again.
 retire_cfg="$test_root/retire-config/shell.json"
-for id in agents monitor power emojis reminders speedtest disk-speedtest wifiqr image-picker workspaces tray audio network; do
+for id in agents monitor power mv7plus emojis reminders speedtest disk-speedtest wifiqr image-picker workspaces tray audio network; do
   mkdir -p "$test_root/retire-config/plugins/araneadev.$id"
   : >"$test_root/retire-config/plugins/araneadev.$id/manifest.json"
 done
@@ -536,6 +536,20 @@ jq -e '.bar.layout.left == ["araneadev.workspaces"]
 printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.power"]}}}' >"$retire_cfg"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
 jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)] | (index("omarchy.monitor") == null and index("araneadev.monitor") == null and index("araneadev.power") != null)' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+# Omarchy's MV7+ widget becomes Aranea's in place, with its settings, and
+# release hands it back.
+printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.mv7plus", {"id": "omarchy.mv7plus", "x": 1}]}}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '[.bar.layout.right[] | select((if type == "string" then . else .id end) == "araneadev.mv7plus")] == ["araneadev.mv7plus", {"id": "araneadev.mv7plus", "x": 1}]
+  and (.cloneSourceRestores | index("araneadev.mv7plus")) != null' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+"$repo_root/scripts/release-shell-config" "$retire_cfg"
+jq -e '[.bar.layout.right[] | select((if type == "string" then . else .id end) == "omarchy.mv7plus")] | length == 2' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
 }

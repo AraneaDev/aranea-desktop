@@ -19,6 +19,7 @@ while IFS='|' read -r file label; do
 done <<'LABELS'
 araneadev.agents/AgentsHeader.qml|AGENTS // USAGE
 araneadev.audio/AudioHeader.qml|AUDIO // MIXER
+araneadev.mv7plus/MicDropdown.qml|VOICE // MV7+
 araneadev.bluetooth/BluetoothHeader.qml|LINK // BLUETOOTH
 araneadev.monitor/DisplaysDropdown.qml|DISPLAY // OUTPUTS
 araneadev.vpn/VpnHeader.qml|TUNNEL // VPN
@@ -46,7 +47,7 @@ done < <(grep -rnE 'objectName: "keyHint"' "$plugins" --include=*.qml)
 # left is the tray menu's separator entry, which an app puts in its menu.
 # A plain one-pixel rule, however it is spelled.
 hairline_pattern='Style\.spacing\.hairline|component Separator: Rectangle|^\s*(Layout\.preferredHeight|height): 1$'
-for plugin in agents audio bluetooth clock health monitor notifications power tray updates vpn weather workspaces worldclock menu clipboard settings osd polkit; do
+for plugin in agents audio mv7plus bluetooth clock health monitor notifications power tray updates vpn weather workspaces worldclock menu clipboard settings osd polkit; do
   while IFS= read -r hit; do
     file="${hit%%:*}"
     line="${hit#*:}"

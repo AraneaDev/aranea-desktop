@@ -25,6 +25,13 @@ whether the source is muted.
 
 ![Audio controls](../../screenshots/audio.png)
 
+## Shure MV7+
+
+With a Shure MV7+ plugged in, its own button joins the bar. The panel sets the
+microphone's level, tone, filters, reverb and headphone mix. The filters sit on a
+thread: lit when on, dashed when the microphone sets them itself in
+**Automatic**. Right-click the button to mute.
+
 ## Health
 
 Health has its own dropdown. It shows processor, memory and disk use, and

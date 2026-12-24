@@ -115,7 +115,7 @@ jq -e '.bar.layout.center==[{id:"omarchy.indicators",items:["Dnd",{id:"Passwordl
 
 # Newly added Straylight overlay plugins deploy and stay in sync with source.
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
-for plugin_id in araneadev.bar araneadev.clipboard araneadev.emojis araneadev.reminders araneadev.speedtest araneadev.disk-speedtest araneadev.wifiqr araneadev.image-picker araneadev.sudo araneadev.monitor araneadev.power araneadev.agents; do
+for plugin_id in araneadev.bar araneadev.clipboard araneadev.emojis araneadev.reminders araneadev.speedtest araneadev.disk-speedtest araneadev.wifiqr araneadev.image-picker araneadev.sudo araneadev.monitor araneadev.power araneadev.mv7plus araneadev.agents; do
   diff -qr "$repo_root/plugins/$plugin_id" "$plugins_dir/$plugin_id"
 done
 echo "overlay plugin copies contract passed"

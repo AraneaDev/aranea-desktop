@@ -62,6 +62,7 @@ module.exports = [
     files: [
       "plugins/araneadev.health/HealthBridge.js",
       "plugins/araneadev.audio/AudioBridge.js",
+      "plugins/araneadev.mv7plus/MicBridge.js",
       "plugins/araneadev.notifications/ServiceBridge.js"
     ],
     rules: { "no-unused-vars": ["error", { vars: "local", caughtErrors: "none" }] }
