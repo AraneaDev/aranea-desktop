@@ -644,10 +644,21 @@ Panel {
       actionFocused = false
   }
 
+  // Whether the cursor still sits on the device it was put on. The device
+  // lists can change before the cursor has followed them (followDevices).
+  function cursorHoldsDevice() {
+    var dev = deviceAt(focusSection, selectedIndex)
+    return !!dev && dev.address === focusedDeviceAddress
+  }
+
   // Enter: activates whatever the cursor currently sits on.
   function activateCursor() {
     if (focusSection === "header") {
       toggleBluetooth()
+      return
+    }
+    if (!cursorHoldsDevice()) {
+      followDevices()
       return
     }
     if (actionFocused) {
@@ -677,9 +688,11 @@ Panel {
   function deleteSelected() {
     if (focusSection !== "known" && focusSection !== "connected")
       return
-    var dev = deviceAt(focusSection, selectedIndex)
-    if (!dev)
+    if (!cursorHoldsDevice()) {
+      followDevices()
       return
+    }
+    var dev = deviceAt(focusSection, selectedIndex)
     var stops = root.forgetStops()
     for (let i = 0; i < stops.length; i++)
       if (stops[i].key === dev.address) {
@@ -706,7 +719,7 @@ Panel {
   // After the device lists changed: lands the cursor on the neighbour once a
   // keyboard-forgotten device has left the remembered lists
   // (BluetoothLogic.followForget), else re-finds the focused device by
-  // address as stock did.
+  // address.
   function followDevices() {
     var r = BluetoothLogic.followForget(root.forgetStops(), root.pendingRemovalKey, root.pendingRemovalIndex)
     root.pendingRemovalKey = r.pendingKey
@@ -743,6 +756,7 @@ Panel {
       }
       actionFocused = false
       cursorActive = false
+      updateFocusedAddress()
     }
     pendingRemovalKey = ""
     pendingRemovalIndex = -1
@@ -794,6 +808,7 @@ Panel {
   function reselectFocusedDevice() {
     if (focusedDeviceAddress === "") {
       clampCursor()
+      updateFocusedAddress()
       return
     }
 
@@ -813,7 +828,12 @@ Panel {
       }
     }
 
+    // The device is gone. Its place may hold another one now, so the cursor
+    // hides: the next key shows it there instead of acting on that device.
     clampCursor()
+    updateFocusedAddress()
+    actionFocused = false
+    cursorActive = false
   }
 
   onSelectedIndexChanged: updateFocusedAddress()
@@ -833,7 +853,9 @@ Panel {
     Qt.callLater(root.followDevices)
     syncPendingActions()
   }
-  onVisibleSectionsChanged: clampCursor()
+  // Never clamp here: a section emptying would give the cursor another
+  // device's identity before followDevices could look for its own.
+  onVisibleSectionsChanged: Qt.callLater(root.followDevices)
   // A device's pending action cleared: run what was queued for it.
   onPendingActionsChanged: Qt.callLater(root.drainDeviceQueue)
   // A row's busy state may have cleared with BlueZ's own state.
