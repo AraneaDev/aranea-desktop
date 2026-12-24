@@ -24,6 +24,8 @@ BorderSurface {
   property color tint: "transparent"
   // Whether the slab's lit edge and outline run urgent.
   property bool alert: false
+  // Whether the slab spins its corner web.
+  property bool web: true
   // Content rendered inside the card.
   default property alias content: body.data
 
@@ -41,6 +43,7 @@ BorderSurface {
     tint: card.tint
     alert: card.alert
     reveal: card.reveal
+    web: card.web
   }
 
   Item {

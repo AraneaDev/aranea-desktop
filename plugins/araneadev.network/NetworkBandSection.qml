@@ -77,10 +77,10 @@ Column {
       text: section.title
       elide: Text.ElideRight
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
+      font.family: Aranea.Typography.technicalFamily
       font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Row {
       id: autoRow
@@ -91,10 +91,10 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         text: "AUTOMATIC"
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-        font.family: Aranea.Typography.uiFamily
+        font.family: Aranea.Typography.technicalFamily
         font.pixelSize: Style.font.bodySmall
         font.bold: true
-        font.letterSpacing: 0
+        font.letterSpacing: Aranea.Typography.captionTracking
       }
       Aranea.FilamentSwitch {
         objectName: "autoSwitch"

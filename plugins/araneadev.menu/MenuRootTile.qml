@@ -156,9 +156,8 @@ BorderSurface {
     focused: tile.selected
   }
 
-  Rectangle {
+  Aranea.CutPlate {
     id: glyphPlate
-    radius: Style.space(6)
     opacity: entrance.progress
     transform: Translate {
       y: entrance.offset
@@ -168,8 +167,8 @@ BorderSurface {
     width: Style.space(tile.compact ? 28 : 32)
     height: width
     color: Util.alpha(tile.selectedText, 0.1)
+    borderColor: Util.alpha(tile.selectedText, 0.22)
     scale: 1 + tile.highlight * 0.1
-    border.width: 0
     Aranea.InkText {
       anchors.centerIn: parent
       text: tile.icon

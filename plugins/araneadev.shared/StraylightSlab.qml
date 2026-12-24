@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
+import qs.Commons
 import qs.Commons as Commons
 import "StraylightLogic.js" as Logic
 
@@ -28,6 +29,11 @@ Item {
   // Whether the lit edge runs in the urgent colour (a critical toast, an
   // authentication error).
   property bool alert: false
+  // Whether a web is spun in the top-right corner; a slab too small to hold
+  // one draws none.
+  property bool web: false
+  // Side of that corner web.
+  readonly property real webSize: Math.min(Style.space(112), width * 0.36, height * 0.42)
   // The fill's opacity.
   readonly property real fillOpacity: glass ? Straylight.glassOpacity : Straylight.solidOpacity
   // The outline, clockwise from the end of the top-left cut.
@@ -101,6 +107,17 @@ Item {
         })
       }
     }
+  }
+
+  WebCorner {
+    objectName: "slabWeb"
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: slab.webSize
+    height: slab.webSize
+    visible: slab.web && slab.webSize >= Style.space(40)
+    opacity: slab.reveal
+    ink: slab.alert ? Commons.Color.urgent : Straylight.edgeStart
   }
 
   // The mint outline round the whole cut shape, as the picked mockup draws

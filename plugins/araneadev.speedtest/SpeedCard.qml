@@ -45,6 +45,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.preferredWidth: 1
         refined: true
+        labelFontFamily: Aranea.Typography.technicalFamily
         text: modelData[1]
         selected: card.root.mode === modelData[0]
         onClicked: card.root.showMode(tab.modelData[0])

@@ -216,7 +216,8 @@ PanelWindow {
           anchors.centerIn: parent
           width: parent.width - 2 * panel.root.contentMargin
           visible: panel.root.emojisLoaded && panel.root.filteredEmojis.length === 0
-          icon: "󰈉"
+          imageSource: Aranea.RuntimePaths.glyphUrl
+          thread: true
           message: Commons.I18n.t("emojis.noMatches").arg(panel.root.filterText)
         }
       }

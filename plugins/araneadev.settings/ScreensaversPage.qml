@@ -401,7 +401,7 @@ ColumnLayout {
               color: Util.alpha(Commons.Color.foreground, 0.04)
               border.width: 1
               border.color: Util.alpha(Commons.Color.foreground, 0.18)
-              radius: Style.space(3)
+              radius: 0
               Aranea.FocusFrame {
                 anchors.fill: parent
                 focused: minutes.activeFocus

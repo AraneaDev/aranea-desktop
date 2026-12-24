@@ -507,7 +507,7 @@ ShellRoot {
         t.check(!t.findChild(bare, "uplinkLabel").visible, "no uplink label without one")
         var dividers = shown(full, "separator")
         t.check(dividers.length > 0 && dividers.every(function (d) {
-          return d.arcCount > 0
+          return d.webLength > 0
         }), "sections are divided by web threads")
         t.equal(t.findChild(full, "keyHint").font.family, Aranea.Typography.technicalFamily, "the key hint is a mono label")
         t.check(!t.findChild(full, "keyHint").truncated, "the key hint fits the dropdown unelided")

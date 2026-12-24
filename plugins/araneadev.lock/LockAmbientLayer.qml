@@ -1,6 +1,6 @@
-// Subtle animated Straylight ambient backdrop for the lock screen. Draws
-// low-opacity mint and violet orbital filaments behind the auth card,
-// pausing cleanly into a static frame when reduced motion is active.
+// Subtle animated Straylight ambient backdrop for the lock screen: a faint
+// orb web behind the auth card with a slow mint and violet signal running
+// round its threads, a static frame when reduced motion is active.
 
 import QtQuick
 import qs.Commons
@@ -53,31 +53,36 @@ Item {
       ctx.fillStyle = aura
       ctx.fillRect(0, 0, width, height)
 
-      // Outer and inner Straylight orbital arcs.
+      // The orb web round the middle: spokes that sway a little, threads
+      // sagging between them, faintest at the rim.
+      let spokes = 12
+      let threads = [0.62, 0.84, 1.08, 1.34, 1.62]
+      let angles = []
+      for (let i = 0; i < spokes; i++)
+        angles.push((Math.PI * 2 * (i + 0.5)) / spokes + Math.sin(t + i * 1.7) * 0.03)
       ctx.lineWidth = 1
-      ctx.strokeStyle = Util.alpha(Aranea.DesignTokens.accent, 0.14)
-      ctx.beginPath()
-      ctx.arc(cx, cy, baseR, t, t + Math.PI * 1.35)
-      ctx.stroke()
-
-      ctx.strokeStyle = Util.alpha(Aranea.DesignTokens.accentSecondary, 0.18)
-      ctx.beginPath()
-      ctx.arc(cx, cy, baseR * 1.18, -t * 0.7 + 0.6, -t * 0.7 + 0.6 + Math.PI * 1.1)
-      ctx.stroke()
-
-      // Fine drifting radial silk threads.
-      ctx.lineWidth = 0.8
-      ctx.strokeStyle = Util.alpha(Aranea.DesignTokens.accent, 0.06)
-      for (let i = 0; i < 6; i++) {
-        let angle = (Math.PI * 2 * i) / 6 + Math.sin(t + i) * 0.04
-        let x1 = cx + Math.cos(angle) * (baseR * 0.52)
-        let y1 = cy + Math.sin(angle) * (baseR * 0.52)
-        let x2 = cx + Math.cos(angle) * (baseR * 1.65)
-        let y2 = cy + Math.sin(angle) * (baseR * 1.65)
+      ctx.strokeStyle = Util.alpha(Aranea.DesignTokens.accent, 0.09)
+      for (let s = 0; s < spokes; s++) {
         ctx.beginPath()
-        ctx.moveTo(x1, y1)
-        ctx.lineTo(x2, y2)
+        ctx.moveTo(cx + Math.cos(angles[s]) * baseR * 0.5, cy + Math.sin(angles[s]) * baseR * 0.5)
+        ctx.lineTo(cx + Math.cos(angles[s]) * baseR * 1.75, cy + Math.sin(angles[s]) * baseR * 1.75)
         ctx.stroke()
+      }
+      for (let r = 0; r < threads.length; r++) {
+        let radius = baseR * threads[r]
+        for (let k = 0; k < spokes; k++) {
+          let from = angles[k]
+          let to = angles[(k + 1) % spokes] + (k === spokes - 1 ? Math.PI * 2 : 0)
+          let middle = (from + to) / 2
+          // A signal runs round each thread, mint and violet by turns.
+          let lit = Math.pow(Math.max(0, Math.cos(middle - t * (r % 2 ? -1 : 1) - r * 1.3)), 6)
+          let ink = r % 2 ? Qt.lighter(Aranea.DesignTokens.strandEnd, 1.25) : Aranea.DesignTokens.accent
+          ctx.strokeStyle = Util.alpha(ink, 0.17 - r * 0.02 + lit * 0.3)
+          ctx.beginPath()
+          ctx.moveTo(cx + Math.cos(from) * radius, cy + Math.sin(from) * radius)
+          ctx.quadraticCurveTo(cx + Math.cos(middle) * radius * 0.86, cy + Math.sin(middle) * radius * 0.86, cx + Math.cos(to) * radius, cy + Math.sin(to) * radius)
+          ctx.stroke()
+        }
       }
     }
   }

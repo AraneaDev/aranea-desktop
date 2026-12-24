@@ -96,3 +96,28 @@ test("the glass reads as the picked mockup's green glass, not neutral black", ()
   // The 7:1 floor (over white) caps the brightness a touch below the mockup.
   assert.ok(logic.contrastRatio(top, "#19392d") < 1.2, "top composite " + top)
 })
+
+test("the corner web stays in its square and hangs from the slab's edges", () => {
+  const size = 100
+  for (let spoke = 0; spoke < 5; spoke++) {
+    const end = logic.cornerPoint(size, spoke, 1)
+    assert.ok(end.x >= 0 && end.x <= size && end.y >= 0 && end.y <= size)
+  }
+  assert.equal(logic.cornerPoint(size, 0, 1).y, 0, "the first spoke is the top edge")
+  assert.ok(Math.abs(logic.cornerPoint(size, 4, 1).x - size) < 1e-9, "the last is the right edge")
+  assert.equal(logic.cornerSpokes(size).split("M").length - 1, 3, "only the free spokes are drawn")
+  logic.CORNER_THREADS.forEach((_, thread) => {
+    const path = logic.cornerThread(size, thread)
+    assert.equal(path.split("Q").length - 1, 4, "a thread sags between each pair of spokes")
+    assert.ok(!path.includes("NaN"))
+  })
+})
+
+test("a divider's rungs stay inside it", () => {
+  const numbers = logic
+    .dividerRungs(90, 10)
+    .match(/-?[\d.]+/g)
+    .map(Number)
+  assert.equal(numbers.length, 24, "four rungs")
+  numbers.forEach((n, i) => assert.ok(n >= 0 && n <= (i % 2 ? 10 : 90)))
+})

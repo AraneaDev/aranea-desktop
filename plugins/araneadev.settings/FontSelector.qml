@@ -57,7 +57,7 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.preferredHeight: Style.space(28)
     visible: selector.expanded
-    radius: Style.space(3)
+    radius: 0
     color: Util.alpha(Commons.Color.foreground, 0.04)
     border.width: 1
     border.color: Util.alpha(Commons.Color.foreground, 0.15)

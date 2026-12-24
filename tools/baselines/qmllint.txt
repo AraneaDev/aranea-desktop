@@ -135,7 +135,7 @@
 1	plugins/araneadev.tray/TrayMenuView.qml:missing-property:Member "hairline" not found on type "QObject"
 2	plugins/araneadev.updates/BarWidget.qml:unqualified:Unqualified access
 2	plugins/araneadev.updates/BarWidget.qml:unused-imports:Unused import
-2	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "body" not found on type "QObject"
+1	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "body" not found on type "QObject"
 3	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "bodySmall" not found on type "QObject"
 2	plugins/araneadev.updates/UpdatePanel.qml:missing-property:Member "text" not found on type "QObject"
 3	plugins/araneadev.updates/UpdatePanel.qml:unqualified:Unqualified access

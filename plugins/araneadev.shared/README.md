@@ -34,7 +34,8 @@ zero and individual side overrides; only the compact inbox rows still use it.
   table in `design/tokens.toml`; `StraylightLogic.js` holds its geometry,
   contrast and bar readout text. `StraylightSlab` (cut glass with a lit edge),
   `StraylightLabel` (spaced mono surface label), `StraylightSelection` (the
-  one lit row state), `WebDivider` (web-thread divider) and `KeyHintStrip`
+  one lit row state), `WebDivider` (web-thread divider), `WebCorner` (the web
+  in a slab's top-right corner), `CutPlate` (a small cut plate) and `KeyHintStrip`
   (the panel's key footer) are its pieces; the bar, workspaces and every
   bar dropdown use them. A `SpringPanel` (and so every `KeyboardPanelFrame`)
   is a slab, its edge lit as it opens. A `NodeDeviceRow` is Straylight by default:
