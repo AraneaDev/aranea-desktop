@@ -80,7 +80,7 @@ Item {
   // Whether the pointer is over this slot.
   readonly property bool hovered: moduleHover.hovered
   // Whether this slot is the active drag source.
-  readonly property bool dragSource: owner && owner.barDragSource === slot
+  readonly property bool dragSource: owner && owner.drag.barDragSource === slot
   // Whether this slot owns the open panel.
   readonly property bool panelOpen: owner && owner.activePopout === slot.activeItem
   // Length of the panel-open indicator along the bar.
@@ -115,8 +115,8 @@ Item {
   Component.onDestruction: {
     if (!owner)
       return
-    if (owner.barDragSource === slot)
-      owner.clearBarDrag()
+    if (owner.drag.barDragSource === slot)
+      owner.drag.clearBarDrag()
     owner.unregisterModuleSlot(slot)
   }
 
@@ -214,7 +214,7 @@ Item {
     acceptedButtons: Qt.LeftButton
     enabled: !!owner && slot.visible && slot.width > 0 && slot.height > 0
     propagateComposedEvents: true
-    cursorShape: moduleHover.hovered && owner && owner.moduleClickTargetAt(slot, mouseX, mouseY) ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: moduleHover.hovered && owner && owner.clicks.moduleClickTargetAt(slot, mouseX, mouseY) ? Qt.PointingHandCursor : Qt.ArrowCursor
 
     onPressed: function (mouse) {
       dragging = false
@@ -222,7 +222,7 @@ Item {
       pressedX = mouse.x
       pressedY = mouse.y
       if (owner)
-        owner.clearBarDrag()
+        owner.drag.clearBarDrag()
     }
 
     onPositionChanged: function (mouse) {
@@ -231,12 +231,12 @@ Item {
       var distance = Math.abs(mouse.x - pressedX) + Math.abs(mouse.y - pressedY)
       if (distance >= dragThreshold) {
         if (!dragging) {
-          owner.barDragWindow = owner.targetWindow(slot.activeItem) || owner.targetWindow(slot)
-          owner.barDragScreen = owner.barDragWindow ? owner.barDragWindow.screen : null
-          owner.barDragOffsetX = pressedX
-          owner.barDragOffsetY = pressedY
-          owner.captureBarDragGhost(slot)
-          owner.barDragSource = slot
+          owner.drag.barDragWindow = owner.targetWindow(slot.activeItem) || owner.targetWindow(slot)
+          owner.drag.barDragScreen = owner.drag.barDragWindow ? owner.drag.barDragWindow.screen : null
+          owner.drag.barDragOffsetX = pressedX
+          owner.drag.barDragOffsetY = pressedY
+          owner.drag.captureBarDragGhost(slot)
+          owner.drag.barDragSource = slot
         }
         dragging = true
         owner.hideTooltip(slot.activeItem)
@@ -244,15 +244,15 @@ Item {
 
       if (dragging) {
         let scenePoint = slot.mapToItem(null, mouse.x, mouse.y)
-        let screenPoint = owner.barDragScreenPoint(scenePoint)
-        owner.barDragSceneX = scenePoint.x
-        owner.barDragSceneY = scenePoint.y
-        owner.barDragScreenX = screenPoint.x
-        owner.barDragScreenY = screenPoint.y
-        let drop = owner.moduleDropAtScene(scenePoint, slot)
-        owner.barDragTarget = drop ? drop.slot : null
-        owner.barDragAfter = drop ? drop.after : false
-        owner.barDragTargetGeometry = drop ? owner.dropMarkerRect(drop.slot, drop.after) : null
+        let screenPoint = owner.drag.barDragScreenPoint(scenePoint)
+        owner.drag.barDragSceneX = scenePoint.x
+        owner.drag.barDragSceneY = scenePoint.y
+        owner.drag.barDragScreenX = screenPoint.x
+        owner.drag.barDragScreenY = screenPoint.y
+        let drop = owner.drag.moduleDropAtScene(scenePoint, slot)
+        owner.drag.barDragTarget = drop ? drop.slot : null
+        owner.drag.barDragAfter = drop ? drop.after : false
+        owner.drag.barDragTargetGeometry = drop ? owner.drag.dropMarkerRect(drop.slot, drop.after) : null
       }
     }
 
@@ -260,14 +260,14 @@ Item {
       if (!owner)
         return
       var wasDragging = dragging
-      var targetSlot = owner.barDragTarget
-      var afterTarget = owner.barDragAfter
+      var targetSlot = owner.drag.barDragTarget
+      var afterTarget = owner.drag.barDragAfter
       if (wasDragging)
         suppressClick = true
       dragging = false
-      owner.clearBarDrag()
+      owner.drag.clearBarDrag()
       if (wasDragging && targetSlot) {
-        owner.dropBarModuleAtTarget(slot, targetSlot, afterTarget)
+        owner.drag.dropBarModuleAtTarget(slot, targetSlot, afterTarget)
         mouse.accepted = true
       } else if (!wasDragging) {
         mouse.accepted = false
@@ -278,7 +278,7 @@ Item {
       dragging = false
       suppressClick = false
       if (owner)
-        owner.clearBarDrag()
+        owner.drag.clearBarDrag()
     }
 
     onClicked: function (mouse) {
@@ -287,7 +287,7 @@ Item {
         mouse.accepted = true
         return
       }
-      if (owner && !owner.pressModuleClickTarget(slot, mouse.button, mouse.x, mouse.y))
+      if (owner && !owner.clicks.pressModuleClickTarget(slot, mouse.button, mouse.x, mouse.y))
         mouse.accepted = false
     }
   }

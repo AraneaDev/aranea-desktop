@@ -29,9 +29,9 @@ MouseArea {
     if (dragging || !bar)
       return
     dragging = true
-    bar.beginBarMove(bar.targetWindow(gestureArea))
+    bar.drag.beginBarMove(bar.targetWindow(gestureArea))
     var scenePoint = gestureArea.mapToItem(null, x, y)
-    bar.updateBarMove(bar.windowScreenPoint(scenePoint, bar.barMoveWindow))
+    bar.drag.updateBarMove(bar.drag.windowScreenPoint(scenePoint, bar.drag.barMoveWindow))
   }
 
   onPressed: function (mouse) {
@@ -61,7 +61,7 @@ MouseArea {
     }
 
     var scenePoint = gestureArea.mapToItem(null, mouse.x, mouse.y)
-    bar.updateBarMove(bar.windowScreenPoint(scenePoint, bar.barMoveWindow))
+    bar.drag.updateBarMove(bar.drag.windowScreenPoint(scenePoint, bar.drag.barMoveWindow))
   }
 
   onReleased: function (mouse) {
@@ -69,7 +69,7 @@ MouseArea {
       return
     dragging = false
     suppressClick = true
-    bar.finishBarMove()
+    bar.drag.finishBarMove()
     mouse.accepted = true
   }
 
@@ -77,7 +77,7 @@ MouseArea {
     dragging = false
     suppressClick = false
     if (bar)
-      bar.clearBarMove()
+      bar.drag.clearBarMove()
   }
 
   onClicked: function (mouse) {

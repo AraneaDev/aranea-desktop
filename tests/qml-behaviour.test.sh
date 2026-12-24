@@ -195,33 +195,18 @@ pathlib.Path(sys.argv[2]).write_text(source)
 PYOSDWINDOW
     elif [[ "$plugin" == */araneadev.bar && ("$name" == sudo-relay || "$name" == bar-indicator-reveal || "$name" == clock-aliases || "$name" == bar-foreground || "$name" == bar-surface-components) ]]; then
       mkdir -p "$run_dir/cfg/plugins/araneadev.bar"
+      # The real bar and its parts, with inert stand-ins for the windows only a
+      # compositor can show, and no screens to show them on.
       for source in "$plugin"/*; do
-        [[ "${source##*/}" == Bar.qml ]] && continue
-        ln -s "$source" "$run_dir/cfg/plugins/araneadev.bar/${source##*/}"
+        case "${source##*/}" in
+          Bar.qml) sed 's/model: Quickshell\.screens/model: []/' "$source" >"$run_dir/cfg/plugins/araneadev.bar/Bar.qml" ;;
+          BarWindow.qml | BarDragGhost.qml | BarMoveGhost.qml)
+            printf 'import QtQuick\nItem {\n  property var bar\n  property var screen\n  property var ghostScreen\n}\n' \
+              >"$run_dir/cfg/plugins/araneadev.bar/${source##*/}"
+            ;;
+          *) ln -s "$source" "$run_dir/cfg/plugins/araneadev.bar/${source##*/}" ;;
+        esac
       done
-      python - "$plugin/Bar.qml" "$run_dir/cfg/plugins/araneadev.bar/Bar.qml" <<'PYBARWINDOW'
-import pathlib, re, sys
-source = pathlib.Path(sys.argv[1]).read_text()
-# Keep the real root owner, registry, module slots and methods. Only its
-# compositor-owned window delegates become inert types with no outputs.
-source = source.replace("model: Quickshell.screens", "model: []")
-tokens = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`|[{}]')
-for name in ("BarPanel", "DragGhostPanel", "BarMoveGhostPanel"):
-    start = source.index("  component " + name + ": PanelWindow {")
-    opening = source.index("{", start)
-    depth = 0
-    for token in tokens.finditer(source, opening):
-        if token[0] == "{":
-            depth += 1
-        elif token[0] == "}":
-            depth -= 1
-            if depth == 0:
-                end = token.end()
-                break
-    replacement = "  component " + name + ": Item { property var screen; property var ghostScreen }"
-    source = source[:start] + replacement + source[end:]
-pathlib.Path(sys.argv[2]).write_text(source)
-PYBARWINDOW
     else
       ln -s "$plugin" "$run_dir/cfg/plugins/${plugin##*/}"
     fi

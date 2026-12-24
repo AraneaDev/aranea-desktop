@@ -96,13 +96,16 @@ hold its old value there, and the cursor must be placed on the refreshed lists.
 Bar keeps `BarForegroundController.qml` as a persistent child for wallpaper
 contrast probes, their 120 ms debounce, the wallpaper watcher, retained color,
 and foreground animation restoration. The root supplies edge, size, and theme
-colors and preserves transparency state and refresh methods through aliases and
-forwarders. Transparency applies before the asynchronous result; opaque resets
+colors and exposes the transparency state through aliases. Transparency applies before the asynchronous result; opaque resets
 and valid results restore animation after two deferred turns, and only the newest
 jump does so when two overlap. In-flight probes
 survive visibility and transparency changes, and overlapping refreshes retain
-the existing skip behavior. Layout, dragging, surface composition, and plugin
-API ownership stay in `Bar.qml`.
+the existing skip behavior.
+
+`Bar.qml` holds the state and the calls Omarchy makes; its children do the work
+(`BarPanelRouter`, `BarPluginApis`, `BarClicks`, `BarTooltip`, `BarDrag`) and
+`BarWindow` draws one monitor. Names that Omarchy's shell and widgets call stay
+on the root, as forwarders.
 
 `repair-shell-config` removes redundant child entries only when their host is
 present. The bar exposes Notifications, Network, Audio, and Health, with a
