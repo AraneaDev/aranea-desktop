@@ -99,7 +99,7 @@ over any wallpaper.
 
 ## Proportion and rhythm
 
-Shell surfaces cut two corners; apps stay square. Compact spacing separates
+Shell surfaces, and the pills, buttons and cards on them, cut two corners; apps stay square. Compact spacing separates
 sections, rows, and adjacent labels without crowding content. Long device
 details elide before colliding with names or trailing controls. Wallpaper
 choices reduce from four columns to two or one as width narrows.

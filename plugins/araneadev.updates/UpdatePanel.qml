@@ -160,7 +160,7 @@ Item {
         objectName: "statusDetail"
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: panel.info.tone
+        text: panel.info.tone === "warn" ? "attention" : panel.info.tone
         color: panel.info.tone === "warn" ? Aranea.DesignTokens.attention : Aranea.DesignTokens.ceremony
         font.family: Aranea.Typography.uiFamily
         font.pixelSize: Style.font.bodySmall

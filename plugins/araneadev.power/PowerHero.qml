@@ -113,8 +113,6 @@ Item {
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
       font.pixelSize: Style.font.bodySmall
-      font.capitalization: Font.AllUppercase
-      font.letterSpacing: 0.4
     }
   }
   Row {

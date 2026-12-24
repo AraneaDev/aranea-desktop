@@ -35,11 +35,10 @@ Item {
     implicitWidth: chipText.implicitWidth + Style.space(14)
     implicitHeight: chipText.implicitHeight + Style.space(4)
 
-    Rectangle {
+    Aranea.CutPlate {
       anchors.fill: parent
-      color: "transparent"
-      border.width: 1
-      border.color: chip.tone === "plain" ? Util.alpha(Aranea.DesignTokens.foreground, 0.2) : Util.alpha(chip.toneColor, 0.6)
+      cut: Math.min(Aranea.Straylight.smallCut, height / 4)
+      borderColor: chip.tone === "plain" ? Util.alpha(Aranea.DesignTokens.foreground, 0.2) : Util.alpha(chip.toneColor, 0.6)
     }
     Text {
       id: chipText

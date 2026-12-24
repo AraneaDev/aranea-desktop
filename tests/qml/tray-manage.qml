@@ -182,7 +182,7 @@ ShellRoot {
         t.equal(hidden.text, "Hidden", "a hidden item's pill reads Hidden")
         t.check(hidden.selected, "and is lit")
         t.check(Qt.colorEqual(hidden.selectedColor, Aranea.DesignTokens.strandEnd), "in violet")
-        t.check(Qt.colorEqual(one(hidden, "pillBorder").border.color, Util.alpha(Aranea.DesignTokens.foreground, 0.18)), "its bezel stays neutral while the choice is violet")
+        t.check(Qt.colorEqual(one(hidden, "pillBorder").borderColor, Util.alpha(Aranea.DesignTokens.foreground, 0.18)), "its bezel stays neutral while the choice is violet")
         t.check(one(rowAt(2), "rowName").color.a < 1 || one(rowAt(2), "rowName").opacity < 1, "a hidden item's name is muted")
 
         // ---------- Pending ----------

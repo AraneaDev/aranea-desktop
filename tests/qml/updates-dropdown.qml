@@ -98,7 +98,7 @@ ShellRoot {
   Component.onCompleted: run([[400, function () {
         // ---------- Status row ----------
         t.equal(t.findChild(panel, "statusTitle").text, "Reboot required", "a pending reboot reads as a warning")
-        t.equal(t.findChild(panel, "statusDetail").text, "warn", "the trailing word is warn")
+        t.equal(t.findChild(panel, "statusDetail").text, "attention", "the trailing word asks for attention")
         t.check(Qt.colorEqual(t.findChild(panel, "statusNode").color, Aranea.DesignTokens.attention), "the node is tinted amber for warn")
         panel.status = ({
             count: 2,
