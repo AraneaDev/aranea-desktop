@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.5.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.4.0...v6.5.0) (2026-12-24)
+
+
+### Features
+
+* finish the web look on pills, dialogs, previews and stills ([#321](https://github.com/AraneaDev/aranea-desktop/issues/321)) ([813a9b8](https://github.com/AraneaDev/aranea-desktop/commit/813a9b8d8e9d80e8ccb59a218a706424e74bfa67))
+* **health:** open on an overview, with only current issues on their own tab ([#324](https://github.com/AraneaDev/aranea-desktop/issues/324)) ([3f38a3f](https://github.com/AraneaDev/aranea-desktop/commit/3f38a3fd0925dd0a8d68a24cc93c501902a70800))
+* **menu:** open every app on an Aranea grid ([#323](https://github.com/AraneaDev/aranea-desktop/issues/323)) ([7aea2df](https://github.com/AraneaDev/aranea-desktop/commit/7aea2df00dc5005bd941cf43f17eb357c3c72e54))
+
 ## [6.4.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.3.0...v6.4.0) (2026-12-24)
 
 
