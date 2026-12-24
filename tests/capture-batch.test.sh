@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Behaviour of `scripts/capture-screenshots --all` with every surface capture
 # replaced (ARANEA_CAPTURE_SURFACE_COMMAND) and the desktop stubbed: a failed
-# surface keeps its previous PNG, is listed at the end and fails the batch,
+# surface keeps its previous still, is listed at the end and fails the batch,
 # the hero GIF is rebuilt only when every surface worked, and the parked
 # notification inbox (entries and images) always comes back byte for byte, or
 # stays in its backup with a message when the shell cannot be stopped.
@@ -29,10 +29,16 @@ else
   printf 'hyprctl %s\n' "$*" >>"$ARANEA_TEST_SANDBOX/guard.log"
 fi
 SH
-# magick records that the hero GIF was built and writes it (fails with
-# MAGICK_FAILS=1, stopping the batch early).
+# magick publishes a still by copying it, and records that the hero GIF was
+# built and writes it (fails there with MAGICK_FAILS=1, stopping the batch
+# early).
 cat >"$bin/magick" <<'SH'
 #!/usr/bin/env bash
+if [[ "${@: -1}" == webp:* ]]; then
+  [[ " ${PUBLISH_FAILS:-} " == *" $(basename "$1" .png) "* ]] && exit 1
+  cp "$1" "$(sed 's/^webp://' <<<"${@: -1}")"
+  exit
+fi
 [[ "${MAGICK_FAILS:-0}" == 1 ]] && exit 1
 printf '%s\n' "$@" >"$ARANEA_TEST_SANDBOX/hero-args"
 printf 'built\n' >"${@: -1}"
@@ -208,7 +214,7 @@ assert_no_backup() {
 
 # --- two surfaces fail
 seed_real
-printf 'stale osd\n' >"$out/osd.png"
+printf 'stale osd\n' >"$out/osd.webp"
 printf 'old gif\n' >"$out/hero-showcase.gif"
 status=0
 errors="$(CAPTURE_FAILS="menu osd" run_batch)" || status=$?
@@ -220,9 +226,9 @@ grep -Fxq 'capture failed: menu osd' <<<"$errors"
 grep -Fq 'hero showcase not rebuilt' <<<"$errors"
 while read -r surface; do
   case "$surface" in
-    menu) [[ ! -e "$out/menu.png" ]] ;;
-    osd) [[ "$(cat "$out/osd.png")" == "stale osd" ]] ;;
-    *) [[ "$(cat "$out/$surface.png")" == "new $surface" ]] ;;
+    menu) [[ ! -e "$out/menu.webp" ]] ;;
+    osd) [[ "$(cat "$out/osd.webp")" == "stale osd" ]] ;;
+    *) [[ "$(cat "$out/$surface.webp")" == "new $surface" ]] ;;
   esac || {
     echo "unexpected result for $surface" >&2
     exit 1
@@ -230,8 +236,8 @@ while read -r surface; do
 done < <(sed -n 's/^all_surfaces=(\(.*\))$/\1/p' "$capture" | tr ' ' '\n')
 [[ "$(cat "$out/hero-showcase.gif")" == "old gif" ]]
 assert_real_back 'failed surfaces'
-if compgen -G "$out/.*.previous" >/dev/null; then
-  echo "set-aside PNGs must not be left behind" >&2
+if compgen -G "$out/.capture.*" >/dev/null || compgen -G "$out/*.png" >/dev/null; then
+  echo "staged captures must not be left behind" >&2
   exit 1
 fi
 assert_no_backup 'failed surfaces'
@@ -241,7 +247,7 @@ grep -Fq 'hl.dsp.focus({ workspace = "1" })' "$ARANEA_TEST_SANDBOX/guard.log"
 
 # --- a PNG written before a failed child cleanup is not a successful capture
 seed_real
-printf 'old workspaces\n' >"$out/workspaces.png"
+printf 'old workspaces\n' >"$out/workspaces.webp"
 printf 'old gif\n' >"$out/hero-showcase.gif"
 status=0
 errors="$(CAPTURE_FAIL_AFTER_WRITE=workspaces run_batch)" || status=$?
@@ -250,10 +256,18 @@ errors="$(CAPTURE_FAIL_AFTER_WRITE=workspaces run_batch)" || status=$?
   exit 1
 }
 grep -Fxq 'capture failed: workspaces' <<<"$errors"
-[[ "$(cat "$out/workspaces.png")" == "old workspaces" ]]
+[[ "$(cat "$out/workspaces.webp")" == "old workspaces" ]]
 [[ "$(cat "$out/hero-showcase.gif")" == "old gif" ]]
 assert_real_back 'child failed after writing'
 assert_no_backup 'child failed after writing'
+
+# --- a still that cannot be published is a failed capture too
+seed_real
+status=0
+errors="$(PUBLISH_FAILS=workspaces run_batch)" || status=$?
+[[ "$status" -eq 1 ]] && grep -Fxq 'capture failed: workspaces' <<<"$errors"
+[[ "$(cat "$out/workspaces.webp")" == "old workspaces" ]]
+assert_real_back 'publishing failed'
 
 # --- every surface works: entries and images come back byte for byte, the
 # capture entry is dropped, and a late inbox clear can never delete them
@@ -264,13 +278,13 @@ errors="$(run_batch)" || status=$?
   printf 'a clean batch must exit 0 (got %s): %s\n' "$status" "$errors" >&2
   exit 1
 }
-[[ "$(cat "$out/osd.png")" == "new osd" ]]
+[[ "$(cat "$out/osd.webp")" == "new osd" ]]
 mapfile -t captured_surfaces <"$ARANEA_TEST_SANDBOX/surface-calls"
 [[ "${#captured_surfaces[@]}" == 48 ]]
 [[ "${captured_surfaces[*]:2:5}" == 'settings settings-scaling settings-schedule settings-screensavers menu-search' ]]
-mapfile -t hero_inputs < <(grep '\.png$' "$ARANEA_TEST_SANDBOX/hero-args")
+mapfile -t hero_inputs < <(grep '\.webp$' "$ARANEA_TEST_SANDBOX/hero-args")
 [[ "${#hero_inputs[@]}" == 33 ]]
-[[ "${hero_inputs[*]:3:5}" == "$out/settings.png $out/settings-scaling.png $out/settings-schedule.png $out/settings-screensavers.png $out/menu-search.png" ]]
+[[ "${hero_inputs[*]:3:5}" == "$out/settings.webp $out/settings-scaling.webp $out/settings-schedule.webp $out/settings-screensavers.webp $out/menu-search.webp" ]]
 [[ "$(cat "$out/hero-showcase.gif")" == "built" ]]
 assert_real_back 'clean batch'
 assert_no_backup 'clean batch'
@@ -385,7 +399,7 @@ grep -Fq 'notification inbox not parked' <<<"$errors" || {
   printf 'a locked session must say why nothing was captured: %s\n' "$errors" >&2
   exit 1
 }
-if compgen -G "$locked_out/*.png" >/dev/null; then
+if compgen -G "$locked_out/*.webp" >/dev/null; then
   echo "nothing may be captured when the inbox could not be parked" >&2
   exit 1
 fi
@@ -405,7 +419,7 @@ errors="$(
   printf 'an unconfirmed stop must not park: %s\n' "$errors" >&2
   exit 1
 }
-if compgen -G "$locked_out/*.png" >/dev/null; then
+if compgen -G "$locked_out/*.webp" >/dev/null; then
   echo "nothing may be captured when the stop was not confirmed" >&2
   exit 1
 fi

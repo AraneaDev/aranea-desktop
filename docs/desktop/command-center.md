@@ -3,7 +3,7 @@
 With the command center you open apps, windows, settings and quick actions by
 typing. Click the spider on the bar to open it.
 
-![The command center open over the desktop](../../screenshots/menu.png)
+![The command center open over the desktop](../../screenshots/menu.webp)
 
 **Files** and **Terminal** sit above the list. **Apps** holds your favorites and
 recent applications, **Software** installs, removes and updates, and desktop

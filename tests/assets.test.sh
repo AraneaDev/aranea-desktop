@@ -65,7 +65,7 @@ for path in \
   xmllint --noout "$repo_root/$path"
 done
 
-find "$repo_root/backgrounds" "$repo_root/screenshots" -type f \( -name '*.png' -o -name '*.jpg' \) -print0 |
+find "$repo_root/backgrounds" "$repo_root/screenshots" -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.webp' \) -print0 |
   xargs -0 -n1 identify >/dev/null
 
 # Omarchy's theme check (omarchy agent look theme) reads every file directly

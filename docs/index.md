@@ -18,7 +18,7 @@ hero:
 
 <div class="ar-frame">
 
-![The Aranea desktop: the bar with its spider mark over the Silken Vault wallpaper](../screenshots/desktop.png)
+![The Aranea desktop: the bar with its spider mark over the Silken Vault wallpaper](../screenshots/desktop.webp)
 
 </div>
 
@@ -30,7 +30,7 @@ Aranea gives [Omarchy](https://omarchy.org) one look and one set of controls, fr
 <div class="ar-tile">
 <h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">◎</span>Command center</h3>
 
-![The command center open over the desktop](../screenshots/menu.png)
+![The command center open over the desktop](../screenshots/menu.webp)
 
 Press the spider to launch apps, find windows and reach every setting.
 
@@ -40,7 +40,7 @@ Press the spider to launch apps, find windows and reach every setting.
 <div class="ar-tile">
 <h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">≡</span>Bar controls</h3>
 
-![The audio panel open under the bar](../screenshots/audio.png)
+![The audio panel open under the bar](../screenshots/audio.webp)
 
 Network, audio and health, each one press away.
 
@@ -60,7 +60,7 @@ Thirty scenes, picked by hand or changed through the day on a schedule.
 <div class="ar-tile">
 <h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">✦</span>Screensavers</h3>
 
-![The Neon Weaver screensaver](../screenshots/screensaver-neon-weaver.png)
+![The Neon Weaver screensaver](../screenshots/screensaver-neon-weaver.webp)
 
 Nine animated scenes that start when the desktop is idle.
 

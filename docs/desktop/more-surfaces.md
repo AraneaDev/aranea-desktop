@@ -20,4 +20,4 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
 Some integrations supply files to use by hand and do not rewrite an application's
 profile. Each folder under [integrations](../../integrations/) says which.
 
-![Lock screen](../../screenshots/lock.png)
+![Lock screen](../../screenshots/lock.webp)

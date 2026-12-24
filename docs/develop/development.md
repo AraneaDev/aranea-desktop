@@ -16,7 +16,7 @@ how the runtime pieces fit together.
 | `hooks/`, `scripts/`        | Installation, activation, state backends, and desktop helpers          |
 | `tools/`                    | Quality gates, generators, preview renderers, and upstream reports     |
 | `tests/`                    | Sandboxed shell contracts, JavaScript tests, and QML behavior fixtures |
-| `screenshots/`              | Committed showcase PNGs and hero GIF                                   |
+| `screenshots/`              | Committed showcase stills (WebP) and hero GIF                          |
 | `docs/`, `website/`         | Documentation pages and the site that publishes them                   |
 
 ## Local checks

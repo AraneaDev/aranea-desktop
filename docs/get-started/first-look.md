@@ -10,7 +10,7 @@ Click the spider on the left of the bar. The tiles at the top open **Files** and
 **Help** and **System**. Start typing to search all of them. Desktop preferences
 are under **Settings → Aranea**.
 
-![The command center open over the desktop](../../screenshots/menu.png)
+![The command center open over the desktop](../../screenshots/menu.webp)
 
 [The command center](../desktop/command-center.md) covers searching, favorites
 and quick actions.

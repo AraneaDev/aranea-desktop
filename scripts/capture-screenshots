@@ -4,8 +4,10 @@ set -euo pipefail
 # Captures screenshots of Aranea surfaces into an output directory. --surface
 # captures one; --all (only on workspace 2, needs hyprctl) captures every
 # surface with the real notification inbox parked, then builds
-# hero-showcase.gif. --hero rebuilds hero-showcase.gif from the PNGs already
-# in the output directory (no captures, no shell restart). Surfaces without a
+# hero-showcase.gif. --surface writes the full-size PNG; --all publishes each
+# one as a WebP (publish_capture), about a twentieth of the size. --hero
+# rebuilds hero-showcase.gif from the stills already in the output directory
+# (no captures, no shell restart). Surfaces without a
 # built-in capture use ARANEA_SCREENSHOT_COMMAND.
 #
 # Never captured: the keyboard-layout widget and wifiqr (it would put the
@@ -186,7 +188,18 @@ default_agents_showcase='{"agents":[{"id":"codex","name":"Codex","plan":"Plus","
 # The surfaces --all captures.
 all_surfaces=(menu menu-submenu settings settings-scaling settings-schedule settings-screensavers menu-search menu-input desktop health lock gtk btop file-manager neovim notifications notifications-empty clipboard polkit network vpn audio bluetooth agents power monitor tray tray-manage clock worldclock weather image-picker apps favorites recent dawn osd workspaces updates screensaver-silk-journey screensaver-neon-weaver screensaver-spiderfall screensaver-kanji-drift screensaver-silken-flow screensaver-neon-depths screensaver-orbital-loom screensaver-blackglass-foundry screensaver-crystal-bloom)
 
-# Builds $output/hero-showcase.gif from the listed frame PNGs; exits 3 when
+# Writes the full-size capture PNG ($1) as the published still WEBP ($2):
+# 2560 wide is sharp in the documentation viewer and on GitHub.
+publish_capture() {
+  local staged="${2%/*}/.${2##*/}.new"
+  if ! magick "$1" -filter Lanczos -resize '2560x>' -quality 90 -define webp:method=6 "webp:$staged"; then
+    rm -f -- "$staged"
+    return 1
+  fi
+  mv -f -- "$staged" "$2"
+}
+
+# Builds $output/hero-showcase.gif from the listed stills; exits 3 when
 # magick or a frame is missing.
 build_hero_showcase() {
   command -v magick >/dev/null 2>&1 || {
@@ -201,11 +214,11 @@ build_hero_showcase() {
   local frame
   local frame_paths=()
   for frame in "${frames[@]}"; do
-    [[ -f "$output/$frame.png" ]] || {
-      echo "Cannot build hero showcase: missing $output/$frame.png" >&2
+    [[ -f "$output/$frame.webp" ]] || {
+      echo "Cannot build hero showcase: missing $output/$frame.webp" >&2
       exit 3
     }
-    frame_paths+=("$output/$frame.png")
+    frame_paths+=("$output/$frame.webp")
   done
   magick -delay 100 -loop 0 "${frame_paths[@]}" \
     -resize 1280x -colors 128 -layers Optimize "$output/hero-showcase.gif"
@@ -268,6 +281,7 @@ if ((capture_all)); then
     exit 3
   }
   export ARANEA_CAPTURE_WORKSPACE=2
+  mkdir -p "$output"
   # The bell is part of the desktop: it stays in every capture. Notifications
   # no longer toast (they go to the center), so instead of hiding the plugin
   # the real inbox is parked for the whole batch and restored afterwards;
@@ -347,27 +361,18 @@ if ((capture_all)); then
   omarchy-shell background setInstant "$repo_root/backgrounds/variants/silken-vault.jpg" >/dev/null || exit 3
   export ARANEA_CAPTURE_BACKGROUND_MANAGED=1
   sleep 1
-  # Captures one surface in a child run; fails on a child error or no new PNG. The
-  # previous PNG is set aside first (so it never counts as a new capture) and
-  # put back when the capture fails, so the README keeps its old screenshot.
-  capture_one() {
-    local all_surface="$1" capture_status=0
-    local png="$output/$all_surface.png" previous="$output/.$all_surface.png.previous"
-    rm -f -- "$previous"
-    if [[ -f "$png" ]]; then mv -- "$png" "$previous"; fi
+  # Captures one surface in a child run, into a directory of its own, and
+  # publishes it. Whatever fails, the previous still stays as it was.
+  capture_one() (
+    staging="$(mktemp -d "$output/.capture.XXXXXX")" || exit 1
+    trap 'rm -rf -- "$staging"' EXIT
     if [[ -n "${ARANEA_CAPTURE_SURFACE_COMMAND:-}" ]]; then
-      "$ARANEA_CAPTURE_SURFACE_COMMAND" "$all_surface" "$output" || capture_status=$?
+      "$ARANEA_CAPTURE_SURFACE_COMMAND" "$1" "$staging" || exit 1
     else
-      "$0" --surface "$all_surface" --output "$output" || capture_status=$?
+      "$0" --surface "$1" --output "$staging" || exit 1
     fi
-    if [[ "$capture_status" -eq 0 && -f "$png" ]]; then
-      rm -f -- "$previous"
-      return 0
-    fi
-    rm -f -- "$png"
-    if [[ -f "$previous" ]]; then mv -- "$previous" "$png"; fi
-    return 1
-  }
+    [[ -f "$staging/$1.png" ]] && publish_capture "$staging/$1.png" "$output/$1.webp"
+  )
   # A failed surface is reported at the end; the batch captures the rest.
   failed_surfaces=()
   for all_surface in "${all_surfaces[@]}"; do
@@ -1275,7 +1280,7 @@ case "$surface" in
     printf '%s' "https://github.com/AraneaDev/aranea-desktop" | wl-copy
     mkdir -p "$(dirname "$picker_file")"
     now_ms="$(date +%s%3N)"
-    jq -n --argjson now "$now_ms" --arg img "$repo_root/screenshots/desktop.png" '[
+    jq -n --argjson now "$now_ms" --arg img "$repo_root/screenshots/desktop.webp" '[
       {type:"text", text:"https://github.com/AraneaDev/aranea-desktop", pinned:true, pinnedAtMs:($now - 7200000), capturedAtMs:($now - 7200000)},
       {type:"text", text:"ghp_Fixture0123456789abcdefABCDEF0123", capturedAtMs:($now - 180000)},
       {type:"text", text:"#7a5cff", capturedAtMs:($now - 600000)},

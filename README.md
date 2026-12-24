@@ -126,7 +126,7 @@ for panels, settings, applications, the lock screen, boot splash,
 [all nine screensavers](https://aranea-desktop.aranea.dev/desktop/gallery#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
 captures use demonstration data.
 
-[![Desktop with Silken Vault](screenshots/desktop.png)](https://aranea-desktop.aranea.dev/desktop/gallery)
+[![Desktop with Silken Vault](screenshots/desktop.webp)](https://aranea-desktop.aranea.dev/desktop/gallery)
 
 ## Documentation
 
