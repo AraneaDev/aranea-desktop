@@ -1,5 +1,5 @@
-// The Aranea fingerprint setup, driven through Omarchy's demo runs, which
-// touch neither root nor a reader: a run lights the print, signs off and
+// The Aranea fingerprint setup, driven through its demo runs with a
+// stand-in helper: a run lights the print, signs off and
 // closes; a failed one offers another try; Esc stops a run.
 import QtQuick
 import Quickshell
@@ -73,6 +73,7 @@ ShellRoot {
   }
 
   Component.onCompleted: {
+    setup.enrollment.helper = Qt.resolvedUrl("fixtures/fingerprint-enroll").toString().replace("file://", "")
     t.check(!setup.opened, "nothing shows before it is asked for")
     setup.open('{"demo": true}')
     t.waitFor(function () {

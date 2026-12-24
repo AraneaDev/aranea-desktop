@@ -20,10 +20,10 @@ Item {
   // command line.
   property string reason: ""
 
-  // The helper that does the work.
-  readonly property string helper: "omarchy-setup-security-fingerprint-enroll"
+  // The helper that does the work; tests use a stand-in for the demo runs.
+  property string helper: "omarchy-setup-security-fingerprint-enroll"
   // Its installed path, which the polkit policy names.
-  readonly property string packagedHelper: "/usr/bin/" + helper
+  readonly property string packagedHelper: "/usr/bin/omarchy-setup-security-fingerprint-enroll"
   // The policy that gives the prompt its reason.
   readonly property string policyPath: "/usr/share/polkit-1/actions/org.omarchy.setup-security-fingerprint-enroll.policy"
   // Everything the last run's commands said, for a failure that takes more
