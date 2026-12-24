@@ -21,6 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+def process_exited(pid):
+    """Whether pid is gone or a zombie, even when it is reaped mid-read."""
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().split()[2] == "Z"
+    except (FileNotFoundError, ProcessLookupError):
+        return True
+
+
 class RendererTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -349,16 +357,9 @@ class RendererTests(unittest.TestCase):
         try:
             self.renderers.terminate_group(owned, grace=0.1)
             deadline = time.monotonic() + 2
-            while (
-                Path(f"/proc/{pid}/stat").exists()
-                and Path(f"/proc/{pid}/stat").read_text().split()[2] != "Z"
-                and time.monotonic() < deadline
-            ):
+            while not process_exited(pid) and time.monotonic() < deadline:
                 time.sleep(0.01)
-            self.assertTrue(
-                not Path(f"/proc/{pid}/stat").exists()
-                or Path(f"/proc/{pid}/stat").read_text().split()[2] == "Z"
-            )
+            self.assertTrue(process_exited(pid))
             self.assertIsNone(unrelated.poll())
         finally:
             unrelated.terminate()
