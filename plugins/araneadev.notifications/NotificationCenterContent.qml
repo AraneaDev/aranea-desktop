@@ -143,7 +143,8 @@ ColumnLayout {
     Layout.preferredHeight: implicitHeight
     imageSource: Aranea.RuntimePaths.glyphUrl
     imageSize: Style.space(28)
-    imageOpacity: 0.6
+    imageOpacity: 0.8
+    thread: true
     message: "All caught up"
     messageSize: Style.font.body
     spacing: Style.space(6)

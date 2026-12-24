@@ -198,6 +198,7 @@ Item {
 
   // Hides the menu, answering a pending dmenu request as cancelled.
   function close(): void {
+    root.appGrid.close()
     root.cancel()
   }
 
@@ -288,6 +289,25 @@ Item {
     id: localAppLibrary
     owner: root
   }
+
+  // Every app on one card, opened by Super+Alt+Space instead of the dock's grid.
+  AppGrid {
+    id: appGridObject
+    appLibrary: root.appLibrary
+    style: root.style
+    sessionLocked: !!root.shell && root.shell.sessionLocked === true
+    windowEnabled: root.windowEnabled
+    onAboutToOpen: if (root.opened)
+      root.cancel()
+    onLaunchRequested: function (appId, label) {
+      root.launchApp(appId, label)
+    }
+    onRemoveRequested: function (appId, label) {
+      root.appLibrary.remove(appId, label)
+    }
+  }
+  // The app grid (tests drive it).
+  readonly property alias appGrid: appGridObject
 
   // Favourites, recents and the uninstall prompt; builds the Apps rows.
   MenuAppHistory {
@@ -1138,8 +1158,10 @@ Item {
 
   // Opening the menu or showing/hiding the root header moves the rows
   // under a still pointer.
-  onOpenedChanged: if (root.opened)
+  onOpenedChanged: if (root.opened) {
+    root.appGrid.close()
     root.noteLayoutChange()
+  }
   onFullRootHeaderChanged: root.noteLayoutChange()
 
   Connections {

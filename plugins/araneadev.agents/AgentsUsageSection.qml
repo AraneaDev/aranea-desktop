@@ -13,7 +13,6 @@ pragma ComponentBehavior: Bound
 // qmllint disable missing-property
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -47,10 +46,10 @@ Column {
     visible: section.caption !== ""
     text: section.caption
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
+    font.family: Aranea.Typography.technicalFamily
     font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
 
   Repeater {
@@ -130,8 +129,7 @@ Column {
         }))
           section.rowHovered(usageRow.index)
       }
-      PanelToolTip {
-        fontFamily: Aranea.Typography.uiFamily
+      Aranea.PanelHint {
         objectName: "usageTip"
         visible: usageRow.detailShown
         text: String(usageRow.row.detail || "")

@@ -8,7 +8,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -76,10 +75,10 @@ Column {
       text: section.caption
       elide: Text.ElideRight
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
+      font.family: Aranea.Typography.technicalFamily
       font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Aranea.FilamentSwitch {
       id: microphoneSwitch
@@ -105,10 +104,9 @@ Column {
           section.rowHovered(-1)
         }
       }
-      PanelToolTip {
+      Aranea.PanelHint {
         visible: muteHover.hovered
         text: section.channel.muted ? "Unmute microphone" : "Mute microphone"
-        fontFamily: Aranea.Typography.uiFamily
       }
     }
     Text {

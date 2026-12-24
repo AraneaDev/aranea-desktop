@@ -42,7 +42,7 @@ grep -Fq 'Aranea.SurfaceMotion' "$window"
 # pin time recorded; no secret toggle offered for images; header wording
 grep -Fq 'ClipboardLogic.togglePinned(root.history, displayModel.get(index).historyIndex, Date.now())' "$entry"
 grep -Fq 'row.kind !== "image"' "$entry"
-grep -Fq ' 📌' "$window"
+grep -Fq '" PINNED"' "$window"
 # stock entries get their capture time saved once
 grep -Fq 'ClipboardLogic.hadUnstamped' "$entry"
 # our own writes never trigger a re-parse, and failed reloads respect pending saves

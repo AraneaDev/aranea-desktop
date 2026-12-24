@@ -21,6 +21,8 @@ PanelWindow {
   required property string layerNamespace
   // Card width before it is capped to the screen.
   property int preferredWidth: Style.space(380)
+  // Whether a click beside the card closes it.
+  property bool closeOnOutsideClick: true
   // The card's content; its implicitHeight sizes the card.
   default property alias content: body.data
 
@@ -65,7 +67,8 @@ PanelWindow {
   MouseArea {
     anchors.fill: parent
     enabled: surfaceMotion.opened
-    onClicked: overlay.host.dismiss()
+    onClicked: if (overlay.closeOnOutsideClick)
+      overlay.host.dismiss()
   }
 
   Item {

@@ -364,7 +364,38 @@ Item {
     monitor.dockerHistory = HealthLogic.seedDockerHistory(monitor.dockerHistory, containers, now)
     dockerEvents.command = monitor.dockerCommand.concat(["events", "--since", String(Math.floor(now / 1000)), "--filter", "type=container", "--filter", "event=die", "--filter", "event=oom", "--filter", "event=start", "--filter", "event=destroy", "--format", "{{json .}}"])
     dockerEvents.running = true
-    monitor.setProblems("container", HealthLogic.containerProblems(monitor.dockerHistory, now))
+    // Old one-off containers are only known as such once inspected.
+    if (!monitor.inspectContainers())
+      monitor.publishContainers()
+  }
+
+  // Lists the container problems as they stand now.
+  function publishContainers(): void {
+    monitor.setProblems("container", HealthLogic.containerProblems(monitor.dockerHistory, Date.now()))
+  }
+
+  // Reads when failed containers ended and whether Docker should restart
+  // them, then publishes; false when there is nothing to read.
+  function inspectContainers(): bool {
+    var names = HealthLogic.uninspected(monitor.dockerHistory)
+    if (names.length === 0 || dockerInspect.running)
+      return false
+    dockerInspect.command = ["timeout", "10"].concat(monitor.dockerCommand, ["inspect", "--type", "container", "--format", "{{.Name}}\t{{.State.FinishedAt}}\t{{.HostConfig.RestartPolicy.Name}}"], names)
+    dockerInspect.running = true
+    return true
+  }
+
+  // A container removed meanwhile only leaves its own line out; without any
+  // answer the problems stay listed.
+  Process {
+    id: dockerInspect
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        monitor.dockerHistory = HealthLogic.applyInspection(monitor.dockerHistory, text)
+        monitor.publishContainers()
+      }
+    }
   }
 
   Process {
@@ -425,7 +456,8 @@ Item {
       if (monitor.known.container === true) {
         let now = Date.now()
         monitor.dockerHistory = HealthLogic.pruneDockerHistory(monitor.dockerHistory, now)
-        monitor.setProblems("container", HealthLogic.containerProblems(monitor.dockerHistory, now))
+        monitor.publishContainers()
+        monitor.inspectContainers()
         monitor.refreshAcknowledgments()
       }
     }

@@ -44,11 +44,14 @@ Column {
       text: parent.title
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
+      technical: true
       font.bold: true
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.82)
+      font.letterSpacing: Aranea.Typography.captionTracking
+      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     }
     Aranea.UiLabel {
       text: parent.caption
+      technical: true
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
@@ -61,7 +64,7 @@ Column {
     refined: true
     title: "World clock"
     glyph: String.fromCodePoint(0xf01e7)
-    caption: dropdown.rows.length + " ZONES · HOME " + String(dropdown.view.homeName || "").toUpperCase()
+    caption: dropdown.rows.length + " zones · home " + String(dropdown.view.homeName || "")
     Column {
       Text {
         objectName: "homeTime"

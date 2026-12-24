@@ -18,7 +18,10 @@ if code_grep "$renderer" 'WlSessionLock' || code_grep "$renderer" 'omarchy-shell
   echo "render-lock-preview must not use the session lock or the running shell" >&2
   exit 1
 fi
-code_grep "$renderer" 'QT_QPA_PLATFORM=offscreen'
+# It draws on its own display, never on the live one.
+code_grep "$renderer" 'render_capture_start_display'
+code_grep "$renderer" 'env -u WAYLAND_DISPLAY -u DISPLAY'
+code_grep "$repo_root/tools/lib/render-capture.sh" 'env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u DISPLAY'
 code_grep "$repo_root/scripts/capture-screenshots" 'tools/render-lock-preview'
 # The stand-in date uses LockView's own format: editing one without the
 # other fails here.

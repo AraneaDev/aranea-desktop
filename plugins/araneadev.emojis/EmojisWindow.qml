@@ -139,11 +139,12 @@ PanelWindow {
           anchors.fill: parent
           model: panel.root.filteredEmojis
           clip: true
-          cellWidth: panel.root.cellWidth
+          // The columns share the full width, so both edges line up with the search field.
+          cellWidth: Math.max(panel.root.cellWidth, Math.floor(width / panel.root.columns))
           cellHeight: panel.root.cellHeight
           boundsBehavior: Flickable.StopAtBounds
 
-          onWidthChanged: panel.root.columns = Math.max(1, Math.floor(width / Math.max(1, cellWidth)))
+          onWidthChanged: panel.root.columns = Math.max(1, Math.floor(width / Math.max(1, panel.root.cellWidth)))
           onHeightChanged: panel.root.visibleRows = Math.max(1, Math.floor(height / Math.max(1, cellHeight)))
 
           WheelHandler {
@@ -167,7 +168,7 @@ PanelWindow {
 
             readonly property bool hasCursor: panel.root.cursorActive && index === panel.root.selectedIndex
 
-            width: panel.root.cellWidth
+            width: resultGrid.cellWidth
             height: panel.root.cellHeight
 
             Rectangle {
@@ -216,7 +217,8 @@ PanelWindow {
           anchors.centerIn: parent
           width: parent.width - 2 * panel.root.contentMargin
           visible: panel.root.emojisLoaded && panel.root.filteredEmojis.length === 0
-          icon: "󰈉"
+          imageSource: Aranea.RuntimePaths.glyphUrl
+          thread: true
           message: Commons.I18n.t("emojis.noMatches").arg(panel.root.filterText)
         }
       }

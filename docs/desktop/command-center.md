@@ -26,6 +26,16 @@ A submenu searches its own entries. **Search everywhere** or **Ctrl+F** goes bac
 to the root and keeps what you typed. A search shows at most 50 matches, so add a
 word when the one you want is missing.
 
+## Browse every application
+
+**Apps** in the list, or **Super+Alt+Space**, opens every installed application on
+one grid. Type to narrow it, move with the arrows and press **Enter** to open one.
+**Delete** uninstalls the selected application after asking. Right-click an
+application to open it, uninstall it or, while the [dock](more-surfaces.md) is on,
+keep it in the dock.
+
+![Every application on one grid](../../screenshots/apps.webp)
+
 ## Keep favorites
 
 Select an application and press **Ctrl+P** to pin or unpin it. Apps keeps up to

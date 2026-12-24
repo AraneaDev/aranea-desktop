@@ -24,6 +24,8 @@ Aranea.SurfaceCard {
     return deleteConfirm.handleKey(event)
   }
   contentPadding: card.root.style.contentMargin
+  // The web stays beside the header, clear of the first row.
+  webLimit: Math.min(Style.space(112), card.root.style.chromeHeight + card.root.style.contentMargin)
   Aranea.DeckReveal {
     id: resultsEntrance
     opened: card.root.opened
@@ -215,6 +217,9 @@ Aranea.SurfaceCard {
         anchors.fill: parent
         visible: card.root.displayModel.count === 0 && card.root.mode !== "input"
         icon: card.root.emptyStateInfo.icon
+        // An empty page or search shows the spider on its thread; loading and errors keep a glyph.
+        imageSource: card.root.emptyStateInfo.icon === "" ? Aranea.RuntimePaths.glyphUrl : ""
+        thread: true
         message: card.root.emptyStateInfo.text
         fontFamily: card.root.style.fontFamily
         iconFontFamily: Aranea.Typography.iconFamily

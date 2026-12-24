@@ -111,13 +111,12 @@ Item {
       readonly property bool expanded: chrome.fullRootHeader && !chrome.compactDeck
       readonly property int emblemSize: chrome.fullRootHeader ? Style.space(expanded ? 84 : 54) : Style.space(24)
 
-      Rectangle {
+      Aranea.CutPlate {
         visible: chrome.fullRootHeader
         anchors.fill: parent
-        radius: Aranea.DesignTokens.cornerRadius
+        cut: Style.space(10)
         color: Util.alpha(chrome.foreground, 0.025)
-        border.width: 1
-        border.color: Util.alpha(chrome.foreground, 0.08)
+        borderColor: Util.alpha(chrome.selectedText, 0.18)
       }
 
       Item {
@@ -286,21 +285,21 @@ Item {
         color: contextText
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: scaled(Style.font.bodySmall)
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: "System ready"
         color: contextText
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: scaled(Style.font.bodySmall)
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: clockContext
         color: contextText
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: scaled(Style.font.bodySmall)
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenter: parent.verticalCenter
       }
     }
 

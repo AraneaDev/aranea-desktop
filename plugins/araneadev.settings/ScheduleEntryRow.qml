@@ -46,7 +46,7 @@ ColumnLayout {
       Layout.preferredWidth: Style.space(72)
       Layout.preferredHeight: Style.space(32)
       color: Util.alpha(Commons.Color.foreground, 0.04)
-      radius: Style.space(3)
+      radius: 0
       border.width: 1
       border.color: Util.alpha(Commons.Color.foreground, 0.15)
       Aranea.FocusFrame {

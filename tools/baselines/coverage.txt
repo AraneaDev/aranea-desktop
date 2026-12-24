@@ -7,13 +7,17 @@ plugins/araneadev.bluetooth/BluetoothLogic.js 100
 plugins/araneadev.clipboard/ClipboardLogic.js 89
 plugins/araneadev.clipboard/ClipboardPresentation.js 50
 plugins/araneadev.clock/ClockLogic.js 100
+plugins/araneadev.dock/DockItems.js 100
+plugins/araneadev.dock/DockLogic.js 100
 plugins/araneadev.emojis/EmojiLogic.js 100
+plugins/araneadev.fingerprint/PrintLogic.js 100
 plugins/araneadev.health/HealthBridge.js 100
 plugins/araneadev.health/HealthLogic.js 96
 plugins/araneadev.health/HealthPresentation.js 100
 plugins/araneadev.health/MetricsLogic.js 100
 plugins/araneadev.image-picker/ImagePickerModel.js 100
 plugins/araneadev.lock/LockLogic.js 100
+plugins/araneadev.menu/AppGridLogic.js 100
 plugins/araneadev.menu/MenuLayout.js 100
 plugins/araneadev.menu/MenuModel.js 100
 plugins/araneadev.monitor/DisplaysLogic.js 100

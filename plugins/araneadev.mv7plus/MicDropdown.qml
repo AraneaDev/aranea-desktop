@@ -74,6 +74,15 @@ ColumnLayout {
     font.pixelSize: Style.font.bodySmall
   }
 
+  // Names a group of rows, as every panel does.
+  component Caption: Label {
+    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.bodySmall
+    font.bold: true
+    font.letterSpacing: Aranea.Typography.captionTracking
+  }
+
   // Equal pills, one of them chosen.
   component Choice: RowLayout {
     id: choice
@@ -276,7 +285,7 @@ ColumnLayout {
   }
 
   // The chosen filter: its control, what it does, and reverb's own settings.
-  Rectangle {
+  Aranea.CutPlate {
     id: detailBox
     Layout.fillWidth: true
     implicitHeight: detail.implicitHeight + Style.space(20)
@@ -368,8 +377,8 @@ ColumnLayout {
 
   Divider {}
 
-  Quiet {
-    text: "Headphones"
+  Caption {
+    text: "HEADPHONES"
   }
 
   Level {
@@ -398,8 +407,8 @@ ColumnLayout {
 
   Divider {}
 
-  Quiet {
-    text: "Presets"
+  Caption {
+    text: "PRESETS"
   }
 
   Choice {

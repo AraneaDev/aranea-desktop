@@ -8,7 +8,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -77,10 +76,10 @@ Column {
       text: section.title
       elide: Text.ElideRight
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
+      font.family: Aranea.Typography.technicalFamily
       font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Row {
       id: autoRow
@@ -91,10 +90,10 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         text: "AUTOMATIC"
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-        font.family: Aranea.Typography.uiFamily
+        font.family: Aranea.Typography.technicalFamily
         font.pixelSize: Style.font.bodySmall
         font.bold: true
-        font.letterSpacing: 0
+        font.letterSpacing: Aranea.Typography.captionTracking
       }
       Aranea.FilamentSwitch {
         objectName: "autoSwitch"
@@ -117,8 +116,7 @@ Column {
             section.pillHovered(true, -1)
           }
         }
-        PanelToolTip {
-          fontFamily: Aranea.Typography.uiFamily
+        Aranea.PanelHint {
           objectName: "autoTip"
           visible: autoHover.hovered
           text: section.auto ? "Stay on " + section.currentLabel : "Let Wi-Fi pick the band"

@@ -160,7 +160,7 @@ Item {
         objectName: "statusDetail"
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: panel.info.tone
+        text: panel.info.tone === "warn" ? "attention" : panel.info.tone
         color: panel.info.tone === "warn" ? Aranea.DesignTokens.attention : Aranea.DesignTokens.ceremony
         font.family: Aranea.Typography.uiFamily
         font.pixelSize: Style.font.bodySmall
@@ -196,21 +196,23 @@ Item {
             spacing: Style.space(8)
 
             Text {
-              text: modelData.source
+              id: sourceCaption
+              text: String(modelData.source).toUpperCase()
               color: Commons.Color.popups.text
+              opacity: Aranea.DesignTokens.secondaryOpacity
               font.bold: true
-              font.pixelSize: Style.font.body
-              font.family: Aranea.Typography.uiFamily
-              Layout.preferredWidth: Style.space(90)
+              font.pixelSize: Style.font.bodySmall
+              font.family: Aranea.Typography.technicalFamily
+              font.letterSpacing: Aranea.Typography.captionTracking
+              Layout.fillWidth: true
             }
 
             Text {
               text: modelData.count + (modelData.count === 1 ? " item" : " items")
               color: Commons.Color.popups.text
               opacity: Aranea.DesignTokens.secondaryOpacity
-              font.pixelSize: Style.font.bodySmall
+              font.pixelSize: sourceCaption.font.pixelSize
               font.family: Aranea.Typography.technicalFamily
-              Layout.fillWidth: true
             }
           }
         }
