@@ -804,8 +804,12 @@ class SessionTests(unittest.TestCase):
         wait_for(lambda: (self.root / "descendant").exists())
         pid = int((self.root / "descendant").read_text())
         self.assert_closed(process)
-        status = Path(f"/proc/{pid}/stat")
-        self.assertTrue(not status.exists() or status.read_text().split()[2] == "Z")
+        # The descendant may be reaped between opening and reading its stat file.
+        try:
+            exited = Path(f"/proc/{pid}/stat").read_text().split()[2] == "Z"
+        except (FileNotFoundError, ProcessLookupError):
+            exited = True
+        self.assertTrue(exited)
 
     def session_cli_fixture(self):
         """Run the shipped entry points from a catalog that cannot be loaded."""
