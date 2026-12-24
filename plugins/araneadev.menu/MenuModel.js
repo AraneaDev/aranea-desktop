@@ -84,7 +84,8 @@ function emptyState(state) {
     return { icon: String.fromCodePoint(0xf0209), text: "No matches for “" + filter + "”" }
   if (s.loading) return { icon: String.fromCodePoint(0xf0450), text: "Loading…" }
   if (s.error) return { icon: String.fromCodePoint(0xf0026), text: "Couldn’t load this list" }
-  return { icon: String.fromCodePoint(0xf0209), text: "Nothing here yet" }
+  // No glyph: the surface hangs the spider there instead.
+  return { icon: "", text: "Nothing here yet" }
 }
 
 /**

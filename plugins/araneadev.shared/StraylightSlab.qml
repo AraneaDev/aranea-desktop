@@ -32,8 +32,10 @@ Item {
   // Whether a web is spun in the top-right corner; a slab too small to hold
   // one draws none.
   property bool web: false
+  // Longest side that web may have; a surface whose rows start high lowers it.
+  property real webLimit: Style.space(112)
   // Side of that corner web.
-  readonly property real webSize: Math.min(Style.space(112), width * 0.36, height * 0.42)
+  readonly property real webSize: Math.min(webLimit, width * 0.36, height * 0.42)
   // The fill's opacity.
   readonly property real fillOpacity: glass ? Straylight.glassOpacity : Straylight.solidOpacity
   // The outline, clockwise from the end of the top-left cut.

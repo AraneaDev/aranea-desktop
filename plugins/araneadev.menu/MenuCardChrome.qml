@@ -285,21 +285,21 @@ Item {
         color: contextText
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: scaled(Style.font.bodySmall)
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: "System ready"
         color: contextText
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: scaled(Style.font.bodySmall)
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: clockContext
         color: contextText
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: scaled(Style.font.bodySmall)
-        verticalAlignment: Text.AlignVCenter
+        anchors.verticalCenter: parent.verticalCenter
       }
     }
 
