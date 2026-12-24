@@ -43,7 +43,7 @@ done
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir"
 
 jq -e '.bar.id == "araneadev.bar"' "$config_dir/shell.json" >/dev/null
-jq -e '([.plugins[].id] | sort) == (["araneadev.settings", "araneadev.clipboard", "araneadev.emojis", "araneadev.health", "araneadev.image-picker", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.reminders", "araneadev.speedtest", "araneadev.disk-speedtest", "araneadev.wifiqr", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config_dir/shell.json" >/dev/null
+jq -e '([.plugins[].id] | sort) == (["araneadev.settings", "araneadev.clipboard", "araneadev.emojis", "araneadev.health", "araneadev.image-picker", "araneadev.lock", "araneadev.notifications", "araneadev.osd", "araneadev.polkit", "araneadev.reminders", "araneadev.speedtest", "araneadev.disk-speedtest", "araneadev.wifiqr", "araneadev.fingerprint", "araneadev.updates", "araneadev.workspaces"] | sort)' "$config_dir/shell.json" >/dev/null
 
 # A settings plugin missing from the target is deployed and registered; the
 # unrelated plugin and its inline settings survive deployment/release/return.
@@ -115,7 +115,7 @@ jq -e '.bar.layout.center==[{id:"omarchy.indicators",items:["Dnd",{id:"Passwordl
 
 # Newly added Straylight overlay plugins deploy and stay in sync with source.
 "$repo_root/scripts/deploy-plugins-safely" "$repo_root" "$plugins_dir" >/dev/null
-for plugin_id in araneadev.bar araneadev.clipboard araneadev.emojis araneadev.reminders araneadev.speedtest araneadev.disk-speedtest araneadev.wifiqr araneadev.image-picker araneadev.sudo araneadev.monitor araneadev.power araneadev.mv7plus araneadev.agents; do
+for plugin_id in araneadev.bar araneadev.clipboard araneadev.emojis araneadev.reminders araneadev.speedtest araneadev.disk-speedtest araneadev.wifiqr araneadev.fingerprint araneadev.image-picker araneadev.sudo araneadev.monitor araneadev.power araneadev.mv7plus araneadev.agents; do
   diff -qr "$repo_root/plugins/$plugin_id" "$plugins_dir/$plugin_id"
 done
 echo "overlay plugin copies contract passed"

@@ -196,7 +196,11 @@ Item {
   }
 
   // Adds a clickable widget part.
+  // Omarchy's status icons only fade when off; here they also light up mint
+  // when on. One that already picks its own colour (a warning) keeps it.
   function registerClickTarget(target) {
+    if (target && "indicatorHost" in target && target.useActiveColor === false)
+      target.useActiveColor = true
     clickRouter.registerClickTarget(target)
   }
 

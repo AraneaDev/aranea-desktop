@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Aranea's login screen, as greetd runs it for the greeter user (installed by
+# scripts/aranea-login-screen). It is Omarchy's own greeter with another
+# Splash.qml, so it only runs beside the exact Omarchy files it was built
+# from: after an Omarchy update that changed them, Omarchy's greeter runs.
+here="$(dirname "${BASH_SOURCE[0]}")"
+if sha256sum --status --check "$here/upstream.sha256" 2>/dev/null; then
+  exec "$here/greeter-aranea" "$@"
+fi
+exec /usr/share/omarchy/default/splash/greeter "$@"

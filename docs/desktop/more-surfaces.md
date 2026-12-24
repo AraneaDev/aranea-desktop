@@ -12,6 +12,8 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
   password and `C` copies it.
 - **Speed test** for the internet and the disk on one card, drawn as a spider web.
   The disk test starts only when you run it.
+- **Fingerprint setup** lights a fingerprint on a web with every touch.
+- **Login screen** (optional, see [its page](../../integrations/login/README.md)).
 - **On-screen display** for volume, brightness and the microphone.
 - **GTK**, a 15-role Hyprcursor/Xcursor set, and icons.
 - **Browser**, terminal, CLI/TUI (`fzf`, `bat`, `delta`, `yazi`, `zellij`),
