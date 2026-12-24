@@ -70,7 +70,7 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-**Emojis**, **Reminders**, and the **Image picker** also render in Aranea's Straylight surfaces.
+**Emojis**, **Reminders**, the **Dock**, and the **Image picker** also render in Aranea's Straylight surfaces.
 
 See [Using the desktop](https://aranea-desktop.aranea.dev/all-pages#using-the-desktop) for every panel and its keys.
 

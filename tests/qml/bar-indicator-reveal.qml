@@ -54,6 +54,17 @@ ShellRoot {
         })
     }
   }
+  // The first native status icon under ITEM, or null.
+  function findIndicator(item) {
+    if ("indicatorHost" in item)
+      return item
+    for (var i = 0; i < item.children.length; i++) {
+      var hit = findIndicator(item.children[i])
+      if (hit)
+        return hit
+    }
+    return null
+  }
   Component.onCompleted: {
     row.parent = stage.contentItem
     var native = Qt.createComponent("file://" + Quickshell.env("OMARCHY_PATH") + "/shell/plugins/bar/widgets/Indicators.qml")
@@ -74,6 +85,8 @@ ShellRoot {
         t.check(first.x >= 50 && second.x >= 50, "the row places empty indicators slots after their neighbour")
       }
       t.check(!item.hoverRevealHeld, "the indicators start hidden")
+      var icon = findIndicator(item)
+      t.check(icon && icon.useActiveColor && Qt.colorEqual(icon.activeColor, barOwner.urgent), "a status icon lights up in the bar's active colour when on")
       // The pointer reaches the bar anywhere, not only beside the clock.
       barOwner.setBarHovered(true)
       t.check(item.hoverRevealHeld && second.activeItem.hoverRevealHeld, "hovering the bar reveals every indicators widget")

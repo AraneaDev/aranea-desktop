@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.dock",
+  "name": "Aranea dock",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Omarchy's app dock on Aranea glass, opening Aranea's app grid",
+  "kinds": ["service"],
+  "entryPoints": {
+    "service": "Dock.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.dock"
+  }
+}

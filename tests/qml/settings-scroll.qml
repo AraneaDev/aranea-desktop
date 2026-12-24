@@ -144,31 +144,46 @@ ShellRoot {
         scroll.contentY = 0
         var target = lastControl()
         target.forceActiveFocus()
-        t.step(40, function () {
-          t.check(inside(target, scroll), label + ': keyboard focus reveals the late control')
-          t.check(scroll.contentY >= 0 && scroll.contentY <= Math.max(0, scroll.contentHeight - scroll.height) + 1, label + ': scrolling stays bounded')
-          if (bar && overflow) {
-            scroll.contentY = 0
-            input.mousePress(bar, bar.width / 2, bar.height * bar.visualSize / 2)
-            input.mouseMove(bar, bar.width / 2, bar.height - 1, 25, Qt.LeftButton)
-            input.mouseRelease(bar, bar.width / 2, bar.height - 1)
-            t.check(scroll.contentY > 0, label + ': scrollbar drag moves the real viewport')
-          }
-          t.equal(commands, 0, label + ': scrolling, focusing and navigation are read-only')
-          sectionIndex++
-          if (sectionIndex === sections.length) {
-            sectionIndex = 0
-            sizeIndex++
-          }
-          if (sizeIndex < sizes.length)
-            visit()
-          else if (!withError) {
-            withError = true
-            sizeIndex = 0
-            entry.controller.error = "Settings owner could not be read. Retry to load the current desktop configuration."
-            visit()
-          } else
-            t.done()
+        t.waitFor(function () {
+          return inside(target, scroll)
+        }, 2000, label + ': keyboard focus reveals the late control', function () {
+          // The page may still settle after the focus moved: a viewport that
+          // shrinks must not leave the focused control behind.
+          var full = surface.height
+          surface.height = full - 20
+          t.step(40, function () {
+            t.waitFor(function () {
+              // A viewport shorter than the control cannot hold it.
+              return inside(target, scroll) || scroll.height < target.height
+            }, 2000, label + ': a resize keeps the focused control in view', function () {
+              surface.height = full
+              t.step(40, function () {
+                t.check(scroll.contentY >= 0 && scroll.contentY <= Math.max(0, scroll.contentHeight - scroll.height) + 1, label + ': scrolling stays bounded')
+                if (bar && overflow) {
+                  scroll.contentY = 0
+                  input.mousePress(bar, bar.width / 2, bar.height * bar.visualSize / 2)
+                  input.mouseMove(bar, bar.width / 2, bar.height - 1, 25, Qt.LeftButton)
+                  input.mouseRelease(bar, bar.width / 2, bar.height - 1)
+                  t.check(scroll.contentY > 0, label + ': scrollbar drag moves the real viewport')
+                }
+                t.equal(commands, 0, label + ': scrolling, focusing and navigation are read-only')
+                sectionIndex++
+                if (sectionIndex === sections.length) {
+                  sectionIndex = 0
+                  sizeIndex++
+                }
+                if (sizeIndex < sizes.length)
+                  visit()
+                else if (!withError) {
+                  withError = true
+                  sizeIndex = 0
+                  entry.controller.error = "Settings owner could not be read. Retry to load the current desktop configuration."
+                  visit()
+                } else
+                  t.done()
+              })
+            })
+          })
         })
       })
     })

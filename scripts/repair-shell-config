@@ -75,7 +75,8 @@ emojis_installed=false
 reminders_installed=false
 image_picker_installed=false
 mv7plus_installed=false
-# Summoned cards that replace an Omarchy one of the same name, as found.
+# Summoned cards and the dock, which replace an Omarchy plugin of the same
+# name, as found.
 cards_installed=()
 vpn_installed=false
 sudo_installed=false
@@ -102,7 +103,7 @@ for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.agents/manifest.json" ]] && agents_installed=true
   [[ -f "$dir/plugins/araneadev.vpn/manifest.json" ]] && vpn_installed=true
 done
-for card in speedtest disk-speedtest wifiqr; do
+for card in speedtest disk-speedtest wifiqr fingerprint dock; do
   for dir in "$given_config_dir" "$config_dir"; do
     [[ -f "$dir/plugins/araneadev.$card/manifest.json" ]] || continue
     cards_installed+=("$card")

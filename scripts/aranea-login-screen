@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Puts Aranea's look on the login screen, or takes it off again.
+#
+# Omarchy draws the login screen (greetd) in the active theme's colours; this
+# adds the webs, the cut-corner field and the status line. It is a system
+# change, so nothing runs it for you: install and remove ask for your
+# password. Omarchy's files are never edited. Its own login screen comes back
+# whenever Aranea's fails to load, or an Omarchy update changes the files it
+# is built from (install it again after such an update).
+#
+# Usage: scripts/aranea-login-screen status|install|remove|build DIR
+#   status   whether it is installed and in use
+#   install  build it in /usr/local/lib/aranea-login and point greetd at it
+#   remove   point greetd back at Omarchy's and delete the folder
+#   build    only write the files to DIR, to look at them
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+stock="${ARANEA_LOGIN_STOCK:-/usr/share/omarchy/default/splash}"
+target="${ARANEA_LOGIN_TARGET:-/usr/local/lib/aranea-login}"
+config="${ARANEA_LOGIN_CONFIG:-/etc/greetd/config.toml}"
+
+# Runs a command as root; a test's folders need none.
+as_root() {
+  if [[ -n "${ARANEA_LOGIN_TARGET:-}" ]]; then "$@"; else sudo "$@"; fi
+}
+
+# Prints the message $1 and exits.
+fail() {
+  printf 'aranea-login-screen: %s\n' "$1" >&2
+  exit 1
+}
+
+# Succeeds when greetd starts the greeter at $1.
+greetd_runs() {
+  grep -qE "^command = \"$1/greeter( [^\"]*)?\"\$" "$config" 2>/dev/null
+}
+
+# Writes the login screen to $1, as it will run from $2.
+build() {
+  local out="$1" final="$2" file
+  mkdir -p "$out/ui"
+  for file in greeter.qml Logo.qml Lock.qml Eye.qml Keyboard.qml Password.qml Layouts.qml SplashColors.qml; do
+    install -m 0644 "$stock/ui/$file" "$out/ui/$file"
+  done
+  install -m 0644 "$repo_root/integrations/login/Splash.qml" "$out/ui/Splash.qml"
+  install -m 0755 "$repo_root/integrations/login/greeter" "$out/greeter"
+  # Omarchy's two launch files, pointed at the copies. Should Aranea's screen
+  # fail to load or crash, Omarchy's opens in its place.
+  sed "s|--config $stock/greeter.lua|--config $final/greeter.lua|" "$stock/greeter" >"$out/greeter-aranea"
+  sed "s|quickshell --path $stock/ui/greeter.qml|quickshell --path $final/ui/greeter.qml \|\| QT_QPA_PLATFORM=wayland quickshell --path $stock/ui/greeter.qml|" "$stock/greeter.lua" >"$out/greeter.lua"
+  if ! grep -qF -- "--config $final/greeter.lua" "$out/greeter-aranea" ||
+    ! grep -qF -- "--path $final/ui/greeter.qml ||" "$out/greeter.lua"; then
+    fail "this Omarchy starts its login screen another way; nothing was changed"
+  fi
+  chmod 0755 "$out/greeter-aranea"
+  chmod 0644 "$out/greeter.lua"
+  sha256sum "$stock/greeter" "$stock/greeter.lua" "$stock"/ui/*.qml >"$out/upstream.sha256"
+}
+
+# Rewrites greetd's greeter command from the folder $1 to the folder $2.
+point_greetd() {
+  as_root sed -i -E "s|^command = \"$1/greeter( [^\"]*)?\"\$|command = \"$2/greeter\1\"|" "$config"
+}
+
+case "${1:-}" in
+  status)
+    if ! greetd_runs "$target"; then
+      echo 'login screen: Omarchy'
+    elif sha256sum --status --check "$target/upstream.sha256" 2>/dev/null; then
+      echo 'login screen: Aranea'
+    else
+      echo 'login screen: Omarchy, because an update changed its files; run install again'
+    fi
+    ;;
+  build)
+    [[ -n "${2:-}" ]] || fail 'build needs a folder'
+    build "$2" "$(realpath -m "$2")"
+    ;;
+  install)
+    greetd_runs "$stock" || greetd_runs "$target" || fail "greetd does not start Omarchy's login screen here; nothing was changed"
+    work="$(mktemp -d)"
+    trap 'rm -rf "$work"' EXIT
+    build "$work/login" "$target"
+    as_root rm -rf "$target.new"
+    as_root mkdir -p "$(dirname "$target")"
+    as_root cp -r "$work/login" "$target.new"
+    as_root chmod -R a+rX "$target.new"
+    as_root rm -rf "$target"
+    as_root mv "$target.new" "$target"
+    point_greetd "$stock" "$target"
+    greetd_runs "$target" || fail "could not point greetd at Aranea's login screen"
+    echo "Aranea's login screen shows the next time you log out."
+    ;;
+  remove)
+    if greetd_runs "$target"; then
+      point_greetd "$target" "$stock"
+    fi
+    ! greetd_runs "$target" || fail 'greetd still starts it; nothing was deleted'
+    as_root rm -rf "$target"
+    echo "Omarchy's login screen is back."
+    ;;
+  *)
+    printf 'Usage: %s status|install|remove|build DIR\n' "$0" >&2
+    exit 2
+    ;;
+esac

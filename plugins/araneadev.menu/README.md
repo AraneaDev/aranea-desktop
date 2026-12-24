@@ -39,9 +39,10 @@ modules own history, search, and tree traversal.
   `AppGridCell.qml`, `AppGridMenu.qml` (right-click) and the pure
   `AppGridLogic.js`. It answers `omarchy.dock apps` (Super+Alt+Space and the
   menu's Apps row) in place of Omarchy's grid by putting its handler first in
-  `IpcRegistry`, and passes `refresh` on to the dock. The dock stays
-  Omarchy's: its own apps button still opens Omarchy's grid, and dragging an
-  app from the grid to the dock is replaced by "Keep in dock". `Menu.qml`
+  `IpcRegistry`, and passes `refresh` on to the dock. It also
+  answers `araneadev.apps`, through which Aranea's dock (`araneadev.dock`)
+  opens it, launches apps and finds icons. Dragging an app from the grid to
+  the dock is replaced by "Keep in dock". `Menu.qml`
   performs the launches and uninstalls.
 - `MenuLayout.js` is the pure layout math for the menu card: running
   row-list heights, the space the card can give its rows, the fold that

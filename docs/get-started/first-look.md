@@ -64,6 +64,10 @@ aranea colours: yes
 `scripts/aranea-boot-splash apply` writes them again while Aranea is the
 active theme. A new splash shows from the next boot.
 
+The login screen can also take Aranea's webs and cut corners. That changes a
+system setting, so it is a separate step: see
+[Aranea login screen](../../integrations/login/README.md).
+
 ## Where to go next
 
 - [Aranea settings](../customize/settings.md) changes wallpapers, fonts and scaling.

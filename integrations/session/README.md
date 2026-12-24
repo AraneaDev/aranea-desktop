@@ -5,7 +5,7 @@ the palette fragment at `~/.config/omarchy/session/aranea.css`; apply it only
 through the installed session stack's native theme interface. If the host
 greeter is unsupported, keep its existing theme and rely on the Aranea lock
 screen instead; Omarchy's boot splash and login screen take Aranea's colours
-from `colors.toml`.
+from `colors.toml`. [Aranea login screen](../login/README.md) is a separate step.
 
 Never write greeter configuration during a normal theme-set hook.
 

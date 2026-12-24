@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.fingerprint",
+  "name": "Aranea fingerprint setup",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Register a finger on a web that lights up with every touch",
+  "kinds": ["panel"],
+  "entryPoints": {
+    "panel": "Fingerprint.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.fingerprint"
+  }
+}
