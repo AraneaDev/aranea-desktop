@@ -128,8 +128,8 @@ or the tagline changes. It redraws the card that link previews show.
 `.omarchy-version` pins the Omarchy release last reviewed. Plugins declaring
 `omarchy.clonedFrom` are forks, and all plugins depend on Omarchy shell modules.
 
-The supported host is **Omarchy v4.6.2**, tested from commit
-`ce72105dcd52e2708d291c824a55683700d11928`. Keep Qt 6.12 and CI's reviewed
+The supported host is **Omarchy v4.6.3**, tested from commit
+`470ba00c2fc246eaa5903863d9a81c48225687e1`. Keep Qt 6.12 and CI's reviewed
 Quickshell build. Point `ARANEA_QML_SHELL_DIR` at that checkout's `shell` for
 compatibility checks, rather than the live desktop. Older releases are not
 supported: the audio and OSD plugins use `Commons.PulseAudio`, new in v4.6.2.
