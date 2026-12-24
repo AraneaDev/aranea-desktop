@@ -19,7 +19,8 @@ Do not disturb and quiet hours decide what may interrupt you. Set them in
 
 ## Look into a Health issue
 
-Health has its own icon and dropdown on the bar. Select an issue to open its diagnostics and the ways
+Health has its own icon and dropdown on the bar. It opens on an overview; press → or click **Issues** for
+the list. Select an issue to open its diagnostics and the ways
 to recover. Opening diagnostics does not restart a service or container.
 
 ![System health](../../screenshots/health.webp)

@@ -1,7 +1,6 @@
-// The problem list in the health dropdown: a "PROBLEMS · n" caption, then
-// one Aranea.NodeDeviceRow per open problem (its node and detail tinted
-// urgent for a critical problem, amber otherwise), or the "All systems
-// healthy" line when there are none. Pure view: rows in, keyed signals out.
+// The Issues page of the health dropdown: one Aranea.NodeDeviceRow per open
+// problem (its node and detail tinted urgent for a critical problem, amber
+// otherwise), or the spider with "All systems healthy" when there are none. Pure view: rows in, keyed signals out.
 //
 // Every row is keyed by HealthLogic.problemKey (the problem's id, else its
 // text) and an action is refused when the row no longer carries the key it
@@ -76,35 +75,16 @@ Column {
   onRowKeysChanged: section.noteLayoutChange()
   onHostContentHeightChanged: section.noteLayoutChange()
 
-  Text {
-    objectName: "problemsCaption"
-    width: parent.width
-    text: "ISSUES · " + section.problems.length
-    color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.technicalFamily
-    font.pixelSize: Style.font.bodySmall
-    font.bold: true
-    font.letterSpacing: Aranea.Typography.captionTracking
-  }
-
-  Row {
-    objectName: "healthyLine"
+  Aranea.EmptyState {
+    objectName: "healthyState"
     visible: section.problems.length === 0
-    spacing: Style.space(8)
-    Image {
-      anchors.verticalCenter: parent.verticalCenter
-      width: Style.space(16)
-      height: Style.space(16)
-      source: Aranea.RuntimePaths.glyphUrl
-      sourceSize: Qt.size(32, 32)
-    }
-    Text {
-      anchors.verticalCenter: parent.verticalCenter
-      text: "All systems healthy"
-      color: Aranea.DesignTokens.ceremony
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.body
-    }
+    width: parent.width
+    height: implicitHeight + Style.space(48)
+    imageSource: Aranea.RuntimePaths.glyphUrl
+    thread: true
+    fontFamily: Aranea.Typography.uiFamily
+    messageSize: Style.font.body
+    message: "All systems healthy"
   }
 
   // The model is the row count, not the array: see the header.
