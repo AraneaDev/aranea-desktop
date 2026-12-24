@@ -14,6 +14,7 @@ plugins/araneadev.health/HealthPresentation.js 100
 plugins/araneadev.health/MetricsLogic.js 100
 plugins/araneadev.image-picker/ImagePickerModel.js 100
 plugins/araneadev.lock/LockLogic.js 100
+plugins/araneadev.menu/AppGridLogic.js 100
 plugins/araneadev.menu/MenuLayout.js 100
 plugins/araneadev.menu/MenuModel.js 100
 plugins/araneadev.monitor/DisplaysLogic.js 100
