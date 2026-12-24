@@ -311,8 +311,7 @@ Item {
       }
     }
   }
-  PanelToolTip {
-    fontFamily: Typography.uiFamily
+  PanelHint {
     objectName: "pillTip"
     visible: hover.hovered && pill.tooltipText !== ""
     text: pill.tooltipText

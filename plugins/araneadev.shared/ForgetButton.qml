@@ -14,7 +14,6 @@
 // qmllint disable missing-property
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "ClickSettle.js" as ClickSettle
 
 Item {
@@ -137,8 +136,7 @@ Item {
       }
     }
   }
-  PanelToolTip {
-    fontFamily: Typography.uiFamily
+  PanelHint {
     objectName: "forgetTip"
     visible: forgetHover.hovered
     text: forgetBtn.tooltipText

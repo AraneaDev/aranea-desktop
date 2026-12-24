@@ -5,7 +5,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -62,8 +61,7 @@ Column {
       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
       onClicked: value.copyRequested(value.text)
     }
-    PanelToolTip {
-      fontFamily: Aranea.Typography.uiFamily
+    Aranea.PanelHint {
       // "ipValue" names its tip "ipTip", for tests.
       objectName: value.objectName.replace("Value", "Tip")
       visible: copyMouse.enabled && copyMouse.containsMouse
