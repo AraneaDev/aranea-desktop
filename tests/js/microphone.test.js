@@ -142,6 +142,8 @@ function store(count = 1) {
     const widget = {
       /** @type {*} */ seen: null,
       /** @type {string[]} */ ran: [],
+      plug: false,
+      plugged: () => widget.plug,
       show: (/** @type {*} */ state) => (widget.seen = plain(state)),
       run: (/** @type {string[]} */ args) => widget.ran.push(Array.from(args).join(" "))
     }
@@ -174,11 +176,15 @@ test("a refused change is followed by a read of the truth", () => {
   assert.match(widgets[0].seen.error, /did not answer/)
   shared.finish({ connected: true, error: "", values: { limiter: false } })
   assert.equal(shared.connected, true)
+  assert.match(widgets[0].seen.error, /did not answer/, "the reason outlasts the read after it")
   shared.change("limiter", true, ["limiter", "on"])
   shared.finish({ connected: true, error: "busy", values: null })
   assert.equal(widgets[0].ran.at(-1), "status")
   shared.finish({ connected: true, error: "", values: { limiter: false } })
-  assert.deepEqual([widgets[0].seen.values.limiter, widgets[0].seen.error], [false, ""])
+  assert.deepEqual([widgets[0].seen.values.limiter, widgets[0].seen.error], [false, "busy"])
+  shared.change("limiter", true, ["limiter", "on"])
+  shared.finish({ connected: true, error: "", values: { limiter: true } })
+  assert.equal(widgets[0].seen.error, "", "the next change clears it")
   shared.send("status", ["status"])
   shared.finish({ connected: true, error: "busy", values: null })
   assert.equal(
@@ -201,6 +207,15 @@ test("another bar takes over a command, and unplugging drops the rest", () => {
   shared.finish({ connected: false, error: "", values: null })
   assert.deepEqual(widgets[1].ran, ["hpf 75"])
   shared.leave(widgets[1])
+})
+
+test("the next bar reads a microphone the first one had only just seen", () => {
+  const { shared, widgets } = store(3)
+  shared.leave(widgets[0])
+  assert.deepEqual(widgets[1].ran, [], "nothing to read without a microphone")
+  widgets[2].plug = true
+  shared.leave(widgets[1])
+  assert.deepEqual(widgets[2].ran, ["status"])
 })
 
 test("an answer that lands after unplugging does not bring the microphone back", () => {

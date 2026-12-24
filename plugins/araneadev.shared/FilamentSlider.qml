@@ -9,7 +9,7 @@
 // shift, as FilamentSwitch's does. Opt-in (gateWheel), the wheel is refused
 // the same way, and while wheelHeld (e.g. during a text-size reflow).
 // The pointer over it draws the hover fill (HoverTint), only after a real
-// move.
+// move. Hosts name it with Accessible.name.
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
@@ -111,6 +111,11 @@ Item {
     liveValue = value
   implicitWidth: Style.space(200)
   implicitHeight: Style.space(20)
+  Accessible.role: Accessible.Slider
+  Accessible.onIncreaseAction: if (slider.interactive)
+    slider.wheelBy(1)
+  Accessible.onDecreaseAction: if (slider.interactive)
+    slider.wheelBy(-1)
 
   HoverTint {
     active: slider.interactive

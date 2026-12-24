@@ -30,7 +30,7 @@ Panel {
   })
   // Whether a Shure microphone is plugged in. The older MV7 matches too, so
   // the helper has the last word (connected).
-  readonly property bool plugged: deviceNames.some(function (name) {
+  readonly property bool present: deviceNames.some(function (name) {
     return /shure_mv7|mv7\+/i.test(name)
   })
   // Whether the helper found an MV7+.
@@ -75,14 +75,18 @@ Panel {
     values = state.values
     if (!connected && opened)
       close()
-    if (cursorRow !== "" && rows.indexOf(cursorRow) < 0)
-      cursorRow = "filters"
     if (MicBridge.leads(root) && error === "permission" && !retried) {
       retried = true
       settle.interval = 600
       settle.restart()
     } else if (error === "")
       retried = false
+  }
+
+  // Whether a Shure microphone is plugged in (called by MicBridge when this
+  // widget takes over).
+  function plugged(): bool {
+    return present
   }
 
   // Runs the helper (called by MicBridge on one widget at a time).
@@ -150,10 +154,15 @@ Panel {
       make(MicLogic.press(values, cursorRow, selected))
   }
 
-  onPluggedChanged: {
+  // A row can go while the keyboard is on it, such as reverb's own.
+  onRowsChanged: {
+    if (cursorRow !== "" && rows.indexOf(cursorRow) < 0)
+      cursorRow = "filters"
+  }
+  onPresentChanged: {
     if (!MicBridge.leads(root))
       return
-    if (plugged) {
+    if (present) {
       retried = false
       settle.interval = 300
       settle.restart()
@@ -169,7 +178,7 @@ Panel {
   }
   Component.onCompleted: {
     MicBridge.join(root, MicLogic.defaults())
-    if (plugged && MicBridge.leads(root))
+    if (present && MicBridge.leads(root))
       refresh()
   }
   Component.onDestruction: MicBridge.leave(root)

@@ -167,6 +167,7 @@ ColumnLayout {
     Aranea.FilamentSlider {
       id: slider
       objectName: "slider"
+      Accessible.name: gauge.label
       anchors.right: gauge.tall ? parent.right : figure.left
       anchors.rightMargin: gauge.tall ? 0 : Style.space(8)
       anchors.bottom: gauge.tall ? parent.bottom : undefined
@@ -196,6 +197,7 @@ ColumnLayout {
     glyphColor: dropdown.values.muted ? Aranea.DesignTokens.urgent : Aranea.DesignTokens.accent
     Aranea.FilamentSwitch {
       objectName: "live"
+      Accessible.name: "Microphone"
       checked: !dropdown.values.muted
       hasCursor: dropdown.cursorRow === "muted"
       onToggled: dropdown.change("muted", !dropdown.values.muted)
@@ -302,6 +304,7 @@ ColumnLayout {
         }
         Aranea.FilamentSwitch {
           objectName: "filterSwitch"
+          Accessible.name: dropdown.chosen.title
           visible: !dropdown.automatic && !dropdown.chosen.options
           checked: !!dropdown.values[dropdown.selected]
           onToggled: dropdown.change(dropdown.selected, !dropdown.values[dropdown.selected])
@@ -355,6 +358,7 @@ ColumnLayout {
           }
           Aranea.FilamentSwitch {
             objectName: "reverbMonitor"
+            Accessible.name: "Hear it in headphones"
             checked: !!dropdown.values.reverbMonitor
             hasCursor: dropdown.cursorRow === "reverbMonitor"
             onToggled: dropdown.change("reverbMonitor", !dropdown.values.reverbMonitor)

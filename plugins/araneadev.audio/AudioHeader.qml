@@ -65,6 +65,7 @@ Aranea.DropdownHeader {
     }
     Aranea.FilamentSwitch {
       objectName: "muteSwitch"
+      Accessible.name: "Sound"
       anchors.verticalCenter: parent.verticalCenter
       checked: header.anyAudible
       hasCursor: header.hasCursor

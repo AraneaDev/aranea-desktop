@@ -257,6 +257,7 @@ Column {
       Aranea.FilamentSlider {
         id: brightSlider
         objectName: "brightnessSlider"
+        Accessible.name: "Brightness"
         anchors.fill: parent
         minimum: 0
         maximum: 100
@@ -360,6 +361,7 @@ Column {
       Aranea.FilamentSlider {
         id: textSlider
         objectName: "textSlider"
+        Accessible.name: "Text size"
         anchors.fill: parent
         minimum: 0
         maximum: Math.max(1, dropdown.textStops.length - 1)

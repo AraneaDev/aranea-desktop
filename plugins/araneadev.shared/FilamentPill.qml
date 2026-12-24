@@ -109,6 +109,12 @@ Item {
   }
 
   objectName: "pill"
+  Accessible.role: Accessible.Button
+  Accessible.name: pill.text || pill.tooltipText
+  Accessible.checkable: pill.selected
+  Accessible.checked: pill.selected
+  Accessible.onPressAction: if (pill.enabled)
+    pill.activate()
   implicitWidth: label.implicitWidth + (glyphLabel.visible ? glyphLabel.implicitWidth + Style.space(4) : 0) + Style.space(16)
   implicitHeight: label.implicitHeight + Style.space(8)
   onLayoutStampChanged: pill.pointerHovered = false

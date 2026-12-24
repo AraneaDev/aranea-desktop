@@ -72,6 +72,7 @@ Item {
       height: thread.height
       Accessible.role: Accessible.Button
       Accessible.name: modelData.title + ", " + word.text
+      Accessible.onPressAction: thread.select(modelData.field)
 
       Rectangle {
         anchors.fill: parent

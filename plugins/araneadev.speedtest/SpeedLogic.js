@@ -83,15 +83,18 @@ function formatRate(value) {
 
 /**
  * The connection line from omarchy-network-status, e.g. "Home · Wi-Fi 5GHz".
+ * Behind a VPN the helper answers "ethernet" for its tunnel whatever carries
+ * it, so that never replaces a connection already known.
  * @param {string} raw - "kind\tname\tsignal\tfrequency"
- * @returns {string} the line, "" when offline or unknown
+ * @param {string} known - the line so far, "" for none
+ * @returns {string} the line, KNOWN when offline or unknown
  */
-function connectionLine(raw) {
+function connectionLine(raw, known) {
   var fields = String(raw || "")
     .replace(/[\r\n]+$/, "")
     .split("\t")
-  if (fields[0] === "ethernet") return "Ethernet"
-  if (fields[0] !== "wifi") return ""
+  if (fields[0] === "ethernet") return known || "Ethernet"
+  if (fields[0] !== "wifi") return known
   var mhz = parseInt(fields[3], 10)
   var band = mhz >= 5925 ? " 6GHz" : mhz >= 5000 ? " 5GHz" : mhz > 0 ? " 2.4GHz" : ""
   return (fields[1] ? fields[1] + " · " : "") + "Wi-Fi" + band

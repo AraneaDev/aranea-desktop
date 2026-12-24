@@ -7,7 +7,7 @@
 
 /**
  * A widget sharing the microphone.
- * @typedef {{show: function(*): void, run: function(string[]): void}} Widget
+ * @typedef {{show: function(*): void, run: function(string[]): void, plugged: function(): boolean}} Widget
  */
 
 /**
@@ -24,6 +24,8 @@ var queue = []
 var running = null
 var connected = false
 var error = ""
+// Why the last change was refused, shown until the next command from outside.
+var refusal = ""
 /** @type {Record<string, *>} */
 var values = {}
 
@@ -62,7 +64,12 @@ function leave(widget) {
   widgets = widgets.filter(function (other) {
     return other !== widget
   })
-  if (!led || !running) return
+  if (!led || widgets.length === 0) return
+  if (!running) {
+    // It may have been about to read a microphone that was just plugged in.
+    if (!connected && widgets[0].plugged()) send("status", ["status"])
+    return
+  }
   if (!waiting(running.field)) queue.unshift(running)
   running = null
   next()
@@ -94,6 +101,7 @@ function waiting(field) {
  * @param {string[]} args - the helper's arguments
  */
 function send(field, args) {
+  refusal = ""
   queue = queue.filter(function (command) {
     return command.field !== field
   })
@@ -125,7 +133,7 @@ function next() {
 /**
  * Takes the answer to the running command. A change the microphone did not
  * confirm is followed by a full read, so the panel never keeps a setting the
- * microphone does not have.
+ * microphone does not have; the reason stays on show through that read.
  * @param {{connected: boolean, error: string, values: Record<string, *>|null}|null} answer - the answer, null for none
  */
 function finish(answer) {
@@ -137,7 +145,8 @@ function finish(answer) {
   }
   if (!answer) answer = { connected: connected, error: "The microphone did not answer.", values: null }
   connected = answer.connected
-  error = answer.error
+  if (done && done.field !== "status" && answer.error) refusal = answer.error
+  error = answer.error || refusal
   if (!connected) queue = []
   else if (answer.values) {
     for (var field in answer.values) if (!waiting(field)) values[field] = answer.values[field]
@@ -151,6 +160,7 @@ function unplug() {
   if (running) running.stale = true
   connected = false
   error = ""
+  refusal = ""
   queue = []
   broadcast()
 }

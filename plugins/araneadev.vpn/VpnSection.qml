@@ -188,6 +188,7 @@ Column {
           Aranea.FilamentSwitch {
             id: vpnSwitch
             objectName: wrapper.isApp ? "" : "vpnSwitch"
+            Accessible.name: vpnRow.label
             visible: !wrapper.isApp
             anchors.verticalCenter: parent.verticalCenter
             // A re-sort can rebuild this row under a still pointer: the

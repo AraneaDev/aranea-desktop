@@ -171,6 +171,7 @@ Column {
             Aranea.FilamentSlider {
               id: streamSlider
               objectName: "streamSlider"
+              Accessible.name: row.modelData.label + " volume"
               anchors.left: parent.left
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter

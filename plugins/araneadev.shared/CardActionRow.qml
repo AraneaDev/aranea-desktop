@@ -22,6 +22,7 @@ Item {
   implicitHeight: Math.max(labelText.implicitHeight, valueText.implicitHeight, actionText.implicitHeight) + Style.space(14)
   Accessible.role: Accessible.Button
   Accessible.name: row.label + ", " + row.action
+  Accessible.onPressAction: row.clicked()
 
   StraylightSelection {
     anchors.fill: parent

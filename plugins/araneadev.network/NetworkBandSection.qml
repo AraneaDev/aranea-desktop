@@ -98,6 +98,7 @@ Column {
       }
       Aranea.FilamentSwitch {
         objectName: "autoSwitch"
+        Accessible.name: "Choose the band automatically"
         anchors.verticalCenter: parent.verticalCenter
         checked: section.auto
         hasCursor: section.cursorAuto

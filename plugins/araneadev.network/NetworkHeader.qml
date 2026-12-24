@@ -185,6 +185,7 @@ Column {
       Aranea.FilamentSwitch {
         id: wifiSwitch
         objectName: "wifiSwitch"
+        Accessible.name: "Wi-Fi"
         anchors.verticalCenter: parent.verticalCenter
         visible: header.canToggle
         checked: header.wifiOn

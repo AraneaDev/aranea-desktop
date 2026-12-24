@@ -84,6 +84,7 @@ Column {
     Aranea.FilamentSwitch {
       id: microphoneSwitch
       objectName: "microphoneMute"
+      Accessible.name: "Microphone"
       anchors.right: levelText.left
       anchors.rightMargin: Style.space(8)
       anchors.verticalCenter: parent.verticalCenter
@@ -157,6 +158,7 @@ Column {
     Aranea.FilamentSlider {
       id: slider
       objectName: "channelSlider"
+      Accessible.name: section.microphoneControl ? "Microphone volume" : "Output volume"
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter

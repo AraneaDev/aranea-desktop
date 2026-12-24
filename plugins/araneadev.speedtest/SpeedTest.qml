@@ -132,7 +132,7 @@ Item {
     command: ["omarchy-network-status"]
     stdout: StdioCollector {
       waitForEnd: true
-      onStreamFinished: root.connection = SpeedLogic.connectionLine(text) || root.connection
+      onStreamFinished: root.connection = SpeedLogic.connectionLine(text, root.connection)
     }
   }
 
