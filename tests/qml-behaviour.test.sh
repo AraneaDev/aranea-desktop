@@ -75,7 +75,7 @@ run_test() {
   ln -s "$repo_root/tests/qml/fixtures" "$run_dir/cfg/fixtures"
   for plugin in "$repo_root"/plugins/araneadev.*; do
     [[ -d "$plugin" ]] || continue
-    if [[ "$plugin" == */araneadev.shared && ("$name" == agents-provider-selection || "$name" == agents-provider-protocol || "$name" == display-persistent-commands || "$name" == spring-panel || "$name" == vpn-embedded || "$name" == bluetooth-embedded || "$name" == network-telemetry-panel || "$name" == network-panel || "$name" == microphone-panel || "$name" == bar-readouts || "$name" == weather-location || "$name" == health-alerts || "$name" == clock-civil-dates || "$name" == worldclock-panel || ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) || "$name" == updates-production-host || "$name" == production-widget-panels || "$name" == notification-center-keyboard) ]]; then
+    if [[ "$plugin" == */araneadev.shared && ("$name" == agents-provider-selection || "$name" == agents-provider-protocol || "$name" == display-persistent-commands || "$name" == spring-panel || "$name" == vpn-embedded || "$name" == bluetooth-embedded || "$name" == bluetooth-vanished || "$name" == network-telemetry-panel || "$name" == network-panel || "$name" == microphone-panel || "$name" == bar-readouts || "$name" == weather-location || "$name" == health-alerts || "$name" == clock-civil-dates || "$name" == worldclock-panel || ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) || "$name" == updates-production-host || "$name" == production-widget-panels || "$name" == notification-center-keyboard) ]]; then
       # Adapt only native windows/attached layer-shell state. Placement, mask,
       # motion, coordinator, focus timer and production panel content stay real.
       mkdir -p "$run_dir/cfg/plugins/araneadev.shared"
@@ -110,6 +110,14 @@ source = re.sub(r'\bNetworking\.', 'NetworkBoundary.Networking.', source)
 pathlib.Path(sys.argv[2]).write_text(source)
 PYNETWORK
       done
+    elif [[ "$plugin" == */araneadev.bluetooth && "$name" == bluetooth-vanished ]]; then
+      # Replace only BlueZ's adapter and device list.
+      mkdir -p "$run_dir/cfg/plugins/araneadev.bluetooth"
+      for source in "$plugin"/*; do
+        [[ "${source##*/}" == Panel.qml ]] && continue
+        ln -s "$source" "$run_dir/cfg/plugins/araneadev.bluetooth/${source##*/}"
+      done
+      sed 's|^import Quickshell.Bluetooth$|import "../../fixtures/bluetooth-host"|' "$plugin/Panel.qml" >"$run_dir/cfg/plugins/araneadev.bluetooth/Panel.qml"
     elif [[ "$plugin" == */araneadev.notifications && ("$name" == notifications || "$name" == notification-inbox-focus) ]]; then
       # Only replace native Hyprland records/dispatch; service matching,
       # keyboard identity, activation and inbox lifecycle run unchanged.
