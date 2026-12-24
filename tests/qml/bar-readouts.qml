@@ -4,6 +4,7 @@
 // vertical bar.
 import QtQuick
 import Quickshell
+import Quickshell.Networking
 import "lib"
 import "plugins/araneadev.audio" as Audio
 import "plugins/araneadev.network" as Network
@@ -30,6 +31,31 @@ ShellRoot {
       return []
     }
   }
+  // The access point the Wi-Fi link is on.
+  QtObject {
+    id: homeNetwork
+    property string name: "Home"
+    property bool connected: true
+    property bool known: true
+    property bool stateChanging: false
+    property real signalStrength: 0.71
+    signal connectionFailed(int reason)
+  }
+  // The devices the panels are given instead of this machine's.
+  readonly property var wifiLink: ({
+      type: DeviceType.Wifi,
+      name: "wlan0",
+      connected: true,
+      networks: {
+        values: [homeNetwork]
+      }
+    })
+  // A connected wired port.
+  readonly property var wiredLink: ({
+      type: DeviceType.Wired,
+      name: "eth0",
+      connected: true
+    })
   Audio.Panel {
     id: audio
     bar: barFixture
@@ -38,27 +64,14 @@ ShellRoot {
     id: network
     bar: barFixture
     // A Wi-Fi link at 71%, so the readout has something to show.
-    function findConnectedWifiNetwork() {
-      return {
-        signalStrength: 0.71
-      }
-    }
+    networkDevices: [wifiLink]
   }
   Network.Panel {
     id: wiredNetwork
     bar: barFixture
     // Ethernet up while a Wi-Fi link is also connected: the bar shows
     // Ethernet, so no Wi-Fi figure.
-    function findConnectedWifiNetwork() {
-      return {
-        signalStrength: 0.71
-      }
-    }
-    function findDevice(type) {
-      return {
-        connected: true
-      }
-    }
+    networkDevices: [wifiLink, wiredLink]
   }
   Component.onCompleted: t.step(200, function () {
     var audioButton = t.findChild(audio, "barButton")

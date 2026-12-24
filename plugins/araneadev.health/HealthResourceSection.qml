@@ -60,10 +60,10 @@ Item {
   // A section label in the Filament caption style.
   component Caption: Text {
     color: root.muted
-    font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
 
   // The hairline between sections.
@@ -103,7 +103,7 @@ Item {
             }).join(" ") : "—")
           color: root.muted
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
       }
       Aranea.LinkGraph {
@@ -152,7 +152,7 @@ Item {
         text: "swap " + root.bytesText(root.metrics && root.metrics.mem ? root.metrics.mem.swapUsed : null) + " / " + root.bytesText(root.metrics && root.metrics.mem ? root.metrics.mem.swapTotal : null)
         color: root.muted
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
       }
     }
 
@@ -195,7 +195,7 @@ Item {
               text: root.bytesText(diskRow.modelData.avail) + " free"
               color: root.muted
               font.family: Aranea.Typography.technicalFamily
-              font.pixelSize: Style.font.caption
+              font.pixelSize: Style.font.bodySmall
             }
           }
           Aranea.FilamentBar {
@@ -221,14 +221,14 @@ Item {
         text: root.networkLabel
         color: root.muted
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         Layout.fillWidth: true
       }
       Text {
         text: root.networkRateText
         color: root.foreground
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
       }
     }
   }

@@ -1,16 +1,16 @@
 // Aranea bar: the araneadev.bar plugin's `bar` entry point (manifest.json),
 // loaded by the omarchy-shell host in place of the stock omarchy.bar. Builds
 // one bar surface per monitor from the host's barConfig (showing exactly the
-// configured layout), and handles popouts, tooltips, drag-reorder and bar moves.
+// configured layout). It holds the state and the calls Omarchy relies on;
+// BarTooltip, BarClicks, BarDrag, BarPanelRouter and BarPluginApis do the work
+// and BarWindow, BarDragGhost and BarMoveGhost draw it.
+pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
-import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "BarModel.js" as BarModel
 
@@ -29,6 +29,7 @@ Item {
   // the bar just renders whatever it's handed. The bar font follows the
   // OS-level fontconfig monospace binding; it is not stored in shell.json.
   property var barConfig: ({})
+
   // Injected by the host shell. Used for shell-wide actions such as opening
   // settings and persisting inline widget state.
   property var shell: null
@@ -45,14 +46,13 @@ Item {
       return null
     }
   }
+
   // Mirrors the on-disk `bar-off` flag so the user can hide the bar without
   // killing the entire shell. Hidden panels stay mapped but park off-screen
   // without an exclusion zone; updated by the FileView watcher further down.
   property bool barHidden: false
   // User home directory, from $HOME.
   property string home: Quickshell.env("HOME")
-  // XDG-style state directory under home (~/.local/state).
-  property string stateHome: home + "/.local/state"
   // Omarchy config directory (~/.config/omarchy); custom QML modules live in its bar/modules/.
   property string omarchyConfigDir: home + "/.config/omarchy"
   // Config used when barConfig is not an object: top, transparent, clock as center anchor, empty layout.
@@ -66,8 +66,10 @@ Item {
         right: []
       }
     })
+
   // Normalized, tray-pinned layout ({left, center, right}) the module lists are built from.
   property var layoutConfig: fallbackBarConfig.layout
+
   // Canonical id of the center module the center section is anchored on ("" for none).
   property string centerAnchor: ""
   // Whether transparency was requested; the surface follows it, the foreground refines it.
@@ -76,8 +78,6 @@ Item {
   property alias useTransparentForeground: foregroundController.useTransparentForeground
   // Whether the bar surface is drawn transparent right now.
   property alias transparent: foregroundController.transparent
-  // True while the pointer is over the center section.
-  property bool centerSectionHovered: false
   // One bar surface exists per monitor and each reports into this count, so a
   // pointer crossing from one monitor's bar to another's stays counted however
   // the enter and leave interleave. A single shared bool would be left false by
@@ -85,7 +85,7 @@ Item {
   property int barHoverCount: 0
   // True while the pointer is over any bar, widgets included.
   readonly property bool barHovered: barHoverCount > 0
-  // Keeps the center section's indicator peek open until the pointer leaves every bar.
+  // Whether hidden indicators show: from the pointer reaching any bar until it leaves every bar.
   property bool centerSectionRevealHeld: false
   // Set by widgets (via their plugin API) to stop hover from revealing the center section.
   property bool centerHoverRevealSuppressed: false
@@ -118,7 +118,6 @@ Item {
   property color background: Commons.Color.bar.background
   // Accent color for urgent or active states, from the Color singleton.
   property color urgent: Commons.Color.bar.active
-
   Behavior on barForeground {
     enabled: root.motionEnabled && root.foregroundAnimationEnabled
     ColorAnimation {
@@ -126,6 +125,7 @@ Item {
       easing.type: Easing.InOutCubic
     }
   }
+
   Behavior on background {
     enabled: root.motionEnabled
     ColorAnimation {
@@ -133,6 +133,7 @@ Item {
       easing.type: Easing.InOutCubic
     }
   }
+
   Behavior on urgent {
     enabled: root.motionEnabled
     ColorAnimation {
@@ -140,394 +141,112 @@ Item {
       easing.type: Easing.InOutCubic
     }
   }
-  // Item whose tooltip is armed or shown.
-  property var tooltipTarget: null
-  // Item waiting for the deferred hover check in showTooltip.
-  property var pendingTooltipTarget: null
-  // Text of the armed or shown tooltip.
-  property string tooltipText: ""
-  // Text waiting for the deferred hover check in showTooltip.
-  property string pendingTooltipText: ""
-  // True once the tooltip delay has passed with the target still hovered.
-  property bool tooltipShown: false
-  // Counter that invalidates deferred tooltip requests superseded by a newer show or hide.
-  property int tooltipRequest: 0
+
   // The widget whose popup is open; only one at a time across the bar.
   property var activePopout: null
-  // Module slot being dragged to reorder, or null.
-  property var barDragSource: null
-  // Slot the dragged module would drop next to, or null.
-  property var barDragTarget: null
-  // Screen rectangle of the drop marker ({x, y, width, height}), or null.
-  property var barDragTargetGeometry: null
-  // True when the drop lands after barDragTarget rather than before it.
-  property bool barDragAfter: false
-  // Bar window the drag started in.
-  property var barDragWindow: null
-  // Screen of barDragWindow; the drag ghost only shows there.
-  property var barDragScreen: null
-  // Grabbed image of the dragged widget, drawn as the drag ghost.
-  property url barDragImageUrl: ""
-  // Pointer x of the drag in bar-window scene coordinates.
-  property real barDragSceneX: 0
-  // Pointer y of the drag in bar-window scene coordinates.
-  property real barDragSceneY: 0
-  // Pointer x of the drag in screen coordinates.
-  property real barDragScreenX: 0
-  // Pointer y of the drag in screen coordinates.
-  property real barDragScreenY: 0
-  // Press x inside the dragged slot, so the ghost stays under the grab point.
-  property real barDragOffsetX: 0
-  // Press y inside the dragged slot, so the ghost stays under the grab point.
-  property real barDragOffsetY: 0
-  // True while the whole bar is being dragged to another screen edge.
-  property bool barMoveActive: false
-  // Edge the bar would move to if the move gesture ended now.
-  property string barMoveCandidate: ""
-  // Bar window the move gesture started in.
-  property var barMoveWindow: null
-  // Screen of barMoveWindow; the edge preview only shows there.
-  property var barMoveScreen: null
-  // Registered clickable widget parts, checked newest-first by moduleClickTargetAt.
-  property var clickTargets: []
   // Every live module slot on every monitor's bar.
   property var moduleSlots: []
-  // Plugin bar API objects keyed by plugin id, created lazily by pluginBarApiFor.
-  property var pluginBarApis: ({})
-  // Records {target, pluginId, clickTarget, popout} of bar objects claimed by plugins.
-  readonly property var pluginObjectOwners: new Map()
-  // Coalesces registrations and layout changes into one refresh per event-loop turn.
-  property bool pluginBarApiSyncQueued: false
+  // Clickable widget parts, for Omarchy's panels.
+  readonly property alias clickTargets: clickRouter.clickTargets
+  // Text of the armed or shown tooltip.
+  readonly property alias tooltipText: tooltipState.tooltipText
+  // Whether the tooltip shows.
+  readonly property alias tooltipShown: tooltipState.tooltipShown
+  // The tooltip's timing and target.
+  readonly property alias tooltip: tooltipState
+  // Click routing.
+  readonly property alias clicks: clickRouter
+  // Widget and bar dragging.
+  readonly property alias drag: dragState
+  // Live widgets by plugin id.
+  readonly property alias panels: panelRouter
+  // The bar as plugins see it.
+  readonly property alias pluginApis: pluginApiHost
 
-  Component {
-    id: pluginBarApiComponent
-    PluginBarApi {
-      // The bar's full thickness, slab inset included.
-      property int barExtent: 0
-      // Omarchy's panels and popup cards clear the bar by this, so they
-      // stay off the slab's inset as well as the slab.
-      function barSizeFor(screenName) {
-        return barExtent > 0 ? barExtent : barSize
-      }
-    }
+  BarTooltip {
+    id: tooltipState
+  }
+  BarClicks {
+    id: clickRouter
+  }
+  BarDrag {
+    id: dragState
+    bar: root
+  }
+  BarPanelRouter {
+    id: panelRouter
+    bar: root
+  }
+  BarPluginApis {
+    id: pluginApiHost
+    bar: root
+  }
+  Component.onDestruction: pluginApiHost.releaseAll()
+
+  // The calls below are the bar's contract with Omarchy's shell and widgets.
+
+  // Shows a tooltip for target once the pointer rests on it.
+  function showTooltip(target, text) {
+    tooltipState.showTooltip(target, text)
   }
 
-  // Deep copy of layoutConfig handed to plugins so they cannot mutate the live layout.
-  function publicLayoutConfig(): var {
-    return JSON.parse(JSON.stringify(root.layoutConfig || {}))
+  // Hides the tooltip if it belongs to target.
+  function hideTooltip(target) {
+    tooltipState.hideTooltip(target)
   }
 
-  // Bind a plugin API object's appearance properties to the bar's, then sync its object views.
-  function bindPluginBarApi(api) {
-    if (!api)
-      return
-    api.foreground = Qt.binding(function () {
-      return root.foreground
-    })
-    api.barForeground = Qt.binding(function () {
-      return root.barForeground
-    })
-    api.background = Qt.binding(function () {
-      return root.background
-    })
-    api.urgent = Qt.binding(function () {
-      return root.urgent
-    })
-    api.fontFamily = Qt.binding(function () {
-      return root.fontFamily
-    })
-    api.position = Qt.binding(function () {
-      return root.position
-    })
-    api.vertical = Qt.binding(function () {
-      return root.vertical
-    })
-    api.barSize = Qt.binding(function () {
-      return root.barSize
-    })
-    api.barExtent = Qt.binding(function () {
-      return root.surfaceSize
-    })
-    api.transparent = Qt.binding(function () {
-      return root.transparent
-    })
-    api.foregroundAnimationEnabled = Qt.binding(function () {
-      return root.foregroundAnimationEnabled
-    })
-    // Bind only what this Omarchy's PluginBarApi declares.
-    if ("barHidden" in api)
-      api.barHidden = Qt.binding(function () {
-        return root.barHidden
-      })
-    if ("sessionLocked" in api)
-      api.sessionLocked = Qt.binding(function () {
-        return root.sessionLocked
-      })
-    root.syncPluginBarApiObjects(api)
-  }
-
-  // Refresh a plugin API's view of the popout, its own click targets and the layout; a foreign popout shows as a marker.
-  function syncPluginBarApiObjects(api, layoutSnapshot) {
-    if (!api)
-      return
-    api.activePopout = root.pluginOwnsBarObject(api.pluginId, root.activePopout) ? root.activePopout : (root.activePopout ? api.foreignPopoutMarker : null)
-    api.clickTargets = root.pluginClickTargets(api.pluginId)
-    // Click registrations also refresh this facade. Preserve an equal
-    // layout so tray bucket bindings do not rebuild their own delegates
-    // while those delegates are registering or unregistering click targets.
-    var snapshot = layoutSnapshot !== undefined ? layoutSnapshot : JSON.stringify(root.layoutConfig || {})
-    if (JSON.stringify(api.layoutConfig) !== snapshot)
-      api.layoutConfig = JSON.parse(snapshot)
-  }
-
-  // Ownership record for a bar object, or null when no plugin claimed it.
-  function pluginObjectRecord(target) {
-    return target ? (pluginObjectOwners.get(target) || null) : null
-  }
-
-  // Claim target for a plugin in a role (clickTarget or popout); false when another plugin owns it.
-  function markPluginObject(pluginId, target, role) {
-    var key = String(pluginId || "")
-    if (!key || !target)
-      return false
-    var record = root.pluginObjectRecord(target)
-    if (record && record.pluginId !== key)
-      return false
-    if (!record) {
-      record = {
-        target: target,
-        pluginId: key,
-        clickTarget: false,
-        popout: false
-      }
-      pluginObjectOwners.set(target, record)
-    }
-    record[role] = true
-    return true
-  }
-
-  // Drop a plugin's role on target, removing the record once no role is left.
-  function unmarkPluginObject(pluginId, target, role) {
-    var key = String(pluginId || "")
-    var record = root.pluginObjectRecord(target)
-    if (!record || record.pluginId !== key)
-      return
-    record[role] = false
-    if (!record.clickTarget && !record.popout)
-      pluginObjectOwners.delete(target)
-  }
-
-  // Whether target is claimed by the given plugin.
-  function pluginOwnsBarObject(pluginId, target) {
-    var record = target ? root.pluginObjectRecord(target) : null
-    return !!record && record.pluginId === String(pluginId || "")
-  }
-
-  // The registered click targets owned by one plugin.
-  function pluginClickTargets(pluginId) {
-    var out = []
-    for (let i = 0; i < root.clickTargets.length; i++) {
-      let target = root.clickTargets[i]
-      if (root.pluginOwnsBarObject(pluginId, target))
-        out.push(target)
-    }
-    return out
-  }
-
-  // Coalesce API refreshes while a burst of widgets registers its objects.
-  function schedulePluginBarApiSync(): void {
-    if (pluginBarApiSyncQueued)
-      return
-    pluginBarApiSyncQueued = true
-    Qt.callLater(root.syncAllPluginBarApiObjects)
-  }
-
-  // Refresh every API using one serialized layout snapshot.
-  function syncAllPluginBarApiObjects(): void {
-    pluginBarApiSyncQueued = false
-    var layoutSnapshot = JSON.stringify(root.layoutConfig || {})
-    for (let id in pluginBarApis) {
-      let api = pluginBarApis[id]
-      if (api)
-        root.syncPluginBarApiObjects(api, layoutSnapshot)
-    }
-  }
-
-  // Register a click target on behalf of a plugin, if it can claim it.
-  function registerPluginClickTarget(pluginId, target) {
-    if (!root.markPluginObject(pluginId, target, "clickTarget"))
-      return
-    root.registerClickTarget(target)
-  }
-
-  // Unregister a plugin's click target, only if that plugin owns it.
-  function unregisterPluginClickTarget(pluginId, target) {
-    if (!root.pluginOwnsBarObject(pluginId, target))
-      return
-    root.unregisterClickTarget(target)
-    root.unmarkPluginObject(pluginId, target, "clickTarget")
-  }
-
-  // Open a popout on behalf of a plugin, if it can claim the owner.
-  function requestPluginPopout(pluginId, owner) {
-    if (!root.markPluginObject(pluginId, owner, "popout"))
-      return
-    root.requestPopout(owner)
-    root.syncPluginBarApiObjects(pluginBarApis[String(pluginId || "")])
-  }
-
-  // Release a plugin's popout, only if that plugin owns it.
-  function releasePluginPopout(pluginId, owner) {
-    if (!root.pluginOwnsBarObject(pluginId, owner))
-      return
-    root.releasePopout(owner)
-    root.unmarkPluginObject(pluginId, owner, "popout")
-    root.syncPluginBarApiObjects(pluginBarApis[String(pluginId || "")])
-  }
-
-  // Get or create the bar API for a plugin id, refreshing its shell facade; null for an empty id.
-  function pluginBarApiFor(pluginId, moduleName, registered) {
-    var key = String(pluginId || "")
-    if (!key)
-      return null
-
-    var pluginShell = null
-    if (registered && root.shell && typeof root.shell.pluginShellForId === "function") {
-      // Only the trusted built-in bar receives ShellRoot and can request a
-      // service-capable facade for the widget it is instantiating.
-      pluginShell = root.shell.pluginShellForId(moduleName)
-    } else if (root.shell && typeof root.shell.pluginShellForBarEntry === "function") {
-      // Replacement bars receive a service-less entry facade. Giving an
-      // untrusted bar a generic facade factory would let it retrieve another
-      // third-party plugin's live service object.
-      pluginShell = root.shell.pluginShellForBarEntry(key, moduleName)
-    }
-
-    if (pluginBarApis[key]) {
-      pluginBarApis[key].shell = pluginShell
-      return pluginBarApis[key]
-    }
-
-    var api = pluginBarApiComponent.createObject(null, {
-      pluginId: key,
-      moduleName: String(moduleName || ""),
-      shell: pluginShell,
-      _showTooltip: function (target, text) {
-        root.showTooltip(target, text)
-      },
-      _hideTooltip: function (target) {
-        root.hideTooltip(target)
-      },
-      _registerClickTarget: function (target) {
-        root.registerPluginClickTarget(key, target)
-      },
-      _unregisterClickTarget: function (target) {
-        root.unregisterPluginClickTarget(key, target)
-      },
-      _requestPopout: function (owner) {
-        root.requestPluginPopout(key, owner)
-      },
-      _releasePopout: function (owner) {
-        root.releasePluginPopout(key, owner)
-      },
-      _switchPanelFrom: function (owner, direction) {
-        return root.switchPanelFrom(owner, direction)
-      },
-      _targetBelongsToWindow: function (target, window) {
-        return root.targetBelongsToWindow(target, window)
-      },
-      _moduleWidgets: function (requestedId) {
-        return String(requestedId || "") === String(moduleName || "") ? root.moduleWidgets(moduleName) : []
-      },
-      _run: function (command) {
-        root.run(command)
-      },
-      _setCenterHoverRevealSuppressed: function (value) {
-        root.centerHoverRevealSuppressed = !!value
-      }
-    })
-    if (!api)
-      return null
-    root.bindPluginBarApi(api)
-
-    var next = ({})
-    for (let id in pluginBarApis)
-      next[id] = pluginBarApis[id]
-    next[key] = api
-    pluginBarApis = next
-    return api
-  }
-
-  // Whether any module slot still uses the plugin API with this id.
-  function pluginBarApiUsed(pluginId: string): bool {
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (slot && slot.pluginApiId === pluginId)
-        return true
-    }
-    return false
-  }
-
-  // Unregister and forget every click target and popout a plugin owns.
-  function releasePluginObjects(pluginId) {
-    var owned = Array.from(pluginObjectOwners.values())
-    for (let i = 0; i < owned.length; i++) {
-      let record = owned[i]
-      if (!record || record.pluginId !== pluginId)
-        continue
-      if (record.clickTarget)
-        root.unregisterClickTarget(record.target)
-      if (record.popout && root.activePopout === record.target)
-        root.releasePopout(record.target)
-      pluginObjectOwners.delete(record.target)
-    }
-  }
-
-  // Destroy plugin APIs no slot uses any more, releasing their objects.
-  function prunePluginBarApis(): void {
-    var next = ({})
-    for (let id in pluginBarApis) {
-      let api = pluginBarApis[id]
-      if (root.pluginBarApiUsed(id)) {
-        next[id] = api
-        continue
-      }
-      root.releasePluginObjects(id)
-      if (api && typeof api.destroy === "function")
-        api.destroy()
-    }
-    pluginBarApis = next
-  }
-
-  onActivePopoutChanged: schedulePluginBarApiSync()
-  onClickTargetsChanged: schedulePluginBarApiSync()
-  onLayoutConfigChanged: schedulePluginBarApiSync()
-  onModuleSlotsChanged: Qt.callLater(prunePluginBarApis)
-
-  Component.onDestruction: {
-    for (let id in pluginBarApis) {
-      root.releasePluginObjects(id)
-      if (pluginBarApis[id] && typeof pluginBarApis[id].destroy === "function")
-        pluginBarApis[id].destroy()
-    }
-    pluginBarApis = ({})
-  }
-
-  // Add a clickable item to clickTargets (ignored if null or already there).
+  // Adds a clickable widget part.
+  // Omarchy's status icons only fade when off; here they also light up mint
+  // when on. One that already picks its own colour (a warning) keeps it.
   function registerClickTarget(target) {
-    if (!target || clickTargets.indexOf(target) !== -1)
-      return
-    var next = clickTargets.slice()
-    next.push(target)
-    clickTargets = next
+    if (target && "indicatorHost" in target && target.useActiveColor === false)
+      target.useActiveColor = true
+    clickRouter.registerClickTarget(target)
   }
 
-  // Remove an item from clickTargets.
+  // Removes a clickable widget part.
   function unregisterClickTarget(target) {
-    var next = clickTargets.filter(function (item) {
-      return item !== target
-    })
-    clickTargets = next
+    clickRouter.unregisterClickTarget(target)
+  }
+
+  // Opens the next or previous panel in owner's section; false without one.
+  function switchPanelFrom(owner, direction) {
+    return panelRouter.switchPanelFrom(owner, direction)
+  }
+
+  // Id of the Nth panel shown in a section, "" without one.
+  function panelWidgetIdAt(region, index) {
+    return panelRouter.panelWidgetIdAt(region, index)
+  }
+
+  // Every live copy of a widget, one per monitor.
+  function moduleWidgets(pluginId: string): var {
+    return panelRouter.moduleWidgets(pluginId)
+  }
+
+  // The live widget with a panel for a plugin id, or null.
+  function findPanelWidget(pluginId) {
+    return panelRouter.findPanelWidget(pluginId)
+  }
+
+  // Opens a plugin's panel; false when the bar has none.
+  function summonBarWidget(pluginId) {
+    return panelRouter.summonBarWidget(pluginId)
+  }
+
+  // Closes a plugin's panel; false when the bar has none.
+  function hideBarWidget(pluginId) {
+    return panelRouter.hideBarWidget(pluginId)
+  }
+
+  // Whether a plugin's panel is open.
+  function isBarWidgetOpen(pluginId: string): bool {
+    return panelRouter.isBarWidgetOpen(pluginId)
+  }
+
+  // The bar API for a plugin, or null for an empty id.
+  function pluginBarApiFor(pluginId, moduleName, registered) {
+    return pluginApiHost.pluginBarApiFor(pluginId, moduleName, registered)
   }
 
   // Add a module slot to moduleSlots (ignored if null or already there).
@@ -603,181 +322,12 @@ Item {
     return !!left.screen && !!right.screen && !!left.screen.name && !!right.screen.name && left.screen.name === right.screen.name
   }
 
-  // Whether target is visible and reports its tooltip area hovered.
-  function targetTooltipHovered(target) {
-    return !!target && target.visible !== false && target.opacity !== 0 && target.tooltipHovered === true
-  }
-
-  // Stop the tooltip timer and clear the pending and shown tooltip.
-  function clearTooltip(): void {
-    tooltipTimer.stop()
-    if (tooltipShown)
-      tooltipWarmTimer.restart()
-    pendingTooltipTarget = null
-    pendingTooltipText = ""
-    tooltipTarget = null
-    tooltipText = ""
-    tooltipShown = false
-  }
-
-  // Reset all module-drag state.
-  function clearBarDrag(): void {
-    barDragSource = null
-    barDragWindow = null
-    barDragScreen = null
-    barDragImageUrl = ""
-    barDragTarget = null
-    barDragTargetGeometry = null
-    barDragAfter = false
-    barDragSceneX = 0
-    barDragSceneY = 0
-    barDragScreenX = 0
-    barDragScreenY = 0
-    barDragOffsetX = 0
-    barDragOffsetY = 0
-  }
-
-  // Map a scene point in a bar window to screen coordinates, offsetting bottom and right bars.
-  function windowScreenPoint(scenePoint, window) {
-    var x = scenePoint ? scenePoint.x : 0
-    var y = scenePoint ? scenePoint.y : 0
-    if (!window || !window.screen)
-      return {
-        x: x,
-        y: y
-      }
-
-    if (root.position === "bottom")
-      y += Math.max(0, window.screen.height - window.height)
-    else if (root.position === "right")
-      x += Math.max(0, window.screen.width - window.width)
-
-    return {
-      x: x,
-      y: y
-    }
-  }
-
-  // windowScreenPoint for the window the current drag started in.
-  function barDragScreenPoint(scenePoint) {
-    return windowScreenPoint(scenePoint, barDragWindow)
-  }
-
-  // Screen rectangle of the thin drop marker before or after slot; null if it cannot be mapped.
-  function dropMarkerRect(slot, after) {
-    if (!slot)
-      return null
-
-    try {
-      let slotPoint = slot.mapToItem(null, 0, 0)
-      let screenPoint = barDragScreenPoint(slotPoint)
-      let thickness = Style.spacing.xs
-      if (vertical) {
-        return {
-          x: screenPoint.x,
-          y: screenPoint.y + (after ? slot.height : 0) - thickness / 2,
-          width: slot.width,
-          height: thickness
-        }
-      }
-
-      return {
-        x: screenPoint.x + (after ? slot.width : 0) - thickness / 2,
-        y: screenPoint.y,
-        width: thickness,
-        height: slot.height
-      }
-    } catch (e) {
-      return null
-    }
-  }
-
-  // Split the screen along its diagonals (in normalized space, so widescreens
-  // don't bias toward left/right): whichever triangle holds the cursor names
-  // the candidate edge.
-  function nearestScreenEdge(point, screen) {
-    var nx = screen.width > 0 ? Util.clamp(point.x / screen.width, 0, 1) : 0.5
-    var ny = screen.height > 0 ? Util.clamp(point.y / screen.height, 0, 1) : 0.5
-
-    var edge = "top"
-    var best = ny
-    if (1 - ny < best) {
-      edge = "bottom"
-      best = 1 - ny
-    }
-    if (nx < best) {
-      edge = "left"
-      best = nx
-    }
-    if (1 - nx < best) {
-      edge = "right"
-      best = 1 - nx
-    }
-    return edge
-  }
-
-  // Start the bar-move gesture from a window, with the current edge as candidate.
-  function beginBarMove(window) {
-    barMoveWindow = window
-    barMoveScreen = window ? window.screen : null
-    barMoveCandidate = position
-    barMoveActive = true
-  }
-
-  // Update the move candidate to the screen edge nearest screenPoint.
-  function updateBarMove(screenPoint) {
-    if (!barMoveActive || !barMoveScreen)
-      return
-    barMoveCandidate = nearestScreenEdge(screenPoint, barMoveScreen)
-  }
-
-  // Reset the bar-move gesture state.
-  function clearBarMove(): void {
-    barMoveActive = false
-    barMoveCandidate = ""
-    barMoveWindow = null
-    barMoveScreen = null
-  }
-
-  // End the move gesture and move the bar if the candidate edge differs.
-  function finishBarMove() {
-    var edge = barMoveCandidate
-    if (!barMoveActive || !edge || edge === position) {
-      clearBarMove()
-      return
-    }
-
-    clearBarMove()
-    setBarPosition(edge)
-  }
-
-  // Persist a new bar position to shell.json, or set it locally when there is no shell.
-  function setBarPosition(value) {
-    var next = normalizePosition(value)
-    if (root.shell && typeof root.shell.mutateShellConfig === "function") {
-      root.shell.mutateShellConfig(function (config) {
-        if (!Util.isPlainObject(config.bar))
-          config.bar = {}
-        config.bar.position = next
-      })
-    } else {
-      root.position = next
-    }
-  }
-
-  // Grab the dragged slot's widget to an image for the drag ghost.
-  function captureBarDragGhost(slot) {
-    var item = slot && slot.activeItem ? slot.activeItem : null
-    barDragImageUrl = ""
-    if (!item || typeof item.grabToImage !== "function")
-      return
-    var grabWidth = Math.max(1, Math.ceil(item.width || item.implicitWidth || slot.width || 1))
-    var grabHeight = Math.max(1, Math.ceil(item.height || item.implicitHeight || slot.height || 1))
-    item.grabToImage(function (result) {
-      if (root.barDragSource !== slot || !result || !result.url)
-        return
-      root.barDragImageUrl = result.url
-    }, Qt.size(grabWidth, grabHeight))
+  // The output Hyprland has focused, which is where a keyboard-summoned panel
+  // belongs. Empty until Hyprland reports one, which leaves panel routing on
+  // its per-monitor fallback rather than guessing at an output.
+  function focusedScreenName(): string {
+    var monitor = Hyprland.focusedMonitor
+    return monitor ? String(monitor.name || "") : ""
   }
 
   // Make owner the active popout, closing the previous one first.
@@ -791,6 +341,25 @@ Item {
         activePopout.close()
     }
     activePopout = owner
+  }
+
+  // Close every open dropdown; Omarchy's shell calls this to clear overlays
+  // when all windows are closed.
+  function closePopouts() {
+    var popouts = activePopout ? [activePopout] : []
+    for (let i = 0; i < moduleSlots.length; i++) {
+      let widget = moduleSlots[i] ? moduleSlots[i].activeItem : null
+      if (widget && widget.opened === true && popouts.indexOf(widget) === -1)
+        popouts.push(widget)
+    }
+    for (let j = 0; j < popouts.length; j++) {
+      try {
+        if (typeof popouts[j].close === "function")
+          popouts[j].close()
+      } catch (error) {
+        console.warn("bar popout close() threw:", error)
+      }
+    }
   }
 
   // Clear the active popout if owner holds it.
@@ -817,42 +386,32 @@ Item {
       sizes[screens[i].name] = root.surfaceSize
     return sizes
   }
+
   // The bar's full thickness on SCREENNAME, for panels that clear the bar.
   function barSizeFor(screenName) {
     return root.surfaceSize
   }
+
   // Glass slab when the bar is transparent, the solid smoked slab otherwise.
   readonly property bool slabGlass: transparent
-
-  // Wrapper around BarModel.normalizePosition.
-  function normalizePosition(value): string {
-    return BarModel.normalizePosition(value)
-  }
-
   // Apply tray-pinning on top of the shared layout normalization so the
   // bar host and scriptable config helpers can't drift on entry shape.
   function normalizeLayout(layout): var {
     var normalized = Util.normalizeLayout(Util.isPlainObject(layout) ? layout : fallbackBarConfig.layout)
     return {
-      left: pinTrayToInner(normalized.left, "left"),
-      center: pinTrayToInner(normalized.center, "center"),
-      right: pinTrayToInner(normalized.right, "right")
+      // The tray drawer reveals inward, so it sits at the section's inner
+      // edge: its reserved space is then next to the bar center.
+      left: BarModel.pinTrayToInner(normalized.left, "left"),
+      center: BarModel.pinTrayToInner(normalized.center, "center"),
+      right: BarModel.pinTrayToInner(normalized.right, "right")
     }
-  }
-
-  // The tray drawer reveals inward (away from the bar edge). Place it at the
-  // section's inner edge: start of the right section, end of the left/center
-  // sections. The drawer's reserved space then sits next to the bar center,
-  // not stranded mid-section.
-  function pinTrayToInner(entries, section) {
-    return BarModel.pinTrayToInner(entries, section)
   }
 
   // Apply barConfig: position, transparency, center anchor and layout (patched in place when only settings changed).
   function applyBarConfig(): void {
     var config = Util.isPlainObject(barConfig) ? barConfig : fallbackBarConfig
 
-    position = normalizePosition(config.position)
+    position = BarModel.normalizePosition(config.position)
     // Aranea is glass by default; `bar.transparent: false` gives the opaque bar.
     setRequestedTransparency(BarModel.barTransparent(config))
     centerAnchor = Util.canonicalWidgetId(config.centerAnchor || "")
@@ -889,109 +448,12 @@ Item {
   }
 
   onBarConfigChanged: applyBarConfig()
-
   // The configured entries of one region, as a copy (the bar shows exactly
   // what shell.json lists); re-evaluated whenever barConfigSerial changes.
   function layoutEntries(region) {
     var serial = barConfigSerial
     var entries = layoutConfig ? layoutConfig[region] : null
     return Array.isArray(entries) ? entries.slice() : []
-  }
-
-  // Tab order for the panels in one bar region. Scoped to a single bar surface
-  // so tabbing walks the bar the open panel belongs to instead of hopping the
-  // panel to another monitor's copy of the same widget.
-  function panelNavigationSlots(region, window) {
-    var entries = layoutEntries(region)
-    var slots = []
-    for (let i = 0; i < entries.length; i++) {
-      let id = entryId(entries[i])
-      for (let j = 0; j < moduleSlots.length; j++) {
-        let slot = moduleSlots[j]
-        if (!slot || slot.region !== region || slot.moduleName !== id)
-          continue
-        if (window && !sameWindow(slotWindow(slot), window))
-          continue
-        let item = slot.activeItem
-        if (!item || item.visible !== true || slot.visible !== true || slot.width <= 0 || slot.height <= 0)
-          continue
-        if (typeof item.open !== "function" || typeof item.close !== "function" || item.opened === undefined)
-          continue
-        slots.push(slot)
-        break
-      }
-    }
-    return slots
-  }
-
-  // The Nth panel in a bar region, counted the way the bar reads: layout order,
-  // and only the panels actually on screen. A widget with no panel (the tray)
-  // and one that is hiding itself are passed over, so the number lands on the
-  // Nth panel icon the user can see rather than the Nth layout entry.
-  // One-based, because it exists for hotkeys; anything else lands on no slot.
-  //
-  // Counting any bar surface is enough: every monitor lays its bar out from the
-  // one layout, and summoning the id routes through pickPanelSlot, which opens
-  // the focused monitor's copy whichever surface was counted.
-  function panelWidgetIdAt(region, index) {
-    var slots = panelNavigationSlots(String(region || ""), null)
-    var slot = slots[Math.round(Number(index)) - 1]
-    return slot ? String(slot.moduleName || "") : ""
-  }
-
-  // Open the next or previous panel in owner's region on the same bar; false when there is none.
-  function switchPanelFrom(owner, direction) {
-    if (!owner)
-      return false
-
-    var currentSlot = null
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (slot && slot.activeItem === owner) {
-        currentSlot = slot
-        break
-      }
-    }
-    if (!currentSlot)
-      return false
-
-    var slots = panelNavigationSlots(currentSlot.region, slotWindow(currentSlot))
-    if (slots.length < 2)
-      return false
-
-    var currentIndex = -1
-    for (let j = 0; j < slots.length; j++) {
-      if (slots[j] === currentSlot) {
-        currentIndex = j
-        break
-      }
-    }
-    if (currentIndex < 0)
-      return false
-
-    var step = direction < 0 ? -1 : 1
-    var nextSlot = slots[(currentIndex + step + slots.length) % slots.length]
-    if (!nextSlot || !nextSlot.activeItem || nextSlot.activeItem === owner)
-      return false
-
-    nextSlot.activeItem.open()
-    return true
-  }
-
-  // Every live instance of a widget id. A bar surface is built per monitor, so
-  // a widget that appears once in the layout is still live once per screen.
-  function moduleWidgets(pluginId: string): var {
-    var id = String(pluginId || "")
-    var items = []
-    if (!id)
-      return items
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (!slot || !slot.activeItem || slot.moduleName !== id)
-        continue
-      items.push(slot.activeItem)
-    }
-    return items
   }
 
   // Relay native grant/expiry events only to the standalone toggle on this output.
@@ -1010,136 +472,6 @@ Item {
     }
   }
 
-  // Name of the screen a slot is on, or "".
-  function slotScreenName(slot): string {
-    var window = slotWindow(slot)
-    return window && window.screen ? String(window.screen.name || "") : ""
-  }
-
-  // The output Hyprland has focused, which is where a keyboard-summoned panel
-  // belongs. Empty until Hyprland reports one, which leaves panel routing on
-  // its per-monitor fallback rather than guessing at an output.
-  function focusedScreenName(): string {
-    var monitor = Hyprland.focusedMonitor
-    return monitor ? String(monitor.name || "") : ""
-  }
-
-  // Resolve the live bar-widget instance for a plugin id (e.g. "omarchy.bluetooth").
-  // Only widgets that expose popup open/close methods count; plain indicators
-  // (clock, workspaces, tray) return null. Used by shell.summon/toggle so
-  // panel hotkeys route through the bar instead of a per-target IPC handler
-  // that only reaches whichever per-monitor instance claimed the target.
-  function findPanelWidget(pluginId) {
-    var id = String(pluginId || "")
-    if (!id)
-      return null
-    var candidates = []
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (!slot || !slot.activeItem)
-        continue
-      if (slot.moduleName !== id)
-        continue
-      let item = slot.activeItem
-      if (typeof item.open !== "function" || typeof item.close !== "function" || item.opened === undefined)
-        continue
-      candidates.push({
-        slot: slot,
-        screenName: slotScreenName(slot),
-        opened: item.opened === true
-      })
-    }
-    // One copy per monitor, plus a zero-size placeholder for anchored center
-    // modules. See BarModel.pickPanelSlot for which one a hotkey acts on.
-    var chosen = BarModel.pickPanelSlot(candidates, focusedScreenName())
-    return chosen ? chosen.activeItem : null
-  }
-
-  // Only these former standalone controls are hosted by the unified clock.
-  function clockSectionForPlugin(pluginId: string): string {
-    if (pluginId === "araneadev.weather" || pluginId === "omarchy.weather")
-      return "weather"
-    if (pluginId === "araneadev.worldclock" || pluginId === "omarchy.elsewhen")
-      return "worldclock"
-    return ""
-  }
-
-  // Native and cloned spellings name the same configured standalone page.
-  function findStandalonePanelWidget(pluginId: string): var {
-    var item = findPanelWidget(pluginId)
-    if (item)
-      return item
-    var section = clockSectionForPlugin(pluginId)
-    if (section === "weather")
-      return findPanelWidget(pluginId === "omarchy.weather" ? "araneadev.weather" : "omarchy.weather")
-    if (section === "worldclock")
-      return findPanelWidget(pluginId === "omarchy.elsewhen" ? "araneadev.worldclock" : "omarchy.elsewhen")
-    return null
-  }
-
-  // Matching open sections win for hide/toggle; other pages do not steal focus.
-  function findClockSectionWidget(section: string): var {
-    if (!section)
-      return null
-    var candidates = []
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (!slot || slot.moduleName !== "araneadev.clock" || !slot.activeItem)
-        continue
-      let item = slot.activeItem
-      if (typeof item.openSection !== "function" || typeof item.isSectionOpen !== "function" || typeof item.close !== "function")
-        continue
-      candidates.push({
-        slot: slot,
-        screenName: slotScreenName(slot),
-        opened: item.isSectionOpen(section)
-      })
-    }
-    var chosen = BarModel.pickPanelSlot(candidates, focusedScreenName())
-    return chosen ? chosen.activeItem : null
-  }
-
-  // Open an exact standalone widget first, otherwise its focused Clock section.
-  function summonBarWidget(pluginId) {
-    var item = findStandalonePanelWidget(String(pluginId || ""))
-    if (item && typeof item.open === "function") {
-      item.open()
-      return true
-    }
-    var section = clockSectionForPlugin(String(pluginId || ""))
-    var clock = findClockSectionWidget(section)
-    if (!clock)
-      return false
-    clock.openSection(section)
-    return true
-  }
-
-  // Hide only the requested section, leaving a different Clock page untouched.
-  function hideBarWidget(pluginId) {
-    var item = findStandalonePanelWidget(String(pluginId || ""))
-    if (item && typeof item.close === "function") {
-      item.close()
-      return true
-    }
-    var section = clockSectionForPlugin(String(pluginId || ""))
-    var clock = findClockSectionWidget(section)
-    if (!clock)
-      return false
-    if (clock.isSectionOpen(section))
-      clock.close()
-    return true
-  }
-
-  // A different open Clock page counts as closed for the requested alias.
-  function isBarWidgetOpen(pluginId: string): bool {
-    var item = findStandalonePanelWidget(String(pluginId || ""))
-    if (item)
-      return item.opened === true
-    var section = clockSectionForPlugin(pluginId)
-    var clock = findClockSectionWidget(section)
-    return !!clock && clock.isSectionOpen(section)
-  }
-
   // Wrapper around BarModel.entrySettings.
   function entrySettings(entry) {
     return BarModel.entrySettings(entry)
@@ -1150,39 +482,9 @@ Item {
     return BarModel.entryId(entry)
   }
 
-  // Wrapper around BarModel.moduleString.
-  function moduleString(entry, key, fallback): string {
-    return BarModel.moduleString(entry, key, fallback)
-  }
-
-  // Wrapper around BarModel.entryIndex.
-  function entryIndex(entries, name) {
-    return BarModel.entryIndex(entries, name)
-  }
-
-  // Wrapper around BarModel.entriesBefore.
-  function entriesBefore(entries, name) {
-    return BarModel.entriesBefore(entries, name)
-  }
-
-  // Wrapper around BarModel.entriesAfter.
-  function entriesAfter(entries, name) {
-    return BarModel.entriesAfter(entries, name)
-  }
-
   // Wrapper around Util.canonicalWidgetId (maps legacy module names to plugin ids).
   function canonicalWidgetId(name): string {
     return Util.canonicalWidgetId(name)
-  }
-
-  // Expand ~/ and $HOME/ in a path against home.
-  function expandPath(path: string): string {
-    return BarModel.expandPath(path, home)
-  }
-
-  // Wrapper around BarModel.customModuleSafeName.
-  function customModuleSafeName(name): bool {
-    return BarModel.customModuleSafeName(name)
   }
 
   // Wrapper around BarModel.customModuleType.
@@ -1197,32 +499,17 @@ Item {
   }
 
   Component.onCompleted: applyBarConfig()
-
-  // Revealing the indicators widens their section, which can slide a neighbour
-  // under a stationary pointer. Collapsing on that un-hover would move it back
-  // out and re-open the peek, so hold until the pointer leaves the bar.
-  function setCenterSectionHovered(hovered) {
-    centerSectionHovered = hovered
-    if (hovered) {
+  // Count a bar surface's pointer enter or leave. Hovering any part of the bar
+  // reveals the hidden indicators; they collapse only once no bar is hovered,
+  // so moving between widgets never resizes the center section.
+  function setBarHovered(hovered) {
+    barHoverCount = Math.max(0, barHoverCount + (hovered ? 1 : -1))
+    if (barHovered) {
       centerSectionRevealTimer.stop()
       centerSectionRevealHeld = true
     } else {
       centerSectionRevealTimer.restart()
     }
-  }
-
-  // Whether a pointer at pos along the center section opens its peek: either
-  // side of the anchor (or of an unanchored list), never over it. Hidden
-  // indicators sit on both sides, and empty neighbours share one spot.
-  function centerPeekAt(pos, startEdge, endEdge) {
-    return pos < startEdge || pos > endEdge
-  }
-
-  // Count a bar surface's pointer enter or leave; schedules the peek collapse when none is hovered.
-  function setBarHovered(hovered) {
-    barHoverCount = Math.max(0, barHoverCount + (hovered ? 1 : -1))
-    if (barHoverCount === 0)
-      centerSectionRevealTimer.restart()
   }
 
   // Set centerHoverRevealSuppressed.
@@ -1231,26 +518,26 @@ Item {
   }
 
   // Omarchy's Indicators reveal their hidden icons only on their own hover
-  // (hoverRevealHeld). Hand them the center section's reveal as an area hover.
+  // (hoverRevealHeld). Hold them open as one more hovered item, keyed by this
+  // bar: their area hover is a single flag that their own hover zone clears
+  // whenever the pointer crosses from the zone to an icon or a neighbour.
   function syncIndicatorReveal() {
     var reveal = root.centerSectionRevealHeld && !root.centerHoverRevealSuppressed
-    var items = root.moduleWidgets("omarchy.indicators")
+    var items = panelRouter.moduleWidgets("omarchy.indicators")
     for (let i = 0; i < items.length; i++) {
       let item = items[i]
-      if (item && "hoverRevealHeld" in item && typeof item.setIndicatorAreaHovered === "function")
-        item.setIndicatorAreaHovered(reveal)
+      if (item && "hoverRevealHeld" in item && typeof item.setIndicatorItemHovered === "function")
+        item.setIndicatorItemHovered(reveal, root)
     }
   }
+
   onCenterSectionRevealHeldChanged: syncIndicatorReveal()
   onCenterHoverRevealSuppressedChanged: syncIndicatorReveal()
-
   Timer {
     id: centerSectionRevealTimer
     interval: 120
-    // Collapse only. Opening the peek is the center section's own gesture, done
-    // in setCenterSectionHovered, so a timer left pending by a pointer that dipped
-    // off the bar and came back cannot reveal indicators it never pointed at.
-    onTriggered: if (!root.centerSectionHovered && !root.barHovered)
+    // Collapse only: a pointer that dipped off the bar and came back keeps the reveal.
+    onTriggered: if (!root.barHovered)
       root.centerSectionRevealHeld = false
   }
 
@@ -1275,205 +562,6 @@ Item {
     }
   }
 
-  // The raw bar.layout[region] array of a shell.json config, creating missing levels.
-  function rawLayoutSection(config, region) {
-    if (!Util.isPlainObject(config.bar))
-      config.bar = {}
-    if (!Util.isPlainObject(config.bar.layout))
-      config.bar.layout = {}
-    if (!Array.isArray(config.bar.layout[region]))
-      config.bar.layout[region] = []
-
-    return config.bar.layout[region]
-  }
-
-  // Index of the entry with id name in a raw entries array, or -1.
-  function rawEntryIndex(entries, name) {
-    for (let i = 0; i < entries.length; i++) {
-      if (root.entryId(entries[i]) === name)
-        return i
-    }
-
-    return -1
-  }
-
-  // Move a module entry within a raw config before beforeName (or to the end); true if it moved.
-  function moveModuleInConfig(config, fromRegion, fromName, toRegion, beforeName) {
-    var fromEntries = rawLayoutSection(config, fromRegion)
-    var toEntries = rawLayoutSection(config, toRegion)
-    var fromIndex = rawEntryIndex(fromEntries, fromName)
-    if (fromIndex < 0)
-      return false
-
-    var toIndex = beforeName ? rawEntryIndex(toEntries, beforeName) : toEntries.length
-    if (toIndex < 0)
-      toIndex = toEntries.length
-
-    if (fromRegion === toRegion && fromIndex === toIndex)
-      return false
-
-    var movedEntry = fromEntries[fromIndex]
-    fromEntries.splice(fromIndex, 1)
-
-    if (fromRegion === toRegion && fromIndex < toIndex)
-      toIndex -= 1
-    if (toIndex < 0)
-      toIndex = 0
-    if (toIndex > toEntries.length)
-      toIndex = toEntries.length
-    if (fromRegion === toRegion && fromIndex === toIndex) {
-      fromEntries.splice(fromIndex, 0, movedEntry)
-      return false
-    }
-
-    toEntries.splice(toIndex, 0, movedEntry)
-    return true
-  }
-
-  // Persist moving source's module before beforeName in toRegion via shell.json; true if it moved.
-  function dropBarModule(source, toRegion, beforeName) {
-    if (!source || !source.region || !source.moduleName || !toRegion)
-      return false
-    if (source.region === toRegion && source.moduleName === beforeName)
-      return false
-    if (!root.shell || typeof root.shell.mutateShellConfig !== "function")
-      return false
-
-    var changed = false
-    root.shell.mutateShellConfig(function (config) {
-      changed = moveModuleInConfig(config, source.region, source.moduleName, toRegion, beforeName)
-    })
-    return changed
-  }
-
-  // Nearest drop slot and side for a scene point on the drag's bar; null outside that bar.
-  function moduleDropAtScene(scenePoint, sourceSlot) {
-    var sourceWindow = root.slotWindow(sourceSlot) || root.barDragWindow
-    if (sourceWindow && sourceWindow.contentItem) {
-      let barPoint = sourceWindow.contentItem.mapFromItem(null, scenePoint.x, scenePoint.y)
-      if (barPoint.x < 0 || barPoint.x > sourceWindow.contentItem.width || barPoint.y < 0 || barPoint.y > sourceWindow.contentItem.height)
-        return null
-    }
-
-    var candidates = []
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (!slot || slot === sourceSlot || !slot.visible || slot.width <= 0 || slot.height <= 0)
-        continue
-      if (sourceWindow && !root.sameWindow(root.slotWindow(slot), sourceWindow))
-        continue
-      let slotPoint = {
-        x: slot.x,
-        y: slot.y
-      }
-      try {
-        slotPoint = slot.mapToItem(null, 0, 0)
-      } catch (e) {}
-
-      candidates.push({
-        slot: slot,
-        x: slotPoint.x,
-        y: slotPoint.y,
-        width: slot.width,
-        height: slot.height
-      })
-    }
-
-    return BarModel.nearestDropTarget(candidates, scenePoint, root.vertical)
-  }
-
-  // A visible slot of module name in region on the drag's bar, excluding sourceSlot; null if none.
-  function visibleModuleSlot(region, name, sourceSlot) {
-    var sourceWindow = root.slotWindow(sourceSlot) || root.barDragWindow
-    for (let i = 0; i < moduleSlots.length; i++) {
-      let slot = moduleSlots[i]
-      if (!slot || slot === sourceSlot || slot.region !== region || slot.moduleName !== name || !slot.visible || slot.width <= 0 || slot.height <= 0)
-        continue
-      if (sourceWindow && !root.sameWindow(root.slotWindow(slot), sourceWindow))
-        continue
-      return slot
-    }
-
-    return null
-  }
-
-  // Id of the first visible module after afterName in region, or "".
-  function nextVisibleModuleName(region, afterName, sourceSlot) {
-    var entries = layoutEntries(region)
-    var found = false
-    for (let i = 0; i < entries.length; i++) {
-      let name = entryId(entries[i])
-      if (!found) {
-        found = name === afterName
-        continue
-      }
-
-      if (visibleModuleSlot(region, name, sourceSlot))
-        return name
-    }
-
-    return ""
-  }
-
-  // Drop the dragged slot before, or after, targetSlot; true if the layout changed.
-  function dropBarModuleAtTarget(sourceSlot, targetSlot, afterTarget) {
-    if (!sourceSlot || !targetSlot)
-      return false
-
-    var beforeName = afterTarget ? nextVisibleModuleName(targetSlot.region, targetSlot.moduleName, sourceSlot) : targetSlot.moduleName
-    return dropBarModule(sourceSlot, targetSlot.region, beforeName)
-  }
-
-  // Whether target is visible, interactive and has a triggerPress method.
-  function moduleTargetClickable(target) {
-    return target && target.visible !== false && target.opacity !== 0 && target.interactive !== false && target.pressable !== false && target.concealed !== true && typeof target.triggerPress === "function"
-  }
-
-  // Match native hit testing: a target must belong to this slot, and the
-  // point must be inside the target and every clipping ancestor.
-  function moduleTargetContainsPoint(slot, target, localX, localY) {
-    let item = target
-    for (; item && item !== slot; item = item.parent) {
-      if (item.visible === false || item.opacity === 0)
-        return false
-      if (item === target || item.clip) {
-        let point = slot.mapToItem(item, localX, localY)
-        if (point.x < 0 || point.x >= item.width || point.y < 0 || point.y >= item.height)
-          return false
-      }
-    }
-    return item === slot
-  }
-
-  // Topmost click target under a point in slot, else the slot's widget if clickable; null if none.
-  function moduleClickTargetAt(slot, localX, localY) {
-    for (let i = clickTargets.length - 1; i >= 0; i--) {
-      let target = clickTargets[i]
-      if (!moduleTargetClickable(target))
-        continue
-      try {
-        if (moduleTargetContainsPoint(slot, target, localX, localY))
-          return target
-      } catch (e) {
-        continue
-      }
-    }
-
-    if (moduleTargetClickable(slot.activeItem))
-      return slot.activeItem
-    return null
-  }
-
-  // Trigger a press on the click target under a point in slot; false if there is none.
-  function pressModuleClickTarget(slot, button, localX, localY) {
-    var target = moduleClickTargetAt(slot, localX, localY)
-    if (!target)
-      return false
-
-    target.triggerPress(button)
-    return true
-  }
-
   // Re-applies the Straylight blur after Hyprland reloads its config.
   GlassKeeper {
     objectName: "glassKeeper"
@@ -1491,101 +579,9 @@ Item {
     themeContrastForeground: root.themeContrastForeground
   }
 
-  // Preserve the bar's color formatter for existing callers.
-  function colorHex(colorValue) {
-    return foregroundController.colorHex(colorValue)
-  }
-
   // Request transparency synchronously; the controller refines foreground later.
   function setRequestedTransparency(value: bool): void {
     foregroundController.setRequestedTransparency(value)
-  }
-
-  // Preserve the two-turn animation restoration entry point.
-  function restoreForegroundAnimation(): void {
-    foregroundController.restoreForegroundAnimation()
-  }
-
-  // Preserve refresh entry points for existing bar callers.
-  function scheduleTransparentForegroundRefresh() {
-    foregroundController.scheduleTransparentForegroundRefresh()
-  }
-
-  // Run a contrast probe unless opaque or a probe is already in flight.
-  function refreshTransparentForeground(): void {
-    foregroundController.refreshTransparentForeground()
-  }
-
-  // Start a Process unless it is already running.
-  function runProcess(process) {
-    if (!process.running)
-      process.running = true
-  }
-
-  // Arm a tooltip for target: checked after a deferred call, shown after tooltipTimer if still hovered.
-  function showTooltip(target, text) {
-    var warm = tooltipShown || tooltipWarmTimer.running
-    clearTooltip()
-
-    if (!targetTooltipHovered(target) || !text) {
-      tooltipRequest += 1
-      return
-    }
-
-    var request = tooltipRequest + 1
-    tooltipRequest = request
-    pendingTooltipTarget = target
-    pendingTooltipText = text
-
-    Qt.callLater(function () {
-      if (request !== tooltipRequest)
-        return
-      if (!targetTooltipHovered(pendingTooltipTarget)) {
-        clearTooltip()
-        return
-      }
-      tooltipTarget = pendingTooltipTarget
-      tooltipText = pendingTooltipText
-      pendingTooltipTarget = null
-      pendingTooltipText = ""
-      if (warm)
-        tooltipShown = true
-      else
-        tooltipTimer.restart()
-    })
-  }
-
-  // Hide the tooltip if it belongs to target, cancelling pending requests.
-  function hideTooltip(target) {
-    if (tooltipTarget !== target && pendingTooltipTarget !== target)
-      return
-    tooltipRequest += 1
-    clearTooltip()
-  }
-
-  Timer {
-    id: tooltipTimer
-    interval: 400
-    onTriggered: {
-      if (root.targetTooltipHovered(root.tooltipTarget))
-        root.tooltipShown = true
-      else
-        root.clearTooltip()
-    }
-  }
-
-  // Keep adjacent tooltip targets warm across their leave/enter event gap.
-  Timer {
-    id: tooltipWarmTimer
-    interval: 400
-  }
-
-  Timer {
-    interval: 100
-    running: root.tooltipShown
-    repeat: true
-    onTriggered: if (!root.targetTooltipHovered(root.tooltipTarget))
-      root.hideTooltip(root.tooltipTarget)
   }
 
   // Presence of the `bar-off` flag = bar hidden. Watching the parent toggles
@@ -1601,6 +597,7 @@ Item {
       }
     }
   }
+
   FileView {
     path: root.home + "/.local/state/omarchy/toggles"
     watchChanges: true
@@ -1617,9 +614,10 @@ Item {
     model: Quickshell.screens
 
     delegate: Component {
-      BarPanel {
+      BarWindow {
         required property var modelData
 
+        bar: root
         screen: modelData
       }
     }
@@ -1629,9 +627,10 @@ Item {
     model: Quickshell.screens
 
     delegate: Component {
-      DragGhostPanel {
+      BarDragGhost {
         required property var modelData
 
+        bar: root
         screen: modelData
         ghostScreen: modelData
       }
@@ -1642,9 +641,10 @@ Item {
     model: Quickshell.screens
 
     delegate: Component {
-      BarMoveGhostPanel {
+      BarMoveGhost {
         required property var modelData
 
+        bar: root
         screen: modelData
         ghostScreen: modelData
       }
@@ -1657,660 +657,6 @@ Item {
     function onRawEvent(event) {
       if (event && String(event.name) === "fullscreen")
         Hyprland.refreshToplevels()
-    }
-  }
-
-  component BarPanel: PanelWindow {
-    id: barWindow
-
-    // A faded top layer can be lifted above fullscreen by the compositor.
-    // Drop its input explicitly, without remapping or changing drag geometry.
-    readonly property bool underFullscreen: {
-      var monitor = Hyprland.monitorFor(screen)
-      var workspace = monitor ? monitor.activeWorkspace : null
-      var windows = Hyprland.toplevels.values
-      if (!workspace)
-        return false
-      for (let i = 0; i < windows.length; i++) {
-        let window = windows[i]
-        if (window && window.workspace && window.workspace.id === workspace.id && window.lastIpcObject && (Number(window.lastIpcObject.fullscreen) & 2) !== 0)
-          return true
-      }
-      return false
-    }
-    // Root is the deliberate owner of this inline surface.
-    // qmllint disable unqualified
-    mask: (root.barMoveActive || root.barDragSource) ? null : (root.barHidden || underFullscreen ? noInputRegion : null)
-    // qmllint enable unqualified
-    Region {
-      id: noInputRegion
-    }
-
-    // Hiding parks the bar just past its screen edge instead of unmapping it.
-    // Unmapping frees the layer surface and the whole scene graph, so every
-    // reveal has to rebuild them — new surface, re-shaped glyphs, re-uploaded
-    // textures — which measures ~150ms against ~20ms to tear down. Parking
-    // keeps the surface alive, so showing is only a margin change.
-    visible: !remapGuard.remapping
-    exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Auto
-
-    ScreenMoveRemap {
-      id: remapGuard
-      window: barWindow
-    }
-
-    margins {
-      top: root.barHidden && root.position === "top" ? -root.surfaceSize : 0
-      bottom: root.barHidden && root.position === "bottom" ? -root.surfaceSize : 0
-      left: root.barHidden && root.position === "left" ? -root.surfaceSize : 0
-      right: root.barHidden && root.position === "right" ? -root.surfaceSize : 0
-    }
-
-    anchors {
-      top: root.position === "top" || root.vertical
-      bottom: root.position === "bottom" || root.vertical
-      left: root.position === "left" || !root.vertical
-      right: root.position === "right" || !root.vertical
-    }
-
-    implicitWidth: root.vertical ? root.surfaceSize : 0
-    implicitHeight: root.vertical ? 0 : root.surfaceSize
-    // A transparent native layer carrying the floating Straylight slab.
-    color: "transparent"
-    surfaceFormat.opaque: false
-    WlrLayershell.namespace: "omarchy-bar"
-    WlrLayershell.layer: WlrLayer.Top
-
-    // The bar delegate is created in the host's monitor context.
-    // qmllint disable unqualified
-    // The slab area: inset from the screen edge and from both ends.
-    Item {
-      id: slabArea
-      anchors.fill: parent
-      anchors.topMargin: root.position === "bottom" ? 0 : root.slabInset
-      anchors.bottomMargin: root.position === "top" ? 0 : root.slabInset
-      anchors.leftMargin: root.position === "right" ? 0 : root.slabInset
-      anchors.rightMargin: root.position === "left" ? 0 : root.slabInset
-
-      Aranea.StraylightSlab {
-        anchors.fill: parent
-        glass: root.slabGlass
-        vertical: root.vertical
-        litSide: BarModel.slabLitSide(root.position)
-      }
-    }
-    // qmllint enable unqualified
-
-    // The whole bar window takes input: the widgets on the slab, and the
-    // inset strip around it through the edge forwarder.
-    Item {
-      anchors.fill: parent
-
-      // An ancestor of the sections, not a sibling: it stays hovered while
-      // the pointer is over a widget or the inset strip, where a sibling
-      // would lose hover to the section the pointer entered.
-      HoverHandler {
-        onHoveredChanged: root.setBarHovered(hovered)
-        // Unplugging a monitor destroys its bar without a leave event, which
-        // would strand this surface's tally and hold the peek open for good.
-        Component.onDestruction: if (hovered)
-          root.setBarHovered(false)
-      }
-
-      // Behind the sections, so it only sees the inset strip.
-      EdgeForwarder {
-        objectName: "edgeForwarder"
-        anchors.fill: parent
-        contentItem: sectionsLoader
-        targetRect: Qt.rect(slabArea.x, slabArea.y, slabArea.width, slabArea.height)
-      }
-
-      Loader {
-        id: sectionsLoader
-        x: slabArea.x
-        y: slabArea.y
-        width: slabArea.width
-        height: slabArea.height
-        sourceComponent: root.vertical ? verticalBar : horizontalBar
-      }
-    }
-
-    PopupWindow {
-      id: tooltipWindow
-
-      // The bar host intentionally comes from the enclosing BarPanel context.
-      // qmllint disable unqualified
-      readonly property var tooltipOwner: root
-      // qmllint enable unqualified
-      // Keep the last label while the passive bubble fades out.
-      property string retainedText: ""
-      Component.onCompleted: tooltipWindow.retainedText = tooltipWindow.tooltipOwner.tooltipText
-      Aranea.SurfaceMotion {
-        id: tooltipMotion
-        opened: tooltipWindow.tooltipOwner.tooltipShown && tooltipWindow.tooltipOwner.tooltipTarget !== null && tooltipWindow.tooltipOwner.tooltipText !== "" && tooltipWindow.tooltipOwner.targetBelongsToWindow(tooltipWindow.tooltipOwner.tooltipTarget, barWindow)
-        motionEnabled: tooltipWindow.tooltipOwner.motionEnabled
-      }
-      Connections {
-        target: tooltipWindow.tooltipOwner
-        function onTooltipTextChanged() {
-          if (tooltipWindow.tooltipOwner.tooltipText !== "")
-            tooltipWindow.retainedText = tooltipWindow.tooltipOwner.tooltipText
-        }
-      }
-      visible: tooltipMotion.present
-      // Mapping starts at a whole-number scale. Reveal only after Qt receives
-      // the same fractional scale as the owning bar; keep it latched until hide.
-      readonly property bool scaleReady: visible && Math.round(devicePixelRatio * 120) === Math.round(barWindow.devicePixelRatio * 120)
-      property bool revealed: false
-      onVisibleChanged: if (!visible)
-        revealed = false
-      onScaleReadyChanged: if (scaleReady)
-        Qt.callLater(function () {
-          if (tooltipWindow.scaleReady)
-            tooltipWindow.revealed = true
-        })
-      mask: Region {}
-      color: "transparent"
-      implicitWidth: Math.ceil(tooltipBubble.implicitWidth) + Style.space(8)
-      implicitHeight: Math.ceil(tooltipBubble.implicitHeight) + Style.space(8)
-
-      // Quickshell exposes these flags as opaque C++ metatypes. Preserve
-      // their runtime flag conversion at this explicit variant boundary.
-      readonly property var anchorFlags: ({
-          adjustment: PopupAdjustment.Slide,
-          edges: Edges.Top | Edges.Left,
-          gravity: Edges.Bottom | Edges.Right
-        })
-      // No id inside the grouped property (qmllint rejects it); the anchor is
-      // reached through its window instead.
-      anchor {
-        window: barWindow
-        adjustment: tooltipWindow.anchorFlags.adjustment
-        edges: tooltipWindow.anchorFlags.edges
-        gravity: tooltipWindow.anchorFlags.gravity
-        rect.width: 1
-        rect.height: 1
-
-        onAnchoring: {
-          var target = root.tooltipTarget
-          if (!root.targetBelongsToWindow(target, barWindow))
-            return
-          var popupWidth = tooltipWindow.implicitWidth
-          var popupHeight = tooltipWindow.implicitHeight
-          var localX = target.width / 2 - popupWidth / 2
-          var localY = target.height + 6
-
-          if (root.position === "bottom") {
-            localY = -popupHeight - 6
-          } else if (root.position === "left") {
-            localX = target.width + 6
-            localY = target.height / 2 - popupHeight / 2
-          } else if (root.position === "right") {
-            localX = -popupWidth - 6
-            localY = target.height / 2 - popupHeight / 2
-          }
-
-          var point = barWindow.contentItem.mapFromItem(target, localX, localY)
-          tooltipWindow.anchor.rect.x = Math.round(point.x)
-          tooltipWindow.anchor.rect.y = Math.round(point.y)
-        }
-      }
-
-      TooltipBubble {
-        id: tooltipBubble
-        x: Style.space(4)
-        y: Style.space(4)
-        scale: tooltipMotion.scale
-        opacity: tooltipWindow.revealed ? tooltipMotion.opacity : 0
-        text: root.tooltipText || tooltipWindow.retainedText
-        fontFamily: Aranea.Typography.uiFamily
-      }
-    }
-
-    Component {
-      id: horizontalBar
-
-      Item {
-        anchors.fill: parent
-
-        // Declared first so the side modules sit above it: gestures and the
-        // center hover work on all empty bar space, as in the stock bar.
-        CenterModules {
-          anchors.fill: parent
-        }
-
-        LeftModules {
-          id: leftModules
-          anchors.left: parent.left
-          anchors.leftMargin: Style.space(15)
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        RightModules {
-          id: rightModules
-          anchors.right: parent.right
-          anchors.rightMargin: Style.space(15)
-          anchors.verticalCenter: parent.verticalCenter
-        }
-      }
-    }
-
-    Component {
-      id: verticalBar
-
-      Item {
-        anchors.fill: parent
-
-        CenterModules {
-          anchors.fill: parent
-        }
-
-        LeftModules {
-          anchors.top: parent.top
-          anchors.topMargin: Style.space(8)
-          anchors.horizontalCenter: parent.horizontalCenter
-        }
-
-        RightModules {
-          anchors.bottom: parent.bottom
-          anchors.bottomMargin: Style.space(8)
-          anchors.horizontalCenter: parent.horizontalCenter
-        }
-      }
-    }
-  }
-
-  Component {
-    id: emptyModuleComponent
-    Item {
-      implicitWidth: 0
-      implicitHeight: 0
-      visible: false
-    }
-  }
-
-  component DragGhostPanel: PanelWindow {
-    id: ghostWindow
-
-    required property var ghostScreen
-    readonly property bool screenMatches: root.barDragScreen === ghostScreen || (root.barDragScreen && ghostScreen && root.barDragScreen.name && ghostScreen.name && root.barDragScreen.name === ghostScreen.name)
-    readonly property bool active: root.barDragSource && root.barDragScreen && screenMatches
-    readonly property var sourceItem: root.barDragSource ? root.barDragSource.activeItem : null
-    readonly property int ghostPadding: Style.space(1)
-    readonly property int ghostWidth: sourceItem ? Math.max(1, Math.ceil(sourceItem.width)) : 1
-    readonly property int ghostHeight: sourceItem ? Math.max(1, Math.ceil(sourceItem.height)) : 1
-
-    visible: active && sourceItem !== null
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-bar-drag-ghost"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-    anchors {
-      top: true
-      bottom: true
-      left: true
-      right: true
-    }
-
-    // Visual-only drag feedback. Keep the input region empty so the ghost can
-    // sit under the cursor without stealing the MouseArea's active pointer grab.
-    mask: Region {}
-
-    Item {
-      visible: ghostWindow.visible
-      x: Math.round(root.barDragScreenX - root.barDragOffsetX - ghostWindow.ghostPadding)
-      y: Math.round(root.barDragScreenY - root.barDragOffsetY - ghostWindow.ghostPadding)
-      width: ghostWindow.ghostWidth + ghostWindow.ghostPadding * 2
-      height: ghostWindow.ghostHeight + ghostWindow.ghostPadding * 2
-
-      BorderSurface {
-        anchors.fill: parent
-        color: root.transparent ? "transparent" : root.background
-        borderSpec: Border.flat(root.barForeground, 1)
-        radius: Math.min(Style.cornerRadius, height / 2)
-        opacity: root.transparent ? 0.45 : 0.94
-      }
-
-      Image {
-        anchors.fill: parent
-        anchors.margins: ghostWindow.ghostPadding
-        source: root.barDragImageUrl
-        fillMode: Image.Stretch
-        smooth: true
-        opacity: 0.84
-      }
-    }
-
-    // qmllint disable unqualified
-    BarDragOverlay {
-      readonly property var targetRect: root.barDragTargetGeometry
-
-      anchors.fill: parent
-      active: ghostWindow.active && targetRect !== null
-      barPosition: root.position
-      targetX: targetRect ? Math.round(targetRect.x) : 0
-      targetY: targetRect ? Math.round(targetRect.y) : 0
-      targetWidth: targetRect ? targetRect.width : 0
-      targetHeight: targetRect ? targetRect.height : 0
-      dropAfter: root.barDragAfter
-      accent: Commons.Color.accent
-    }
-    // qmllint enable unqualified
-  }
-
-  component BarMoveGhostPanel: PanelWindow {
-    id: moveGhostWindow
-
-    required property var ghostScreen
-    readonly property bool screenMatches: root.barMoveScreen === ghostScreen || (root.barMoveScreen && ghostScreen && root.barMoveScreen.name && ghostScreen.name && root.barMoveScreen.name === ghostScreen.name)
-    visible: root.barMoveActive && screenMatches
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.namespace: "omarchy-bar-move-ghost"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-    anchors {
-      top: true
-      bottom: true
-      left: true
-      right: true
-    }
-
-    // Visual-only preview of the candidate edge. Keep the input region empty
-    // so the overlay never steals the gesture area's active pointer grab.
-    mask: Region {}
-
-    // One fixed-geometry slab per edge, crossfaded on candidate changes.
-    // Resizing a single slab between edges repaints mid-transition and
-    // flickers; fading between static ones does not.
-    Repeater {
-      model: ["top", "bottom", "left", "right"]
-
-      BorderSurface {
-        id: edgeSlab
-
-        required property string modelData
-        readonly property bool edgeVertical: modelData === "left" || modelData === "right"
-        readonly property int edgeSize: edgeVertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal
-
-        x: modelData === "right" ? parent.width - edgeSize : 0
-        y: modelData === "bottom" ? parent.height - edgeSize : 0
-        width: edgeVertical ? edgeSize : parent.width
-        height: edgeVertical ? parent.height : edgeSize
-        color: root.transparent ? "transparent" : root.background
-        borderSpec: Border.flat(root.barForeground, 1)
-        visible: opacity > 0
-        opacity: root.barMoveCandidate === modelData ? (root.transparent ? 0.45 : 0.7) : 0
-
-        Behavior on opacity {
-          enabled: Aranea.DesignTokens.motionEnabled
-          NumberAnimation {
-            duration: Aranea.DesignTokens.feedbackDuration
-            easing.type: Easing.OutCubic
-          }
-        }
-      }
-    }
-  }
-
-  // The center-region entry matching centerAnchor, or null.
-  function findCenterAnchorEntry() {
-    var entries = root.layoutEntries("center")
-    var idx = root.entryIndex(entries, root.centerAnchor)
-    return idx === -1 ? null : entries[idx]
-  }
-
-  component LeftModules: ModuleList {
-    entries: root.layoutEntries("left")
-    region: "left"
-    fixedEdge: "start"
-  }
-
-  component RightModules: ModuleList {
-    entries: root.layoutEntries("right")
-    region: "right"
-    fixedEdge: "end"
-  }
-
-  component CenterModules: Item {
-    id: centerRoot
-
-    property var entries: root.layoutEntries("center")
-    readonly property bool hasAnchor: root.entryIndex(entries, root.centerAnchor) !== -1
-    readonly property var anchorEntry: root.findCenterAnchorEntry()
-
-    Loader {
-      anchors.fill: parent
-      sourceComponent: root.vertical ? verticalCenterModules : horizontalCenterModules
-    }
-
-    Component {
-      id: horizontalCenterModules
-
-      Item {
-        anchors.fill: parent
-
-        CenterGestureArea {
-          bar: root
-          anchors.fill: parent
-        }
-
-        HoverHandler {
-          id: centerHover
-          // Hold the boundary while indicators expand beneath a still pointer.
-          // This inline section shares the bar root and its sibling anchor.
-          // qmllint disable unqualified
-          readonly property real measuredEdge: centerRoot.hasAnchor ? centerAnchorModule.x : unanchoredCenter.x
-          readonly property real measuredEndEdge: centerRoot.hasAnchor ? centerAnchorModule.x + centerAnchorModule.width : unanchoredCenter.x + unanchoredCenter.width
-          property real peekEdge: 0
-          property real peekEndEdge: 0
-          readonly property bool peeking: hovered && root.centerPeekAt(point.position.x, peekEdge, peekEndEdge)
-          onMeasuredEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEdge = measuredEdge
-          onMeasuredEndEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEndEdge = measuredEndEdge
-          Component.onCompleted: {
-            peekEdge = measuredEdge
-            peekEndEdge = measuredEndEdge
-          }
-          onPeekingChanged: root.setCenterSectionHovered(peeking)
-          Component.onDestruction: if (peeking)
-            root.setCenterSectionHovered(false)
-        }
-        Connections {
-          target: root
-          function onCenterSectionRevealHeldChanged() {
-            if (!root.centerSectionRevealHeld) {
-              centerHover.peekEdge = centerHover.measuredEdge
-              centerHover.peekEndEdge = centerHover.measuredEndEdge
-            }
-          }
-        }
-
-        // qmllint enable unqualified
-
-        ModuleList {
-          id: unanchoredCenter
-          visible: !centerRoot.hasAnchor
-          entries: centerRoot.entries
-          region: "center"
-          anchors.centerIn: parent
-        }
-
-        ModuleList {
-          visible: centerRoot.hasAnchor
-          entries: root.entriesBefore(centerRoot.entries, root.centerAnchor)
-          region: "center"
-          fixedEdge: "end"
-          anchors.right: centerAnchorModule.left
-          anchors.verticalCenter: centerAnchorModule.verticalCenter
-        }
-
-        BarModuleSlot {
-          id: centerAnchorModule
-          owner: root
-          visible: centerRoot.hasAnchor
-          entry: centerRoot.anchorEntry
-          region: "center"
-          anchors.centerIn: parent
-        }
-
-        ModuleList {
-          visible: centerRoot.hasAnchor
-          entries: root.entriesAfter(centerRoot.entries, root.centerAnchor)
-          region: "center"
-          fixedEdge: "start"
-          anchors.left: centerAnchorModule.right
-          anchors.verticalCenter: centerAnchorModule.verticalCenter
-        }
-      }
-    }
-
-    Component {
-      id: verticalCenterModules
-
-      Item {
-        anchors.fill: parent
-
-        CenterGestureArea {
-          bar: root
-          anchors.fill: parent
-        }
-
-        HoverHandler {
-          id: verticalCenterHover
-          // Hold the boundary while indicators expand beneath a still pointer.
-          // This inline section shares the bar root and its sibling anchor.
-          // qmllint disable unqualified
-          readonly property real measuredEdge: centerRoot.hasAnchor ? verticalCenterAnchorModule.y : unanchoredVerticalCenter.y
-          readonly property real measuredEndEdge: centerRoot.hasAnchor ? verticalCenterAnchorModule.y + verticalCenterAnchorModule.height : unanchoredVerticalCenter.y + unanchoredVerticalCenter.height
-          property real peekEdge: 0
-          property real peekEndEdge: 0
-          readonly property bool peeking: hovered && root.centerPeekAt(point.position.y, peekEdge, peekEndEdge)
-          onMeasuredEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEdge = measuredEdge
-          onMeasuredEndEdgeChanged: if (!root.centerSectionRevealHeld)
-            peekEndEdge = measuredEndEdge
-          Component.onCompleted: {
-            peekEdge = measuredEdge
-            peekEndEdge = measuredEndEdge
-          }
-          onPeekingChanged: root.setCenterSectionHovered(peeking)
-          Component.onDestruction: if (peeking)
-            root.setCenterSectionHovered(false)
-        }
-        Connections {
-          target: root
-          function onCenterSectionRevealHeldChanged() {
-            if (!root.centerSectionRevealHeld) {
-              verticalCenterHover.peekEdge = verticalCenterHover.measuredEdge
-              verticalCenterHover.peekEndEdge = verticalCenterHover.measuredEndEdge
-            }
-          }
-        }
-
-        // qmllint enable unqualified
-
-        ModuleList {
-          id: unanchoredVerticalCenter
-          visible: !centerRoot.hasAnchor
-          entries: centerRoot.entries
-          region: "center"
-          anchors.centerIn: parent
-        }
-
-        ModuleList {
-          visible: centerRoot.hasAnchor
-          entries: root.entriesBefore(centerRoot.entries, root.centerAnchor)
-          region: "center"
-          fixedEdge: "end"
-          anchors.bottom: verticalCenterAnchorModule.top
-          anchors.horizontalCenter: verticalCenterAnchorModule.horizontalCenter
-        }
-
-        BarModuleSlot {
-          id: verticalCenterAnchorModule
-          owner: root
-          visible: centerRoot.hasAnchor
-          entry: centerRoot.anchorEntry
-          region: "center"
-          anchors.centerIn: parent
-        }
-
-        ModuleList {
-          visible: centerRoot.hasAnchor
-          entries: root.entriesAfter(centerRoot.entries, root.centerAnchor)
-          region: "center"
-          fixedEdge: "start"
-          anchors.top: verticalCenterAnchorModule.bottom
-          anchors.horizontalCenter: verticalCenterAnchorModule.horizontalCenter
-        }
-      }
-    }
-  }
-
-  component ModuleList: Loader {
-    id: moduleListRoot
-
-    property var entries: []
-    property string region: ""
-    // The edge its modules stay fixed to while they grow: the bar ends for the
-    // outer sections, and the anchor's side for the lists beside it. Widgets
-    // that reveal more (Omarchy's indicators and tray) grow away from it.
-    property string fixedEdge: "center"
-
-    visible: entries.length > 0
-    // A hidden list must not build its modules. The center section declares
-    // both an anchored and an unanchored arrangement and shows whichever
-    // fits, so leaving the other one loaded mounts every center module
-    // twice — two IPC handlers registered for the same target, two clocks
-    // ticking, two of every timer and fetch behind them.
-    active: visible && entries.length > 0
-    sourceComponent: root.vertical ? verticalModuleList : horizontalModuleList
-    width: item ? item.implicitWidth : 0
-    height: item ? item.implicitHeight : 0
-
-    Component {
-      id: horizontalModuleList
-
-      Row {
-        spacing: 0
-
-        Repeater {
-          model: moduleListRoot.entries
-
-          BarModuleSlot {
-            required property var modelData
-            owner: root
-            entry: modelData
-            region: moduleListRoot.region
-            fixedEdge: moduleListRoot.fixedEdge // qmllint disable unqualified
-          }
-        }
-      }
-    }
-
-    Component {
-      id: verticalModuleList
-
-      Column {
-        spacing: 0
-
-        Repeater {
-          model: moduleListRoot.entries
-
-          BarModuleSlot {
-            required property var modelData
-            owner: root
-            entry: modelData
-            region: moduleListRoot.region
-            fixedEdge: moduleListRoot.fixedEdge // qmllint disable unqualified
-          }
-        }
-      }
     }
   }
 }

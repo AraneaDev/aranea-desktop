@@ -8,7 +8,7 @@ controls passwordless sudo.
 The card names the request, the account and the action, and says how the
 authentication is going.
 
-![Aranea authentication prompt](../../screenshots/polkit.png)
+![Aranea authentication prompt](../../screenshots/polkit.webp)
 
 If the card gives trouble, you can
 [use the native prompt](../troubleshooting/panels.md#use-the-native-authentication-prompt).

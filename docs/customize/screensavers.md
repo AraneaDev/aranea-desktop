@@ -3,7 +3,7 @@
 With this page you pick a screensaver, preview it, and set when the screensaver
 and the lock start. All nine are in the [gallery](../desktop/gallery.md#screensavers).
 
-![Screensaver selection and idle timing](../../screenshots/settings-screensavers.png)
+![Screensaver selection and idle timing](../../screenshots/settings-screensavers.webp)
 
 ## Choose screensavers and timing
 

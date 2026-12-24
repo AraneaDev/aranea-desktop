@@ -20,7 +20,7 @@ const mark = await sharp(path.join(repositoryRoot, "branding/marks/aranea-primar
   .resize(110, 110)
   .png()
   .toBuffer()
-const desktop = await sharp(path.join(repositoryRoot, "screenshots/desktop.png"))
+const desktop = await sharp(path.join(repositoryRoot, "screenshots/desktop.webp"))
   .resize(shot.width, shot.height, { fit: "cover" })
   .png()
   .toBuffer()

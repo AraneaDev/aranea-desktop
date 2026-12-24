@@ -5,7 +5,6 @@
 // 300 ms of the dropdown's layout shifting (pointerGate.layoutChangedAt)
 // is ignored unless the pointer has really moved onto it since.
 import QtQuick
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -60,6 +59,7 @@ Aranea.DropdownHeader {
   // slot would make the slot's height depend on itself.
   Aranea.FilamentSwitch {
     objectName: "powerSwitch"
+    Accessible.name: "Bluetooth"
     visible: header.hasAdapter
     checked: header.powered
     busy: header.busy
@@ -78,9 +78,8 @@ Aranea.DropdownHeader {
         header.entered()
       }
     }
-    PanelToolTip {
+    Aranea.PanelHint {
       id: tip
-      fontFamily: Aranea.Typography.uiFamily
       visible: switchHover.hovered && header.hint !== ""
       text: header.hint
     }

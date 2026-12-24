@@ -24,6 +24,7 @@ done
 grep -Fq 'property var dockerCommand: ["docker"]' "$health_qml"
 grep -Fq 'command: ["timeout", "10"].concat(monitor.dockerCommand, ["info"' "$health_qml"
 grep -Fq 'command: ["timeout", "10"].concat(monitor.dockerCommand, ["ps"' "$health_qml"
+grep -Fq '["timeout", "10"].concat(monitor.dockerCommand, ["inspect"' "$health_qml"
 grep -Fq '"-l"' "$health_qml"
 grep -Fq '"--since"' "$health_qml"
 grep -Fq 'HealthLogic.pruneDockerHistory' "$health_qml"

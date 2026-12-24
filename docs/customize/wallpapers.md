@@ -85,7 +85,7 @@ supported: `scripts/aranea-wallpaper schedule configure 06:00 08:00 18:00 20:00`
 sets dawn/day/dusk/night transitions. New saves use version 2 JSON in
 `~/.config/aranea/wallpaper-schedule.conf`.
 
-![Wallpaper schedule](../../screenshots/settings-schedule.png)
+![Wallpaper schedule](../../screenshots/settings-schedule.webp)
 
 ## Check that it worked
 

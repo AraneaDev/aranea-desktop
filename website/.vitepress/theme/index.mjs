@@ -54,13 +54,38 @@ function openViewer(opener) {
   const image = document.createElement("img")
   image.src = opener.currentSrc || opener.src
   image.alt = opener.alt
-  const fitted = () => Math.min(image.naturalWidth, document.documentElement.clientWidth - 32)
+  const fitted = () =>
+    Math.min(
+      image.naturalWidth,
+      dialog.clientWidth - 32,
+      ((dialog.clientHeight - 80) * image.naturalWidth) / image.naturalHeight
+    )
   const show = (zoomed) => {
     image.style.width = `${zoomed ? image.naturalWidth : fitted()}px`
     image.classList.toggle("zoomed", zoomed)
   }
   image.addEventListener("load", () => show(false))
-  image.addEventListener("click", () => show(!image.classList.contains("zoomed")))
+  image.tabIndex = 0
+  image.setAttribute("role", "button")
+  image.setAttribute("aria-pressed", "false")
+  image.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault()
+      image.click()
+    }
+  })
+  image.addEventListener("click", (event) => {
+    const rect = image.getBoundingClientRect()
+    const x = event.detail ? (event.clientX - rect.left) / rect.width : 0.5
+    const y = event.detail ? (event.clientY - rect.top) / rect.height : 0.5
+    const full = !image.classList.contains("zoomed")
+    show(full)
+    image.setAttribute("aria-pressed", String(full))
+    dialog.scrollTo(
+      full ? image.offsetLeft + x * image.width - dialog.clientWidth / 2 : 0,
+      full ? image.offsetTop + y * image.height - dialog.clientHeight / 2 : 0
+    )
+  })
 
   dialog.append(bar, image)
   dialog.addEventListener("click", (event) => {
@@ -71,7 +96,7 @@ function openViewer(opener) {
   // The page behind stays out of reach of Tab while the viewer is open.
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Tab") {
-      const stops = [...bar.children]
+      const stops = [...bar.children, image]
       const next = stops.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1)
       event.preventDefault()
       stops.at(next % stops.length).focus()

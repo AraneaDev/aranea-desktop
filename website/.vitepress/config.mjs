@@ -134,7 +134,7 @@ export default defineConfig({
   description: SITE_DESCRIPTION,
   lang: "en-US",
   // GitHub Pages serves a project site under the repository name.
-  base: "/aranea-desktop/",
+  base: "/",
   srcDir: "../docs",
   // GitHub Pages answers /page with page.html, so the addresses carry no extension.
   cleanUrls: true,
@@ -155,6 +155,12 @@ export default defineConfig({
   sitemap: { hostname: SITE_URL },
   transformPageData: (pageData) => ({ description: descriptionOf(pageData) }),
   transformHead: headOf,
+  // The one-line installer, published from the script the bundle also carries.
+  buildEnd: ({ outDir }) =>
+    fs.copyFileSync(
+      path.join(repositoryRoot, "scripts/get-aranea"),
+      path.join(outDir, "install.sh")
+    ),
   // Dark first, as the desktop: a reader's own choice in the switch still wins.
   appearance: "dark",
   head: [
@@ -180,7 +186,8 @@ export default defineConfig({
   themeConfig: {
     logo: { light: dataUri(logoOnLight), dark: dataUri(mark), alt: "" },
     nav: [
-      ...nav,
+      nav[0],
+      { text: "Explore", items: nav.slice(1) },
       { text: "All pages", link: "/all-pages" },
       { text: `v${version}`, link: `${REPOSITORY}/releases/tag/v${version}` }
     ],
@@ -196,7 +203,8 @@ export default defineConfig({
     footer: {
       message:
         'Built by <a href="https://tim-schipper.nl/en">Tim Schipper</a> and released as open source under <a href="https://aranea.dev">aranea.dev</a>.',
-      copyright: "Released under the MIT license."
+      copyright:
+        '<a href="https://aranea.dev/desktop">Aranea Desktop on aranea.dev</a> · Released under the MIT license.'
     }
   }
 })

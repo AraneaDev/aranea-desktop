@@ -13,6 +13,7 @@
 // polar day or night; Back to today appearing or going stamps; a click
 // within 300 ms of a layout stamp is ignored; nothing draws an outline; and
 // every trailing element ends on one right content edge.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

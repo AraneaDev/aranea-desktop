@@ -90,7 +90,7 @@ Column {
           text: String(hero.heroView.label || "")
           color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           font.letterSpacing: 1.6
         }
       }
@@ -158,6 +158,10 @@ Column {
       }
     }
   }
+  Aranea.WebDivider {
+    width: hero.width
+    visible: hero.rainSoon !== ""
+  }
   Item {
     objectName: "rainSoonRow"
     width: hero.width
@@ -171,16 +175,16 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       text: "RAIN SOON"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Text {
       id: rainText
       objectName: "rainSoonText"
       anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
+      anchors.baseline: rainCaption.baseline
       textFormat: Text.PlainText
       text: hero.rainSoon
       color: Aranea.DesignTokens.foreground

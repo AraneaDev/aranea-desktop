@@ -45,7 +45,10 @@ Panel {
   // Forward hosted navigation through the existing keyed Health cursor.
   function navigateKeyboard(dx, dy) {
     root.disarmPointer()
-    root.moveCursor(dy)
+    if (dx !== 0)
+      root.selectPage(SummaryLogic.pageFor(root.page, dx))
+    else
+      root.moveCursor(dy)
   }
   // Apply the existing reveal-before-activation rule in either host.
   function activateKeyboard() {
@@ -87,12 +90,22 @@ Panel {
   // The mint outline shows only then, and the first key after opening or
   // after pointer use only reveals it.
   property bool keyboardCursor: false
-  // Disclosure headings are keyed stops after all actionable problems.
+  // Page shown: "overview" on every open, or "issues".
+  property string page: "overview"
+  // Shows a page; the keyboard starts over on it.
+  function selectPage(next: string): void {
+    if (next === root.page)
+      return
+    root.page = next
+    root.cursorKey = ""
+    root.keyboardCursor = false
+  }
+  // Disclosure headings are the keyed stops of the overview.
   property bool resourcesExpanded: true
   // Host-owned Processes expansion state.
   property bool processesExpanded: false
-  // Problem keys followed by the two disclosure heading keys.
-  readonly property var keyboardStops: SummaryLogic.keyboardStops(root.problems)
+  // The page's problem keys or disclosure heading keys.
+  readonly property var keyboardStops: SummaryLogic.keyboardStops(root.problems, root.page)
   // Index of the cursor key among all visible keyboard stops.
   readonly property int cursor: HealthLogic.indexOfKey(root.keyboardStops, root.cursorKey)
   // Toggles resource details and restores internal focus on collapse.
@@ -215,6 +228,7 @@ Panel {
     root.cursorKey = ""
     root.keyboardCursor = false
     if (!opened) {
+      root.page = "overview"
       root.resourcesExpanded = true
       root.processesExpanded = false
       if (root.activeDropdown)
@@ -281,6 +295,7 @@ Panel {
           anchors.top: parent.top
           available: root.available
           status: root.status
+          page: root.page
           problems: root.problems
           metrics: root.m
           active: root.opened
@@ -289,6 +304,9 @@ Panel {
           resourcesExpanded: root.resourcesExpanded
           processesExpanded: root.processesExpanded
           maxContentHeight: Math.max(0, Math.min(Style.space(720), panel.availableCardHeight) - panel.verticalContentInset)
+          onPageRequested: function (page) {
+            root.selectPage(page)
+          }
           onProblemActivated: function (index, key) {
             root.activateRow(index, key)
           }

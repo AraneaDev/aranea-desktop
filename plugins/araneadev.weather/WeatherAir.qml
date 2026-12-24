@@ -35,11 +35,10 @@ Item {
     implicitWidth: chipText.implicitWidth + Style.space(14)
     implicitHeight: chipText.implicitHeight + Style.space(4)
 
-    Rectangle {
+    Aranea.CutPlate {
       anchors.fill: parent
-      color: "transparent"
-      border.width: 1
-      border.color: chip.tone === "plain" ? Util.alpha(Aranea.DesignTokens.foreground, 0.2) : Util.alpha(chip.toneColor, 0.6)
+      cut: Math.min(Aranea.Straylight.smallCut, height / 4)
+      borderColor: chip.tone === "plain" ? Util.alpha(Aranea.DesignTokens.foreground, 0.2) : Util.alpha(chip.toneColor, 0.6)
     }
     Text {
       id: chipText
@@ -48,7 +47,7 @@ Item {
       text: chip.text
       color: chip.toneColor
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.letterSpacing: 0
     }
   }
@@ -61,10 +60,10 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     text: "AIR & UV"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
   Row {
     id: chips

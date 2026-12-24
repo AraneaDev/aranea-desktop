@@ -90,10 +90,10 @@ Column {
     visible: section.scanning
     text: "SCANNING WI-FI…"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
   Repeater {
     id: repeater
@@ -124,10 +124,10 @@ Column {
         visible: (wrapper.modelData.title || "") !== ""
         text: wrapper.modelData.title || ""
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-        font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.family: Aranea.Typography.technicalFamily
+        font.pixelSize: Style.font.bodySmall
         font.bold: true
-        font.letterSpacing: 0
+        font.letterSpacing: Aranea.Typography.captionTracking
       }
       Aranea.NodeDeviceRow {
         id: wifiRow
@@ -162,7 +162,7 @@ Column {
             text: String.fromCodePoint(0xf033e)
             color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
             font.family: Aranea.Typography.iconFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
           }
           Aranea.ForgetButton {
             id: forgetBtn

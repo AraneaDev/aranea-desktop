@@ -102,3 +102,46 @@ test("the bar slab lights its top edge like the picked mockup, and side bars the
   assert.equal(bar.slabLitSide("left"), "right")
   assert.equal(bar.slabLitSide("right"), "left")
 })
+
+test("a module moves within a region, across regions and into a missing one", () => {
+  /**
+   * A shell.json config with a layout.
+   * @param {*} layout - the layout to start from
+   */
+  const make = (layout) => ({ bar: { layout } })
+  const config = make({ left: ["a", { id: "b", x: 1 }, "c"], right: ["d"] })
+  assert.equal(bar.moveModuleInConfig(config, "left", "a", "left", "c"), true)
+  assert.deepEqual(config.bar.layout.left, [{ id: "b", x: 1 }, "a", "c"])
+  assert.equal(bar.moveModuleInConfig(config, "left", "c", "left", "b"), true)
+  assert.deepEqual(config.bar.layout.left, ["c", { id: "b", x: 1 }, "a"])
+  assert.equal(bar.moveModuleInConfig(config, "left", "b", "right", "d"), true)
+  assert.deepEqual(config.bar.layout.right, [{ id: "b", x: 1 }, "d"], "with its settings")
+  assert.equal(bar.moveModuleInConfig(config, "right", "d", "center", ""), true)
+  assert.deepEqual(config.bar.layout.center, ["d"])
+  assert.equal(bar.moveModuleInConfig(config, "left", "c", "right", "gone"), true)
+  assert.deepEqual(config.bar.layout.right.at(-1), "c", "an unknown neighbour means the end")
+})
+
+test("a move that changes nothing reports so and leaves the config alone", () => {
+  const config = { bar: { layout: { left: ["a", "b"] } } }
+  assert.equal(bar.moveModuleInConfig(config, "left", "a", "left", "b"), false)
+  assert.equal(bar.moveModuleInConfig(config, "left", "b", "left", ""), false)
+  assert.equal(bar.moveModuleInConfig(config, "left", "gone", "left", ""), false)
+  assert.deepEqual(config.bar.layout.left, ["a", "b"])
+  assert.equal(bar.moveModuleInConfig({}, "left", "a", "right", ""), false)
+})
+
+test("the nearest screen edge ignores the screen's shape", () => {
+  const screen = { width: 2000, height: 1000 }
+  /**
+   * The edge nearest a point on that screen.
+   * @param {number} x - in screen coordinates
+   * @param {number} y - in screen coordinates
+   */
+  const edge = (x, y) => bar.nearestScreenEdge({ x, y }, screen)
+  assert.deepEqual(
+    [edge(1000, 10), edge(1000, 990), edge(10, 500), edge(1990, 500), edge(300, 200)],
+    ["top", "bottom", "left", "right", "left"]
+  )
+  assert.equal(bar.nearestScreenEdge({ x: 5, y: 5 }, { width: 0, height: 0 }), "top")
+})

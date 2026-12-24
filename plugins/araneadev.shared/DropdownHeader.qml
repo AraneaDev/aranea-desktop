@@ -58,17 +58,17 @@ Item {
     width: header.width
     height: header.bodyHeight
 
-    Rectangle {
+    CutPlate {
       visible: header.refined
       width: glyphText.width
       height: width
       anchors.centerIn: glyphText
       color: Util.alpha(DesignTokens.accent, 0.08)
-      radius: Style.space(6)
-      border.width: 0
+      borderColor: Util.alpha(DesignTokens.accent, 0.22)
     }
 
-    Text {
+    // Centred on its ink: icon glyphs overhang their advance width.
+    InkText {
       id: glyphText
       textFormat: Text.PlainText
       objectName: "headerGlyph"
@@ -120,9 +120,9 @@ Item {
         text: header.refined ? header.caption : header.caption.toUpperCase()
         opacity: header.captionOpacity
         elide: Text.ElideRight
-        color: Util.alpha(DesignTokens.foreground, header.refined ? DesignTokens.secondaryOpacity : 0.55)
+        color: Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
         font.family: header.refined ? Typography.technicalFamily : header.labelFontFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.bold: !header.refined
         font.letterSpacing: header.refined ? 0.4 : 1.2
       }

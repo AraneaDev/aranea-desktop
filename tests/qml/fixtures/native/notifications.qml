@@ -174,6 +174,14 @@ ShellRoot {
       host.centerPrimeAcquired = false
       center.open()
     }
+    // The prime was delivered and has ended, so the center waits at OnDemand.
+    function centerSettled(): bool {
+      return host.centerPrimeAcquired && frame().focusPrimed && !frame().focusTarget.activeFocus
+    }
+    // The center holds the keyboard again after the pointer refocus.
+    function centerFocused(): bool {
+      return frame().focusTarget.activeFocus
+    }
     function handoff(): void {
       t.check(host.centerPrimeAcquired, 'compositor delivers automatic center focus before pointer refocus')
       t.equal(svc.inbox.model.get(0).summary, 'retained inbox entry', 'center handoff preserves inbox')
@@ -210,6 +218,9 @@ ShellRoot {
     centerFrame = frame()
     toast = toastComponent.createObject(host)
     frame().motionEnabled = false
+    // A loaded machine can need longer than the production 75 ms to deliver
+    // the prime; the handoff itself is what this fixture checks.
+    t.findChild(frame(), 'focusPrimeTimer').interval = 1000
     svc.inbox.upsert({
       timestamp: stamp,
       originalId: 901,

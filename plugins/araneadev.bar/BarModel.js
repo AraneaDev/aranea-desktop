@@ -435,12 +435,82 @@ function nearestDropTarget(candidates, point, vertical) {
   return best
 }
 
+/**
+ * The entries of one region in a shell.json config, creating missing levels.
+ * @param {Record<string, *>} config - the whole config, changed in place
+ * @param {string} region - "left", "center" or "right"
+ * @returns {Array<*>} the live entries array
+ */
+function configSection(config, region) {
+  if (!isPlainObject(config.bar)) config.bar = {}
+  if (!isPlainObject(config.bar.layout)) config.bar.layout = {}
+  if (!Array.isArray(config.bar.layout[region])) config.bar.layout[region] = []
+  return config.bar.layout[region]
+}
+
+/**
+ * Moves a module within a shell.json config.
+ * @param {Record<string, *>} config - the whole config, changed in place
+ * @param {string} fromRegion - its region now
+ * @param {string} name - its id
+ * @param {string} toRegion - the region to move it to
+ * @param {string} beforeName - the id it goes before; the end when empty or absent
+ * @returns {boolean} true when it moved
+ */
+function moveModuleInConfig(config, fromRegion, name, toRegion, beforeName) {
+  var from = configSection(config, fromRegion)
+  var to = configSection(config, toRegion)
+  var fromIndex = entryIndex(from, name)
+  if (fromIndex < 0) return false
+  var toIndex = beforeName ? entryIndex(to, beforeName) : -1
+  if (toIndex < 0) toIndex = to.length
+  // Taking it out first shifts what comes after it in the same region.
+  if (from === to && fromIndex < toIndex) toIndex -= 1
+  if (from === to && fromIndex === toIndex) return false
+  to.splice(toIndex, 0, from.splice(fromIndex, 1)[0])
+  return true
+}
+
+/**
+ * The screen edge nearest a point. The screen is split along its diagonals,
+ * so a wide one does not favour left and right.
+ * @param {{x: number, y: number}} point - in screen coordinates
+ * @param {{width: number, height: number}} screen - its size
+ * @returns {string} "top", "bottom", "left" or "right"
+ */
+function nearestScreenEdge(point, screen) {
+  /**
+   * How far along the screen a coordinate is, 0 to 1.
+   * @param {number} value - the coordinate
+   * @param {number} size - the screen's size that way
+   * @returns {number} the share, the middle without a size
+   */
+  var share = function (value, size) {
+    return size > 0 ? Math.max(0, Math.min(1, value / size)) : 0.5
+  }
+  var x = share(point.x, screen.width)
+  var y = share(point.y, screen.height)
+  var edge = "top"
+  var best = y
+  if (1 - y < best) {
+    edge = "bottom"
+    best = 1 - y
+  }
+  if (x < best) {
+    edge = "left"
+    best = x
+  }
+  return 1 - x < best ? "right" : edge
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     isDrawnSlot: isDrawnSlot,
     pickDrawnSlot: pickDrawnSlot,
     pickPanelSlot: pickPanelSlot,
     nearestDropTarget: nearestDropTarget,
+    moveModuleInConfig: moveModuleInConfig,
+    nearestScreenEdge: nearestScreenEdge,
     barTransparent: barTransparent,
     normalizePosition: normalizePosition,
     slabLitSide: slabLitSide,

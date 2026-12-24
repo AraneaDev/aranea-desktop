@@ -82,10 +82,10 @@ Column {
           anchors.verticalCenter: parent.verticalCenter
           text: "NOW PLAYING"
           color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-          font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.family: Aranea.Typography.technicalFamily
+          font.pixelSize: Style.font.bodySmall
           font.bold: true
-          font.letterSpacing: 0
+          font.letterSpacing: Aranea.Typography.captionTracking
         }
         Text {
           anchors.right: parent.right
@@ -93,7 +93,7 @@ Column {
           text: strip.info.player
           color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           font.bold: true
         }
       }
@@ -123,7 +123,7 @@ Column {
             }).join(" · ")
             color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
             font.family: Aranea.Typography.uiFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
           }
         }
         Row {

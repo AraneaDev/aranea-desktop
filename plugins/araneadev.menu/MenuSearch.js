@@ -1,6 +1,6 @@
 // Pure search helpers for MenuModel.js: tokenization, matching and ranking.
 
-/** @typedef {{id: string, label: string, kind?: string, parent?: string, aliases?: Array<*>, description?: string, order?: number}} MenuItem */
+/** @typedef {{id: string, label: string, kind?: string, parent?: string, aliases?: Array<*>, description?: string, order?: number, important?: boolean}} MenuItem */
 /** @typedef {{[key: string]: MenuItem}} ItemMap */
 /**
  * Replaces route separators with spaces so ids split into words.
@@ -162,6 +162,8 @@ function searchScore(items, entry, query) {
 
   if (entry.kind === "menu" || entry.kind === "link") score -= 2
   if (entry.kind === "app") score -= 5
+  // An important entry wins ties with equal matches, never a better match.
+  if (entry.important) score -= 1
 
   return score * 1000 + searchDepthFor(items, entry.id) * 25 + entry.order
 }

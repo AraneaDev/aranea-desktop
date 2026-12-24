@@ -6,6 +6,8 @@ var DISK_CRITICAL = 97
 var DISK_CLEAR = 88
 var LOOP_EXITS = 3
 var LOOP_WINDOW_MS = 5 * 60 * 1000
+// A one-off container that failed longer ago than this is no longer an issue.
+var SETTLED_MS = 24 * 60 * 60 * 1000
 
 var GLYPH_UNIT = String.fromCodePoint(0xf0493)
 var GLYPH_DISK = String.fromCodePoint(0xf02ca)
@@ -430,6 +432,8 @@ if (typeof module !== "undefined")
  * @property {string} last - last action seen: "die" or "start"
  * @property {number} lastExit - exit code of the last die (0 when running)
  * @property {boolean} [oomKilled] - the kernel killed it for memory since its last start
+ * @property {number} [endedAt] - when it stopped (ms), once inspected
+ * @property {string} [restart] - its restart policy, once inspected
  */
 
 /**
@@ -802,8 +806,57 @@ function pruneDockerHistory(history, now) {
 }
 
 /**
+ * Names of failed containers whose end time and restart policy are not known
+ * yet. A new event replaces the entry, so a later stop is looked up again.
+ * @param {?{[key: string]: DockerHistoryEntry}} history - history by container name
+ * @returns {Array<string>} container names to inspect
+ */
+function uninspected(history) {
+  return Object.keys(history || {}).filter(function (name) {
+    var h = history[name]
+    return h.last === "die" && isFailedExit(h) && h.restart === undefined
+  })
+}
+
+/**
+ * Adds the end time and restart policy from `docker inspect` to a copy of the
+ * history. Lines are "/name", FinishedAt and policy, separated by tabs;
+ * containers that run again by now stay as they are.
+ * @param {?{[key: string]: DockerHistoryEntry}} history - history by container name
+ * @param {string} text - the command output
+ * @returns {{[key: string]: DockerHistoryEntry}} the new history
+ */
+function applyInspection(history, text) {
+  var next = Object.assign({}, history || {})
+  String(text || "")
+    .split("\n")
+    .forEach(function (line) {
+      var f = line.split("\t")
+      var name = f[0].replace(/^\//, "")
+      var h = next[name]
+      // Docker writes nanoseconds, which Date.parse may refuse.
+      var ended = Date.parse(String(f[1] || "").replace(/\.\d+/, ""))
+      if (f.length < 3 || !h || h.last !== "die" || isNaN(ended)) return
+      next[name] = Object.assign({}, h, { endedAt: ended, restart: f[2].trim() })
+    })
+  return next
+}
+
+/**
+ * Whether a failed container is old news: it ended over SETTLED_MS ago and
+ * Docker was never meant to restart it. One with a restart policy should be
+ * running, so it stays a problem; so does one not inspected yet.
+ * @param {DockerHistoryEntry} entry - the container's history entry
+ * @param {number} now - current time in ms
+ * @returns {boolean} true when it should no longer be listed
+ */
+function isSettled(entry, now) {
+  return entry.restart === "no" && now - Number(entry.endedAt) > SETTLED_MS
+}
+
+/**
  * Lists container problems: a restart loop (LOOP_EXITS exits within the
- * window) or a last exit with a non-zero code.
+ * window) or a last exit with a non-zero code that has not settled.
  * @param {?{[key: string]: DockerHistoryEntry}} history - history by container name
  * @param {number} now - current time in ms
  * @returns {Array<Problem>} container problems
@@ -816,7 +869,7 @@ function containerProblems(history, now) {
       return now - t <= LOOP_WINDOW_MS
     }).length
     var loop = exits >= LOOP_EXITS
-    if (!loop && !(h.last === "die" && isFailedExit(h))) continue
+    if (!loop && !(h.last === "die" && isFailedExit(h) && !isSettled(h, now))) continue
     out.push({
       key: "container:" + name,
       check: "container",
@@ -1004,11 +1057,11 @@ function outlineIndex(rows, key, keyboard) {
 }
 
 /**
- * The key-hint line: Enter opens the outlined problem.
+ * The key-hint line: left and right switch pages, Enter opens the target.
  * @returns {string} the hint
  */
 function keyHint() {
-  return "↑↓ move · enter open"
+  return "←→ page · ↑↓ move · enter open"
 }
 
 if (typeof module !== "undefined") {
@@ -1030,6 +1083,8 @@ if (typeof module !== "undefined") {
     recordDockerEvent: recordDockerEvent,
     containerProblems: containerProblems,
     pruneDockerHistory: pruneDockerHistory,
+    uninspected: uninspected,
+    applyInspection: applyInspection,
     parseDockerPs: parseDockerPs,
     seedDockerHistory: seedDockerHistory,
     humanBytes: humanBytes,

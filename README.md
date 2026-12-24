@@ -21,17 +21,15 @@ integrations share an obsidian, mint, and violet palette.
 
 ![Aranea desktop showcase](screenshots/hero-showcase.gif)
 
-[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](https://araneadev.github.io/aranea-desktop/desktop/gallery) · [Documentation](#documentation)
+[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](https://aranea-desktop.aranea.dev/desktop/gallery) · [Documentation](#documentation)
 
 ## Install
 
-Aranea runs on [Omarchy](https://omarchy.org). Clone the repository and open the
-guided installer:
+Aranea runs on [Omarchy](https://omarchy.org). This downloads the latest release
+and opens the guided installer:
 
 ```bash
-git clone https://github.com/AraneaDev/aranea-desktop.git
-cd aranea-desktop
-./installer
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash
 ```
 
 Choose **Install/update**, then a profile. The installer also offers diagnosis,
@@ -43,15 +41,14 @@ repair, and removal. It uses `gum` and `jq`, alongside Omarchy's own commands.
 | `minimal` | The core theme and GTK styling.                                                               |
 | `no_apps` | The theme and GTK styling, plus cursor and icons, without the extra application integrations. |
 
-For a direct installation or a preview:
+Run the same line again to update. To install without the menu:
 
 ```bash
-scripts/install.sh --profile full --yes
-scripts/install.sh --profile full --dry-run --yes
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash -s -- --profile full --yes
 ```
 
 To update, run the installer again with your selected profile. See
-[Get started](https://araneadev.github.io/aranea-desktop/get-started/installation) for activation, local development
+[Get started](https://aranea-desktop.aranea.dev/get-started/installation) for activation, local development
 sources, the boot splash, and removal.
 
 ## Explore the desktop
@@ -73,9 +70,9 @@ Keyboard hints appear inside the menu and panels.
 | **Updates**           | Check repository and AUR packages, then install through Omarchy's native tools.                                                    |
 | **Passwordless sudo** | Choose a duration and authenticate to enable it; click again to disable. White means enabled.                                      |
 
-**Emojis**, **Reminders**, and the **Image picker** also render in Aranea's Straylight surfaces.
+**Emojis**, **Reminders**, the **Dock**, and the **Image picker** also render in Aranea's Straylight surfaces.
 
-See [Using the desktop](https://araneadev.github.io/aranea-desktop/all-pages#using-the-desktop) for every panel and its keys.
+See [Using the desktop](https://aranea-desktop.aranea.dev/all-pages#using-the-desktop) for every panel and its keys.
 
 ### Personalize it
 
@@ -86,8 +83,8 @@ wallpaper schedule. **Silken Vault** is the default wallpaper; **Inter** and
 
 The collection includes thirty cyberpunk wallpapers, from city streets and
 command rooms to ocean, orbit, and spider artwork. Browse them in the
-[wallpaper gallery](https://araneadev.github.io/aranea-desktop/desktop/gallery#wallpapers) and use the
-[configuration guide](https://araneadev.github.io/aranea-desktop/customize/settings) for preferences and schedules.
+[wallpaper gallery](https://aranea-desktop.aranea.dev/desktop/gallery#wallpapers) and use the
+[configuration guide](https://aranea-desktop.aranea.dev/customize/settings) for preferences and schedules.
 
 ## Screensavers
 
@@ -118,35 +115,35 @@ activation uses the managed session integration and Omarchy's idle service.
 Stock Omarchy remains an automatic fallback; **Silk Chamber** is a standalone
 experiment outside the picker.
 
-See [screensaver setup and timing](https://araneadev.github.io/aranea-desktop/customize/screensavers#choose-screensavers-and-timing)
+See [screensaver setup and timing](https://aranea-desktop.aranea.dev/customize/screensavers#choose-screensavers-and-timing)
 for requirements and behavior, or the [model and scene guide](branding/3d/README.md)
 for standalone previews and asset development.
 
 ## Gallery
 
-The hero above tours the desktop. Browse the [complete gallery](https://araneadev.github.io/aranea-desktop/desktop/gallery)
+The hero above tours the desktop. Browse the [complete gallery](https://aranea-desktop.aranea.dev/desktop/gallery)
 for panels, settings, applications, the lock screen, boot splash,
-[all nine screensavers](https://araneadev.github.io/aranea-desktop/desktop/gallery#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
+[all nine screensavers](https://aranea-desktop.aranea.dev/desktop/gallery#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
 captures use demonstration data.
 
-[![Desktop with Silken Vault](screenshots/desktop.png)](https://araneadev.github.io/aranea-desktop/desktop/gallery)
+[![Desktop with Silken Vault](screenshots/desktop.webp)](https://aranea-desktop.aranea.dev/desktop/gallery)
 
 ## Documentation
 
 Read the documentation at
-[araneadev.github.io/aranea-desktop](https://araneadev.github.io/aranea-desktop/),
-starting from [all pages](https://araneadev.github.io/aranea-desktop/all-pages), or go
+[aranea-desktop.aranea.dev](https://aranea-desktop.aranea.dev/),
+starting from [all pages](https://aranea-desktop.aranea.dev/all-pages), or go
 directly to your task:
 
-| Task                                            | Guide                                                                                                                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Install, update, activate, or remove            | [Installation](https://araneadev.github.io/aranea-desktop/get-started/installation)                                                                                                               |
-| Learn the controls                              | [Using the desktop](https://araneadev.github.io/aranea-desktop/all-pages#using-the-desktop)                                                                                                       |
-| Change settings, screensavers, and integrations | [Aranea settings](https://araneadev.github.io/aranea-desktop/customize/settings)                                                                                                                  |
-| Diagnose or repair an installation              | [Troubleshooting](https://araneadev.github.io/aranea-desktop/troubleshooting/doctor)                                                                                                              |
-| Drive the scripts from other tools              | [Automation](https://araneadev.github.io/aranea-desktop/automation/scripts)                                                                                                                       |
-| Browse the visual system and assets             | [Visual language](https://araneadev.github.io/aranea-desktop/develop/visual-language) · [Fonts](fonts/README.md) · [Icons](https://araneadev.github.io/aranea-desktop/develop/icons)              |
-| Develop, test, capture, or release              | [Development](https://araneadev.github.io/aranea-desktop/develop/development) · [Architecture](https://araneadev.github.io/aranea-desktop/develop/architecture) · [Contributing](CONTRIBUTING.md) |
+| Task                                            | Guide                                                                                                                                                                           |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install, update, activate, or remove            | [Installation](https://aranea-desktop.aranea.dev/get-started/installation)                                                                                                      |
+| Learn the controls                              | [Using the desktop](https://aranea-desktop.aranea.dev/all-pages#using-the-desktop)                                                                                              |
+| Change settings, screensavers, and integrations | [Aranea settings](https://aranea-desktop.aranea.dev/customize/settings)                                                                                                         |
+| Diagnose or repair an installation              | [Troubleshooting](https://aranea-desktop.aranea.dev/troubleshooting/doctor)                                                                                                     |
+| Drive the scripts from other tools              | [Automation](https://aranea-desktop.aranea.dev/automation/scripts)                                                                                                              |
+| Browse the visual system and assets             | [Visual language](https://aranea-desktop.aranea.dev/develop/visual-language) · [Fonts](fonts/README.md) · [Icons](https://aranea-desktop.aranea.dev/develop/icons)              |
+| Develop, test, capture, or release              | [Development](https://aranea-desktop.aranea.dev/develop/development) · [Architecture](https://aranea-desktop.aranea.dev/develop/architecture) · [Contributing](CONTRIBUTING.md) |
 
 Helpers run from the checkout's `scripts/` directory or from the installed
 `~/.config/omarchy/themes/aranea/scripts/` directory.
@@ -162,7 +159,7 @@ install profile, the affected surface, and the output of
 ### Contribute
 
 Read [Contributing](CONTRIBUTING.md) for checks, conventional commits, and
-releases. The [development guide](https://araneadev.github.io/aranea-desktop/develop/development) covers token generation,
+releases. The [development guide](https://aranea-desktop.aranea.dev/develop/development) covers token generation,
 focused tests, and screenshot capture. Aranea's identity and canonical spider
 mark are fixed; user preferences live in Settings.
 

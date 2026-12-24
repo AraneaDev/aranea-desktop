@@ -324,7 +324,7 @@ Item {
           text: "CAPS LOCK"
           color: Aranea.DesignTokens.attention
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           font.bold: true
           font.letterSpacing: 1
         }
@@ -344,7 +344,7 @@ Item {
           text: root.keyboardLayout
           color: Commons.Color.lock.text
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           font.bold: true
           font.letterSpacing: 1
         }
@@ -427,7 +427,7 @@ Item {
             elide: Text.ElideRight
             color: Commons.Color.lock.placeholder
             font.family: Aranea.Typography.uiFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
           }
         }
 
@@ -547,7 +547,7 @@ Item {
           textFormat: Text.PlainText
           color: root.armedPowerAction === "suspend" ? Aranea.DesignTokens.attention : Commons.Color.lock.text
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           font.bold: root.armedPowerAction === "suspend"
           font.letterSpacing: 1
         }
@@ -580,7 +580,7 @@ Item {
           textFormat: Text.PlainText
           color: root.armedPowerAction === "poweroff" ? Aranea.DesignTokens.urgent : Commons.Color.lock.text
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           font.bold: root.armedPowerAction === "poweroff"
           font.letterSpacing: 1
         }

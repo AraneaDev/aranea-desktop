@@ -86,6 +86,7 @@ Column {
     Aranea.FilamentSwitch {
       id: nightSwitch
       objectName: "nightlightSwitch"
+      Accessible.name: "Night light"
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       checked: toggles.nightOn
@@ -117,6 +118,7 @@ Column {
     Aranea.FilamentSwitch {
       id: stayAwakeSwitch
       objectName: "stayAwakeSwitch"
+      Accessible.name: "Stay awake"
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       checked: toggles.stayAwakeOn
@@ -151,6 +153,7 @@ Column {
       Aranea.FilamentSwitch {
         id: kbdSwitch
         objectName: "kbdSwitch"
+        Accessible.name: "Keyboard light"
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         checked: toggles.kbdLevel > 0
@@ -178,6 +181,7 @@ Column {
       Aranea.FilamentSlider {
         id: kbdSlider
         objectName: "kbdSlider"
+        Accessible.name: "Keyboard light"
         anchors.fill: parent
         minimum: 0
         maximum: Math.max(1, toggles.kbdMax)

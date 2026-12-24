@@ -64,7 +64,7 @@ SettingsSection {
   SettingsLabel {
     Layout.fillWidth: true
     text: 'Used across Aranea panels, Files and desktop controls.'
-    opacity: 0.7
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   GridLayout {
     Layout.fillWidth: true
@@ -137,6 +137,6 @@ SettingsSection {
     visible: !!text
     text: section.error || section.result || (!section.available ? 'Font preferences unavailable. Retry, or reset and Apply to restore defaults.' : '')
     color: section.error ? Commons.Color.red : Commons.Color.foreground
-    opacity: 0.8
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
 }

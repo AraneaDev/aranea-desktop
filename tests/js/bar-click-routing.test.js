@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const { test } = require("node:test")
-const source = fs.readFileSync("plugins/araneadev.bar/Bar.qml", "utf8")
+const source = fs.readFileSync("plugins/araneadev.bar/BarClicks.qml", "utf8")
 const body = ["moduleTargetClickable", "moduleTargetContainsPoint", "moduleClickTargetAt"]
   .map((name) => source.match(new RegExp(`  function ${name}\\([^)]*\\) \\{[\\s\\S]*?\\n  \\}`))[0])
   .join("\n")

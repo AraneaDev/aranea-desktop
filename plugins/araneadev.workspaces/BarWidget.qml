@@ -341,7 +341,7 @@ Item {
     }
     Text {
       anchors.centerIn: parent
-      text: "☷"
+      text: String.fromCodePoint(0xf0bca)
       color: root.bar ? root.bar.foreground : Commons.Color.foreground
       font.family: Aranea.Typography.iconFamily
       font.pixelSize: Style.font.title

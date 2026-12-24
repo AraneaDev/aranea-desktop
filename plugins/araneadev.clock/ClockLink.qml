@@ -5,7 +5,6 @@
 // keyboard focus and never draws an outline, as in stock.
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 ClockTarget {
@@ -18,7 +17,7 @@ ClockTarget {
   // The text colour at rest.
   property color restColor: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
   // The text size in px.
-  property real pixelSize: Style.font.caption
+  property real pixelSize: Style.font.bodySmall
   // Whether the text is bold.
   property bool bold: false
   // Letter spacing in px.
@@ -52,8 +51,7 @@ ClockTarget {
     onClicked: if (link.clickSettled())
       link.clicked()
   }
-  PanelToolTip {
-    fontFamily: Aranea.Typography.uiFamily
+  Aranea.PanelHint {
     visible: link.hot && link.tooltipText !== ""
     text: link.tooltipText
   }

@@ -14,7 +14,6 @@
 // qmllint disable missing-property
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "ClickSettle.js" as ClickSettle
 
 Item {
@@ -99,7 +98,7 @@ Item {
       text: String.fromCodePoint(0xf0156)
       color: forgetLabel.color
       font.family: Typography.iconFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Text {
       id: forgetLabel
@@ -107,7 +106,7 @@ Item {
       text: "Forget"
       color: forgetBtn.bright ? DesignTokens.urgent : Util.alpha(DesignTokens.urgent, 0.7)
       font.family: Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
   }
   MouseArea {
@@ -137,8 +136,7 @@ Item {
       }
     }
   }
-  PanelToolTip {
-    fontFamily: Typography.uiFamily
+  PanelHint {
     objectName: "forgetTip"
     visible: forgetHover.hovered
     text: forgetBtn.tooltipText

@@ -39,10 +39,12 @@ Aranea.FilamentPill {
       event.accepted = true
     }
   }
-  Rectangle {
+  Aranea.CutPlate {
     anchors.fill: parent
     z: -1
-    radius: Style.space(3)
+    // Square under the focus brackets, which mark all four corners.
+    cut: button.hasCursor ? 0 : Aranea.Straylight.smallCut
+    borderColor: button.variant === 'secondary' ? Util.alpha(Aranea.DesignTokens.accent, 0.28) : button.variant === 'primary' ? Util.alpha(Aranea.DesignTokens.accent, 0.6) : 'transparent'
     color: Util.alpha(Commons.Color.foreground, button.pointerPressed ? 0.14 : button.variant === 'secondary' ? 0.065 : 0)
     Behavior on color {
       enabled: Aranea.DesignTokens.motionEnabled
@@ -75,7 +77,7 @@ Aranea.FilamentPill {
     color: button.labelColor
     text: button.text
     font.family: button.labelFontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.letterSpacing: 0
   }
 }

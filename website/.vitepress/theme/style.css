@@ -568,3 +568,133 @@
 .dark .VPDoc .aside-curtain {
   display: none;
 }
+
+/* Keep the project mark alongside the introduction at wide widths. */
+.VPHome .VPHero .container {
+  position: relative;
+  align-items: flex-start;
+}
+.VPHome .VPHero .main {
+  width: 100%;
+  min-width: 0;
+}
+.VPHome .VPHero .name {
+  font: 750 15px/1.4 var(--ar-mono);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.VPHome .VPHero .text {
+  margin-top: 12px;
+  max-width: 22ch;
+  font: 700 clamp(1.75rem, 4.2vw, 3.65rem)/1.12 var(--ar-mono);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.VPHome .VPHero .tagline {
+  max-width: 57ch;
+  font: 400 clamp(1rem, 1.4vw, 1.2rem)/1.6 var(--ar-sans);
+  text-wrap: pretty;
+}
+.VPHome .VPHero .actions {
+  padding-top: 24px;
+}
+.VPHome .VPHero .VPButton {
+  min-height: 44px;
+  line-height: 42px;
+}
+.VPHome .vp-doc > div > :is(p, ul, ol) {
+  max-width: 74ch;
+}
+.VPHome .vp-doc > div > p {
+  text-wrap: pretty;
+}
+.VPHome .vp-doc h2 {
+  margin-top: 42px;
+}
+@media (min-width: 768px) {
+  .VPHome .VPHero .main {
+    width: 68%;
+  }
+  .VPHome .VPHero .container::after {
+    content: "";
+    position: absolute;
+    width: 24%;
+    aspect-ratio: 1;
+    right: 3%;
+    top: 50%;
+    transform: translateY(-50%);
+    background:
+      var(--project-mark) center / 68% no-repeat,
+      linear-gradient(var(--ar-accent), var(--ar-accent)) left top / 18% 2px no-repeat,
+      linear-gradient(var(--ar-violet), var(--ar-violet)) right bottom / 18% 2px no-repeat,
+      linear-gradient(#edf3f609 1px, transparent 1px) center / 12.5% 12.5%,
+      linear-gradient(90deg, #edf3f609 1px, transparent 1px) center / 12.5% 12.5%,
+      var(--ar-chrome);
+    border: 1px solid var(--ar-edge);
+    border-radius: 6px;
+    box-shadow: 0 16px 48px #08090b14;
+  }
+}
+@media (max-width: 959px) {
+  .VPNavBar .title {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .VPNavBar .logo {
+    height: 24px;
+    margin-right: 6px;
+  }
+  .VPNavBar .VPNavBarSearchButton {
+    padding: 0;
+  }
+}
+@media (max-width: 420px) {
+  .VPHome .VPHero {
+    padding-top: calc(var(--vp-nav-height) + 32px);
+    padding-bottom: 32px;
+  }
+  .VPHome .VPHero .VPButton {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .VPHome .VPHero .actions {
+    row-gap: 4px;
+  }
+}
+.vp-doc img[role="button"]:focus-visible {
+  outline: 3px solid var(--vp-c-brand-1);
+  outline-offset: -5px;
+}
+@media (pointer: coarse) {
+  .ar-caption a,
+  .ar-more {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  .VPNavBar .VPNavBarMenuLink,
+  .VPNavBar .VPNavBarMenuGroup .button {
+    padding-inline: 7px;
+  }
+  .VPNavBar .DocSearch-Button-Keys,
+  .VPNavBar .DocSearch-Button-Placeholder {
+    display: none;
+  }
+  .VPNavBar .VPNavBarSearch {
+    padding-left: 12px;
+  }
+}
+
+:root {
+  --project-mark: url("../../../branding/marks/aranea-primary.svg");
+}
+.vp-doc h3.ar-tile-title {
+  margin: 0;
+  font-size: 15px;
+}
+.vp-doc h3.ar-tile-title::before {
+  content: none;
+}

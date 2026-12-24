@@ -206,7 +206,7 @@ ColumnLayout {
     text: page.saver.mode === 'shuffle' ? strings.t('screensavers.shuffleCurrent') : strings.t('screensavers.current').arg((page.choices.filter(function (value) {
         return value.id === page.saver.selectedId
       })[0] || {}).label || strings.t('screensavers.unknown'))
-    opacity: 0.75
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   GridLayout {
     objectName: 'screensaverGallery'
@@ -255,8 +255,8 @@ ColumnLayout {
           SettingsLabel {
             width: parent.width
             text: tile.modelData.available !== true ? strings.t('screensavers.unavailable') : page.saver.mode === 'single' && page.saver.selectedId === tile.modelData.id ? strings.t('screensavers.currentMarker') : tile.modelData.renderer || ''
-            font.pixelSize: Style.font.caption
-            opacity: 0.7
+            font.pixelSize: Style.font.bodySmall
+            opacity: Aranea.DesignTokens.secondaryOpacity
           }
         }
       }
@@ -303,7 +303,7 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: page.modeDraft === 'shuffle' || !!(page.choice && page.choice.description)
     text: page.modeDraft === 'shuffle' ? strings.t('screensavers.shuffleHelp') : page.choice ? page.choice.description || '' : ''
-    opacity: 0.7
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   Flow {
     Layout.fillWidth: true
@@ -334,8 +334,8 @@ ColumnLayout {
   SettingsLabel {
     Layout.fillWidth: true
     text: strings.t('screensavers.previewHelp')
-    font.pixelSize: Style.font.caption
-    opacity: 0.7
+    font.pixelSize: Style.font.bodySmall
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   SettingsLabel {
     Layout.fillWidth: true
@@ -343,7 +343,7 @@ ColumnLayout {
     text: [page.feedback('screensaver'), page.feedback('screensaver-preview')].filter(function (value) {
       return !!value
     }).join(' · ')
-    opacity: 0.75
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   SettingsLabel {
     Layout.fillWidth: true
@@ -362,8 +362,8 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: !!page.saver.integration && page.saver.integration.reachable === false
     text: strings.t('screensavers.automaticMissing')
-    font.pixelSize: Style.font.caption
-    opacity: 0.7
+    font.pixelSize: Style.font.bodySmall
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   SettingsSection {
     Layout.fillWidth: true
@@ -371,8 +371,8 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: strings.t('screensavers.timingHelp')
-      font.pixelSize: Style.font.caption
-      opacity: 0.7
+      font.pixelSize: Style.font.bodySmall
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     GridLayout {
       Layout.fillWidth: true
@@ -401,7 +401,7 @@ ColumnLayout {
               color: Util.alpha(Commons.Color.foreground, 0.04)
               border.width: 1
               border.color: Util.alpha(Commons.Color.foreground, 0.18)
-              radius: Style.space(3)
+              radius: 0
               Aranea.FocusFrame {
                 anchors.fill: parent
                 focused: minutes.activeFocus
@@ -436,14 +436,14 @@ ColumnLayout {
           SettingsLabel {
             Layout.fillWidth: true
             text: strings.t('screensavers.minutes')
-            font.pixelSize: Style.font.caption
-            opacity: 0.7
+            font.pixelSize: Style.font.bodySmall
+            opacity: Aranea.DesignTokens.secondaryOpacity
           }
           SettingsLabel {
             Layout.fillWidth: true
             text: strings.t('screensavers.configured').arg(page.duration(page.idle[durationField.modelData]))
-            font.pixelSize: Style.font.caption
-            opacity: 0.75
+            font.pixelSize: Style.font.bodySmall
+            opacity: Aranea.DesignTokens.secondaryOpacity
           }
         }
       }
@@ -477,7 +477,7 @@ ColumnLayout {
       Layout.fillWidth: true
       visible: !!page.feedback('screensaver-timing')
       text: page.feedback('screensaver-timing')
-      opacity: 0.75
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     SettingsLabel {
       Layout.fillWidth: true
@@ -491,7 +491,7 @@ ColumnLayout {
       text: [page.idle.stayAwake === true ? strings.t('screensavers.stayAwake') : '', page.idle.screensaverOff === true ? strings.t('screensavers.saverOff') : ''].filter(function (value) {
         return !!value
       }).join(' ')
-      opacity: 0.75
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
   }
   SettingsSection {
@@ -500,8 +500,8 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: 'Choose shuffle filtering, battery throttling, corner HUD, and audio reactivity.'
-      font.pixelSize: Style.font.caption
-      opacity: 0.7
+      font.pixelSize: Style.font.bodySmall
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     RowLayout {
       Layout.fillWidth: true
@@ -617,7 +617,7 @@ ColumnLayout {
       Layout.fillWidth: true
       visible: !!page.feedback('screensaver-options')
       text: page.feedback('screensaver-options')
-      opacity: 0.75
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     SettingsLabel {
       Layout.fillWidth: true

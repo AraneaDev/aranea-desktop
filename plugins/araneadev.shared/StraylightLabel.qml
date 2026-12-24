@@ -16,7 +16,7 @@ Text {
   elide: Text.ElideRight
   color: secondary ? DesignTokens.strandEnd : DesignTokens.accent
   font.family: Typography.technicalFamily
-  font.pixelSize: Style.font.caption
+  font.pixelSize: Style.font.bodySmall
   font.capitalization: tracked ? Font.AllUppercase : Font.MixedCase
-  font.letterSpacing: tracked ? Style.font.caption * Straylight.labelTracking : 0
+  font.letterSpacing: tracked ? Style.font.bodySmall * Straylight.labelTracking : 0
 }

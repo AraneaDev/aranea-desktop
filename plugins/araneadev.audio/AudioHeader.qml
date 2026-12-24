@@ -6,7 +6,6 @@
 // moved onto it since.
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -58,13 +57,14 @@ Aranea.DropdownHeader {
       anchors.verticalCenter: parent.verticalCenter
       text: "MUTE ALL"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Aranea.FilamentSwitch {
       objectName: "muteSwitch"
+      Accessible.name: "Sound"
       anchors.verticalCenter: parent.verticalCenter
       checked: header.anyAudible
       hasCursor: header.hasCursor
@@ -82,9 +82,8 @@ Aranea.DropdownHeader {
           header.entered()
         }
       }
-      PanelToolTip {
+      Aranea.PanelHint {
         id: tip
-        fontFamily: Aranea.Typography.uiFamily
         visible: switchHover.hovered && header.hint !== ""
         text: header.hint
       }

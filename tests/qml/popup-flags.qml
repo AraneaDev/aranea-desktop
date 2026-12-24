@@ -11,7 +11,7 @@ ShellRoot {
   }
   FileView {
     id: production
-    path: Quickshell.shellDir + "/plugins/araneadev.bar/Bar.qml"
+    path: Quickshell.shellDir + "/plugins/araneadev.bar/BarTooltipWindow.qml"
     blockLoading: true
   }
   Component.onCompleted: t.step(0, function () {

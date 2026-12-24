@@ -8,7 +8,7 @@ choice in the window you came from.
 The picker labels links, paths, colors, code, images and text. Likely secrets are
 masked, and leave the history after ten minutes unless you pin them.
 
-![Aranea clipboard picker](../../screenshots/clipboard.png)
+![Aranea clipboard picker](../../screenshots/clipboard.webp)
 
 | Key                 | What it does                                     |
 | ------------------- | ------------------------------------------------ |

@@ -30,6 +30,8 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=tools/lib/render-capture.sh
+source "$repo_root/tools/lib/render-capture.sh"
 
 output=""
 size="3840x2160"
@@ -100,7 +102,7 @@ quickshell_path="$(command -v "$quickshell_bin" 2>/dev/null)" || die "quickshell
 command -v magick >/dev/null 2>&1 || die "ImageMagick (magick) is required"
 
 if [[ -z "$background" ]]; then
-  background="$repo_root/backgrounds/variants/silken-vault.png"
+  background="$repo_root/backgrounds/variants/silken-vault.jpg"
 fi
 [[ -f "$background" ]] || die "missing background: $background"
 background="$(readlink -f -- "$background")"
@@ -116,6 +118,7 @@ cleanup() {
     kill -- "-$qs_pid" 2>/dev/null || true
     wait "$qs_pid" 2>/dev/null || true
   fi
+  render_capture_stop_display
   rm -rf -- "$work"
   [[ -z "$staged" ]] || rm -f -- "$staged"
 }
@@ -260,12 +263,13 @@ ShellRoot {
 }
 QML
 
-# From the scratch directory with no display, compositor, session bus or
+render_capture_start_display "$work"
+# From the scratch directory with no live display, compositor, session bus or
 # desktop platform theme; setsid makes it lead its own process group, so
 # cleanup also stops anything it started.
 (cd "$work" && exec setsid env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u HYPRLAND_INSTANCE_SIGNATURE \
   -u QT_QPA_PLATFORMTHEME -u QT_STYLE_OVERRIDE -u QT_SCREEN_SCALE_FACTORS -u QT_AUTO_SCREEN_SCALE_FACTOR \
-  QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR="$scale" \
+  "${render_display[@]}" QT_SCALE_FACTOR="$scale" \
   XDG_RUNTIME_DIR="$work/run" XDG_CACHE_HOME="$work/cache" \
   ARANEA_LOCK_RENDER_OUTPUT="$work/grab.png" ARANEA_LOCK_RENDER_BACKGROUND="$background" \
   ARANEA_LOCK_RENDER_WIDTH="$((width / scale))" ARANEA_LOCK_RENDER_HEIGHT="$((height / scale))" \

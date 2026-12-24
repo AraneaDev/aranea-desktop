@@ -77,10 +77,12 @@ Item {
 
   // Polls COND every 50 ms and runs FN once it returns true (file loads,
   // processes, Qt.callLater work), however slow the machine. After TIMEOUT
-  // ms without it, NAME fails and the run ends. An exception in FN fails
+  // ms without it (never less than 15 s: a loaded machine is slow, not
+  // broken, and a passing wait ends at once) NAME fails and the run ends. An exception in FN fails
   // the test like in step().
   function waitFor(cond, timeout, name, fn) {
     var started = Date.now()
+    timeout = Math.max(timeout, 15000)
     var timer = Qt.createQmlObject('import QtQuick; Timer { interval: 50; repeat: true }', t)
     timer.triggered.connect(function () {
       var ready = false

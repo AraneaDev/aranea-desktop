@@ -74,6 +74,10 @@ settings_installed=false
 emojis_installed=false
 reminders_installed=false
 image_picker_installed=false
+mv7plus_installed=false
+# Summoned cards and the dock, which replace an Omarchy plugin of the same
+# name, as found.
+cards_installed=()
 vpn_installed=false
 sudo_installed=false
 sudo_marker="$state_root/sudo-widget-placed"
@@ -93,11 +97,20 @@ for dir in "$given_config_dir" "$config_dir"; do
   [[ -f "$dir/plugins/araneadev.monitor/manifest.json" ]] && monitor_installed=true
   [[ -f "$dir/plugins/araneadev.network/manifest.json" ]] && network_installed=true
   [[ -f "$dir/plugins/araneadev.power/manifest.json" ]] && power_installed=true
+  [[ -f "$dir/plugins/araneadev.mv7plus/manifest.json" ]] && mv7plus_installed=true
   [[ -f "$dir/plugins/araneadev.weather/manifest.json" ]] && weather_installed=true
   [[ -f "$dir/plugins/araneadev.tray/manifest.json" ]] && tray_installed=true
   [[ -f "$dir/plugins/araneadev.agents/manifest.json" ]] && agents_installed=true
   [[ -f "$dir/plugins/araneadev.vpn/manifest.json" ]] && vpn_installed=true
 done
+for card in speedtest disk-speedtest wifiqr fingerprint dock; do
+  for dir in "$given_config_dir" "$config_dir"; do
+    [[ -f "$dir/plugins/araneadev.$card/manifest.json" ]] || continue
+    cards_installed+=("$card")
+    break
+  done
+done
+cards_json="$(jq -cn '$ARGS.positional' --args -- ${cards_installed[@]+"${cards_installed[@]}"})"
 # Removes the temp file on exit.
 cleanup() { rm -f "$tmp_file"; }
 trap cleanup EXIT
@@ -119,7 +132,7 @@ note_polkit_handover() {
   fi
 }
 
-jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson emojis "$emojis_installed" --argjson reminders "$reminders_installed" --argjson imagePicker "$image_picker_installed" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
+jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --argjson placeSudo "$place_sudo" --argjson settings "$settings_installed" --argjson emojis "$emojis_installed" --argjson reminders "$reminders_installed" --argjson imagePicker "$image_picker_installed" --argjson cards "$cards_json" --argjson place "$place_bell" --argjson placeHealth "$place_health" --argjson audio "$audio_installed" --argjson bluetooth "$bluetooth_installed" --argjson clock "$clock_installed" --argjson worldclock "$worldclock_installed" --argjson monitor "$monitor_installed" --argjson network "$network_installed" --argjson power "$power_installed" --argjson mv7plus "$mv7plus_installed" --argjson weather "$weather_installed" --argjson tray "$tray_installed" --argjson agents "$agents_installed" --argjson vpn "$vpn_installed" --argjson placeVpn "$place_vpn" '
   include "sudo-shell-config";
   include "clock-shell-config";
   def entry_id: if type == "string" then . else .id? end;
@@ -188,6 +201,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
              | if $monitor and . == "omarchy.monitor" then "araneadev.monitor" else . end
              | if $network and . == "omarchy.network" then "araneadev.network" else . end
              | if $power and . == "omarchy.power" then "araneadev.power" else . end
+             | if $mv7plus and . == "omarchy.mv7plus" then "araneadev.mv7plus" else . end
              | if $weather and . == "omarchy.weather" then "araneadev.weather" else . end
              | if $tray and . == "omarchy.tray" then "araneadev.tray" else . end
              | if $agents and . == "omarchy.agents" then "araneadev.agents" else . end
@@ -201,6 +215,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
              elif $monitor and type == "object" and .id == "omarchy.monitor" then .id = "araneadev.monitor"
              elif $network and type == "object" and .id == "omarchy.network" then .id = "araneadev.network"
              elif $power and type == "object" and .id == "omarchy.power" then .id = "araneadev.power"
+             elif $mv7plus and type == "object" and .id == "omarchy.mv7plus" then .id = "araneadev.mv7plus"
              elif $weather and type == "object" and .id == "omarchy.weather" then .id = "araneadev.weather"
              elif $tray and type == "object" and .id == "omarchy.tray" then .id = "araneadev.tray"
              elif $agents and type == "object" and .id == "omarchy.agents" then .id = "araneadev.agents"
@@ -249,7 +264,8 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
     ] + (if $settings then [{id: "araneadev.settings"}] else [] end)
       + (if $emojis then [{id: "araneadev.emojis"}] else [] end)
       + (if $reminders then [{id: "araneadev.reminders"}] else [] end)
-      + (if $imagePicker then [{id: "araneadev.image-picker"}] else [] end) | dedupe_by_id)
+      + (if $imagePicker then [{id: "araneadev.image-picker"}] else [] end)
+      + ($cards | map({id: "araneadev.\(.)"})) | dedupe_by_id)
   | .disabledPlugins = (((.disabledPlugins // []) + [
       "omarchy.bar",
       "omarchy.clipboard",
@@ -260,7 +276,8 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       "omarchy.polkit"
     ] + (if $emojis then ["omarchy.emojis"] else [] end)
       + (if $reminders then ["omarchy.reminders"] else [] end)
-      + (if $imagePicker then ["omarchy.image-picker"] else [] end)) | unique | sort)
+      + (if $imagePicker then ["omarchy.image-picker"] else [] end)
+      + ($cards | map("omarchy.\(.)"))) | unique | sort)
   # Tell the host to re-enable the Omarchy plugin if the user ever disables
   # an Aranea clone by hand (host bookkeeping for cloned plugins; for polkit
   # this keeps an agent registered).
@@ -269,6 +286,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       + (if $emojis then ["araneadev.emojis"] else [] end)
       + (if $reminders then ["araneadev.reminders"] else [] end)
       + (if $imagePicker then ["araneadev.image-picker"] else [] end)
+      + ($cards | map("araneadev.\(.)"))
       + (if $audio then ["araneadev.audio"] else [] end)
       + (if $bluetooth then ["araneadev.bluetooth"] else [] end)
       + (if $clock then ["araneadev.clock"] else [] end)
@@ -276,6 +294,7 @@ jq -L "$(dirname "${BASH_SOURCE[0]}")/lib" --argjson sudo "$sudo_installed" --ar
       + (if $monitor then ["araneadev.monitor"] else [] end)
       + (if $network then ["araneadev.network"] else [] end)
       + (if $power then ["araneadev.power"] else [] end)
+      + (if $mv7plus then ["araneadev.mv7plus"] else [] end)
       + (if $weather then ["araneadev.weather"] else [] end)
       + (if $tray then ["araneadev.tray"] else [] end)
       + (if $agents then ["araneadev.agents"] else [] end)

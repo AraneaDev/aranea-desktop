@@ -1,7 +1,6 @@
 // Offscreen production workspace panel. No client, compositor or launch owner exists.
 import QtQuick
 import Quickshell
-import qs.Commons
 import "plugins/araneadev.workspaces" as Workspaces
 import "plugins/araneadev.shared" as Aranea
 
@@ -21,14 +20,12 @@ ShellRoot {
         source: Qt.resolvedUrl('background.png')
         fillMode: Image.PreserveAspectCrop
       }
-      Rectangle {
+      Aranea.StraylightSlab {
         x: 16
         y: 35
         width: panel.width + 40
         height: panel.implicitHeight + 40
-        color: Util.alpha(Aranea.DesignTokens.background, 0.96)
-        border.color: Aranea.DesignTokens.surfaceBorder
-        radius: Aranea.DesignTokens.cornerRadius
+        web: true
         Workspaces.WorkspacePanel {
           id: panel
           x: 20

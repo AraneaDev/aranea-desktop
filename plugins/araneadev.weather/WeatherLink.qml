@@ -10,7 +10,6 @@
 // (araneadev.shared), adapted to plain text.
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -24,7 +23,7 @@ Item {
   // The text colour at rest.
   property color restColor: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
   // The text size in px.
-  property real pixelSize: Style.font.caption
+  property real pixelSize: Style.font.bodySmall
   // Whether the text is bold.
   property bool bold: false
   // Letter spacing in px.
@@ -146,8 +145,7 @@ Item {
       link.hoveredMoved()
     }
   }
-  PanelToolTip {
-    fontFamily: Aranea.Typography.uiFamily
+  Aranea.PanelHint {
     visible: link.hot && link.tooltipText !== ""
     text: link.tooltipText
   }

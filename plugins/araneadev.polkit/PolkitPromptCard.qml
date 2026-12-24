@@ -141,7 +141,7 @@ ColumnLayout {
       text: PolkitLogic.contextLine(root.actionDescription, root.identityText, root.identityCount)
       color: root.dim
       font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       elide: Text.ElideRight
     }
     Text {
@@ -151,7 +151,7 @@ ColumnLayout {
       text: String.fromCodePoint(root.detailsOpen ? 0x25b4 : 0x25be) + " DETAILS"
       color: root.accent
       font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.weight: Font.Medium
       font.letterSpacing: root.letterSpacing
       Aranea.HoverTint {

@@ -495,7 +495,7 @@ jq -e '.bar.centerAnchor == "araneadev.clock" and .bar.layout.center == ["aranea
 # their settings, a legacy System-popup bar (power without display) gets
 # Display back just before power, and health shows in full again.
 retire_cfg="$test_root/retire-config/shell.json"
-for id in agents monitor power emojis reminders image-picker workspaces tray audio network; do
+for id in agents monitor power mv7plus emojis reminders speedtest disk-speedtest wifiqr fingerprint dock image-picker workspaces tray audio network; do
   mkdir -p "$test_root/retire-config/plugins/araneadev.$id"
   : >"$test_root/retire-config/plugins/araneadev.$id/manifest.json"
 done
@@ -513,6 +513,9 @@ jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "arane
   and ([.plugins[].id] | (index("araneadev.emojis") != null and index("araneadev.reminders") != null and index("araneadev.image-picker") != null and index("araneadev.workspaces") != null and index("araneadev.clipboard") != null))
   and (.disabledPlugins | (index("omarchy.emojis") != null and index("omarchy.reminders") != null and index("omarchy.image-picker") != null and index("omarchy.clipboard") != null))
   and ([.cloneSourceRestores[] | select(. == "araneadev.emojis" or . == "araneadev.reminders" or . == "araneadev.image-picker")] | length == 3)
+  and (["speedtest", "disk-speedtest", "wifiqr", "fingerprint", "dock"] - [.plugins[].id | ltrimstr("araneadev.")] == [])
+  and (["speedtest", "disk-speedtest", "wifiqr", "fingerprint", "dock"] - [.disabledPlugins[] | ltrimstr("omarchy.")] == [])
+  and (["speedtest", "disk-speedtest", "wifiqr", "fingerprint", "dock"] - [.cloneSourceRestores[] | ltrimstr("araneadev.")] == [])
   and ([.cloneSourceRestores[] | select(. == "araneadev.agents" or . == "araneadev.monitor" or . == "araneadev.power")] | length == 3)' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
@@ -520,6 +523,16 @@ jq -e '[.bar.layout.right[].id] == ["araneadev.tray", "araneadev.health", "arane
 cp "$retire_cfg" "$test_root/retire-once.json"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
 cmp "$retire_cfg" "$test_root/retire-once.json"
+# Release hands the dock back to Omarchy and leaves the dock's own settings.
+jq '.dock = {position: "left", pinned: ["foot"]}' "$test_root/retire-once.json" >"$test_root/retire-config/dock.json"
+"$repo_root/scripts/release-shell-config" "$test_root/retire-config/dock.json"
+jq -e '([.plugins[].id] | index("araneadev.dock")) == null
+  and (.disabledPlugins | index("omarchy.dock")) == null
+  and ((.cloneSourceRestores // []) | index("araneadev.dock")) == null
+  and .dock == {position: "left", pinned: ["foot"]}' "$test_root/retire-config/dock.json" >/dev/null || {
+  cat "$test_root/retire-config/dock.json"
+  exit 1
+}
 
 # String entries stay strings; deployed monitor, power and agents retarget
 # in place, never duplicated; stock power alone gains no Display.
@@ -533,6 +546,20 @@ jq -e '.bar.layout.left == ["araneadev.workspaces"]
 printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.power"]}}}' >"$retire_cfg"
 "$repo_root/scripts/repair-shell-config" "$retire_cfg"
 jq -e '[.bar.layout[] | arrays | .[] | (if type == "string" then . else .id end)] | (index("omarchy.monitor") == null and index("araneadev.monitor") == null and index("araneadev.power") != null)' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+# Omarchy's MV7+ widget becomes Aranea's in place, with its settings, and
+# release hands it back.
+printf '%s\n' '{"bar": {"layout": {"right": ["omarchy.mv7plus", {"id": "omarchy.mv7plus", "x": 1}]}}}' >"$retire_cfg"
+"$repo_root/scripts/repair-shell-config" "$retire_cfg"
+jq -e '[.bar.layout.right[] | select((if type == "string" then . else .id end) == "araneadev.mv7plus")] == ["araneadev.mv7plus", {"id": "araneadev.mv7plus", "x": 1}]
+  and (.cloneSourceRestores | index("araneadev.mv7plus")) != null' "$retire_cfg" >/dev/null || {
+  cat "$retire_cfg"
+  exit 1
+}
+"$repo_root/scripts/release-shell-config" "$retire_cfg"
+jq -e '[.bar.layout.right[] | select((if type == "string" then . else .id end) == "omarchy.mv7plus")] | length == 2' "$retire_cfg" >/dev/null || {
   cat "$retire_cfg"
   exit 1
 }

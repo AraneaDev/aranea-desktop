@@ -113,10 +113,10 @@ Column {
       anchors.top: parent.top
       text: strand.title
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Text {
       objectName: strand.percentName
@@ -125,7 +125,7 @@ Column {
       text: Math.round(strand.percent) + "%"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Rectangle {
       id: strandTrack
@@ -171,8 +171,7 @@ Column {
       onDoubleClicked: if (strand.clickSettled())
         strand.doubleClicked()
     }
-    PanelToolTip {
-      fontFamily: Aranea.Typography.uiFamily
+    Aranea.PanelHint {
       visible: strand.hot && strand.tooltipText !== ""
       text: strand.tooltipText
     }
@@ -212,10 +211,10 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       text: "BORN"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     TextField {
       id: bornField
@@ -223,7 +222,7 @@ Column {
       width: Style.space(70)
       anchors.verticalCenter: parent.verticalCenter
       placeholderText: "year"
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       inputMethodHints: Qt.ImhDigitsOnly
       Keys.onPressed: function (event) {
         life.handleKey(event, liveToField)
@@ -234,10 +233,10 @@ Column {
       leftPadding: Style.space(6)
       text: "LIVE TO"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     TextField {
       id: liveToField
@@ -245,7 +244,7 @@ Column {
       width: Style.space(60)
       anchors.verticalCenter: parent.verticalCenter
       placeholderText: "90"
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       inputMethodHints: Qt.ImhDigitsOnly
       Keys.onPressed: function (event) {
         life.handleKey(event, bornField)

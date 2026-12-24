@@ -139,6 +139,16 @@ ShellRoot {
         t.check(reason.height >= reason.contentHeight, 'narrow diagnostic retains its full explanation')
         t.check(scroll.contentWidth <= scroll.width + 1, 'diagnostic rows introduce no horizontal scrolling')
         scroll.forceActiveFocus()
+        // Start anywhere: the message must fit whole at some stop.
+        var misses = 0
+        for (var start = 0; start < 60; start += 7) {
+          scroll.contentY = start
+          for (var step = 0; step < 30 && !inside(reason, scroll); step++)
+            input.keyClick(Qt.Key_PageDown)
+          misses += inside(reason, scroll) ? 0 : 1
+        }
+        t.equal(misses, 0, 'every way down stops with the whole message in view')
+        scroll.contentY = 0
         for (var i = 0; i < 20 && !inside(reason, scroll); i++)
           input.keyClick(Qt.Key_PageDown)
         t.check(scroll.contentY > 0, 'keyboard scrolls toward unavailable reasons')

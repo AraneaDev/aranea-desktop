@@ -415,6 +415,48 @@ test("health cursor by key (4c)", () => {
   eq(h.indexOfKey(resorted, "unit:user:x"), 2, "follows its row")
 })
 
+test("a failed one-off container leaves after a day, a service stays", () => {
+  const now = Date.parse("2026-12-24T12:00:00Z")
+  const failed = (names) => names.map((name) => ({ name, image: "x", running: false, exitCode: 1 }))
+  const seeded = h.seedDockerHistory(
+    {},
+    failed(["old", "fresh", "service", "unread"]).concat([
+      { name: "clean", image: "x", running: false, exitCode: 0 },
+      { name: "up", image: "x", running: true, exitCode: 0 }
+    ]),
+    now
+  )
+  deepEq(h.uninspected(seeded), ["old", "fresh", "service", "unread"], "only failures are read")
+  const read = h.applyInspection(
+    seeded,
+    [
+      "/old\t2026-12-10T09:00:00.123456789Z\tno",
+      "/fresh\t2026-12-24T09:00:00.123456789Z\tno",
+      "/service\t2026-12-10T09:00:00Z\tunless-stopped",
+      "/up\t2026-12-10T09:00:00Z\tno",
+      "/removed\t2026-12-10T09:00:00Z\tno",
+      "/unread\tnot a date\tno",
+      ""
+    ].join("\n")
+  )
+  const names = (at) => h.containerProblems(read, at).map((p) => p.name)
+  deepEq(names(now), ["fresh", "service", "unread"], "only the old one-off run is gone")
+  deepEq(names(now + 24 * 3600 * 1000), ["service", "unread"], "the fresh one follows after a day")
+  deepEq(h.uninspected(read), ["unread"], "a failed read is tried again")
+  assert(seeded.old.restart === undefined && !read.removed && !read.up.restart, "input untouched")
+  const again = h.recordDockerEvent(
+    read,
+    { action: "die", name: "old", image: "x", exitCode: 1, time: now },
+    now
+  )
+  deepEq(h.uninspected(again).includes("old"), true, "a new stop is read again")
+  assert(
+    h.containerProblems(again, now).some((p) => p.name === "old"),
+    "and listed at once"
+  )
+  deepEq(h.applyInspection(null, ""), {}, "nothing to read")
+})
+
 test("docker stops, OOM and failed ps (4c)", () => {
   const now = 10000000
   const ps = (status) =>
@@ -584,5 +626,5 @@ test("Enter reveals before it opens, and only a keyed row", () => {
 })
 
 test("keyHint names Enter's open", () => {
-  eq(h.keyHint(), "↑↓ move · enter open", "the hint")
+  eq(h.keyHint(), "←→ page · ↑↓ move · enter open", "the hint")
 })

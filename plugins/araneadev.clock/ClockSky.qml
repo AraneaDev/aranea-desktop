@@ -57,7 +57,7 @@ Column {
       elide: Text.ElideRight
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Text {
       id: pairValue
@@ -67,7 +67,7 @@ Column {
       text: pair.value
       color: Aranea.DesignTokens.foreground
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
   }
 
@@ -80,10 +80,10 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       text: "SUN & MOON"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Text {
       id: skyPlace
@@ -96,7 +96,7 @@ Column {
       text: sky.skyView && sky.skyView.place ? String(sky.skyView.place) : ""
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
   }
   ClockArc {
@@ -113,7 +113,7 @@ Column {
     text: sky.polar === "day" ? "Sun up all day" : sky.polar === "night" ? "Sun down all day" : ""
     color: Aranea.DesignTokens.foreground
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
   Text {
     objectName: "nightCaption"
@@ -122,7 +122,7 @@ Column {
     text: "Night"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
   Grid {
     id: pairs

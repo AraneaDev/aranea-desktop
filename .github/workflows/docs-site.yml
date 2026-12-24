@@ -19,6 +19,7 @@ on:
       - "wallpapers/**"
       - "branding/marks/**"
       - "theme-manifest.toml"
+      - "scripts/get-aranea"
       - ".github/actions/docs-site/**"
       - ".github/workflows/docs-site.yml"
   workflow_dispatch:

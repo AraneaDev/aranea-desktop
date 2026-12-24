@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Stand-in for omarchy-setup-security-fingerprint-enroll: a reader without
+# fingers, and a run of twelve touches. Touches nothing.
+case "${1:-}" in
+  status)
+    echo 'scan press'
+    echo ready
+    ;;
+  demo)
+    echo 'step packages'
+    sleep 0.6
+    printf '%s\n' 'step sensor' 'scan press' 'step enroll' 'stages 12'
+    for stage in {1..11}; do
+      sleep 0.2
+      echo "stage $stage"
+    done
+    printf '%s\n' enrolled 'step verify' matched 'step secure' 'done'
+    ;;
+esac

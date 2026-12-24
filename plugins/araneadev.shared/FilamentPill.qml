@@ -37,12 +37,12 @@ Item {
   property bool borderVisible: true
   // Draw the selected underline; Settings navigation uses a side marker.
   property bool underlineVisible: true
-  // Extra separation shared between the label and its inset indicator.
+  // Drops the underline towards the pill's edge, clear of the centred label.
   property real underlineTextGap: Style.space(3)
   // Show the centered label; Settings navigation supplies an icon-label row.
   property bool labelVisible: true
   // Label colour, preserving the shared selected and muted defaults.
-  property color labelColor: selected ? DesignTokens.foreground : Util.alpha(DesignTokens.foreground, refined ? DesignTokens.secondaryOpacity : 0.55)
+  property color labelColor: selected ? DesignTokens.foreground : Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
   // Label font family, with Settings opting into the host menu font.
   property string labelFontFamily: refined ? Typography.uiFamily : Style.font.family
   // Opt into proportional choice labels; interaction remains host-owned.
@@ -72,6 +72,9 @@ Item {
   // Whether the pointer really moved onto the pill (gated) and is still
   // over it, with the layout unchanged since: draws the hover fill.
   property bool pointerHovered: false
+  // Cut corners like the slab's; square under focus brackets drawn on the
+  // pill's own edge, which mark all four corners.
+  readonly property real cut: hasCursor && cursorOutlineMargin >= 0 ? 0 : Math.min(Straylight.smallCut, height / 4)
   // The gate the hover fill uses: the dropdown's, else the pill's own.
   readonly property var hoverGate: pointerGate || ownGate
   // The dropdown's last layout shift; a change drops the hover fill.
@@ -109,6 +112,12 @@ Item {
   }
 
   objectName: "pill"
+  Accessible.role: Accessible.Button
+  Accessible.name: pill.text || pill.tooltipText
+  Accessible.checkable: pill.selected
+  Accessible.checked: pill.selected
+  Accessible.onPressAction: if (pill.enabled)
+    pill.activate()
   implicitWidth: label.implicitWidth + (glyphLabel.visible ? glyphLabel.implicitWidth + Style.space(4) : 0) + Style.space(16)
   implicitHeight: label.implicitHeight + Style.space(8)
   onLayoutStampChanged: pill.pointerHovered = false
@@ -119,22 +128,14 @@ Item {
     id: ownGate
     referenceItem: pill.Window.contentItem
   }
-  Rectangle {
+  CutPlate {
     // The selected fill (the chosen option).
     id: selectedSurface
     objectName: "selectedFill"
     anchors.fill: parent
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop {
-        position: 0
-        color: Util.alpha(pill.selectedColor, 0.16)
-      }
-      GradientStop {
-        position: 1
-        color: Util.alpha(DesignTokens.strandEnd, 0.07)
-      }
-    }
+    cut: pill.cut
+    color: Util.alpha(pill.selectedColor, 0.16)
+    endColor: Util.alpha(DesignTokens.strandEnd, 0.07)
     opacity: pill.selected ? 1 : 0
     visible: pill.selected || opacity > 0
     Behavior on opacity {
@@ -144,10 +145,11 @@ Item {
       }
     }
   }
-  Rectangle {
+  CutPlate {
     // The hover fill.
     objectName: "hoverFill"
     anchors.fill: parent
+    cut: pill.cut
     color: DesignTokens.hoverFill
     visible: pill.pointerHovered && pill.enabled
   }
@@ -157,15 +159,14 @@ Item {
     anchors.margins: pill.cursorOutlineMargin
     focused: pill.hasCursor
   }
-  Rectangle {
+  CutPlate {
     id: bezel
     objectName: "pillBorder"
     visible: pill.borderVisible
     anchors.fill: parent
-    color: "transparent"
-    border.width: 1
-    border.color: Util.alpha(DesignTokens.foreground, pill.selected ? 0.18 : 0.10)
-    Behavior on border.color {
+    cut: pill.cut
+    borderColor: Util.alpha(DesignTokens.foreground, pill.selected ? 0.18 : 0.10)
+    Behavior on borderColor {
       enabled: DesignTokens.motionEnabled
       ColorAnimation {
         duration: DesignTokens.motionEnabled ? DesignTokens.feedbackDuration : 0
@@ -211,7 +212,7 @@ Item {
       selectedSurface.opacity = Qt.binding(function () {
         return pill.selected ? 1 : 0
       })
-      bezel.border.color = Qt.binding(function () {
+      bezel.borderColor = Qt.binding(function () {
         return Util.alpha(DesignTokens.foreground, pill.selected ? 0.18 : 0.10)
       })
       underline.width = Qt.binding(function () {
@@ -223,7 +224,6 @@ Item {
     id: labelRow
     visible: pill.labelVisible
     anchors.centerIn: parent
-    anchors.verticalCenterOffset: pill.underlineVisible ? -pill.underlineTextGap / 2 : 0
     readonly property real glyphSpace: glyphLabel.visible ? glyphLabel.implicitWidth + Style.space(4) : 0
     implicitWidth: label.implicitWidth + glyphSpace
     implicitHeight: Math.max(label.implicitHeight, glyphLabel.implicitHeight)
@@ -237,7 +237,7 @@ Item {
       text: pill.glyph
       color: pill.labelColor
       font.family: Typography.iconFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Text {
       id: label
@@ -251,7 +251,7 @@ Item {
       text: pill.text
       color: pill.labelColor
       font.family: pill.labelFontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.letterSpacing: pill.labelLetterSpacing
     }
   }
@@ -311,8 +311,7 @@ Item {
       }
     }
   }
-  PanelToolTip {
-    fontFamily: Typography.uiFamily
+  PanelHint {
     objectName: "pillTip"
     visible: hover.hovered && pill.tooltipText !== ""
     text: pill.tooltipText

@@ -16,7 +16,7 @@ how the runtime pieces fit together.
 | `hooks/`, `scripts/`        | Installation, activation, state backends, and desktop helpers          |
 | `tools/`                    | Quality gates, generators, preview renderers, and upstream reports     |
 | `tests/`                    | Sandboxed shell contracts, JavaScript tests, and QML behavior fixtures |
-| `screenshots/`              | Committed showcase PNGs and hero GIF                                   |
+| `screenshots/`              | Committed showcase stills (WebP) and hero GIF                          |
 | `docs/`, `website/`         | Documentation pages and the site that publishes them                   |
 
 ## Local checks
@@ -128,19 +128,25 @@ or the tagline changes. It redraws the card that link previews show.
 `.omarchy-version` pins the Omarchy release last reviewed. Plugins declaring
 `omarchy.clonedFrom` are forks, and all plugins depend on Omarchy shell modules.
 
-The supported host is **Omarchy v4.6.0**, tested from dereferenced commit
-`1b37ae97a9c2f52ed8ad156182f6b6505175d10e`. Its annotated tag object is
-`6b6da2112e2a08afdd92313d41f02ba011beeaa1`; compare checkout HEAD with the
-commit, not the tag object. Keep Qt 6.12 and CI's reviewed Quickshell build.
-Point `ARANEA_QML_SHELL_DIR` at that checkout's `shell` for compatibility
-checks, rather than the live desktop. Omarchy 4.5 is no longer supported.
+The supported host is **Omarchy v4.6.2**, tested from commit
+`ce72105dcd52e2708d291c824a55683700d11928`. Keep Qt 6.12 and CI's reviewed
+Quickshell build. Point `ARANEA_QML_SHELL_DIR` at that checkout's `shell` for
+compatibility checks, rather than the live desktop. Older releases are not
+supported: the audio and OSD plugins use `Commons.PulseAudio`, new in v4.6.2.
 
 ```bash
 tools/upstream-drift
 tools/upstream-drift --diff
 tools/upstream-drift --json
 tools/upstream-drift --to quattro
+tools/upstream-drift --from v4.6.0
 ```
+
+The report opens with **Look at these first**: files where Omarchy changed code
+that Aranea still has, or removed something Aranea uses. The rest is marked as
+already in Aranea, replaced by Aranea's own version, or not used. It compares
+text, so treat it as a reading order. `--from` starts at another release than the
+pin, to check an earlier port again.
 
 The report watches forked plugin paths plus shell Commons, Ui, services, and
 `shell.qml`. Port the intent into Aranea's decomposed files, run `tools/check`,

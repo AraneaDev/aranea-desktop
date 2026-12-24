@@ -98,10 +98,10 @@ Item {
     id: captionProbe
     visible: false
     text: "PINNED"
-    font.family: pane.fontFamily
-    font.pixelSize: Style.font.caption
-    font.weight: Font.Medium
-    font.letterSpacing: 0.20
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.bodySmall
+    font.bold: true
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
   // Cap-height ink of the caption font.
   TextMetrics {
@@ -160,10 +160,10 @@ Item {
             textFormat: Text.PlainText
             text: parent.section === "pinned" ? "PINNED" : "RECENT"
             color: Util.alpha(pane.foreground, Aranea.DesignTokens.secondaryOpacity)
-            font.family: pane.fontFamily
-            font.pixelSize: Style.font.caption
-            font.weight: Font.Medium
-            font.letterSpacing: 0.20
+            font.family: Aranea.Typography.technicalFamily
+            font.pixelSize: Style.font.bodySmall
+            font.bold: true
+            font.letterSpacing: Aranea.Typography.captionTracking
           }
         }
 
@@ -236,11 +236,10 @@ Item {
   Aranea.EmptyState {
     anchors.fill: parent
     visible: !pane.model || pane.model.count === 0
-    icon: String.fromCodePoint(0xf014c)
+    imageSource: Aranea.RuntimePaths.glyphUrl
+    thread: true
     message: pane.emptyMessage
     fontFamily: pane.fontFamily
-    iconFontFamily: Aranea.Typography.iconFamily
-    iconColor: pane.selectedText
     foreground: pane.foreground
   }
 }

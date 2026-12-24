@@ -131,7 +131,9 @@ Item {
       root.close()
       event.accepted = true
     } else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
-      scrollTo(scroller.contentY + (event.key === Qt.Key_PageDown ? 1 : -1) * Math.max(Style.space(36), scroller.height * 0.9))
+      // Keeps about three lines in view, so no short text is cut at every stop.
+      let page = Math.max(Style.space(36), Math.min(scroller.height * 0.9, scroller.height - Style.space(48)))
+      scrollTo(scroller.contentY + (event.key === Qt.Key_PageDown ? 1 : -1) * page)
       event.accepted = true
     }
   }
@@ -140,8 +142,14 @@ Item {
     scroller.cancelFlick()
     scroller.contentY = Math.max(0, Math.min(position, Math.max(0, scroller.contentHeight - scroller.height)))
   }
+  // Whether the page keeps the focused control in view while its layout settles;
+  // scrolling elsewhere ends it.
+  property bool followFocus: false
+  // Whether revealFocus is the one scrolling now.
+  property bool revealing: false
   // Scroll a keyboard-focused control into the visible content area.
   function revealFocus(item) {
+    followFocus = false
     if (!item)
       return
     var parent = item.parent
@@ -150,10 +158,18 @@ Item {
     if (!parent)
       return
     var pos = item.mapToItem(scroller.contentItem, 0, 0)
+    revealing = true
     if (pos.y < scroller.contentY)
       scrollTo(pos.y)
     else if (pos.y + item.height > scroller.contentY + scroller.height)
       scrollTo(pos.y + item.height - scroller.height)
+    revealing = false
+    followFocus = true
+  }
+  // Reveal the focused control again after the page or viewport changed size.
+  function keepFocusVisible() {
+    if (followFocus)
+      revealFocus(windowFocusItem)
   }
   // Keyboard focus stays visible. A plain binding, deliberately not a Connections
   // on Window.window: retargeting one while the shell window is recreated crashed
@@ -260,13 +276,13 @@ Item {
               Layout.fillWidth: true
               visible: !panel.shortScreen
               text: panel.controller.showcaseActive ? 'Preview · read-only' : 'Desktop preferences'
-              opacity: 0.7
+              technical: true
+              opacity: Aranea.DesignTokens.secondaryOpacity
             }
           }
           SettingsButton {
             id: closeButton
             text: 'Close'
-            variant: 'quiet'
             pointerGate: pointerGateObject
             onClicked: panel.root.close()
           }
@@ -298,8 +314,16 @@ Item {
             contentWidth: Math.max(1, width - Style.space(12))
             contentHeight: scrollContent.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            onContentYChanged: panel.stampLayout()
-            onContentHeightChanged: panel.stampLayout()
+            onContentYChanged: {
+              if (!panel.revealing)
+                panel.followFocus = false
+              panel.stampLayout()
+            }
+            onContentHeightChanged: {
+              panel.stampLayout()
+              Qt.callLater(panel.keepFocusVisible)
+            }
+            onHeightChanged: Qt.callLater(panel.keepFocusVisible)
             ScrollBar.vertical: ScrollBar {
               objectName: 'settingsScrollBar'
               width: Style.space(8)
@@ -432,12 +456,14 @@ Item {
             }
           }
         }
-        SettingsLabel {
+        Aranea.WebDivider {
+          Layout.fillWidth: true
+          visible: !panel.shortScreen
+        }
+        Aranea.KeyHintStrip {
           Layout.fillWidth: true
           objectName: 'settingsKeyboardHint'
-          text: 'Tab navigate · Esc close'
-          opacity: 0.45
-          font.pixelSize: Style.font.caption
+          text: 'tab navigate · esc close'
         }
       }
     }

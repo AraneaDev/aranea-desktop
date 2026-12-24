@@ -212,7 +212,7 @@ Column {
     text: dropdown.view.vpnLine || ""
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     elide: Text.ElideRight
 
     Aranea.HoverTint {

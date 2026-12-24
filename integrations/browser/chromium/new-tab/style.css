@@ -28,8 +28,15 @@ body {
 
 main { text-align: center; }
 .mark { width: 5rem; height: 5rem; object-fit: contain; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--ceremony) 34%, transparent)); }
-h1 { margin: .2rem 0; letter-spacing: .18em; font-weight: 600; }
-p { color: var(--muted); letter-spacing: .06em; }
+h1 { margin: .2rem 0; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; font-weight: 700; }
+p { color: var(--muted); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .85rem; letter-spacing: .06em; }
+
+/* The corner web, as on the desktop's panels. */
+.web { position: fixed; top: 0; right: 0; width: min(34vw, 26rem); fill: none; stroke: var(--accent); stroke-width: 1; opacity: .22; }
+
+/* The thread the spider hangs from. */
+main { position: relative; }
+main::before { content: ""; position: absolute; left: 50%; bottom: calc(100% - .8rem); width: 1px; height: 60vh; background: linear-gradient(transparent, var(--accent)); opacity: .5; }
 
 /* The lit edge under the mark: mint fading to violet, then out. */
 h1::after {
@@ -38,5 +45,5 @@ h1::after {
   height: 1px;
   margin: .9rem auto 0;
   width: 14rem;
-  background: linear-gradient(90deg, var(--accent), var(--focus) 60%, transparent);
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--focus) 70%, transparent);
 }

@@ -21,6 +21,43 @@ ShellRoot {
       })
   }
 
+  // Stands in for a widget with an open dropdown.
+  component FakePopout: QtObject {
+    property bool opened: true
+    property int closes: 0
+    function close() {
+      closes++
+      opened = false
+    }
+  }
+  FakePopout {
+    id: activePopout
+  }
+  FakePopout {
+    id: otherPopout
+  }
+  // Omarchy clears overlays through closePopouts when all windows close.
+  function checkClosePopouts() {
+    var slots = owner.moduleSlots
+    owner.activePopout = activePopout
+    owner.moduleSlots = [
+      {
+        activeItem: activePopout
+      },
+      {
+        activeItem: otherPopout
+      },
+      {
+        activeItem: null
+      }
+    ]
+    owner.closePopouts()
+    owner.closePopouts()
+    t.equal([activePopout.opened, otherPopout.opened, otherPopout.closes], [false, false, 1], "closePopouts closes every open dropdown once")
+    owner.activePopout = null
+    owner.moduleSlots = slots
+  }
+
   Component.onCompleted: fixture.configure({
     started: 0,
     finished: 0,
@@ -28,6 +65,7 @@ ShellRoot {
     delay: 0.5,
     response: "  #AaBbcC  "
   }, function () {
+    checkClosePopouts()
     owner.setRequestedTransparency(true)
     t.check(owner.transparent, "bar surface becomes transparent before its probe completes")
     t.check(!owner.useTransparentForeground, "pending bar probe keeps the theme foreground")

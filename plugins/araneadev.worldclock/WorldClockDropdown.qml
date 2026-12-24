@@ -44,14 +44,17 @@ Column {
       text: parent.title
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
+      technical: true
       font.bold: true
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.82)
+      font.letterSpacing: Aranea.Typography.captionTracking
+      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     }
     Aranea.UiLabel {
       text: parent.caption
+      technical: true
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.5)
+      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     }
   }
   Aranea.DropdownHeader {
@@ -61,7 +64,7 @@ Column {
     refined: true
     title: "World clock"
     glyph: String.fromCodePoint(0xf01e7)
-    caption: dropdown.rows.length + " ZONES · HOME " + String(dropdown.view.homeName || "").toUpperCase()
+    caption: dropdown.rows.length + " zones · home " + String(dropdown.view.homeName || "")
     Column {
       Text {
         objectName: "homeTime"
@@ -75,7 +78,7 @@ Column {
         objectName: "utcTime"
         anchors.right: parent.right
         text: "UTC " + (dropdown.view.utcTime || "-:-")
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.5)
+        color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: dropdown.fontSizes.caption
       }
@@ -166,7 +169,7 @@ Column {
         x: Style.space(32)
         anchors.verticalCenter: parent.verticalCenter
         text: "Add city"
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.6)
+        color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.pixelSize: dropdown.fontSizes.body
       }
       MouseArea {

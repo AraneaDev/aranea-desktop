@@ -139,12 +139,29 @@ function nodeLabel(node) {
 }
 
 /**
- * Tells whether a device node looks like headphones, a headset or earbuds,
- * from its name, description and device properties.
+ * An output's label with its active port ("Built-in Audio · Line Out") when
+ * the sink has several ports and the label does not name it already.
+ * @param {*} node - the Pipewire sink node, or falsy
+ * @param {{label?: string}} [port] - the sink's active port (Commons.PulseAudio.portFor)
+ * @returns {string} the label
+ */
+function sinkLabel(node, port) {
+  var label = nodeLabel(node)
+  if (port && port.label && label.toLowerCase().indexOf(port.label.toLowerCase()) === -1)
+    return label + " · " + port.label
+  return label
+}
+
+/**
+ * Tells whether a device node looks like headphones, a headset or earbuds:
+ * from the active port when that says, else from its name, description and
+ * device properties.
  * @param {*} node - the Pipewire node, or falsy
+ * @param {{headphones?: boolean}} [port] - the sink's active port (Commons.PulseAudio.portFor)
  * @returns {boolean} true when the node looks like a headphone-class device
  */
-function isHeadphones(node) {
+function isHeadphones(node, port) {
+  if (port && port.headphones !== undefined) return port.headphones
   if (!node) return false
   var p = nodeProps(node)
   var blob = String(
@@ -170,11 +187,12 @@ function isHeadphones(node) {
 /**
  * The Nerd Font glyph for an audio sink (output) device.
  * @param {*} node - the Pipewire sink node, or falsy
+ * @param {{headphones?: boolean}} [port] - the sink's active port (Commons.PulseAudio.portFor)
  * @returns {string} the glyph
  */
-function sinkGlyph(node) {
+function sinkGlyph(node, port) {
   if (!node) return String.fromCodePoint(0xf04c3)
-  if (isHeadphones(node)) return String.fromCodePoint(0xf02cb)
+  if (isHeadphones(node, port)) return String.fromCodePoint(0xf02cb)
   var p = nodeProps(node)
   var blob = String(
     [
@@ -424,6 +442,7 @@ if (typeof module !== "undefined") {
     friendlyDeviceLabel: friendlyDeviceLabel,
     nodeProps: nodeProps,
     nodeLabel: nodeLabel,
+    sinkLabel: sinkLabel,
     isHeadphones: isHeadphones,
     sinkGlyph: sinkGlyph,
     sourceGlyph: sourceGlyph,

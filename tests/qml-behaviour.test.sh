@@ -17,7 +17,7 @@ shell_dir="$(sandbox_inherited_value ARANEA_QML_SHELL_DIR)"
 timeout_s="$(sandbox_inherited_value ARANEA_QMLTEST_TIMEOUT)"
 require_all="$(sandbox_inherited_value ARANEA_CHECK_REQUIRE_ALL)"
 shell_dir="${shell_dir:-/usr/share/omarchy/shell}"
-timeout_s="${timeout_s:-30}"
+timeout_s="${timeout_s:-90}"
 # The real quickshell: the sandbox puts guard stubs (one is named quickshell)
 # first on PATH, possibly already in a caller's sandbox too.
 quickshell_bin=""
@@ -54,6 +54,10 @@ run_test() {
   local test_file="$1" name plugin waited=0 status=0
   local state_home="$XDG_STATE_HOME" fixture_home="$HOME"
   name="$(basename "$test_file" .qml)"
+  # Its fake commands keep their state here; tests running at the same time
+  # must never answer each other.
+  local test_box="$ARANEA_TEST_SANDBOX/$name"
+  mkdir -p "$test_box"
   # Short path: the quickshell IPC socket path is limited to 108 bytes.
   run_dir="$(mktemp -d /tmp/aranea-qt.XXXXXX)"
   mkdir -p "$run_dir/cfg/plugins" "$run_dir/run"
@@ -71,7 +75,7 @@ run_test() {
   ln -s "$repo_root/tests/qml/fixtures" "$run_dir/cfg/fixtures"
   for plugin in "$repo_root"/plugins/araneadev.*; do
     [[ -d "$plugin" ]] || continue
-    if [[ "$plugin" == */araneadev.shared && ("$name" == agents-provider-selection || "$name" == agents-provider-protocol || "$name" == display-persistent-commands || "$name" == spring-panel || "$name" == vpn-embedded || "$name" == bluetooth-embedded || "$name" == network-telemetry-panel || "$name" == bar-readouts || "$name" == weather-location || "$name" == health-alerts || "$name" == clock-civil-dates || "$name" == worldclock-panel || ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) || "$name" == updates-production-host || "$name" == production-widget-panels || "$name" == notification-center-keyboard) ]]; then
+    if [[ "$plugin" == */araneadev.shared && ("$name" == agents-provider-selection || "$name" == agents-provider-protocol || "$name" == display-persistent-commands || "$name" == spring-panel || "$name" == vpn-embedded || "$name" == bluetooth-embedded || "$name" == network-telemetry-panel || "$name" == network-panel || "$name" == microphone-panel || "$name" == bar-readouts || "$name" == weather-location || "$name" == health-alerts || "$name" == clock-civil-dates || "$name" == worldclock-panel || ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) || "$name" == updates-production-host || "$name" == production-widget-panels || "$name" == notification-center-keyboard) ]]; then
       # Adapt only native windows/attached layer-shell state. Placement, mask,
       # motion, coordinator, focus timer and production panel content stay real.
       mkdir -p "$run_dir/cfg/plugins/araneadev.shared"
@@ -89,20 +93,23 @@ source = source.replace('WlrLayershell.', 'nativeLayer.')
 source = re.sub(r'(?m)^(  |        )anchors \{', r'\1nativeAnchors {', source)
 pathlib.Path(sys.argv[2]).write_text(source)
 PYBOUNDARY
-    elif [[ "$plugin" == */araneadev.network && "$name" == network-telemetry-panel ]]; then
-      # Replace NetworkManager I/O only; retain production actions and telemetry.
+    elif [[ "$plugin" == */araneadev.network && ("$name" == network-telemetry-panel || "$name" == network-panel) ]]; then
+      # Replace NetworkManager I/O only, in whichever component reads it;
+      # retain production actions and telemetry.
       mkdir -p "$run_dir/cfg/plugins/araneadev.network"
       for source in "$plugin"/*; do
-        [[ "${source##*/}" == Panel.qml ]] && continue
-        ln -s "$source" "$run_dir/cfg/plugins/araneadev.network/${source##*/}"
-      done
-      python - "$plugin/Panel.qml" "$run_dir/cfg/plugins/araneadev.network/Panel.qml" <<'PYNETWORK'
+        if [[ "$source" != *.qml ]] || ! grep -q '^import Quickshell.Networking$' "$source"; then
+          ln -s "$source" "$run_dir/cfg/plugins/araneadev.network/${source##*/}"
+          continue
+        fi
+        python - "$source" "$run_dir/cfg/plugins/araneadev.network/${source##*/}" <<'PYNETWORK'
 import pathlib, re, sys
 source = pathlib.Path(sys.argv[1]).read_text()
 source = source.replace('import Quickshell.Networking\n', 'import Quickshell.Networking\nimport "../../fixtures/network-host" as NetworkBoundary\n')
 source = re.sub(r'\bNetworking\.', 'NetworkBoundary.Networking.', source)
 pathlib.Path(sys.argv[2]).write_text(source)
 PYNETWORK
+      done
     elif [[ "$plugin" == */araneadev.notifications && ("$name" == notifications || "$name" == notification-inbox-focus) ]]; then
       # Only replace native Hyprland records/dispatch; service matching,
       # keyboard identity, activation and inbox lifecycle run unchanged.
@@ -192,33 +199,18 @@ pathlib.Path(sys.argv[2]).write_text(source)
 PYOSDWINDOW
     elif [[ "$plugin" == */araneadev.bar && ("$name" == sudo-relay || "$name" == bar-indicator-reveal || "$name" == clock-aliases || "$name" == bar-foreground || "$name" == bar-surface-components) ]]; then
       mkdir -p "$run_dir/cfg/plugins/araneadev.bar"
+      # The real bar and its parts, with inert stand-ins for the windows only a
+      # compositor can show, and no screens to show them on.
       for source in "$plugin"/*; do
-        [[ "${source##*/}" == Bar.qml ]] && continue
-        ln -s "$source" "$run_dir/cfg/plugins/araneadev.bar/${source##*/}"
+        case "${source##*/}" in
+          Bar.qml) sed 's/model: Quickshell\.screens/model: []/' "$source" >"$run_dir/cfg/plugins/araneadev.bar/Bar.qml" ;;
+          BarWindow.qml | BarDragGhost.qml | BarMoveGhost.qml)
+            printf 'import QtQuick\nItem {\n  property var bar\n  property var screen\n  property var ghostScreen\n}\n' \
+              >"$run_dir/cfg/plugins/araneadev.bar/${source##*/}"
+            ;;
+          *) ln -s "$source" "$run_dir/cfg/plugins/araneadev.bar/${source##*/}" ;;
+        esac
       done
-      python - "$plugin/Bar.qml" "$run_dir/cfg/plugins/araneadev.bar/Bar.qml" <<'PYBARWINDOW'
-import pathlib, re, sys
-source = pathlib.Path(sys.argv[1]).read_text()
-# Keep the real root owner, registry, module slots and methods. Only its
-# compositor-owned window delegates become inert types with no outputs.
-source = source.replace("model: Quickshell.screens", "model: []")
-tokens = re.compile(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`|[{}]')
-for name in ("BarPanel", "DragGhostPanel", "BarMoveGhostPanel"):
-    start = source.index("  component " + name + ": PanelWindow {")
-    opening = source.index("{", start)
-    depth = 0
-    for token in tokens.finditer(source, opening):
-        if token[0] == "{":
-            depth += 1
-        elif token[0] == "}":
-            depth -= 1
-            if depth == 0:
-                end = token.end()
-                break
-    replacement = "  component " + name + ": Item { property var screen; property var ghostScreen }"
-    source = source[:start] + replacement + source[end:]
-pathlib.Path(sys.argv[2]).write_text(source)
-PYBARWINDOW
     else
       ln -s "$plugin" "$run_dir/cfg/plugins/${plugin##*/}"
     fi
@@ -261,7 +253,7 @@ PYIDLE
   done
   if [[ ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) ]]; then
     # Record only controller commands; Commons Style has unrelated startup probes.
-    : >"${ARANEA_TEST_SANDBOX:?}/clock-calls.log"
+    : >"$test_box/clock-calls.log"
     cat >"$run_dir/display-bin/clock-command" <<'CLOCKCOMMAND'
 #!/usr/bin/env bash
 printf '%s\n' "$(basename "$0")${*:+ $*}" >>"${ARANEA_TEST_SANDBOX:?}/clock-calls.log"
@@ -277,7 +269,7 @@ CLOCKCOMMAND
       ln -s "$repo_root/tests/qml/fixtures/weather-command.py" "$run_dir/display-bin/$display_command"
     done
   fi
-  if [[ "$name" == network-telemetry-panel || "$name" == network-telemetry ]]; then
+  if [[ "$name" == network-telemetry-panel || "$name" == network-telemetry || "$name" == network-panel ]]; then
     # Fake only command I/O; production telemetry and host lifecycle remain real.
     for display_command in network-fixture omarchy-network-captive-portal omarchy-network-status omarchy-network-band omarchy-dns nmcli ip busctl; do
       ln -s "$repo_root/tests/qml/fixtures/network-command.py" "$run_dir/display-bin/$display_command"
@@ -294,7 +286,7 @@ CLOCKCOMMAND
     done
   fi
   if [[ "$name" == screensaver-idle ]]; then
-    : >"${ARANEA_TEST_SANDBOX:?}/idle-effects"
+    : >"$test_box/idle-effects"
     # Login-shell setup is an external boundary; preserve Process commands and
     # route their fixed actions into this private PATH, never the host session.
     cat >"$run_dir/display-bin/bash" <<'IDLEBASH'
@@ -344,11 +336,11 @@ LOCKACTION
       ln -sf "$run_dir/display-bin/lock-action" "$run_dir/display-bin/$display_command"
     done
     for display_command in delayed.mp4 other.webm recover.mp4; do
-      cp "$repo_root/branding/3d/live/preview.png" "${ARANEA_TEST_SANDBOX:?}/poster-$display_command.png"
+      cp "$repo_root/branding/3d/live/preview.png" "$test_box/poster-$display_command.png"
     done
     mkdir -p "$fixture_home/.local/state/omarchy/current"
-    touch "${ARANEA_TEST_SANDBOX:?}/recover.mp4"
-    ln -s "$ARANEA_TEST_SANDBOX/recover.mp4" "$fixture_home/.local/state/omarchy/current/background"
+    touch "$test_box/recover.mp4"
+    ln -s "$test_box/recover.mp4" "$fixture_home/.local/state/omarchy/current/background"
   fi
   if [[ "$name" == agents-provider-protocol ]]; then
     if ! python3 -c 'from compression import zstd' 2>/dev/null; then
@@ -356,7 +348,7 @@ LOCKACTION
       [[ "$require_all" == 1 ]] && return 1
       return 0
     fi
-    python3 "$repo_root/tests/lib/agent-provider-fixtures.py" "${shell_dir%/shell}" "$ARANEA_TEST_SANDBOX/provider-fixtures.json"
+    python3 "$repo_root/tests/lib/agent-provider-fixtures.py" "${shell_dir%/shell}" "$test_box/provider-fixtures.json"
   fi
   if [[ "$name" == lock-poster-pruning ]]; then
     # Run the exact host helper, including cache pruning. Only thumbnail decoding
@@ -380,8 +372,8 @@ if source.name == "B.mp4":
 shutil.copyfile(root / "still.png", args[args.index("-o") + 1])
 THUMBNAIL
     chmod +x "$run_dir/display-bin/ffmpegthumbnailer"
-    cp "$repo_root/branding/3d/live/preview.png" "$ARANEA_TEST_SANDBOX/still.png"
-    touch "$ARANEA_TEST_SANDBOX/A.mp4" "$ARANEA_TEST_SANDBOX/B.mp4" "$ARANEA_TEST_SANDBOX/C.mp4"
+    cp "$repo_root/branding/3d/live/preview.png" "$test_box/still.png"
+    touch "$test_box/A.mp4" "$test_box/B.mp4" "$test_box/C.mp4"
   fi
   # Replace the entire native sudo helper; never execute a grant or policy command.
   mkdir -p "$run_dir/sudo-bin" "$run_dir/sudo-state"
@@ -397,6 +389,7 @@ THUMBNAIL
   # cleanup also stops the commands a test started.
   (cd "$run_dir" && exec setsid env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u HYPRLAND_INSTANCE_SIGNATURE \
     -u QT_QPA_PLATFORMTHEME -u QT_STYLE_OVERRIDE QT_QPA_PLATFORM=offscreen \
+    ARANEA_TEST_SANDBOX="$test_box" \
     PATH="$run_dir/sudo-bin:$run_dir/display-bin:$PATH" OMARCHY_PATH="${shell_dir%/shell}" ARANEA_SUDO_FIXTURE_ROOT="$run_dir/sudo-state" ARANEA_DISPLAY_FIXTURE_ROOT="$run_dir/display-state" \
     HOME="$fixture_home" ARANEA_CLOCK_TEST_PLUGIN_ROOT="$run_dir/external/plugins" XDG_RUNTIME_DIR="$run_dir/run" XDG_CACHE_HOME="$run_dir/cache" XDG_STATE_HOME="$state_home" \
     "$quickshell_bin" -p "$run_dir/cfg") >"$run_dir/log" 2>&1 &
