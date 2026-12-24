@@ -463,6 +463,7 @@ PanelWindow {
       objectName: "straylightSlab"
       anchors.fill: parent
       glass: true
+      web: true
       // The glow's shader makes the first frame slow; drawn from the first
       // frame it pushed the surface past the Exclusive focus prime, and the
       // panel never got the keyboard. It joins once the prime is over,

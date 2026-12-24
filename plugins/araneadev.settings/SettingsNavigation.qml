@@ -60,12 +60,11 @@ Item {
     sectionRequested(section)
   }
   implicitHeight: categoryGrid.implicitHeight + (navigation.compact ? 0 : Style.space(8))
-  Rectangle {
+  Aranea.CutPlate {
     anchors.fill: parent
+    cut: Style.space(8)
     color: Util.alpha(Aranea.DesignTokens.accent, 0.04)
-    radius: Style.space(4)
-    border.width: 1
-    border.color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
+    borderColor: Util.alpha(Aranea.DesignTokens.accent, 0.2)
   }
   GridLayout {
     id: categoryGrid

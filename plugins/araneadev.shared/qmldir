@@ -50,3 +50,5 @@ StraylightSlab 1.0 StraylightSlab.qml
 StraylightLabel 1.0 StraylightLabel.qml
 StraylightSelection 1.0 StraylightSelection.qml
 WebDivider 1.0 WebDivider.qml
+WebCorner 1.0 WebCorner.qml
+CutPlate 1.0 CutPlate.qml

@@ -18,8 +18,8 @@ as their toolkit allows (see [Where it reaches](#where-it-reaches)).
 | Material | Green glass: a dark green vertical gradient over compositor blur, never lighter than an opacity floor that keeps body text at 7:1 even over a white wallpaper. Windows and app backgrounds take the same green. |
 | Shape    | Two opposite corners cut (top-left and bottom-right). Small elements such as workspace tabs take a matching slant.                                                                                              |
 | Light    | A mint outline runs round the whole cut shape, the top edge is lit mint fading to violet, and a soft glow sits outside. A side bar lights its inner side. Only the keyboard target is lit.                      |
-| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`). Data and readouts are mono; reading text stays in the interface sans.                                                                         |
-| Motif    | Web-thread dividers replace neutral hairlines where groups change.                                                                                                                                              |
+| Type     | A surface is named by a spaced mono label (`UPLINK // WIRELESS`), a section by bold mono capitals (`OUTPUT`). Data, readouts and key hints are mono; reading text stays in the interface sans.                  |
+| Motif    | The spider's web. A panel spins one in its top-right corner, dividers are taut threads that open into a web, and an empty list shows the spider on its thread.                                                  |
 | Motion   | A panel's edge light runs in as it opens, within the existing open timing. Reduced motion shows the final state.                                                                                                |
 | Colour   | Mint for active, violet for identity, amber and red for attention.                                                                                                                                              |
 
@@ -48,6 +48,10 @@ Its usability rules:
 - `StraylightSelection` lights the selected row: a mint gradient fill and a
   lit side bar. `StraylightLabel` is the spaced mono surface name,
   `WebDivider` the web-thread divider and `KeyHintStrip` the key footer.
+- `WebCorner` is the web in a slab's corner (`web: true` on the slab; bar
+  dropdowns and cards have it, a slab too small for one draws none), and
+  `CutPlate` the small cut plate behind header glyphs, settings groups and
+  buttons.
 - `FocusFrame` marks the keyboard target with four corner brackets, mint on
   the left and violet on the right. It is drawn whenever Enter has a target;
   hover gets only a faint neutral fill.
@@ -66,7 +70,7 @@ solid at 0.97; selection at 0.12). Change them there and run
 | GTK apps                                                    | A faint mint selection tint, a mint rail on a selected row, lit edges under headerbars and over popovers and menus, hairline dividers, and the mint outline on the focused widget. Square.                                 |
 | Qt apps                                                     | Aranea's colours through Omarchy's qtengine; the optional Kvantum palette matches the GTK selection.                                                                                                                       |
 | Browser                                                     | Opt-in fragments: square Firefox chrome with a lit toolbar edge and a mint rail on the selected tab; a lit edge on the new tab.                                                                                            |
-| Terminal, Neovim, btop                                      | Colours, on the green glass background.                                                                                                                                                                                    |
+| Terminal, Neovim, btop                                      | Colours, on the green glass background; btop's bars run mint to violet, Neovim opens on the spider while Aranea is active, and the Starship prompt is a spider that turns red when a command fails.                        |
 | Omarchy's own pickers and the stock widgets left on the bar | Colours, through the theme. They draw themselves.                                                                                                                                                                          |
 
 `scripts/aranea-glass` turns on Omarchy's glass (compositor blur behind any

@@ -63,13 +63,11 @@ Item {
     }
 
     // Search line.
-    Rectangle {
+    CutPlate {
       Layout.fillWidth: true
       Layout.preferredHeight: searchRow.implicitHeight + Style.space(14)
-      radius: Style.cornerRadius
       color: Util.alpha(chrome.foreground, 0.04)
-      border.width: 1
-      border.color: Util.alpha(chrome.foreground, chrome.searchText ? 0.22 : 0.10)
+      borderColor: Util.alpha(chrome.accent, chrome.searchText ? 0.55 : 0.24)
 
       RowLayout {
         id: searchRow
@@ -79,9 +77,9 @@ Item {
         spacing: Style.space(8)
         Text {
           textFormat: Text.PlainText
-          text: "⌕"
-          color: chrome.searchText ? chrome.accent : chrome.dim
-          font.family: Typography.iconFamily
+          text: "›"
+          color: chrome.accent
+          font.family: Typography.technicalFamily
           font.pixelSize: Style.font.subtitle
         }
         Text {
@@ -115,9 +113,9 @@ Item {
       textFormat: Text.PlainText
       text: chrome.hints
       color: chrome.dim
-      font.family: chrome.fontFamily
+      font.family: chrome.refined ? Typography.technicalFamily : chrome.fontFamily
       font.pixelSize: Style.font.bodySmall
-      font.weight: Font.Medium
+      font.weight: chrome.refined ? Font.Normal : Font.Medium
       font.letterSpacing: chrome.letterSpacing
       elide: Text.ElideRight
     }

@@ -262,13 +262,13 @@ Item {
               Layout.fillWidth: true
               visible: !panel.shortScreen
               text: panel.controller.showcaseActive ? 'Preview · read-only' : 'Desktop preferences'
+              technical: true
               opacity: Aranea.DesignTokens.secondaryOpacity
             }
           }
           SettingsButton {
             id: closeButton
             text: 'Close'
-            variant: 'quiet'
             pointerGate: pointerGateObject
             onClicked: panel.root.close()
           }
@@ -434,12 +434,14 @@ Item {
             }
           }
         }
-        SettingsLabel {
+        Aranea.WebDivider {
+          Layout.fillWidth: true
+          visible: !panel.shortScreen
+        }
+        Aranea.KeyHintStrip {
           Layout.fillWidth: true
           objectName: 'settingsKeyboardHint'
-          text: 'Tab navigate · Esc close'
-          opacity: Aranea.DesignTokens.secondaryOpacity
-          font.pixelSize: Style.font.bodySmall
+          text: 'tab navigate · esc close'
         }
       }
     }

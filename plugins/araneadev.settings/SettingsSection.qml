@@ -15,12 +15,11 @@ Item {
   default property alias content: body.data
   implicitHeight: body.implicitHeight + Style.space(24)
   implicitWidth: body.implicitWidth + Style.space(24)
-  Rectangle {
+  Aranea.CutPlate {
     anchors.fill: parent
-    radius: Style.space(4)
+    cut: Style.space(8)
     color: Util.alpha(Commons.Color.foreground, 0.025)
-    border.width: 1
-    border.color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
+    borderColor: Util.alpha(Aranea.DesignTokens.accent, 0.2)
     Rectangle {
       objectName: "accentStroke"
       x: Style.space(12)
@@ -40,8 +39,12 @@ Item {
       Layout.fillWidth: true
       visible: !!section.title
       text: section.title
-      font.pixelSize: Style.font.body
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
+      font.capitalization: Font.AllUppercase
+      font.letterSpacing: Aranea.Typography.captionTracking
       font.bold: true
+      color: Aranea.DesignTokens.accent
     }
   }
 }
