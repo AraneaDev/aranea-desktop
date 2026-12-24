@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Builds the release bundle that scripts/get-aranea downloads: the committed
+# files listed in tools/bundle-files, below aranea-desktop/, and a checksum.
+#
+# Usage: tools/build-bundle OUTPUT_DIR
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+[[ $# == 1 ]] || {
+  echo 'Usage: tools/build-bundle OUTPUT_DIR' >&2
+  exit 2
+}
+mkdir -p "$1"
+output="$(cd "$1" && pwd)"
+name=aranea-desktop.tar.gz
+stage="$(mktemp -d)"
+trap 'rm -rf -- "$stage"' EXIT
+
+mapfile -t pathspecs < <(grep -vE '^[[:space:]]*(#|$)' "$repo_root/tools/bundle-files")
+git -C "$repo_root" archive --format=tar --prefix=aranea-desktop/ HEAD -- "${pathspecs[@]}" | tar -xf - -C "$stage"
+# Tells the installer it runs from a bundle, so an update fetches the next one.
+sed -n 's/^version = "\(.*\)"$/\1/p' "$repo_root/theme-manifest.toml" >"$stage/aranea-desktop/.bundle"
+
+epoch="$(git -C "$repo_root" log -1 --format=%ct)"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$epoch" -cf - -C "$stage" aranea-desktop | gzip -9n >"$output/$name"
+(cd "$output" && sha256sum "$name" >"$name.sha256")
+printf 'bundle: %s (%s)\n' "$output/$name" "$(du -h "$output/$name" | cut -f1)"

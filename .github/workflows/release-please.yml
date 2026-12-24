@@ -107,6 +107,33 @@ jobs:
           echo "tag: $TAG   theme-manifest.toml: $version"
           [ "$TAG" = "v${version}" ]
 
+  # Attaches the bundle the one-line installer downloads (scripts/get-aranea).
+  bundle:
+    name: Attach the release bundle
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+      - name: Build and upload the bundle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          tools/build-bundle "$RUNNER_TEMP/bundle"
+          for wait in 10 60 0; do
+            gh release upload "$TAG" "$RUNNER_TEMP"/bundle/* --repo "$GITHUB_REPOSITORY" --clobber && exit 0
+            sleep "$wait"
+          done
+          exit 1
+
   # Starts the Documentation site workflow for the new release. The build and the
   # deploy run there, and a failure here or there never fails the release.
   docs-site:

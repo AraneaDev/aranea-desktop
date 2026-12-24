@@ -43,7 +43,7 @@ ColumnLayout {
         text: detailRow.modelData.key
         color: details.dim
         font.family: details.fontFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.weight: Font.Medium
         font.letterSpacing: details.letterSpacing
       }

@@ -4,7 +4,7 @@
 page you know which page changes what, which changes need **Apply**, and how to
 change the fonts. The `scripts/` commands on these pages run from a checkout.
 
-![Aranea settings](../../screenshots/settings.png)
+![Aranea settings](../../screenshots/settings.webp)
 
 ## Pages and when they take effect
 

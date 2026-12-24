@@ -17,15 +17,24 @@ The bar is a composition root. Shared visual contracts belong in
 
 ## Entry points and components
 
-- `Bar.qml` owns the bar window, configured sections, and host-facing properties.
-- `BarModuleSlot.qml` loads one configured module.
-- `BarDragOverlay.qml` owns drag and transparency gestures.
-- `CenterGestureArea.qml` handles center-bar interactions.
+- `Bar.qml` holds the bar's state and the calls Omarchy's shell and widgets make.
+- `BarWindow.qml` is one monitor's bar; `BarTooltipWindow.qml` and
+  `TooltipBubble.qml` draw its tooltip.
+- `BarSections.qml`, `BarCenterModules.qml` and `BarModuleList.qml` lay out the
+  configured modules; `BarModuleSlot.qml` loads one of them.
+- `BarPanelRouter.qml` finds the live widget for a plugin id and opens, closes
+  and steps through panels.
+- `BarPluginApis.qml` is the bar as plugins see it, one object each.
+- `BarClicks.qml` decides which part of a widget a press lands on.
+- `BarTooltip.qml` decides when the tooltip shows.
+- `BarDrag.qml` moves widgets and the bar; `BarDragGhost.qml`,
+  `BarDragOverlay.qml` and `BarMoveGhost.qml` show where they would land.
+- `CenterGestureArea.qml` handles gestures on the bar's empty space.
 - `CustomCommandModule.qml` renders user-defined command modules.
-- `TooltipBubble.qml` renders the bar tooltip surface.
+- `BarForegroundController.qml` picks a readable text colour over the wallpaper.
 - `ScreenMoveRemap.qml` remaps the bar when its monitor moves in the layout
   (Omarchy 4.6 dropped its own copy).
-- `BarModel.js` owns pure layout, color, and configuration normalization.
+- `BarModel.js` owns pure layout, move and configuration rules.
 
 ## Configuration
 
@@ -85,12 +94,13 @@ which also activates this adapter on the first install.
 
 ## Validation
 
-Bar behavior is covered by `tests/qml/bar-components.qml`,
-`tests/qml/bar-surface-components.qml`, `tests/qml/bar.qml`, and the bar
-model tests under `tests/js/`. Run:
+The `bar-*` tests under `tests/qml/` and `tests/js/` cover the parts;
+`tests/native-rendering.test.sh` runs the real windows in a private compositor.
+Run:
 
 ```bash
-tests/qml-behaviour.test.sh bar-components bar-surface-components
+tests/qml-behaviour.test.sh bar-components bar-surface-components bar-drag
+tests/native-rendering.test.sh bar
 tests/run plugin-state
 tests/plugin-reload.test.sh
 tests/plugin-reload-host.test.sh

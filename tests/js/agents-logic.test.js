@@ -578,3 +578,18 @@ test("navigation reveals first and refuses a lost disclosure target", () => {
     index: 1
   })
 })
+
+test("markCandidates tries Aranea's mark, then Omarchy's, light twins first on light surfaces", () => {
+  const roots = ["file:///aranea/", "file:///omarchy/"]
+  assert.deepEqual(logic.markCandidates("agy", false, roots), [
+    "file:///aranea/agy.svg",
+    "file:///omarchy/agy.svg"
+  ])
+  assert.deepEqual(logic.markCandidates("agy", true, roots), [
+    "file:///aranea/agy-light.svg",
+    "file:///aranea/agy.svg",
+    "file:///omarchy/agy-light.svg",
+    "file:///omarchy/agy.svg"
+  ])
+  assert.deepEqual(logic.markCandidates("", false, roots), [])
+})

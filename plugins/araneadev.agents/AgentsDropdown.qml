@@ -242,9 +242,9 @@ Column {
           anchors.rightMargin: Style.space(12)
           text: String(dropdown.hero.problem || "")
           wrapMode: Text.WordWrap
-          color: Util.alpha(Aranea.DesignTokens.foreground, 0.7)
+          color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
         Aranea.FilamentPill {
           refined: true
@@ -399,7 +399,7 @@ Column {
         elide: Text.ElideRight
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
       }
     }
   }

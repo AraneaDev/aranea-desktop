@@ -69,9 +69,9 @@ Item {
     Text {
       textFormat: Text.PlainText
       text: preview.secretHint + (preview.secretExpiry ? "  ·  " + preview.secretExpiry.toUpperCase() : "")
-      color: Util.alpha(preview.foreground, 0.5)
+      color: Util.alpha(preview.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: preview.fontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.letterSpacing: 0.20
     }
   }

@@ -218,7 +218,7 @@ BorderSurface {
       text: tile.detail
       color: tile.contextText
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.caption * tile.menuFontScale
+      font.pixelSize: Style.font.bodySmall * tile.menuFontScale
       elide: Text.ElideRight
     }
   }

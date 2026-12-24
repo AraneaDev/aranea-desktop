@@ -93,7 +93,7 @@ Item {
   // Inner padding of the card and the preview pane.
   property int contentMargin: Style.spacing.panelPadding
   // Height of one history row (title plus detail line).
-  property int rowHeight: Math.max(Style.space(50), Style.font.body + Style.font.caption + Style.spacing.rowPaddingX * 2)
+  property int rowHeight: Math.max(Style.space(50), Style.font.body + Style.font.bodySmall + Style.spacing.rowPaddingX * 2)
   // Unpinned entries kept in history; pinned ones do not count.
   property int historyLimit: 300
   // Secrets leave history this long after capture (pinned ones stay).

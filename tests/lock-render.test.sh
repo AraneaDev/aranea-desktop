@@ -61,7 +61,7 @@ fi
 # The sandbox home's current theme is this repository, as after an install.
 mkdir -p "$HOME/.local/state/omarchy/current"
 ln -s "$repo_root" "$HOME/.local/state/omarchy/current/theme"
-ln -s "$repo_root/backgrounds/background-night.png" "$HOME/.local/state/omarchy/current/background"
+ln -s "$repo_root/backgrounds/background-night.jpg" "$HOME/.local/state/omarchy/current/background"
 
 "$renderer" --output "$out/lock.png" --shell-dir "$shell_dir" --quickshell "$quickshell_bin" >/dev/null
 test "$(magick identify -format '%wx%h' "$out/lock.png")" = 3840x2160

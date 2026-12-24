@@ -108,7 +108,7 @@ Item {
             text: categoryButton.modelData.icon
             textFormat: Text.PlainText
             font.family: Style.font.menuFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
             color: categoryButton.selected ? Aranea.DesignTokens.accent : Commons.Color.foreground
           }
           SettingsLabel {

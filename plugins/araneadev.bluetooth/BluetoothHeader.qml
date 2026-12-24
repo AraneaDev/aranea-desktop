@@ -60,6 +60,7 @@ Aranea.DropdownHeader {
   // slot would make the slot's height depend on itself.
   Aranea.FilamentSwitch {
     objectName: "powerSwitch"
+    Accessible.name: "Bluetooth"
     visible: header.hasAdapter
     checked: header.powered
     busy: header.busy

@@ -110,13 +110,13 @@ ShellRoot {
         {
           id: 'day',
           label: 'Rain City',
-          path: artwork + 'background-day.png',
+          path: artwork + 'background-day.jpg',
           available: true
         },
         {
           id: 'night',
           label: 'Silent Vault',
-          path: artwork + 'background-night.png',
+          path: artwork + 'background-night.jpg',
           available: true
         }
       ],

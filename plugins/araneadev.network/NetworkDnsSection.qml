@@ -38,7 +38,7 @@ Column {
     text: "DNS PROVIDER"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
     font.letterSpacing: 0
   }

@@ -7,7 +7,7 @@
 // disabled one (enabled: false) is dimmed and never toggles.
 // The pointer over it draws the hover fill (HoverTint), only after a real
 // move; the keyboard cursor draws the mint outline. Its on state is its
-// selected look (the lit node).
+// selected look (the lit node). Hosts name it with Accessible.name.
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
@@ -47,6 +47,11 @@ Item {
   implicitWidth: Style.space(34)
   implicitHeight: Style.space(16)
   opacity: sw.enabled ? 1 : 0.5
+  Accessible.role: Accessible.CheckBox
+  Accessible.checkable: true
+  Accessible.checked: sw.checked
+  Accessible.onPressAction: sw.activate()
+  Accessible.onToggleAction: sw.activate()
 
   HoverTint {
     anchors.margins: -Style.space(3)

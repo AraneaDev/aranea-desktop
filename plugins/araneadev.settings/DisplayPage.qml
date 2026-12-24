@@ -73,7 +73,7 @@ ColumnLayout {
       technical: true
       Layout.fillWidth: true
       text: page.display.monitor ? page.display.monitor + (page.display.width && page.display.height ? ' · ' + page.display.width + ' × ' + page.display.height : '') + ' · Current scale: ' + page.display.scale : 'Focused display: Unavailable'
-      opacity: 0.7
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     Rectangle {
       Layout.preferredWidth: Math.min(Style.space(248), parent.width)
@@ -166,7 +166,7 @@ ColumnLayout {
     Layout.fillWidth: true
     text: page.scaleDirty && !page.scaleValidation.ok ? page.scaleValidation.message : !page.displayAvailable ? 'Scaling unavailable' : page.display.persistenceSupport === 'supported' ? 'Saving supported' : page.display.persistenceSupport === 'unsupported' ? 'Session only' : 'Persistence unavailable'
     color: page.scaleDirty && !page.scaleValidation.ok ? Aranea.DesignTokens.attention : Commons.Color.foreground
-    opacity: 0.75
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   SettingsLabel {
     Layout.fillWidth: true
@@ -189,7 +189,7 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: page.detailsExpanded
     text: page.scaleDirty && !page.scaleValidation.ok ? page.scaleValidation.message : !page.displayAvailable ? 'Scaling unavailable. Check the compositor and installed Omarchy helper, then Retry.' : page.display.persistenceSupport === 'supported' ? 'Custom scales from 1 to 4. Can save through the standard monitor configuration; the effective fraction may adjust.' : page.display.persistenceSupport === 'unsupported' ? 'Custom scales from 1 to 4. Session only: your monitor configuration does not support saving this control.' : 'Custom scales from 1 to 4. Persistence support could not be read.'
-    opacity: 0.7
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
   SettingsButton {
     text: 'Retry'

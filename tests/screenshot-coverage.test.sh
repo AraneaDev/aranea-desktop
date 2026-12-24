@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Contract for scripts/capture-screenshots and the screenshots it produces:
-# every declared surface has a PNG referenced from the linked gallery, the hero
+# every declared surface has a still referenced from the linked gallery, the hero
 # showcase GIF has the right frame count and each frame matches its still,
 # the capture never disables the notifications plugin or types real text,
 # the real inbox/clipboard/picker state is always restored (trap ordering
@@ -48,27 +48,27 @@ expected_hero_frames=(
 [[ "${#surfaces[@]}" == 48 && "${#expected_hero_frames[@]}" == 33 ]]
 
 for surface in "${surfaces[@]}"; do
-  test -f "$repo_root/screenshots/$surface.png"
-  # A decoded PNG can still be a near-uniform shell startup frame.
-  deviation="$(convert "$repo_root/screenshots/$surface.png" -resize '160x90!' -format '%[fx:standard_deviation]' info: 2>/dev/null)"
+  test -f "$repo_root/screenshots/$surface.webp"
+  # A decoded still can still be a near-uniform shell startup frame.
+  deviation="$(convert "$repo_root/screenshots/$surface.webp" -resize '160x90!' -format '%[fx:standard_deviation]' info: 2>/dev/null)"
   if ! awk -v deviation="$deviation" 'BEGIN { exit !(deviation > 0.02) }'; then
     echo "blank release capture: $surface" >&2
     exit 1
   fi
   if [[ "$surface" == dawn ]]; then
-    grep -Eq 'screenshots/dawn\.png|backgrounds/variants/dawn\.png' "$gallery"
+    grep -Eq 'screenshots/dawn\.webp|backgrounds/variants/dawn\.jpg' "$gallery"
   else
-    grep -Fq "../../screenshots/$surface.png" "$gallery"
+    grep -Fq "../../screenshots/$surface.webp" "$gallery"
   fi
 done
 
-[[ "$(identify -format '%wx%h' "$repo_root/screenshots/settings.png")" == "$(identify -format '%wx%h' "$repo_root/screenshots/desktop.png")" ]]
-test -f "$repo_root/screenshots/settings-scaling.png"
-grep -Fq '../../screenshots/settings-scaling.png' "$gallery"
-[[ "$(identify -format '%wx%h' "$repo_root/screenshots/settings-scaling.png")" == "$(identify -format '%wx%h' "$repo_root/screenshots/desktop.png")" ]]
+[[ "$(identify -format '%wx%h' "$repo_root/screenshots/settings.webp")" == "$(identify -format '%wx%h' "$repo_root/screenshots/desktop.webp")" ]]
+test -f "$repo_root/screenshots/settings-scaling.webp"
+grep -Fq '../../screenshots/settings-scaling.webp' "$gallery"
+[[ "$(identify -format '%wx%h' "$repo_root/screenshots/settings-scaling.webp")" == "$(identify -format '%wx%h' "$repo_root/screenshots/desktop.webp")" ]]
 
-test -f "$repo_root/screenshots/dawn.png"
-test -f "$repo_root/screenshots/osd.png"
+test -f "$repo_root/screenshots/dawn.webp"
+test -f "$repo_root/screenshots/osd.webp"
 grep -Fq 'ARANEA_OSD_CAPTURE_COMMAND' "$capture_script"
 
 test ! -e "$repo_root/screenshots/idle.png"
@@ -215,7 +215,7 @@ hero_tmp="$(mktemp -d)"
 convert "$repo_root/screenshots/hero-showcase.gif" -coalesce -resize '160x90!' \
   "$hero_tmp/frame-%02d.png" 2>/dev/null
 for index in "${!expected_hero_frames[@]}"; do
-  convert "$repo_root/screenshots/${expected_hero_frames[$index]}.png" \
+  convert "$repo_root/screenshots/${expected_hero_frames[$index]}.webp" \
     -resize '160x90!' "$hero_tmp/expected.png" 2>/dev/null
   metric="$(
     compare -metric RMSE \
@@ -251,7 +251,7 @@ touch "${@: -1}"
 SH
 chmod +x "$hero_bin/magick"
 while read -r frame; do
-  : >"$hero_dir/$frame.png"
+  : >"$hero_dir/$frame.webp"
 done < <(sed -n 's/^  local frames=(\(.*\))$/\1/p' "$capture" | tr ' ' '\n')
 PATH="$hero_bin:$PATH" "$capture" --hero --output "$hero_dir" >/dev/null
 test -f "$hero_dir/hero-showcase.gif"

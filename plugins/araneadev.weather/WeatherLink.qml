@@ -24,7 +24,7 @@ Item {
   // The text colour at rest.
   property color restColor: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
   // The text size in px.
-  property real pixelSize: Style.font.caption
+  property real pixelSize: Style.font.bodySmall
   // Whether the text is bold.
   property bool bold: false
   // Letter spacing in px.

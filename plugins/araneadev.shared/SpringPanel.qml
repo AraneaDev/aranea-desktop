@@ -293,6 +293,7 @@ PanelWindow {
 
   Timer {
     id: focusPrimeTimer
+    objectName: "focusPrimeTimer"
     // Leave enough time for multiple Qt/Wayland commit cycles after the
     // backing window becomes visible while keeping the compositor-wide
     // Exclusive phase imperceptibly short. This interval is covered by the

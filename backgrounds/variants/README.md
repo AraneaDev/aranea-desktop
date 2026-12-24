@@ -1,7 +1,7 @@
 # Aranea wallpaper variants
 
 Silken Vault is the default background. The relative link
-`../00-default.png` puts it first in Omarchy's sorted background selection
+`../00-default.jpg` puts it first in Omarchy's sorted background selection
 without duplicating the image or changing its catalog ID.
 
 The collection contains thirty distinct cyberpunk scenes in obsidian, mint,

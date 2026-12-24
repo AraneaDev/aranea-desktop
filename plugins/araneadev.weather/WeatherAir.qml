@@ -48,7 +48,7 @@ Item {
       text: chip.text
       color: chip.toneColor
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.letterSpacing: 0
     }
   }
@@ -62,7 +62,7 @@ Item {
     text: "AIR & UV"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
     font.letterSpacing: 0
   }

@@ -812,3 +812,12 @@ test("uplinkLabel names the link kind as a Straylight surface label", () => {
   assert.equal(logic.uplinkLabel("disconnected"), "UPLINK // OFFLINE")
   assert.equal(logic.uplinkLabel(undefined), "UPLINK // OFFLINE")
 })
+
+test("preferredDevice picks a connected device of the type over an earlier idle one", () => {
+  const idle = { type: 1, connected: false }
+  const live = { type: 1, connected: true }
+  assert.equal(logic.preferredDevice([null, { type: 2, connected: true }, idle, live], 1), live)
+  assert.equal(logic.preferredDevice([idle, { type: 1, connected: false }], 1), idle)
+  assert.equal(logic.preferredDevice([idle], 2), null)
+  assert.equal(logic.preferredDevice(undefined, 1), null)
+})

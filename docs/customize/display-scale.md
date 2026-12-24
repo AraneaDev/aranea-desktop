@@ -24,4 +24,4 @@ This uses Omarchy's existing scaling helper. Brightness, night light, and other 
 Display panel on the bar. See the [settings helper](../automation/desktop-state.md) for machine
 readback and automation details.
 
-![Display scaling](../../screenshots/settings-scaling.png)
+![Display scaling](../../screenshots/settings-scaling.webp)

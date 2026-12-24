@@ -8,6 +8,10 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
   motion), two-step armed **Suspend / Power off** corner controls, and the
   [boot splash colours](../get-started/first-look.md#use-the-boot-splash).
 - **Reminders** and the **Image picker** carousel for themes and wallpapers.
+- **Wi-Fi sharing** shows the connected network as a QR code; `Enter` shows the
+  password and `C` copies it.
+- **Speed test** for the internet and the disk on one card, drawn as a spider web.
+  The disk test starts only when you run it.
 - **On-screen display** for volume, brightness and the microphone.
 - **GTK**, a 15-role Hyprcursor/Xcursor set, and icons.
 - **Browser**, terminal, CLI/TUI (`fzf`, `bat`, `delta`, `yazi`, `zellij`),
@@ -16,4 +20,4 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
 Some integrations supply files to use by hand and do not rewrite an application's
 profile. Each folder under [integrations](../../integrations/) says which.
 
-![Lock screen](../../screenshots/lock.png)
+![Lock screen](../../screenshots/lock.webp)

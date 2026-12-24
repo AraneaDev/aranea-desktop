@@ -13,7 +13,7 @@ grep -Fq 'id = "day"' "$repo_root/wallpapers/manifest.toml"
 grep -Fq 'id = "dawn"' "$repo_root/wallpapers/manifest.toml"
 grep -Fq 'id = "night"' "$repo_root/wallpapers/manifest.toml"
 grep -Fq 'id = "monochrome"' "$repo_root/wallpapers/manifest.toml"
-for asset in dawn.png sparse.png dense.png dusk.png monochrome.png ultrawide.png; do
+for asset in dawn.jpg sparse.jpg dense.jpg dusk.jpg monochrome.jpg ultrawide.jpg; do
   test -f "$repo_root/backgrounds/variants/$asset"
 done
 
@@ -34,7 +34,7 @@ motion_output="$(ARANEA_STATE_ROOT="$state_root" "$repo_root/scripts/aranea-wall
 grep -Fq 'motion: off' <<<"$motion_output"
 
 applied_output="$(ARANEA_WALLPAPER_APPLIER=/bin/echo "$repo_root/scripts/aranea-wallpaper" set day)"
-grep -Fq 'backgrounds/background-day.png' <<<"$applied_output"
+grep -Fq 'backgrounds/background-day.jpg' <<<"$applied_output"
 
 unit_root="$(mktemp -d)"
 schedule_state="$(mktemp -d)"
@@ -54,7 +54,7 @@ ARANEA_SYSTEMD_USER_DIR="$unit_root" ARANEA_STATE_ROOT="$schedule_state" XDG_CON
 grep -Fq '05:30' "$config_root/aranea/wallpaper-schedule.conf"
 grep -Fq '21:00:00' "$unit_root/aranea-wallpaper-day-night.timer"
 phase_output="$(ARANEA_NOW=19:00 ARANEA_WALLPAPER_DRY_RUN=1 XDG_CONFIG_HOME="$config_root" "$repo_root/scripts/aranea-wallpaper" set-phase)"
-grep -Fq 'variants/dusk.png' <<<"$phase_output"
+grep -Fq 'variants/dusk.jpg' <<<"$phase_output"
 ARANEA_SYSTEMD_USER_DIR="$unit_root" ARANEA_STATE_ROOT="$schedule_state" XDG_CONFIG_HOME="$config_root" ARANEA_SYSTEMCTL=/bin/true \
   "$repo_root/scripts/aranea-wallpaper" schedule off >/dev/null
 test ! -e "$unit_root/aranea-wallpaper-day-night.timer"
@@ -91,7 +91,7 @@ title_manifest="$(mktemp)"
 cat >"$title_manifest" <<'TOML'
 [[wallpapers]]
 id = "day"
-path = "backgrounds/background-day.png"
+path = "backgrounds/background-day.jpg"
 label = "Rain City"
 
 [other]
@@ -99,11 +99,11 @@ label = "Not a wallpaper title"
 
 [[wallpapers]]
 id = "night"
-path = "backgrounds/background-night.png"
+path = "backgrounds/background-night.jpg"
 TOML
 ARANEA_WALLPAPER_MANIFEST="$title_manifest" "$repo_root/scripts/aranea-wallpaper" list --json |
   jq -e '.[0].id == "day" and .[0].label == "Rain City" and .[1].label == "Night"' >/dev/null
-[[ "$(ARANEA_WALLPAPER_MANIFEST="$title_manifest" "$repo_root/scripts/aranea-wallpaper" list)" == $'day\tbackgrounds/background-day.png\nnight\tbackgrounds/background-night.png' ]]
+[[ "$(ARANEA_WALLPAPER_MANIFEST="$title_manifest" "$repo_root/scripts/aranea-wallpaper" list)" == $'day\tbackgrounds/background-day.jpg\nnight\tbackgrounds/background-night.jpg' ]]
 rm -f "$title_manifest"
 # Missing current-background owner reports unavailable, never last selection.
 "$repo_root/scripts/aranea-wallpaper" status --json | jq -e '.activeId == null and .availability == "unavailable"' >/dev/null
@@ -112,20 +112,20 @@ rm -f "$title_manifest"
 current="$HOME/.local/state/omarchy/current"
 stable="$HOME/.config/omarchy/themes/aranea"
 mkdir -p "$current/theme/backgrounds" "$stable/backgrounds"
-cp "$repo_root/backgrounds/background-day.png" "$current/theme/backgrounds/background-day.png"
-cp "$repo_root/backgrounds/background-day.png" "$stable/backgrounds/background-day.png"
+cp "$repo_root/backgrounds/background-day.jpg" "$current/theme/backgrounds/background-day.jpg"
+cp "$repo_root/backgrounds/background-day.jpg" "$stable/backgrounds/background-day.jpg"
 printf 'aranea\n' >"$current/theme.name"
 for theme_root in "$current/theme" "$stable"; do
-  ln -sfn "$theme_root/backgrounds/background-day.png" "$current/background"
+  ln -sfn "$theme_root/backgrounds/background-day.jpg" "$current/background"
   "$repo_root/scripts/aranea-wallpaper" status --json | jq -e '.activeId == "day" and .availability == "available"' >/dev/null
 done
 # A foreign theme, modified staged asset or arbitrary custom copy stays unknown.
 printf 'other\n' >"$current/theme.name"
 "$repo_root/scripts/aranea-wallpaper" status --json | jq -e '.activeId == null' >/dev/null
 printf 'aranea\n' >"$current/theme.name"
-printf 'different image' >"$stable/backgrounds/background-day.png"
+printf 'different image' >"$stable/backgrounds/background-day.jpg"
 "$repo_root/scripts/aranea-wallpaper" status --json | jq -e '.activeId == null' >/dev/null
-cp "$repo_root/backgrounds/background-day.png" "$HOME/custom-day.png"
+cp "$repo_root/backgrounds/background-day.jpg" "$HOME/custom-day.png"
 ln -sfn "$HOME/custom-day.png" "$current/background"
 "$repo_root/scripts/aranea-wallpaper" status --json | jq -e '.activeId == null and .availability == "available"' >/dev/null
 echo "wallpaper contract passed"

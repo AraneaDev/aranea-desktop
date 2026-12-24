@@ -21,36 +21,36 @@ from each manifest entry’s `label`, independently of its stable ID.
 
 | ID                  | Scene                                                                                                                                                                | Delivery file                      |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| cockpit             | Neural Deck: cinematic hacker command room                                                                                                                           | `variants/cockpit.png`             |
-| day                 | Rain City: wet megacity and elevated transit                                                                                                                         | `background-day.png`               |
-| night               | Silent Vault: subterranean server archive                                                                                                                            | `background-night.png`             |
-| dawn                | First Departure: sweeping maglev station                                                                                                                             | `variants/dawn.png`                |
-| dusk                | Dead Frequency: rooftop satellite dish                                                                                                                               | `variants/dusk.png`                |
-| sparse              | Black Signal: isolated desert monolith                                                                                                                               | `variants/sparse.png`              |
-| dense               | Undercity: crowded electronics market                                                                                                                                | `variants/dense.png`               |
-| monochrome          | Ghost in the Wire: silver cybernetic portrait, small mint/violet accents                                                                                             | `variants/monochrome.png`          |
-| ultrawide           | Orbital Relay: panoramic station above a dark planet                                                                                                                 | `variants/ultrawide.png`           |
-| aranea-core         | Aranea Core: holographic spider reactor                                                                                                                              | `variants/aranea-core.png`         |
-| signal-shrine       | Signal Shrine: rain-soaked illuminated spider shrine                                                                                                                 | `variants/signal-shrine.png`       |
-| violet-pursuit      | Violet Pursuit: motorcycle on a neon expressway                                                                                                                      | `variants/violet-pursuit.png`      |
-| deep-current        | Deep Current: submerged data facility                                                                                                                                | `variants/deep-current.png`        |
-| canopy-circuit      | Canopy Circuit: suspended botanical habitat                                                                                                                          | `variants/canopy-circuit.png`      |
-| polar-freight       | Polar Freight: autonomous vessel crossing fractured polar sea ice                                                                                                    | `variants/polar-freight.png`       |
-| lunar-weaver        | Lunar Weaver: A vast lunar communications array on a silent crater rim                                                                                               | `variants/lunar-weaver.png`        |
-| abyssal-sanctum     | Abyssal Sanctum: An immense flooded brutalist sanctuary deep beneath the ocean                                                                                       | `variants/abyssal-sanctum.png`     |
-| ghost-weaver        | Ghost Weaver: A colossal obsidian Aranea spider emblem carved into a fractured monolith standing in a dark desert of glassy sand                                     | `variants/ghost-weaver.png`        |
-| skyline-sentinel    | Skyline Sentinel: The roof of a rain-soaked cyberpunk megatower at night: a huge mint-neon Aranea spider emblem suspended within an open industrial beacon structure | `variants/skyline-sentinel.png`    |
-| frostbound-nexus    | Frostbound Nexus: An ancient black data archive embedded inside a vast fractured glacier                                                                             | `variants/frostbound-nexus.png`    |
-| prism-weaver        | Prism Weaver: Crystal spider in a black glass conservatory                                                                                                           | `variants/prism-weaver.png`        |
-| forge-of-silk       | Forge of Silk: Robotic foundry fabricating a titanium spider                                                                                                         | `variants/forge-of-silk.png`       |
-| basalt-covenant     | Basalt Covenant: Mineral spider beside a basalt waterfall                                                                                                            | `variants/basalt-covenant.png`     |
-| silken-vault        | Silken Vault: Spider inlaid in a mechanical archive vault                                                                                                            | `variants/silken-vault.png`        |
-| orbital-sigil       | Orbital Sigil: Spider on an orbital shipyard hull                                                                                                                    | `variants/orbital-sigil.png`       |
-| echo-basin          | Echo Basin: Radio dishes reflected in a flooded salt basin                                                                                                           | `variants/echo-basin.png`          |
-| glass-tide          | Glass Tide: Crystalline pillars in a subterranean sea                                                                                                                | `variants/glass-tide.png`          |
-| vector-garden       | Vector Garden: Kinetic turbines over nocturnal black hills                                                                                                           | `variants/vector-garden.png`       |
-| midnight-switchyard | Midnight Switchyard: Autonomous freight tracks on wet graphite terrain                                                                                               | `variants/midnight-switchyard.png` |
-| quiet-singularity   | Quiet Singularity: Gravitational lens experiment in a dark laboratory                                                                                                | `variants/quiet-singularity.png`   |
+| cockpit             | Neural Deck: cinematic hacker command room                                                                                                                           | `variants/cockpit.jpg`             |
+| day                 | Rain City: wet megacity and elevated transit                                                                                                                         | `background-day.jpg`               |
+| night               | Silent Vault: subterranean server archive                                                                                                                            | `background-night.jpg`             |
+| dawn                | First Departure: sweeping maglev station                                                                                                                             | `variants/dawn.jpg`                |
+| dusk                | Dead Frequency: rooftop satellite dish                                                                                                                               | `variants/dusk.jpg`                |
+| sparse              | Black Signal: isolated desert monolith                                                                                                                               | `variants/sparse.jpg`              |
+| dense               | Undercity: crowded electronics market                                                                                                                                | `variants/dense.jpg`               |
+| monochrome          | Ghost in the Wire: silver cybernetic portrait, small mint/violet accents                                                                                             | `variants/monochrome.jpg`          |
+| ultrawide           | Orbital Relay: panoramic station above a dark planet                                                                                                                 | `variants/ultrawide.jpg`           |
+| aranea-core         | Aranea Core: holographic spider reactor                                                                                                                              | `variants/aranea-core.jpg`         |
+| signal-shrine       | Signal Shrine: rain-soaked illuminated spider shrine                                                                                                                 | `variants/signal-shrine.jpg`       |
+| violet-pursuit      | Violet Pursuit: motorcycle on a neon expressway                                                                                                                      | `variants/violet-pursuit.jpg`      |
+| deep-current        | Deep Current: submerged data facility                                                                                                                                | `variants/deep-current.jpg`        |
+| canopy-circuit      | Canopy Circuit: suspended botanical habitat                                                                                                                          | `variants/canopy-circuit.jpg`      |
+| polar-freight       | Polar Freight: autonomous vessel crossing fractured polar sea ice                                                                                                    | `variants/polar-freight.jpg`       |
+| lunar-weaver        | Lunar Weaver: A vast lunar communications array on a silent crater rim                                                                                               | `variants/lunar-weaver.jpg`        |
+| abyssal-sanctum     | Abyssal Sanctum: An immense flooded brutalist sanctuary deep beneath the ocean                                                                                       | `variants/abyssal-sanctum.jpg`     |
+| ghost-weaver        | Ghost Weaver: A colossal obsidian Aranea spider emblem carved into a fractured monolith standing in a dark desert of glassy sand                                     | `variants/ghost-weaver.jpg`        |
+| skyline-sentinel    | Skyline Sentinel: The roof of a rain-soaked cyberpunk megatower at night: a huge mint-neon Aranea spider emblem suspended within an open industrial beacon structure | `variants/skyline-sentinel.jpg`    |
+| frostbound-nexus    | Frostbound Nexus: An ancient black data archive embedded inside a vast fractured glacier                                                                             | `variants/frostbound-nexus.jpg`    |
+| prism-weaver        | Prism Weaver: Crystal spider in a black glass conservatory                                                                                                           | `variants/prism-weaver.jpg`        |
+| forge-of-silk       | Forge of Silk: Robotic foundry fabricating a titanium spider                                                                                                         | `variants/forge-of-silk.jpg`       |
+| basalt-covenant     | Basalt Covenant: Mineral spider beside a basalt waterfall                                                                                                            | `variants/basalt-covenant.jpg`     |
+| silken-vault        | Silken Vault: Spider inlaid in a mechanical archive vault                                                                                                            | `variants/silken-vault.jpg`        |
+| orbital-sigil       | Orbital Sigil: Spider on an orbital shipyard hull                                                                                                                    | `variants/orbital-sigil.jpg`       |
+| echo-basin          | Echo Basin: Radio dishes reflected in a flooded salt basin                                                                                                           | `variants/echo-basin.jpg`          |
+| glass-tide          | Glass Tide: Crystalline pillars in a subterranean sea                                                                                                                | `variants/glass-tide.jpg`          |
+| vector-garden       | Vector Garden: Kinetic turbines over nocturnal black hills                                                                                                           | `variants/vector-garden.jpg`       |
+| midnight-switchyard | Midnight Switchyard: Autonomous freight tracks on wet graphite terrain                                                                                               | `variants/midnight-switchyard.jpg` |
+| quiet-singularity   | Quiet Singularity: Gravitational lens experiment in a dark laboratory                                                                                                | `variants/quiet-singularity.jpg`   |
 
 Preview: [collection contact sheet](../screenshots/cockpit-wallpapers.jpg).
 
@@ -61,13 +61,13 @@ Run from the repository root with ImageMagick:
 ```bash
 for id in cockpit day night dawn dusk sparse dense monochrome ultrawide aranea-core signal-shrine violet-pursuit deep-current canopy-circuit polar-freight lunar-weaver abyssal-sanctum ghost-weaver skyline-sentinel frostbound-nexus prism-weaver forge-of-silk basalt-covenant silken-vault orbital-sigil echo-basin glass-tide vector-garden midnight-switchyard quiet-singularity; do
   case "$id" in
-    day|night) destination="backgrounds/background-$id.png" ;;
-    *) destination="backgrounds/variants/$id.png" ;;
+    day|night) destination="backgrounds/background-$id.jpg" ;;
+    *) destination="backgrounds/variants/$id.jpg" ;;
   esac
   size=3840x2160
   if [ "$id" = ultrawide ]; then size=3840x1280; fi
   magick "backgrounds/sources/$id.png" -filter Lanczos \
-    -resize "$size!" -define png:compression-level=9 "$destination"
+    -resize "$size!" -strip -sampling-factor 4:4:4 -quality 95 "$destination"
 done
 ```
 

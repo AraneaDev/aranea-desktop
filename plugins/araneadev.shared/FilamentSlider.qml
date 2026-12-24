@@ -9,7 +9,7 @@
 // shift, as FilamentSwitch's does. Opt-in (gateWheel), the wheel is refused
 // the same way, and while wheelHeld (e.g. during a text-size reflow).
 // The pointer over it draws the hover fill (HoverTint), only after a real
-// move.
+// move. Hosts name it with Accessible.name.
 import QtQuick
 import QtQuick.Effects
 import qs.Commons
@@ -24,6 +24,9 @@ Item {
   property real minimum: 0
   // Highest value (audio streams use 1.5).
   property real maximum: 1
+  // Where the lit part starts; a value inside the range (0 on a dark to
+  // bright scale) lights the strand from there, either way, and marks it.
+  property real origin: minimum
   // Live signal level, 0..1, drawn as a glow along the lit part.
   property real level: 0
   // Whether the channel is muted: strand and node turn grey.
@@ -55,6 +58,10 @@ Item {
   property var pointerGate: null
   // Lit fraction of the strand, 0..1.
   readonly property real progress: Math.max(0, Math.min(1, (liveValue - minimum) / Math.max(0.0001, maximum - minimum)))
+  // Whether the lit part starts inside the strand.
+  readonly property bool centred: origin > minimum && origin < maximum
+  // The item x where the lit part starts.
+  readonly property real originX: centred ? node.width / 2 + (width - node.width) * (origin - minimum) / (maximum - minimum) : 0
   // Colour of the lit strand and the node when muted.
   readonly property color quietColor: Util.alpha(DesignTokens.foreground, 0.22)
   // Colour of the unlit strand.
@@ -104,6 +111,11 @@ Item {
     liveValue = value
   implicitWidth: Style.space(200)
   implicitHeight: Style.space(20)
+  Accessible.role: Accessible.Slider
+  Accessible.onIncreaseAction: if (slider.interactive)
+    slider.wheelBy(1)
+  Accessible.onDecreaseAction: if (slider.interactive)
+    slider.wheelBy(-1)
 
   HoverTint {
     active: slider.interactive
@@ -123,7 +135,7 @@ Item {
   Item {
     id: glow
     objectName: "filamentGlow"
-    anchors.left: parent.left
+    anchors.left: lit.left
     anchors.verticalCenter: parent.verticalCenter
     width: lit.width * Math.max(0, Math.min(1, slider.level))
     height: Style.space(6)
@@ -166,9 +178,9 @@ Item {
   Rectangle {
     id: lit
     objectName: "filamentLit"
-    anchors.left: parent.left
+    x: Math.min(slider.originX, node.x + node.width / 2)
     anchors.verticalCenter: parent.verticalCenter
-    width: node.x + node.width / 2
+    width: Math.abs(node.x + node.width / 2 - slider.originX)
     height: slider.strandHeight
     gradient: Gradient {
       orientation: Gradient.Horizontal
@@ -181,6 +193,17 @@ Item {
         color: slider.muted ? slider.quietColor : DesignTokens.strandEnd
       }
     }
+  }
+
+  // The mark at a start inside the strand.
+  Rectangle {
+    objectName: "filamentOrigin"
+    visible: slider.centred
+    x: Math.round(slider.originX - width / 2)
+    anchors.verticalCenter: parent.verticalCenter
+    width: Math.max(1, Style.space(1))
+    height: Style.space(10)
+    color: Util.alpha(DesignTokens.foreground, 0.5)
   }
 
   // The node's soft mint glow; none when muted.

@@ -80,12 +80,12 @@ test("Network: a Wi-Fi row vanishing under the outline hides it; joining still t
   assert.equal(revealed.key, "Stranger")
   // ...and only Enter 2, on the visible outline, joins.
   assert.equal(network.pressOutcome(revealed, true, true), "act")
-  const panel = source("araneadev.network/Panel.qml")
+  const cursorModel = source("araneadev.network/NetworkCursor.qml")
   assert.match(
-    panel,
-    /CursorLogic\.followShown\(root\.wifiKeyRows\(\), key, root\.selectedIndex, root\.keyboardCursor\)/
+    cursorModel,
+    /CursorLogic\.followShown\(wifiKeyRows\(\), key, selectedIndex, keyboardCursor\)/
   )
-  assert.match(panel, /CursorLogic\.followShown\(root\.savedRows, root\.savedCursorKey/)
-  assert.match(panel, /CursorLogic\.followShown\(headerKeyRows\(\), headerCursorKey/)
-  assert.match(panel, /cursorChosenSection === "wifi"\)\s+root\.keyboardCursor = false/)
+  assert.match(cursorModel, /CursorLogic\.followShown\(savedRows, savedCursorKey/)
+  assert.match(cursorModel, /CursorLogic\.followShown\(headerRows, headerCursorKey/)
+  assert.match(cursorModel, /cursorChosenSection === "wifi"\)\s+keyboardCursor = false/)
 })

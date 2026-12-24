@@ -91,7 +91,7 @@ Column {
     text: "SCANNING WI-FI…"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
     font.letterSpacing: 0
   }
@@ -125,7 +125,7 @@ Column {
         text: wrapper.modelData.title || ""
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.bold: true
         font.letterSpacing: 0
       }
@@ -162,7 +162,7 @@ Column {
             text: String.fromCodePoint(0xf033e)
             color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
             font.family: Aranea.Typography.iconFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
           }
           Aranea.ForgetButton {
             id: forgetBtn

@@ -3,7 +3,7 @@
 The update center shows which packages have updates and whether a reboot is
 needed. Repository and AUR packages are listed apart.
 
-![Aranea update center](../../screenshots/updates.png)
+![Aranea update center](../../screenshots/updates.webp)
 
 It checks when the shell starts, every hour, and when you open it. AUR packages
 need `yay`. When a check fails, the last good result stays and the panel says

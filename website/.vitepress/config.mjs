@@ -155,6 +155,12 @@ export default defineConfig({
   sitemap: { hostname: SITE_URL },
   transformPageData: (pageData) => ({ description: descriptionOf(pageData) }),
   transformHead: headOf,
+  // The one-line installer, published from the script the bundle also carries.
+  buildEnd: ({ outDir }) =>
+    fs.copyFileSync(
+      path.join(repositoryRoot, "scripts/get-aranea"),
+      path.join(outDir, "install.sh")
+    ),
   // Dark first, as the desktop: a reader's own choice in the switch still wins.
   appearance: "dark",
   head: [

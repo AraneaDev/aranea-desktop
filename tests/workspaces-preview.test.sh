@@ -44,7 +44,7 @@ mkdir -p "$HOME/.local/state/omarchy/current"
 ln -s "$art_dir/$art_name" "$HOME/.local/state/omarchy/current/background"
 "$renderer" --fixture workspaces --output "$out/default.png"
 for channel in r g b; do
-  expected="$(magick "$repo_root/backgrounds/variants/silken-vault.png" -format "%[fx:int(255*p{0,0}.$channel)]" info:)"
+  expected="$(magick "$repo_root/backgrounds/variants/silken-vault.jpg" -format "%[fx:int(255*p{0,0}.$channel)]" info:)"
   actual="$(magick "$out/default.png" -format "%[fx:int(255*p{0,0}.$channel)]" info:)"
   ((actual >= expected - 2 && actual <= expected + 2))
 done

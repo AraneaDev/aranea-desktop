@@ -95,7 +95,7 @@ Item {
         text: "TOUCH THE SENSOR"
         color: field.foreground
         font.family: field.fontFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.weight: Font.Medium
         font.letterSpacing: field.letterSpacing
       }

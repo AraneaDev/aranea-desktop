@@ -888,6 +888,27 @@ function keyHint(section) {
 }
 
 /**
+ * The network device of a type to drive, preferring a connected one: a
+ * machine can expose several NICs of the same type (e.g. an idle onboard
+ * port alongside the active adapter), and the first may be carrierless.
+ * @param {Array<{type: number, connected: boolean}|null|undefined>|null|undefined} devices - NetworkManager's devices
+ * @param {number} type - the DeviceType wanted
+ * @returns {{type: number, connected: boolean}|null} the device, or null
+ */
+function preferredDevice(devices, type) {
+  var list = devices || []
+  /** @type {{type: number, connected: boolean}|null} */
+  var fallback = null
+  for (var i = 0; i < list.length; i++) {
+    var device = list[i]
+    if (!device || device.type !== type) continue
+    if (device.connected) return device
+    if (!fallback) fallback = device
+  }
+  return fallback
+}
+
+/**
  * Which DNS provider the pills should show chosen: the one just requested
  * but not yet confirmed by `actionProc` exiting (`pendingDnsProvider`), so a
  * click (or Enter) moves the selected pill at once instead of waiting for
@@ -925,5 +946,6 @@ if (typeof module !== "undefined")
     extrasFollowUp: extrasFollowUp,
     keyHint: keyHint,
     uplinkLabel: uplinkLabel,
-    selectedDnsProvider: selectedDnsProvider
+    selectedDnsProvider: selectedDnsProvider,
+    preferredDevice: preferredDevice
   }

@@ -257,6 +257,7 @@ Column {
       Aranea.FilamentSlider {
         id: brightSlider
         objectName: "brightnessSlider"
+        Accessible.name: "Brightness"
         anchors.fill: parent
         minimum: 0
         maximum: 100
@@ -360,6 +361,7 @@ Column {
       Aranea.FilamentSlider {
         id: textSlider
         objectName: "textSlider"
+        Accessible.name: "Text size"
         anchors.fill: parent
         minimum: 0
         maximum: Math.max(1, dropdown.textStops.length - 1)
@@ -381,7 +383,7 @@ Column {
       // stop.
       readonly property real nodeWidth: Style.space(12)
       width: parent.width
-      implicitHeight: Style.font.caption + Style.space(4)
+      implicitHeight: Style.font.bodySmall + Style.space(4)
 
       Repeater {
         model: dropdown.textStops
@@ -397,7 +399,7 @@ Column {
           text: String(stopLabel.modelData)
           color: stopLabel.index === textSection.shownIndex ? Aranea.DesignTokens.foreground : Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
       }
     }

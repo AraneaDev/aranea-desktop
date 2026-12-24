@@ -57,7 +57,7 @@ Item {
         color: root.toneColor
         // qmllint disable missing-property
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         // qmllint enable missing-property
       }
     }
@@ -89,7 +89,7 @@ Item {
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       // qmllint disable missing-property
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       // qmllint enable missing-property
     }
     Text {

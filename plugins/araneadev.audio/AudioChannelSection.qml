@@ -77,13 +77,14 @@ Column {
       elide: Text.ElideRight
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
     Aranea.FilamentSwitch {
       id: microphoneSwitch
       objectName: "microphoneMute"
+      Accessible.name: "Microphone"
       anchors.right: levelText.left
       anchors.rightMargin: Style.space(8)
       anchors.verticalCenter: parent.verticalCenter
@@ -157,6 +158,7 @@ Column {
     Aranea.FilamentSlider {
       id: slider
       objectName: "channelSlider"
+      Accessible.name: section.microphoneControl ? "Microphone volume" : "Output volume"
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter

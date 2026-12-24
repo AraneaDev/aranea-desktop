@@ -61,7 +61,8 @@ ShellRoot {
         telemetry.resetMeasurements()
         telemetry.resetLinkHistory()
         t.waitFor(function () {
-          return telemetry.info.iface === "wlan0" && fixture.state.finished === 1
+          // Only this read carries traffic counters.
+          return telemetry.info.rx_bytes === "100" && fixture.state.finished === 1
         }, 2000, "in-flight read survives polling being disabled", function () {
           t.equal(telemetry.internetPingLatency, 12, "late closed result still updates ping measurements")
           t.equal(telemetry.linkHistory, [], "late closed result cannot refill graph history")

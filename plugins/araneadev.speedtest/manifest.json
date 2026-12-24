@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.speedtest",
+  "name": "Aranea speed test",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Internet and disk speed drawn on a web dial",
+  "kinds": ["panel"],
+  "entryPoints": {
+    "panel": "SpeedTest.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.speedtest"
+  }
+}

@@ -4,7 +4,7 @@
 [[wallpapers]]
 id = "cockpit"
 label = "Neural Deck"
-path = "backgrounds/variants/cockpit.png"
+path = "backgrounds/variants/cockpit.jpg"
 aspect = "16:9"
 contrast = "high"
 motion = false
@@ -12,7 +12,7 @@ motion = false
 [[wallpapers]]
 id = "day"
 label = "Rain City"
-path = "backgrounds/background-day.png"
+path = "backgrounds/background-day.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -20,7 +20,7 @@ motion = false
 [[wallpapers]]
 id = "night"
 label = "Silent Vault"
-path = "backgrounds/background-night.png"
+path = "backgrounds/background-night.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -28,7 +28,7 @@ motion = false
 [[wallpapers]]
 id = "sparse"
 label = "Black Signal"
-path = "backgrounds/variants/sparse.png"
+path = "backgrounds/variants/sparse.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -36,7 +36,7 @@ motion = false
 [[wallpapers]]
 id = "dense"
 label = "Undercity"
-path = "backgrounds/variants/dense.png"
+path = "backgrounds/variants/dense.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -44,7 +44,7 @@ motion = false
 [[wallpapers]]
 id = "dusk"
 label = "Dead Frequency"
-path = "backgrounds/variants/dusk.png"
+path = "backgrounds/variants/dusk.jpg"
 aspect = "16:9"
 contrast = "soft"
 motion = false
@@ -52,7 +52,7 @@ motion = false
 [[wallpapers]]
 id = "dawn"
 label = "First Departure"
-path = "backgrounds/variants/dawn.png"
+path = "backgrounds/variants/dawn.jpg"
 aspect = "16:9"
 contrast = "soft"
 motion = false
@@ -60,7 +60,7 @@ motion = false
 [[wallpapers]]
 id = "monochrome"
 label = "Ghost in the Wire"
-path = "backgrounds/variants/monochrome.png"
+path = "backgrounds/variants/monochrome.jpg"
 aspect = "16:9"
 contrast = "high"
 motion = false
@@ -68,7 +68,7 @@ motion = false
 [[wallpapers]]
 id = "ultrawide"
 label = "Orbital Relay"
-path = "backgrounds/variants/ultrawide.png"
+path = "backgrounds/variants/ultrawide.jpg"
 aspect = "3:1"
 contrast = "standard"
 motion = false
@@ -76,7 +76,7 @@ motion = false
 [[wallpapers]]
 id = "aranea-core"
 label = "Aranea Core"
-path = "backgrounds/variants/aranea-core.png"
+path = "backgrounds/variants/aranea-core.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -84,7 +84,7 @@ motion = false
 [[wallpapers]]
 id = "signal-shrine"
 label = "Signal Shrine"
-path = "backgrounds/variants/signal-shrine.png"
+path = "backgrounds/variants/signal-shrine.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -92,7 +92,7 @@ motion = false
 [[wallpapers]]
 id = "violet-pursuit"
 label = "Violet Pursuit"
-path = "backgrounds/variants/violet-pursuit.png"
+path = "backgrounds/variants/violet-pursuit.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -100,7 +100,7 @@ motion = false
 [[wallpapers]]
 id = "deep-current"
 label = "Deep Current"
-path = "backgrounds/variants/deep-current.png"
+path = "backgrounds/variants/deep-current.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -108,7 +108,7 @@ motion = false
 [[wallpapers]]
 id = "canopy-circuit"
 label = "Canopy Circuit"
-path = "backgrounds/variants/canopy-circuit.png"
+path = "backgrounds/variants/canopy-circuit.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -116,7 +116,7 @@ motion = false
 [[wallpapers]]
 id = "polar-freight"
 label = "Polar Freight"
-path = "backgrounds/variants/polar-freight.png"
+path = "backgrounds/variants/polar-freight.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -124,7 +124,7 @@ motion = false
 [[wallpapers]]
 id = "lunar-weaver"
 label = "Lunar Weaver"
-path = "backgrounds/variants/lunar-weaver.png"
+path = "backgrounds/variants/lunar-weaver.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -132,7 +132,7 @@ motion = false
 [[wallpapers]]
 id = "abyssal-sanctum"
 label = "Abyssal Sanctum"
-path = "backgrounds/variants/abyssal-sanctum.png"
+path = "backgrounds/variants/abyssal-sanctum.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -140,7 +140,7 @@ motion = false
 [[wallpapers]]
 id = "ghost-weaver"
 label = "Ghost Weaver"
-path = "backgrounds/variants/ghost-weaver.png"
+path = "backgrounds/variants/ghost-weaver.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -148,7 +148,7 @@ motion = false
 [[wallpapers]]
 id = "skyline-sentinel"
 label = "Skyline Sentinel"
-path = "backgrounds/variants/skyline-sentinel.png"
+path = "backgrounds/variants/skyline-sentinel.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -156,7 +156,7 @@ motion = false
 [[wallpapers]]
 id = "frostbound-nexus"
 label = "Frostbound Nexus"
-path = "backgrounds/variants/frostbound-nexus.png"
+path = "backgrounds/variants/frostbound-nexus.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -164,7 +164,7 @@ motion = false
 [[wallpapers]]
 id = "prism-weaver"
 label = "Prism Weaver"
-path = "backgrounds/variants/prism-weaver.png"
+path = "backgrounds/variants/prism-weaver.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -172,7 +172,7 @@ motion = false
 [[wallpapers]]
 id = "forge-of-silk"
 label = "Forge of Silk"
-path = "backgrounds/variants/forge-of-silk.png"
+path = "backgrounds/variants/forge-of-silk.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -180,7 +180,7 @@ motion = false
 [[wallpapers]]
 id = "basalt-covenant"
 label = "Basalt Covenant"
-path = "backgrounds/variants/basalt-covenant.png"
+path = "backgrounds/variants/basalt-covenant.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -188,7 +188,8 @@ motion = false
 [[wallpapers]]
 id = "silken-vault"
 label = "Silken Vault"
-path = "backgrounds/variants/silken-vault.png"
+path = "backgrounds/variants/silken-vault.jpg"
+alias = "backgrounds/00-default.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -196,7 +197,7 @@ motion = false
 [[wallpapers]]
 id = "orbital-sigil"
 label = "Orbital Sigil"
-path = "backgrounds/variants/orbital-sigil.png"
+path = "backgrounds/variants/orbital-sigil.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -204,7 +205,7 @@ motion = false
 [[wallpapers]]
 id = "echo-basin"
 label = "Echo Basin"
-path = "backgrounds/variants/echo-basin.png"
+path = "backgrounds/variants/echo-basin.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -212,7 +213,7 @@ motion = false
 [[wallpapers]]
 id = "glass-tide"
 label = "Glass Tide"
-path = "backgrounds/variants/glass-tide.png"
+path = "backgrounds/variants/glass-tide.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -220,7 +221,7 @@ motion = false
 [[wallpapers]]
 id = "vector-garden"
 label = "Vector Garden"
-path = "backgrounds/variants/vector-garden.png"
+path = "backgrounds/variants/vector-garden.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -228,7 +229,7 @@ motion = false
 [[wallpapers]]
 id = "midnight-switchyard"
 label = "Midnight Switchyard"
-path = "backgrounds/variants/midnight-switchyard.png"
+path = "backgrounds/variants/midnight-switchyard.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false
@@ -236,7 +237,7 @@ motion = false
 [[wallpapers]]
 id = "quiet-singularity"
 label = "Quiet Singularity"
-path = "backgrounds/variants/quiet-singularity.png"
+path = "backgrounds/variants/quiet-singularity.jpg"
 aspect = "16:9"
 contrast = "standard"
 motion = false

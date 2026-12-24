@@ -231,31 +231,55 @@ ShellRoot {
     }
   }
 
+  // Runs FN once the last modeWriter command has finished.
+  function afterWrite(fn) {
+    t.waitFor(function () {
+      return !modeWriter.running
+    }, 2000, "the layout fixture is written", fn)
+  }
+
   // Each workspace's layout is read once and kept; a workspace not read yet
   // shows its number rather than another workspace's glyph.
   function checkLayoutCache() {
     var tab2 = t.findChild(cacheWidget, "workspaceTab2")
     modeWriter.command = ["rm", "-f", testRoot.readLog]
     modeWriter.running = true
-    t.step(100, function () {
+    afterWrite(function () {
       cacheWidget.refreshLayout()
-    })
-    t.step(800, function () {
-      t.equal(cacheWidget.layoutMode, "floating", "the first workspace's layout is read")
-      cacheWidget.testFocusedWorkspace = 2
-      t.equal(cacheWidget.layoutMode, "", "a workspace not read yet has no layout")
-      t.equal(t.findChild(tab2, "tabLabel").text, "2", "so its chip shows its number, not another glyph")
-      t.step(600, function () {
-        cacheWidget.testFocusedWorkspace = 1
-        t.equal(cacheWidget.layoutMode, "floating", "going back shows the kept layout at once")
-        logReader.command = ["sh", "-c", "wc -l < \"$1\"", "sh", testRoot.readLog]
-        logReader.running = true
-        t.step(300, function () {
-          t.equal(logReader.text.trim(), "2", "a workspace seen before is not read again")
-          testRoot.checkLayoutWatch()
+      countReads("1", function () {
+        t.waitFor(function () {
+          return cacheWidget.layoutMode === "floating"
+        }, 2000, "the first workspace's layout is read", function () {
+          cacheWidget.testFocusedWorkspace = 2
+          t.equal(cacheWidget.layoutMode, "", "a workspace not read yet has no layout")
+          t.equal(t.findChild(tab2, "tabLabel").text, "2", "so its chip shows its number, not another glyph")
+          t.waitFor(function () {
+            return cacheWidget.layoutMode === "floating"
+          }, 2000, "the second workspace's layout is read", function () {
+            cacheWidget.testFocusedWorkspace = 1
+            t.equal(cacheWidget.layoutMode, "floating", "going back shows the kept layout at once")
+            t.step(300, function () {
+              countReads("2", function () {
+                t.equal(logReader.text.trim(), "2", "a workspace seen before is not read again")
+                testRoot.checkLayoutWatch()
+              })
+            })
+          })
         })
       })
     })
+  }
+
+  // Counts the layout reads until there are at least EXPECTED, then runs FN.
+  function countReads(expected, fn) {
+    logReader.text = ""
+    logReader.command = ["sh", "-c", "cat \"$1\" 2>/dev/null | wc -l", "sh", testRoot.readLog]
+    t.waitFor(function () {
+      if (Number(logReader.text) >= Number(expected))
+        return true
+      logReader.running = true
+      return false
+    }, 2000, "layout reads reach " + expected, fn)
   }
 
   // The layout commands write or remove a workspace's file in Omarchy's
@@ -263,13 +287,12 @@ ShellRoot {
   // follows a change even when another widget answered the refresh IPC.
   function checkLayoutWatch() {
     testRoot.writeMode("scrolling")
-    t.step(200, function () {
+    afterWrite(function () {
       modeWriter.command = ["sh", "-c", "mkdir -p \"$1\" && printf x > \"$1/1.lua\"", "sh", cacheWidget.layoutStateDir]
       modeWriter.running = true
-      t.step(1200, function () {
-        t.equal(cacheWidget.layoutMode, "scrolling", "a changed layout file makes the widget read again")
-        t.done()
-      })
+      t.waitFor(function () {
+        return cacheWidget.layoutMode === "scrolling"
+      }, 2000, "a changed layout file makes the widget read again", t.done)
     })
   }
 
@@ -290,21 +313,23 @@ ShellRoot {
   // reads again and ends on the new mode.
   function checkLayoutRace() {
     testRoot.writeMode("dwindle")
-    t.step(100, function () {
+    afterWrite(function () {
       raceWidget.refreshLayout()
-    })
-    t.step(800, function () {
-      t.equal(raceWidget.layoutMode, "dwindle", "the race starts from a read layout")
-      raceWidget.refreshLayout()
-      t.step(100, function () {
-        testRoot.writeMode("floating")
+      t.waitFor(function () {
+        return raceWidget.layoutMode === "dwindle"
+      }, 2000, "the race starts from a read layout", function () {
+        raceWidget.refreshLayout()
         t.step(100, function () {
-          testRoot.watchBlank = true
-          raceWidget.refreshLayout()
-          t.step(1500, function () {
-            t.equal(raceWidget.layoutMode, "floating", "a refresh during a read ends on the new layout")
-            t.check(!testRoot.sawBlank, "and the chip keeps its glyph meanwhile, never dropping to the number")
-            testRoot.checkLayoutCache()
+          testRoot.writeMode("floating")
+          afterWrite(function () {
+            testRoot.watchBlank = true
+            raceWidget.refreshLayout()
+            t.waitFor(function () {
+              return raceWidget.layoutMode === "floating"
+            }, 2000, "a refresh during a read ends on the new layout", function () {
+              t.check(!testRoot.sawBlank, "and the chip keeps its glyph meanwhile, never dropping to the number")
+              testRoot.checkLayoutCache()
+            })
           })
         })
       })

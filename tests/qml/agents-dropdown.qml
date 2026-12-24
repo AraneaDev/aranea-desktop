@@ -318,8 +318,10 @@ ShellRoot {
       t.done()
       return
     }
+    // The dropdown follows a layout change in a Qt.callLater; sample after it,
+    // as a frame would, not between the two.
     t.step(50, function () {
-      sampleAnimatedHeading(remaining - 1)
+      Qt.callLater(sampleAnimatedHeading, remaining - 1)
     })
   }
 

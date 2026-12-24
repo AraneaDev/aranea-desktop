@@ -27,14 +27,16 @@ Column {
 
   // A stat's label, muted.
   component StatLabel: Text {
+    Layout.alignment: Qt.AlignBaseline
     objectName: "statLabel"
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
   // A stat's value, right-aligned; copyable values take a click and say so.
   component StatValue: Text {
     id: value
+    Layout.alignment: Qt.AlignBaseline
     // Whether a click copies this value ("--" never does).
     property bool copyable: false
     // The dropdown's PointerMoveGate, whose layout stamp drops the hover fill.
@@ -46,7 +48,7 @@ Column {
     elide: Text.ElideLeft
     color: Aranea.DesignTokens.foreground
     font.family: Aranea.Typography.technicalFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     Aranea.HoverTint {
       z: -1
       active: copyMouse.enabled
@@ -89,18 +91,18 @@ Column {
       text: "LINK"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
       font.letterSpacing: 0
     }
     Text {
       objectName: "linkCount"
       anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
+      anchors.baseline: captionText.baseline
       text: "last 60 s"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.body
+      font.pixelSize: Style.font.bodySmall
     }
   }
   Aranea.LinkGraph {

@@ -18,7 +18,7 @@ Item {
   // Secondary subtitle color.
   property color subtitleColor: DesignTokens.foreground
   // Opacity applied to the subtitle.
-  property real subtitleOpacity: 0.55
+  property real subtitleOpacity: DesignTokens.secondaryOpacity
   // Whether the title uses a bold weight.
   property bool titleBold: true
   // Primary title font size.

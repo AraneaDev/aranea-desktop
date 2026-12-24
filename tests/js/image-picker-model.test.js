@@ -3,7 +3,7 @@ const assert = require("node:assert/strict")
 const model = require("../../plugins/araneadev.image-picker/ImagePickerModel.js")
 
 test("path stem, labels, and theme-name parsing normalize entries", () => {
-  assert.equal(model.nameForPath("/a/b/silken-vault.png"), "silken-vault")
+  assert.equal(model.nameForPath("/a/b/silken-vault.jpg"), "silken-vault")
   assert.equal(model.labelForPath("/a/b/silken_vault.png"), "Silken Vault")
   assert.deepEqual(model.parseThemeNames("aranea\n\n tokyo-night \n"), ["aranea", "tokyo-night"])
   assert.equal(model.canDeleteTheme("custom", ["custom", "nord"], ["nord"]), true)
@@ -93,4 +93,26 @@ test("headerTitle and footerHints format Straylight chrome labels", () => {
   assert.equal(model.headerTitle(false, false), "IMAGES // SELECT")
   assert.match(model.footerHints(true, true, true), /TYPE FILTER.*DEL REMOVE.*ESC CLEAR/)
   assert.match(model.footerHints(false, false, false), /ESC CLOSE/)
+})
+
+test("wallpapers in the manifest show their name, aliases included", () => {
+  const fs = require("node:fs")
+  const path = require("node:path")
+  const root = path.join(__dirname, "../..")
+  const names = model.parseWallpaperNames(
+    fs.readFileSync(path.join(root, "wallpapers/manifest.toml"), "utf8")
+  )
+  const themed = "/home/u/.local/state/omarchy/current/theme/backgrounds/"
+  assert.equal(model.labelForPath(themed + "background-day.jpg", names), "Rain City")
+  assert.equal(model.labelForPath(themed + "00-default.jpg", names), "Silken Vault")
+  // The alias names the wallpaper its link really points at.
+  const target = fs.readlinkSync(path.join(root, "backgrounds/00-default.jpg"))
+  assert.equal(names["backgrounds/00-default.jpg"], names["backgrounds/" + target])
+  // A file of the user's own keeps its file name, as does any without a manifest.
+  assert.equal(
+    model.labelForPath("/home/u/.config/omarchy/backgrounds/aranea/background-day.jpg", names),
+    "Background Day"
+  )
+  assert.equal(model.labelForPath(themed + "00-default.jpg"), "00 Default")
+  assert.deepEqual(model.parseWallpaperNames(""), {})
 })

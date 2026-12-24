@@ -389,7 +389,7 @@ Item {
             text: slot.field.label || ""
             color: Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
             font.family: Typography.uiFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
           }
           Text {
             id: readOnlyValue
@@ -403,7 +403,7 @@ Item {
             elide: Text.ElideRight
             color: (slot.field.value || "") !== "" ? Util.alpha(DesignTokens.foreground, 0.82) : Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
             font.family: Typography.technicalFamily
-            font.pixelSize: Style.font.caption
+            font.pixelSize: Style.font.bodySmall
           }
         }
       }
@@ -416,7 +416,7 @@ Item {
       text: prompt.failed ? prompt.failedText : prompt.busyText
       color: prompt.failed ? DesignTokens.urgent : DesignTokens.foreground
       font.family: Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
   }
   // Breathing while busy inline; static at 0.7 when motion is disabled.

@@ -8,6 +8,7 @@
 // clearing it re-enables an empty field. Fingerprint mode swaps the field
 // for the sensor prompt. The DETAILS toggle ignores a click within 300 ms of
 // the card opening or shifting. No font-dependent sizes are asserted.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

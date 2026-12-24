@@ -25,13 +25,11 @@ integrations share an obsidian, mint, and violet palette.
 
 ## Install
 
-Aranea runs on [Omarchy](https://omarchy.org). Clone the repository and open the
-guided installer:
+Aranea runs on [Omarchy](https://omarchy.org). This downloads the latest release
+and opens the guided installer:
 
 ```bash
-git clone https://github.com/AraneaDev/aranea-desktop.git
-cd aranea-desktop
-./installer
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash
 ```
 
 Choose **Install/update**, then a profile. The installer also offers diagnosis,
@@ -43,11 +41,10 @@ repair, and removal. It uses `gum` and `jq`, alongside Omarchy's own commands.
 | `minimal` | The core theme and GTK styling.                                                               |
 | `no_apps` | The theme and GTK styling, plus cursor and icons, without the extra application integrations. |
 
-For a direct installation or a preview:
+Run the same line again to update. To install without the menu:
 
 ```bash
-scripts/install.sh --profile full --yes
-scripts/install.sh --profile full --dry-run --yes
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash -s -- --profile full --yes
 ```
 
 To update, run the installer again with your selected profile. See
@@ -129,7 +126,7 @@ for panels, settings, applications, the lock screen, boot splash,
 [all nine screensavers](https://aranea-desktop.aranea.dev/desktop/gallery#screensavers), and all thirty wallpapers. Desktop captures use **Silken Vault**; agent usage
 captures use demonstration data.
 
-[![Desktop with Silken Vault](screenshots/desktop.png)](https://aranea-desktop.aranea.dev/desktop/gallery)
+[![Desktop with Silken Vault](screenshots/desktop.webp)](https://aranea-desktop.aranea.dev/desktop/gallery)
 
 ## Documentation
 

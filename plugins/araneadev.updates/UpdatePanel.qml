@@ -152,7 +152,7 @@ Item {
           elide: Text.ElideRight
           color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
           font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
         }
       }
       Text {
@@ -163,7 +163,7 @@ Item {
         text: panel.info.tone
         color: panel.info.tone === "warn" ? Aranea.DesignTokens.attention : Aranea.DesignTokens.ceremony
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.bold: true
       }
     }
@@ -207,8 +207,8 @@ Item {
             Text {
               text: modelData.count + (modelData.count === 1 ? " item" : " items")
               color: Commons.Color.popups.text
-              opacity: 0.7
-              font.pixelSize: Style.font.caption
+              opacity: Aranea.DesignTokens.secondaryOpacity
+              font.pixelSize: Style.font.bodySmall
               font.family: Aranea.Typography.technicalFamily
               Layout.fillWidth: true
             }

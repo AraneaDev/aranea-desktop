@@ -153,7 +153,7 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: !page.available ? 'Unavailable' : page.pendingKey === 'schedule' ? 'Applying…' : page.result || (page.schedule.applied === null ? 'Timer state unavailable' : page.schedule.applied ? 'Timer active' : 'Timer inactive')
-      opacity: 0.7
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     Repeater {
       model: page.draft.length
@@ -190,7 +190,7 @@ ColumnLayout {
       Layout.fillWidth: true
       text: page.dirty && !page.validation.ok ? page.validation.message : 'Use unique 24-hour times. Save sorts entries and keeps the schedule enabled setting.'
       color: page.dirty && !page.validation.ok ? Aranea.DesignTokens.attention : Commons.Color.foreground
-      opacity: 0.75
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     GridLayout {
       Layout.fillWidth: true

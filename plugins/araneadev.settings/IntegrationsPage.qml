@@ -65,7 +65,7 @@ ColumnLayout {
       SettingsLabel {
         Layout.fillWidth: true
         text: page.pendingKey === 'integration:' + integrationRow.modelData.id ? 'Applying…' : page.results['integration:' + integrationRow.modelData.id] || (integrationRow.modelData.availability !== 'available' ? integrationRow.modelData.reason || 'Unavailable' : integrationRow.modelData.status === 'active' ? 'Active' : 'Inactive')
-        opacity: 0.7
+        opacity: Aranea.DesignTokens.secondaryOpacity
       }
       SettingsLabel {
         Layout.fillWidth: true

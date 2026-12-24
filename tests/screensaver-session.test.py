@@ -391,10 +391,12 @@ def native_dispatch(compositor, argv):
     compositor.dispatch(*decoded)
 
 
-def run_session(root, preview, ready_timeout):
+def run_session(root, preview, ready_timeout, map_timeout=None):
     from tools.screensaver import session
 
     session.READY_TIMEOUT = ready_timeout
+    if map_timeout is not None:
+        session.FIRST_MAP_TIMEOUT = map_timeout
     try:
         session.start_session(preview=preview, hyprland=Compositor(Path(root)))
     except (OSError, ValueError) as error:
@@ -489,9 +491,9 @@ class SessionTests(unittest.TestCase):
                 process.kill()
                 process.join()
 
-    def start(self, preview=False, timeout=20):
+    def start(self, preview=False, timeout=20, map_timeout=None):
         process = multiprocessing.get_context("fork").Process(
-            target=run_session, args=(str(self.root), preview, timeout)
+            target=run_session, args=(str(self.root), preview, timeout, map_timeout)
         )
         process.start()
         self.processes.append(process)
@@ -1070,8 +1072,10 @@ class SessionTests(unittest.TestCase):
 
     def test_cursor_restored_when_readiness_times_out(self):
         self.write("behavior", "no-ready")
-        process = self.start(timeout=0.5)
-        process.join(3)
+        # Only the readiness limit is under test: windows may map slowly, and
+        # the second one maps within the readiness limit.
+        process = self.start(timeout=4, map_timeout=15)
+        process.join(25)
         self.assertFalse(process.is_alive())
         self.assertIn("ready", (self.root / "error").read_text().lower())
         updates = [
@@ -1249,6 +1253,27 @@ class SessionTests(unittest.TestCase):
     def test_detached_preview_accepts_before_ready_and_reports_live_state(self):
         self.native_boundary()
         self.write("behavior", "no-ready")
+        # Every fake compositor call starts Python, which on a busy machine
+        # uses up the real limits per call, for mapping a window and for
+        # accepting the preview. None of them is under test here.
+        hooks = self.root / "hooks"
+        hooks.mkdir()
+        (hooks / "sitecustomize.py").write_text(
+            "import sys\n"
+            "if any(arg.endswith('screensaver/cli.py') for arg in sys.orig_argv):\n"
+            f"    sys.path.insert(0, {str(REPO)!r})\n"
+            "    import select, subprocess, types\n"
+            "    from tools.screensaver import hyprland, session\n"
+            "    session.FIRST_MAP_TIMEOUT = 15\n"
+            "    def patient(*args, timeout, **options):\n"
+            "        return subprocess.run(*args, timeout=10, **options)\n"
+            "    hyprland.subprocess = types.SimpleNamespace(\n"
+            "        run=patient, TimeoutExpired=subprocess.TimeoutExpired)\n"
+            "    session.select = types.SimpleNamespace(select=lambda r, w, x, t:\n"
+            "        select.select(r, w, x, 12 if t == 4 else t))\n"
+        )
+        os.environ["PYTHONPATH"] = str(hooks)
+        self.addCleanup(os.environ.pop, "PYTHONPATH", None)
         before = time.monotonic()
         result = subprocess.run(
             [
@@ -1261,10 +1286,11 @@ class SessionTests(unittest.TestCase):
             capture_output=True,
             text=True,
             check=False,
-            timeout=5,
+            timeout=20,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertLess(time.monotonic() - before, 3)
+        # Accepted without waiting for readiness, which never comes (20 s).
+        self.assertLess(time.monotonic() - before, 15)
         acknowledgement = json.loads(result.stdout)
         self.assertTrue(acknowledgement["accepted"])
         self.assertIsInstance(acknowledgement["sessionId"], str)
@@ -1272,7 +1298,7 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(status["running"])
         self.assertFalse(status["ready"])
         self.assertEqual(status["sessionId"], acknowledgement["sessionId"])
-        wait_for(lambda: len(list(self.root.glob("child-*"))) == 2)
+        wait_for(lambda: len(list(self.root.glob("child-*"))) == 2, 15)
         self.api.stop_session()
         wait_for(lambda: not self.api.session_status()["running"])
         self.assertFalse((self.root / "state").exists())

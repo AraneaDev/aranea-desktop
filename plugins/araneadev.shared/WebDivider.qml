@@ -1,5 +1,6 @@
 // A web-thread divider: a row of fine arcs, the Straylight replacement for a
-// neutral hairline where groups change.
+// neutral hairline where groups change. The arcs bulge up from their foot and
+// fill the item, so equal spacing around it looks equal.
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
@@ -26,10 +27,10 @@ Item {
         strokeWidth: 1
         fillColor: "transparent"
         startX: 0
-        startY: 1
+        startY: divider.height - 1
         PathArc {
           x: Straylight.webRadius * 2
-          y: 1
+          y: divider.height - 1
           radiusX: Straylight.webRadius
           radiusY: Straylight.webRadius
         }

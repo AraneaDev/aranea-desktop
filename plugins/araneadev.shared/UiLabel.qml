@@ -11,7 +11,7 @@ Text {
   property bool technical: false
   textFormat: Text.PlainText
   font.family: technical ? Aranea.Typography.technicalFamily : Aranea.Typography.uiFamily
-  font.pixelSize: Style.font.caption
+  font.pixelSize: Style.font.bodySmall
   color: Commons.Color.foreground
   wrapMode: Text.Wrap
 }

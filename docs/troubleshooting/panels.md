@@ -58,8 +58,8 @@ Run `scripts/aranea-doctor` to inspect which authentication prompt is enabled.
 
 A blank menu, bar, or lock mark can mean the deployed plugins expect artwork
 missing from the installed theme. The doctor's `branding` check identifies
-missing files. Update through `./installer` → **Install or update Aranea**, using your
-preferred profile, then run the doctor again. Repairing hooks alone cannot add
+missing files. [Update Aranea](../get-started/update-and-remove.md#update) with your preferred
+profile, then run the doctor again. Repairing hooks alone cannot add
 artwork absent from an older installed theme.
 
 ## Resolve a Health issue

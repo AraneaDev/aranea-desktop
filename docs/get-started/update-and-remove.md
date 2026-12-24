@@ -5,25 +5,26 @@ earlier settings restored.
 
 ## Update
 
-Run `./installer` from your checkout and choose **Install or update Aranea**, or
-repeat your install command with the profile you want:
+Run the install line again and choose **Install or update Aranea**, or name the
+profile you want:
 
 ```bash
-scripts/install.sh --profile full --yes
+curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash -s -- --profile full --yes
 ```
 
 An update reinstalls the theme as `aranea` and brings its hooks and integrations
-in line with the profile. It uses the public repository, unless you name your own
-checkout with `--source`.
+in line with the profile. `omarchy theme update` only updates themes that are Git
+clones, so it skips an Aranea installed this way.
 
 Updating Aranea does not update your packages. That is
 **Command center → Software → Update**, see [Updates](../desktop/updates.md).
 
 ## Remove
 
-See what would happen first:
+See what would happen first. The scripts are in the installed theme:
 
 ```bash
+cd ~/.config/omarchy/themes/aranea
 scripts/uninstall.sh --scope integration --dry-run
 ```
 

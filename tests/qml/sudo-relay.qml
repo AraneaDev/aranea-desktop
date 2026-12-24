@@ -134,7 +134,7 @@ ShellRoot {
       // An inactive sudo indicator is hidden and takes no click, so a press
       // on its slot starts no grant.
       t.equal(nativeToggle.revealWhenInactive, false, "the native sudo indicator shows only while granted")
-      barOwner.pressModuleClickTarget(sudoA, Qt.LeftButton, sudoA.width / 2, sudoA.height / 2)
+      barOwner.clicks.pressModuleClickTarget(sudoA, Qt.LeftButton, sudoA.width / 2, sudoA.height / 2)
       t.equal(testRoot.launched, "", "an inactive sudo slot starts no grant from the bar")
       testRoot.refreshedA = 0
       testRoot.refreshedB = 0

@@ -79,6 +79,7 @@ Column {
 
       Aranea.FilamentSwitch {
         objectName: "displaySwitch"
+        Accessible.name: displayRow.label
         // A rebuild or a section growing can put this row under a still
         // pointer: the row's settle guard covers its switch too.
         clickGate: displayRow

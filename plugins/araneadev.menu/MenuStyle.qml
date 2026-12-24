@@ -30,7 +30,7 @@ QtObject {
   // Technical caption metrics used to size the command deck.
   property FontMetrics deckCaptionMetrics: FontMetrics {
     font.family: Aranea.Typography.technicalFamily
-    font.pixelSize: style.menuFontScale * Style.font.caption
+    font.pixelSize: style.menuFontScale * Style.font.bodySmall
   }
   // Label metrics used to preserve tile height across font choices.
   property FontMetrics tileLabelMetrics: FontMetrics {
@@ -157,7 +157,7 @@ QtObject {
   // Row-list height when nothing matches.
   property int emptyStateHeight: Style.space(112)
   // Height of a row that shows a detail line.
-  property int detailRowHeight: Math.max(Style.space(58), style.menuFontSize(Style.font.bodySmall) + style.menuFontSize(Style.font.caption) + Style.space(7) * 2)
+  property int detailRowHeight: Math.max(Style.space(58), style.menuFontSize(Style.font.bodySmall) + style.menuFontSize(Style.font.bodySmall) + Style.space(7) * 2)
   // How much of the first hidden row stays visible at the fold: enough to
   // read as a cut-off row rather than a bottom border.
   property int rowPeek: Math.round(style.baseRowHeight * 0.55)

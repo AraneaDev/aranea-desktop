@@ -48,7 +48,7 @@ Column {
     text: section.caption
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
     font.letterSpacing: 0
   }
@@ -94,7 +94,7 @@ Column {
         elide: Text.ElideRight
         color: usageRow.textColor
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: section.stacked ? Style.font.body : Style.font.caption
+        font.pixelSize: section.stacked ? Style.font.body : Style.font.bodySmall
         font.bold: usageRow.today
       }
       Text {
@@ -109,7 +109,7 @@ Column {
         text: usageRow.row.value || ""
         color: usageRow.textColor
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: section.stacked ? Style.font.body : Style.font.caption
+        font.pixelSize: section.stacked ? Style.font.body : Style.font.bodySmall
         font.bold: usageRow.today || section.stacked
       }
       Aranea.FilamentBar {

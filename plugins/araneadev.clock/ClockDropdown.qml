@@ -130,12 +130,12 @@ Column {
         text: dropdown.view && dropdown.view.monthLabel ? dropdown.view.monthLabel : ""
         color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
 
         TextMetrics {
           id: monthMetrics
           font.family: Aranea.Typography.uiFamily
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           text: "September 0000"
         }
       }

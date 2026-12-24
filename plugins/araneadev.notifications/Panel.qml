@@ -389,7 +389,7 @@ Panel {
         text: root.badge.label
         color: Commons.Color.background
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: Style.font.caption
+        font.pixelSize: Style.font.bodySmall
         font.bold: true
       }
     }

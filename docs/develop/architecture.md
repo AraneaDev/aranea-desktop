@@ -77,18 +77,35 @@ graph history. The Panel passes its open state and band-change suppression,
 keeps public aliases and sample forwarders, and invokes measurement and graph
 resets at their existing close-handler positions. Closing stops future polls;
 an in-flight read still applies, without adding closed-panel graph samples.
-The Panel retains pages, window lifecycle, credentials, network actions, and IPC.
+The Panel retains pages, window lifecycle, view data, and IPC, and carries out
+what Enter and clicks ask for. Four more children own the rest:
+
+- `NetworkWifi.qml`: networks in range, scanning, join/leave/forget (one at a
+  time), and the passphrase prompt.
+- `NetworkDnsBand.qml`: the DNS provider and Wi-Fi band, and the single command
+  runner both share, with its last-click-wins DNS queue.
+- `NetworkProfiles.qml`: the NetworkManager device/profile poll, saved-network
+  forgetting, and the VPN apps file behind the status line.
+- `NetworkCursor.qml`: the keyboard cursor. It decides where Enter may act and
+  never acts itself.
+
+The Panel's open handler sets `NetworkWifi.active`, refreshes, then calls
+`NetworkCursor.open()`, in that order: a binding on the open state could still
+hold its old value there, and the cursor must be placed on the refreshed lists.
 
 Bar keeps `BarForegroundController.qml` as a persistent child for wallpaper
 contrast probes, their 120 ms debounce, the wallpaper watcher, retained color,
 and foreground animation restoration. The root supplies edge, size, and theme
-colors and preserves transparency state and refresh methods through aliases and
-forwarders. Transparency applies before the asynchronous result; opaque resets
+colors and exposes the transparency state through aliases. Transparency applies before the asynchronous result; opaque resets
 and valid results restore animation after two deferred turns, and only the newest
 jump does so when two overlap. In-flight probes
 survive visibility and transparency changes, and overlapping refreshes retain
-the existing skip behavior. Layout, dragging, surface composition, and plugin
-API ownership stay in `Bar.qml`.
+the existing skip behavior.
+
+`Bar.qml` holds the state and the calls Omarchy makes; its children do the work
+(`BarPanelRouter`, `BarPluginApis`, `BarClicks`, `BarTooltip`, `BarDrag`) and
+`BarWindow` draws one monitor. Names that Omarchy's shell and widgets call stay
+on the root, as forwarders.
 
 `repair-shell-config` removes redundant child entries only when their host is
 present. The bar exposes Notifications, Network, Audio, and Health, with a

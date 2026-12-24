@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Installs Aranea Desktop: saves the profile, installs the theme with
-# `omarchy theme install`, adopts it as "aranea", installs the theme-set and
+# Installs Aranea Desktop: saves the profile, installs the theme (a git source
+# with `omarchy theme install`, an unpacked release bundle by copying it) as
+# "aranea", installs the theme-set and
 # post-boot hooks, applies the theme and links the profile's integrations.
 # Asks for the profile with gum when interactive without --profile or --yes.
 #
@@ -96,6 +97,42 @@ adopt_installed_theme() {
   mv "$themes_dir/$name" "$themes_dir/aranea"
 }
 
+# True for an unpacked release bundle, which tools/build-bundle marks. Any
+# other source is git's to judge, so a wrong folder never replaces the theme.
+is_bundle() {
+  [[ -f "$1/.bundle" ]]
+}
+
+# Shows wallpaper $1 again after an update: Omarchy moves on to the next one
+# when the theme that is already active is set. A picture that became a JPEG
+# since is found under its new name.
+restore_wallpaper() {
+  local wallpaper
+  for wallpaper in "$1" "${1%.png}.jpg"; do
+    [[ -f "$wallpaper" ]] || continue
+    [[ "$(readlink -- "$HOME/.local/state/omarchy/current/background" || true)" != "$wallpaper" ]] || return 0
+    run omarchy theme bg set "$wallpaper" || say "could not restore the wallpaper: $wallpaper" >&2
+    return 0
+  done
+}
+
+# Puts the unpacked bundle SOURCE in place as the `aranea` theme. The copy is
+# finished before the old theme goes, so a full disk leaves that one working.
+install_bundle() {
+  local source themes_dir staged
+  source="$(cd "$1" && pwd)"
+  themes_dir="$HOME/.config/omarchy/themes"
+  mkdir -p "$themes_dir"
+  staged="$(mktemp -d "$themes_dir/.aranea-new.XXXXXX")"
+  cp -a "$source/." "$staged/" || {
+    rm -rf -- "$staged"
+    return 1
+  }
+  chmod 755 "$staged"
+  rm -rf -- "$themes_dir/aranea"
+  mv -- "$staged" "$themes_dir/aranea"
+}
+
 # gum is already an Omarchy-ecosystem dependency (omarchy-theme-install uses
 # it too), so an interactive terminal running this installer is likely to
 # have it. Prompts fall back to plain read/output when it doesn't, so gum is
@@ -104,6 +141,9 @@ has_gum() {
   command -v gum >/dev/null 2>&1
 }
 
+arguments=("$@")
+source_explicit=0
+[[ -z "${ARANEA_THEME_SOURCE:-}" ]] || source_explicit=1
 while (($#)); do
   case "$1" in
     --dry-run) dry_run=1 ;;
@@ -114,6 +154,7 @@ while (($#)); do
         fail_install 2 '--source requires a path or URL' invalid_usage
       }
       theme_source="$2"
+      source_explicit=1
       shift
       ;;
     --profile)
@@ -139,6 +180,14 @@ while (($#)); do
   esac
   shift
 done
+
+# An installed bundle has no git history to update from: get the next bundle,
+# whose own installer then does the work.
+if [[ -f "$repo_root/.bundle" ]] && ((! source_explicit)); then
+  theme_source='the latest release bundle'
+  [[ -t 0 ]] || arguments+=(--yes)
+  ((dry_run)) || exec "$repo_root/scripts/get-aranea" "${arguments[@]}"
+fi
 
 if ((json_mode)) && ! command -v jq >/dev/null 2>&1; then
   printf '%s\n' "$BRAND_NAME installer: --json requires jq." >&2
@@ -231,6 +280,10 @@ if ((dry_run)); then
   fi
 else
   previous_theme="$(omarchy theme current 2>/dev/null || true)"
+  previous_wallpaper=""
+  if [[ "${previous_theme,,}" == aranea ]]; then
+    previous_wallpaper="$(readlink -- "$HOME/.local/state/omarchy/current/background" || true)"
+  fi
   # EXIT trap: on failure, tells the user how to restore the previous theme.
   install_failure_handler() {
     local status=$?
@@ -263,8 +316,12 @@ else
   printf '%s\n' "$profile" >"$profile_state"
   ((json_mode)) && json_step install ok persist-profile 'installation profile persisted'
   ((json_mode)) && json_step install running install-theme 'install theme'
-  run omarchy theme install "$theme_source"
-  adopt_installed_theme "$theme_source"
+  if is_bundle "$theme_source"; then
+    install_bundle "$theme_source"
+  else
+    run omarchy theme install "$theme_source"
+    adopt_installed_theme "$theme_source"
+  fi
   ((json_mode)) && json_step install ok install-theme 'theme installed as aranea'
   ((json_mode)) && json_step install running install-fonts 'install bundled interface fonts'
   run "$repo_root/scripts/install-fonts"
@@ -276,6 +333,7 @@ else
   ((json_mode)) && json_step install ok install-hooks 'theme hooks installed'
   ((json_mode)) && json_step install running activate-theme 'activate aranea theme'
   run omarchy theme set aranea
+  [[ -z "$previous_wallpaper" ]] || restore_wallpaper "$previous_wallpaper"
   ((json_mode)) && json_step install ok activate-theme 'aranea theme activated'
   if [[ "$profile" == full || "$profile" == no_apps ]]; then
     # Link integrations from the stable installed theme, which survives theme

@@ -82,7 +82,7 @@ Column {
       anchors.rightMargin: Style.space(8)
       anchors.verticalCenter: parent.verticalCenter
       text: search.matches.length + " matches"
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.5)
+      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     }
   }
   Repeater {
@@ -129,7 +129,7 @@ Column {
         width: Style.space(70)
         horizontalAlignment: Text.AlignRight
         text: match.modelData.offset || ""
-        color: Util.alpha(Aranea.DesignTokens.foreground, 0.55)
+        color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
         font.family: Aranea.Typography.technicalFamily
         font.pixelSize: search.fontSizes.caption
       }

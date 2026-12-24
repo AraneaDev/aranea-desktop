@@ -81,7 +81,7 @@ Column {
               text: "@" + String(item.modelData.host || "")
               color: Aranea.DesignTokens.accentSecondary
               font.family: Aranea.Typography.monoFamily
-              font.pixelSize: Style.font.caption
+              font.pixelSize: Style.font.bodySmall
             }
           }
 
@@ -94,7 +94,7 @@ Column {
               text: String(item.modelData.status || "")
               color: item.modelData.tone === "accent" ? Aranea.DesignTokens.accent : item.modelData.tone === "amber" ? Aranea.DesignTokens.attention : item.modelData.tone === "urgent" ? Aranea.DesignTokens.urgent : Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
               font.family: Aranea.Typography.monoFamily
-              font.pixelSize: Style.font.caption
+              font.pixelSize: Style.font.bodySmall
             }
 
             Text {
@@ -103,7 +103,7 @@ Column {
               text: String(item.modelData.specs || "")
               color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
               font.family: Aranea.Typography.monoFamily
-              font.pixelSize: Style.font.caption
+              font.pixelSize: Style.font.bodySmall
               elide: Text.ElideRight
               Layout.fillWidth: true
             }

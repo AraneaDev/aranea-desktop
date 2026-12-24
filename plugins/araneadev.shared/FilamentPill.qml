@@ -37,12 +37,12 @@ Item {
   property bool borderVisible: true
   // Draw the selected underline; Settings navigation uses a side marker.
   property bool underlineVisible: true
-  // Extra separation shared between the label and its inset indicator.
+  // Drops the underline towards the pill's edge, clear of the centred label.
   property real underlineTextGap: Style.space(3)
   // Show the centered label; Settings navigation supplies an icon-label row.
   property bool labelVisible: true
   // Label colour, preserving the shared selected and muted defaults.
-  property color labelColor: selected ? DesignTokens.foreground : Util.alpha(DesignTokens.foreground, refined ? DesignTokens.secondaryOpacity : 0.55)
+  property color labelColor: selected ? DesignTokens.foreground : Util.alpha(DesignTokens.foreground, DesignTokens.secondaryOpacity)
   // Label font family, with Settings opting into the host menu font.
   property string labelFontFamily: refined ? Typography.uiFamily : Style.font.family
   // Opt into proportional choice labels; interaction remains host-owned.
@@ -109,6 +109,12 @@ Item {
   }
 
   objectName: "pill"
+  Accessible.role: Accessible.Button
+  Accessible.name: pill.text || pill.tooltipText
+  Accessible.checkable: pill.selected
+  Accessible.checked: pill.selected
+  Accessible.onPressAction: if (pill.enabled)
+    pill.activate()
   implicitWidth: label.implicitWidth + (glyphLabel.visible ? glyphLabel.implicitWidth + Style.space(4) : 0) + Style.space(16)
   implicitHeight: label.implicitHeight + Style.space(8)
   onLayoutStampChanged: pill.pointerHovered = false
@@ -223,7 +229,6 @@ Item {
     id: labelRow
     visible: pill.labelVisible
     anchors.centerIn: parent
-    anchors.verticalCenterOffset: pill.underlineVisible ? -pill.underlineTextGap / 2 : 0
     readonly property real glyphSpace: glyphLabel.visible ? glyphLabel.implicitWidth + Style.space(4) : 0
     implicitWidth: label.implicitWidth + glyphSpace
     implicitHeight: Math.max(label.implicitHeight, glyphLabel.implicitHeight)
@@ -237,7 +242,7 @@ Item {
       text: pill.glyph
       color: pill.labelColor
       font.family: Typography.iconFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
     }
     Text {
       id: label
@@ -251,7 +256,7 @@ Item {
       text: pill.text
       color: pill.labelColor
       font.family: pill.labelFontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.letterSpacing: pill.labelLetterSpacing
     }
   }

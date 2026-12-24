@@ -7,6 +7,7 @@
 // rebuilt does not); clicks on a row, its right-click area and the power
 // switch within 300 ms of a stamp are refused and accepted after; and a
 // row sliding under a still pointer emits no hover and takes no click.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

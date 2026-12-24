@@ -75,7 +75,7 @@ ColumnLayout {
       onTextEdited: selector.query = text
       color: Commons.Color.foreground
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       selectByMouse: true
       activeFocusOnTab: true
       Accessible.name: 'Search ' + selector.title.toLowerCase()
@@ -126,6 +126,6 @@ ColumnLayout {
     Layout.fillWidth: true
     visible: selector.expanded && choices.count === 0
     text: 'No matching installed fonts'
-    opacity: 0.7
+    opacity: Aranea.DesignTokens.secondaryOpacity
   }
 }

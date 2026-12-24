@@ -46,6 +46,25 @@ mkdir -p "$(dirname "$icon")"
 : >"$icon"
 is_aranea_target "$icon"
 
+# Links Aranea makes itself are Aranea's: relative ones inside its cursor
+# theme (arrow -> left_ptr) and ones into the theme's branding directory.
+cursors="$HOME/.local/share/icons/Aranea/cursors"
+mkdir -p "$cursors"
+: >"$cursors/left_ptr"
+ln -s left_ptr "$cursors/arrow"
+is_aranea_target "$cursors/arrow"
+ln -s "$HOME/.config/omarchy/themes/aranea/branding/brand.svg" "$HOME/.config/brand.svg"
+is_aranea_target "$HOME/.config/brand.svg"
+# A link that leaves the cursor theme is the user's.
+ln -s /usr/share/icons/other/cursors/left_ptr "$cursors/hand1"
+ln -s ../../other/left_ptr "$cursors/hand2"
+for foreign in hand1 hand2; do
+  if is_aranea_target "$cursors/$foreign"; then
+    echo "a cursor link out of the theme ($foreign) counted as Aranea's" >&2
+    exit 1
+  fi
+done
+
 # An old current/theme link is migrated to the new source.
 migr="$HOME/.config/migr.conf"
 ln -s "$current/x/f" "$migr"
