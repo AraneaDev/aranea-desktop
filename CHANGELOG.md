@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.3.0...v6.4.0) (2026-12-24)
+
+
+### Features
+
+* spin the spider's web through panels, lock, terminal and new tab ([#319](https://github.com/AraneaDev/aranea-desktop/issues/319)) ([f46cc19](https://github.com/AraneaDev/aranea-desktop/commit/f46cc195cee77a0b1ab05f08e7b91a22a316e389))
+
 ## [6.3.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.2.0...v6.3.0) (2026-12-24)
 
 
