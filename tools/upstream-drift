@@ -4,11 +4,13 @@
 # omarchy.clonedFrom is omarchy.NAME, watched at shell/plugins/NAME, or at
 # shell/plugins/panels/NAME where the bar's panel plugins live) and for
 # the shell platform modules every plugin depends on, the upstream commits
-# and a diffstat. Markdown by default, one JSON document with --json, the
-# full diff per changed path with --diff. Exits 0 whether or not there is
-# drift; callers read "drift" from the JSON.
+# and a diffstat. Every changed file is compared with Aranea's own code
+# (tools/lib/upstream-impact.py), and the report starts with the ones that need
+# a look. Markdown by default, one JSON document with --json, the full diff per
+# changed path with --diff. --from REF starts somewhere else than the pin.
+# Exits 0 whether or not there is drift; callers read "drift" from the JSON.
 #
-# Usage: tools/upstream-drift [--to REF] [--diff] [--json]
+# Usage: tools/upstream-drift [--from REF] [--to REF] [--diff] [--json]
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,13 +24,14 @@ if [[ "$upstream_repo" =~ ^https://github\.com/([^/]+/[^/]+)$ ]]; then
   upstream_slug="${BASH_REMATCH[1]%.git}"
 fi
 
+from=""
 target=""
 with_diff=false
 as_json=false
 
 # Prints the usage line to stderr and exits 2.
 usage() {
-  printf 'Usage: tools/upstream-drift [--to REF] [--diff] [--json]\n' >&2
+  printf 'Usage: tools/upstream-drift [--from REF] [--to REF] [--diff] [--json]\n' >&2
   exit 2
 }
 
@@ -102,11 +105,12 @@ latest_tag() {
 
 # Prints the upstream path of plugin NAME ($1): shell/plugins/NAME, or
 # shell/plugins/panels/NAME when only that exists at the pin or the target
-# (panel plugins such as audio and bluetooth live there). Falls back to
-# shell/plugins/NAME, which then reports as missing upstream.
+# (panel plugins such as audio and bluetooth live there), or a file of the
+# bar's own widgets (the tray). Falls back to shell/plugins/NAME, which then
+# reports as missing upstream.
 upstream_plugin_path() {
   local candidate ref
-  for candidate in "shell/plugins/$1" "shell/plugins/panels/$1"; do
+  for candidate in "shell/plugins/$1" "shell/plugins/panels/$1" "shell/plugins/bar/widgets/${1^}.qml"; do
     for ref in "$base" "$target"; do
       if [[ -n "$(upstream_git ls-tree "$ref" -- "$candidate")" ]]; then
         printf '%s\n' "$candidate"
@@ -180,8 +184,8 @@ path_entry() {
       + (if $with_diff and $status == "changed" then {diff: $diff} else {} end)'
 }
 
-# Renders the JSON report on stdin as Markdown: changed paths with their
-# commits (forks first), then the missing and unchanged ones on one line each.
+# Renders the JSON report on stdin as Markdown: the files that need a look,
+# changed paths with their files and commits (forks first), then the missing and unchanged ones on one line each.
 # "#N" in subjects becomes "owner/name#N" for a GitHub upstream.
 render_markdown() {
   jq -r --arg slug "$upstream_slug" '
@@ -189,8 +193,16 @@ render_markdown() {
     def heading: if .kind == "fork" then "\(.plugin) (`\(.upstream)`)" else "Platform: `\(.upstream)`" end;
     def total(k): [.paths[] | select(.kind == k)] | length;
     def changed(k): [.paths[] | select(.kind == k and .status == "changed")] | length;
+    def meaning: {
+        "break": "**may break Aranea**", "check": "**compare**", "used": "Aranea uses it",
+        "own": "Aranea has its own version", "done": "already in Aranea", "other": "not used by Aranea"
+      }[.];
+    def fileline: "- `\(.file)`: \(.impact | meaning)" + (if .why == "" then "" else " (\(.why))" end);
+    def urgent: [.paths[] | .files // [] | .[] | select(.impact == "break" or .impact == "check")]
+      | unique_by(.file) | sort_by(.impact != "break", .file);
     def section:
       "## \(heading)\n\n\(.stat.files) files, +\(.stat.insertions) -\(.stat.deletions)\n\n"
+      + ((.files // []) | map(fileline) | join("\n")) + "\n\n"
       + (.commits | map("- `\(.hash)` \(.date) \(.subject | qualified)") | join("\n"))
       + (if has("diff") then "\n\n````diff\n\(.diff)````" else "" end)
       + "\n";
@@ -198,6 +210,11 @@ render_markdown() {
     (if .drift
       then "Changed: \(changed("fork")) of \(total("fork")) forks, \(changed("platform")) of \(total("platform")) platform paths.\n"
       else "No upstream changes since \(.base).\n" end),
+    (if .drift then
+        "## Look at these first\n\n"
+        + (urgent | if length > 0 then map(fileline) | join("\n") else "Nothing: no change touches code Aranea shares." end)
+        + "\n"
+      else empty end),
     (.paths[] | select(.status == "changed") | section),
     ([.paths[] | select(.status == "missing-upstream") | .plugin] | select(length > 0)
       | "Missing upstream: \(join(", "))\n"),
@@ -208,6 +225,11 @@ render_markdown() {
 
 while (($#)); do
   case "$1" in
+    --from)
+      [[ $# -ge 2 && -n "$2" ]] || usage
+      from="$2"
+      shift 2
+      ;;
     --to)
       [[ $# -ge 2 && -n "$2" ]] || usage
       target="$2"
@@ -222,7 +244,7 @@ while (($#)); do
       shift
       ;;
     -h | --help)
-      printf 'Usage: tools/upstream-drift [--to REF] [--diff] [--json]\n'
+      printf 'Usage: tools/upstream-drift [--from REF] [--to REF] [--diff] [--json]\n'
       exit 0
       ;;
     *) usage ;;
@@ -231,6 +253,7 @@ done
 
 command -v git >/dev/null 2>&1 || die 4 "git is required"
 command -v jq >/dev/null 2>&1 || die 4 "jq is required"
+command -v python3 >/dev/null 2>&1 || die 4 "python3 is required"
 command -v flock >/dev/null 2>&1 || die 4 "flock is required"
 
 base="$(tr -d '[:space:]' <"$repo_root/.omarchy-version" 2>/dev/null || true)"
@@ -246,6 +269,10 @@ exec {lock_fd}>"$cache_dir.lock"
 flock "$lock_fd"
 
 sync_cache
+if [[ -n "$from" ]]; then
+  upstream_git rev-parse --verify --quiet "$from^{commit}" >/dev/null || die 2 "unknown upstream ref: $from"
+  base="$from"
+fi
 upstream_git rev-parse --verify --quiet "$base^{commit}" >/dev/null ||
   die 1 "pinned version $base (.omarchy-version) is not an upstream ref"
 if [[ -z "$target" ]]; then
@@ -264,10 +291,13 @@ for path in "${platform_paths[@]}"; do
   path_entry platform "" "$path" >>"$entries"
 done
 
+"$repo_root/tools/lib/upstream-impact.py" "$repo_root" "$cache_dir" "$base" "$target" \
+  <"$entries" >"$work/judged.json"
+
 report="$work/report.json"
 jq -s --arg base "$base" --arg target "$target" \
   '{schema: 1, base: $base, target: $target, drift: any(.[]; .status == "changed"), paths: .}' \
-  "$entries" >"$report"
+  "$work/judged.json" >"$report"
 
 if [[ "$as_json" == true ]]; then
   cat "$report"
