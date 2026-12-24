@@ -64,7 +64,7 @@ artwork absent from an older installed theme.
 
 ## Resolve a Health issue
 
-1. Open **Health** and select the issue.
+1. Open **Health**, go to **Issues** and select the issue.
 2. Read the diagnostics in the terminal that opens. Opening it alone performs
    no restart.
 3. Choose an offered recovery action and confirm it. Successful recovery starts
@@ -74,6 +74,7 @@ artwork absent from an older installed theme.
 Disk actions inspect usage and open folders without deleting files. Active
 service, disk, and reboot issues need resolution at their source.
 
+A container without a restart policy leaves the list a day after it stopped.
 An intentionally stopped container may still have a recorded nonzero exit. In
 its resolver, `a` acknowledges that exact stop. A later stop or replacement
 container is a new occurrence and can still appear. Exit code 137 or 143 alone

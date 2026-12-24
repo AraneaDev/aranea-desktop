@@ -69,12 +69,26 @@ function resourceSummary(metrics) {
 }
 
 /**
- * Adds disclosure headings after every actionable problem.
+ * What the keyboard walks on a page: the problems on Issues, the disclosure
+ * headings on Overview.
  * @param {?Array<object>} problems - live problems, already sorted
+ * @param {string} page - "overview" or "issues"
  * @returns {Array<object>} keyed keyboard navigation stops
  */
-function keyboardStops(problems) {
-  return (problems || []).concat([{ key: "details:resources" }, { key: "details:processes" }])
+function keyboardStops(problems, page) {
+  return page === "issues"
+    ? problems || []
+    : [{ key: "details:resources" }, { key: "details:processes" }]
+}
+
+/**
+ * The page a left or right key leads to; the ends hold.
+ * @param {string} page - "overview" or "issues"
+ * @param {number} dx - direction, negative for left
+ * @returns {string} the page to show
+ */
+function pageFor(page, dx) {
+  return dx < 0 ? "overview" : dx > 0 ? "issues" : page
 }
 
 if (typeof module !== "undefined")
@@ -82,5 +96,6 @@ if (typeof module !== "undefined")
     summaryFor: summaryFor,
     resourceSummary: resourceSummary,
     knownNumber: knownNumber,
-    keyboardStops: keyboardStops
+    keyboardStops: keyboardStops,
+    pageFor: pageFor
   }

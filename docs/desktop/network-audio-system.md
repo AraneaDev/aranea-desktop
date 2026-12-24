@@ -34,8 +34,8 @@ thread: lit when on, dashed when the microphone sets them itself in
 
 ## Health
 
-Health has its own dropdown. It shows processor, memory and disk use, and
-process details on request.
+Health has its own dropdown. It shows processor, memory and disk use,
+process details on request, and the open issues on their own tab.
 
 ![System health](../../screenshots/health.webp)
 

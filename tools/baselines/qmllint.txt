@@ -43,7 +43,6 @@
 1	plugins/araneadev.clock/ClockLink.qml:missing-property:Member "bodySmall" not found on type "QObject"
 6	plugins/araneadev.clock/ClockSky.qml:missing-property:Member "bodySmall" not found on type "QObject"
 1	plugins/araneadev.health/HealthProblemsSection.qml:missing-property:Member "body" not found on type "QObject"
-1	plugins/araneadev.health/HealthProblemsSection.qml:missing-property:Member "bodySmall" not found on type "QObject"
 2	plugins/araneadev.health/HealthProcessSection.qml:missing-property:Member "bodySmall" not found on type "QObject"
 4	plugins/araneadev.health/HealthResourceSection.qml:missing-property:Member "body" not found on type "QObject"
 6	plugins/araneadev.health/HealthResourceSection.qml:missing-property:Member "bodySmall" not found on type "QObject"

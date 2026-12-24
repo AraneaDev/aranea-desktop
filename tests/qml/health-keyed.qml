@@ -197,6 +197,8 @@ ShellRoot {
   property bool resourceOpen: false
   // Host-owned process expansion for the view fixture.
   property bool processOpen: false
+  // Pages the view asked for.
+  property var pages: []
   // Number of settled disclosure requests emitted by the real view.
   property int detailRequests: 0
 
@@ -220,6 +222,9 @@ ShellRoot {
       keyboardCursor: host.detailKeyboard
       resourcesExpanded: host.resourceOpen
       processesExpanded: host.processOpen
+      onPageRequested: function (page) {
+        host.pages = host.pages.concat([page])
+      }
       onResourcesToggleRequested: {
         host.detailKeyboard = false
         host.detailKey = "details:resources"
@@ -341,13 +346,13 @@ ShellRoot {
         pointer.mouseClick(rows()[1], 60, rows()[1].height / 2)
         t.equal(JSON.stringify(activated), JSON.stringify([[1, HealthLogic.problemKey(section.problems[1])]]), "a click after 350 ms is accepted")
       }], [100, function () {
-        var stops = SummaryLogic.keyboardStops(dropdown.problems)
+        pointer.mouseClick(t.findChild(dropdown, "issuesTab"))
+        t.equal(host.pages.join(), "issues", "a click on the tab asks the host for the issues")
+        var stops = SummaryLogic.keyboardStops(dropdown.problems, "overview")
         var first = HealthLogic.cursorPress(stops, "", false)
-        t.check(first.row === null && first.key === "unit:system:a.service", "combined keyboard stops preserve first-key reveal")
-        var next = HealthLogic.cursorMove(stops, "Container web exited (code 1)", true, 1)
-        host.detailKey = next.key
-        host.detailKeyboard = next.keyboard
-        t.equal(host.detailKey, "details:resources", "navigation proceeds from the last problem to Resource details")
+        t.check(first.row === null && first.key === "details:resources", "the overview preserves first-key reveal")
+        host.detailKey = first.key
+        host.detailKeyboard = first.keyboard
         t.check(dropdown.resourcesDisclosure.keyboardFocused, "resource heading receives the keyboard outline")
         t.check(!dropdown.processesDisclosure.keyboardFocused, "only the focused disclosure is outlined")
         stampBefore = dropdown.problemsView.layoutChangedAt
@@ -368,7 +373,7 @@ ShellRoot {
         host.detailKey = "details:processes"
         host.detailKeyboard = true
         dropdown.ensureCursorVisible()
-        var stops = SummaryLogic.keyboardStops(dropdown.problems)
+        var stops = SummaryLogic.keyboardStops(dropdown.problems, "overview")
         t.equal(HealthLogic.cursorPress(stops, host.detailKey, true).row.key, "details:processes", "keyboard activation resolves the processes key")
         host.resourceOpen = false
         host.processOpen = false

@@ -167,6 +167,7 @@ ShellRoot {
       id: cappedView
       width: 380
       maxContentHeight: 300
+      page: "issues"
       available: true
       status: "critical"
       problems: Array.from({
@@ -195,9 +196,14 @@ ShellRoot {
     var narrowLayout = t.findChild(unknownResources, "resourceLayout")
     t.check(wideLayout && wideLayout.columns === 2, "wide resources place memory and disk side by side")
     t.check(narrowLayout && narrowLayout.columns === 1, "narrow resources keep a readable single column")
-    t.check(!healthView.problemsView.visible, "unavailable composition hides the old healthy fallback")
+    t.check(!healthView.problemsView.visible, "unavailable composition hides the healthy state")
     var decision = t.findChild(cappedView, "healthDecision")
-    t.check(decision && !decision.visible, "issues do not repeat a separate status and severity block")
+    t.check(decision && !decision.visible, "the issues page does not repeat the summary line")
+    t.check(cappedView.problemsView.visible && !cappedView.resourcesDisclosure.visible && !cappedView.processesDisclosure.visible, "the issues page shows only the issues")
+    t.equal(t.findChild(cappedView, "issuesTab").text, "Issues · 25", "the tab counts the issues")
+    cappedView.page = "overview"
+    t.check(!cappedView.problemsView.visible && cappedView.resourcesDisclosure.visible, "the overview hides the list")
+    t.check(decision.visible && decision.text === "25 issues need attention", "the overview says how many there are")
     t.equal(t.findChild(unknownResources, "cpuValue").text, "—", "unknown detail CPU is not zero")
     t.equal(t.findChild(unknownResources, "memValue").text, "—", "unknown detail memory is not zero")
     t.check(hasText(emptyProcesses, "No process data"), "empty processes retain a readable empty state")
@@ -215,7 +221,7 @@ ShellRoot {
       t.check(cappedView.height <= 300.5, "many problems and expanded details respect available content height")
       var hint = t.findChild(cappedView, "keyHint")
       t.check(hint.y + hint.height <= cappedView.height + 0.5, "fixed keyboard hint stays inside the capped content")
-      t.check(cappedView.scrollViewport.contentHeight > cappedView.scrollViewport.height, "many problems scroll within the content budget")
+      t.check(cappedView.scrollViewport.contentHeight > cappedView.scrollViewport.height, "long content scrolls within the content budget")
       cappedView.keyboardCursor = true
       cappedView.cursorKey = "details:processes"
       t.step(50, function () {
@@ -225,6 +231,8 @@ ShellRoot {
         cappedView.keyboardCursor = true
         t.step(50, function () {
           t.check(cappedView.scrollViewport.contentY > 0, "first-key reveal scrolls an unchanged cursor key back into view")
+          cappedView.page = "issues"
+          t.equal(cappedView.scrollViewport.contentY, 0, "changing page starts at its top")
           cappedView.cursorKey = "problem:0"
           t.step(50, function () {
             var before = cappedView.scrollViewport.contentHeight
