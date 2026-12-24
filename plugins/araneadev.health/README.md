@@ -24,9 +24,11 @@ resource groups.
 ## The dropdown
 
 `Panel.qml` draws the dropdown in the shared `KeyboardPanelFrame`, with a
-pure `HealthDropdown` view: hostname and uptime, a compact availability/healthy caption,
-all actionable problems, expanded Resource details and an optional
-Processes section, and a fixed muted keyboard hint. The host owns expansion,
+pure `HealthDropdown` view: hostname and uptime, two tabs (`HealthTabs`) and a
+fixed muted keyboard hint. **Overview** opens first, with one line saying how
+many issues need attention, expanded Resource details and an optional
+Processes section. **Issues** holds the list, its count on the tab, or the
+hanging spider when all is well. The host owns the page, expansion,
 lifecycle and keyed cursor state. Unknown metrics display an em dash; an unavailable service
 reads “Health data unavailable”. Resources start expanded on every open; Processes
 starts collapsed. The wider panel puts memory and disk side by side, with a larger
@@ -34,8 +36,11 @@ CPU trace spanning the width. Narrow screens return to one resource column.
 Collapsing resources reveals the compact CPU/memory/fullest-disk summary.
 Expanded content scrolls within the host's available-height budget.
 
-Issues use one compact heading and keyed row list, with no repeated issue-count
-and severity block. Clicking “Resolve” or activating a row closes the dropdown
+The list only holds what is still wrong. A one-off container that ended with
+an error is dropped 24 hours after it stopped; one with a restart policy stays
+listed, because it should be running. `Monitor.qml` reads both from
+`docker inspect` (`HealthLogic.applyInspection`, `isSettled`); if that fails,
+the container stays listed. Clicking “Resolve” or activating a row closes the dropdown
 and opens `scripts/aranea-health-resolve` in a terminal. It shows diagnostics
 for that exact issue and offers a guided next step: service/container restart,
 disk folder inspection and usage analysis, or a kernel-update reboot. Opening
@@ -59,11 +64,12 @@ container:NAME` reverses an acknowledgment.
   carries its key is refused (`keyedProblem`). The Repeater runs over the
   row count, so a refresh never recreates a row; a real re-sort stamps the
   layout and clicks settle for 300 ms after it.
-- **Keyboard:** up and down walk problems and disclosure headings; Enter or Space opens a problem or toggles details
+- **Keyboard:** left and right switch pages; up and down walk the page's
+  problems or disclosure headings; Enter or Space opens a problem or toggles details
   (its `execArgv`), Esc closes, Tab switches dropdowns. The mint outline
   shows only while the keyboard drives the cursor, and the first key after
   opening or after pointer use (Enter included) only reveals it, on the
-  first problem after opening (`cursorMove`, `cursorPress`,
+  page's first stop (`cursorMove`, `cursorPress`,
   `outlineIndex`, which wrap the shared keyed cursor in
   `araneadev.shared/CursorLogic.js`). Pointer hover only draws the row's
   hover fill, after a real move; it never moves the cursor or the outline.

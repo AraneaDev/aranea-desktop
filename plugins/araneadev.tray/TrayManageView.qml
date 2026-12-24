@@ -111,6 +111,12 @@ Column {
   onRowKeysChanged: manage.noteLayoutChange()
   onEmptyChanged: manage.noteLayoutChange()
 
+  // Names the surface in Straylight mono.
+  Aranea.StraylightLabel {
+    objectName: "surfaceLabel"
+    width: parent.width
+    text: "TRAY // ICONS"
+  }
   Text {
     objectName: "manageTitle"
     width: parent.width
@@ -128,7 +134,7 @@ Column {
     wrapMode: Text.WordWrap
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
     font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
   Aranea.WebDivider {
     // The web thread over the rows.

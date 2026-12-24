@@ -8,6 +8,7 @@ package-lock.json
 # QML ".pragma library" files are not plain JavaScript (Prettier cannot parse them).
 plugins/araneadev.health/HealthBridge.js
 plugins/araneadev.audio/AudioBridge.js
+plugins/araneadev.mv7plus/MicBridge.js
 plugins/araneadev.notifications/ServiceBridge.js
 # Verbatim MIT data copies from Omarchy Elsewhen (upstream drift is byte-based).
 plugins/araneadev.worldclock/cities.json

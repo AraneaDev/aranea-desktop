@@ -94,7 +94,7 @@ ShellRoot {
       })
     }
     function checkPeek(expected: bool): void {
-      t.equal(bar.centerSectionRevealHeld, expected, expected ? "the bar beside the clock reveals the peek" : "entering the clock keeps the peek closed")
+      t.equal(bar.centerSectionRevealHeld, expected, expected ? "hovering the bar reveals the hidden indicators" : "the hidden indicators stay collapsed off the bar")
     }
     function fullscreen(value: bool): void {
       Hyprland.fullscreen = value

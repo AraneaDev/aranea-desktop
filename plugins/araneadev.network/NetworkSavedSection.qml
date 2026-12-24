@@ -56,19 +56,19 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       text: "SAVED, OUT OF RANGE"
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Text {
       objectName: "savedCount"
       anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
+      anchors.baseline: captionText.baseline
       text: String(section.rows.length)
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.body
+      font.pixelSize: Style.font.bodySmall
     }
   }
   Repeater {

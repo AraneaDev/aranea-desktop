@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
+import qs.Commons
 import "AudioLogic.js" as AudioLogic
 import "Model.js" as Model
 
@@ -163,7 +164,7 @@ Item {
       }).map(function (node) {
         return {
           key: AudioLogic.deviceKey(node),
-          label: Model.nodeLabel(node),
+          label: Model.sinkLabel(node, PulseAudio.portFor(node)),
           current: AudioLogic.deviceKey(node) === owner.sinkKey
         }
       }),

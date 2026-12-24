@@ -15,7 +15,9 @@ const notificationsQml = service
 const inboxQml = fs.readFileSync(`${root}/plugins/araneadev.notifications/Inbox.qml`, "utf8")
 const healthQml = fs.readFileSync(`${root}/plugins/araneadev.health/Monitor.qml`, "utf8")
 const metricsQml = fs.readFileSync(`${root}/plugins/araneadev.health/Metrics.qml`, "utf8")
-const barQml = fs.readFileSync(`${root}/plugins/araneadev.bar/Bar.qml`, "utf8")
+const barQml = ["Bar", "BarPluginApis", "BarDrag", "BarTooltip", "BarPanelRouter"]
+  .map((name) => fs.readFileSync(`${root}/plugins/araneadev.bar/${name}.qml`, "utf8"))
+  .join("\n")
 const menuBarWidgetQml = fs.readFileSync(`${root}/plugins/araneadev.menu/BarWidget.qml`, "utf8")
 const notificationCardQml = fs.readFileSync(
   `${root}/plugins/araneadev.notifications/components/NotificationCard.qml`,
@@ -266,7 +268,6 @@ test("inbox QML exposes its typed function signatures", () => {
 })
 
 test("bar QML exposes its typed function signatures", () => {
-  requiresSignature(barQml, "function publicLayoutConfig(): var", "bar publicLayoutConfig")
   requiresSignature(barQml, "function slotScreenName(slot): string", "bar slotScreenName")
   requiresSignature(barQml, "function focusedScreenName(): string", "bar focusedScreenName")
   requiresSignature(
@@ -274,7 +275,6 @@ test("bar QML exposes its typed function signatures", () => {
     "function isBarWidgetOpen(pluginId: string): bool",
     "bar isBarWidgetOpen"
   )
-  requiresSignature(barQml, "function expandPath(path: string): string", "bar expandPath")
   requiresSignature(
     barQml,
     "function pluginBarApiUsed(pluginId: string): bool",
@@ -298,14 +298,4 @@ test("bar QML exposes its typed function signatures", () => {
   requiresSignature(barQml, "function clearBarMove(): void", "bar clearBarMove")
   requiresSignature(barQml, "function prunePluginBarApis(): void", "bar prunePluginBarApis")
   requiresSignature(barQml, "function applyBarConfig(): void", "bar applyBarConfig")
-  requiresSignature(
-    barQml,
-    "function restoreForegroundAnimation(): void",
-    "bar restoreForegroundAnimation"
-  )
-  requiresSignature(
-    barQml,
-    "function refreshTransparentForeground(): void",
-    "bar refreshTransparentForeground"
-  )
 })

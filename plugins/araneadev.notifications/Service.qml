@@ -933,12 +933,16 @@ Item {
     watchChanges: false
     atomicWrites: true
     printErrors: false
-    onLoaded: service.loadSettings(text())
+    onLoaded: service.settingsRead(text())
     // First-run: the file doesn't exist yet. Without this branch,
     // `settingsLoaded` stays false forever and `scheduleSettingsSave` becomes
     // a no-op — so the file is never created and the DND preference vanishes
     // on shell restart.
-    onLoadFailed: service.loadSettings("")
+    onLoadFailed: service.settingsRead("")
+    onSaveFailed: function (error) {
+      service.settingsRetry = "failed"
+      console.warn("notifications: could not save settings (FileView error " + error + ")")
+    }
   }
 
   Timer {
@@ -984,8 +988,30 @@ Item {
       service.scheduleSettingsSave()
   }
 
+  // "" normally; "failed" after a save error; "reading" while the reload
+  // that clears it runs. FileView caches a failed write and skips identical
+  // text until it is reloaded, so the next save rereads the file first.
+  property string settingsRetry: ""
+
+  // Handles a finished read: the first load, or the reload before a retry.
+  function settingsRead(raw: string): void {
+    if (service.settingsRetry === "reading") {
+      service.settingsRetry = ""
+      service.scheduleSettingsSave()
+      return
+    }
+    service.loadSettings(raw)
+  }
+
   // Writes {version: 3, dnd} to settingsPath.
   function flushSettings(): void {
+    if (service.settingsRetry === "reading")
+      return
+    if (service.settingsRetry === "failed" && !settingsFile.blockWrites) {
+      service.settingsRetry = "reading"
+      settingsFile.reload()
+      return
+    }
     settingsFile.setText(JSON.stringify({
       version: 3,
       dnd: persisted.doNotDisturb

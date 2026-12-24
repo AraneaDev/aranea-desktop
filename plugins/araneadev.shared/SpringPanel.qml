@@ -293,6 +293,7 @@ PanelWindow {
 
   Timer {
     id: focusPrimeTimer
+    objectName: "focusPrimeTimer"
     // Leave enough time for multiple Qt/Wayland commit cycles after the
     // backing window becomes visible while keeping the compositor-wide
     // Exclusive phase imperceptibly short. This interval is covered by the
@@ -462,6 +463,7 @@ PanelWindow {
       objectName: "straylightSlab"
       anchors.fill: parent
       glass: true
+      web: true
       // The glow's shader makes the first frame slow; drawn from the first
       // frame it pushed the surface past the Exclusive focus prime, and the
       // panel never got the keyboard. It joins once the prime is over,

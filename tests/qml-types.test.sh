@@ -42,8 +42,8 @@ qml_files=(
   "$repo_root/plugins/araneadev.notifications/NotificationDaemon.qml"
 )
 
-grep -Fq 'color: "transparent"' "$repo_root/plugins/araneadev.bar/Bar.qml"
-grep -Fq 'surfaceFormat.opaque: false' "$repo_root/plugins/araneadev.bar/Bar.qml"
+grep -Fq 'color: "transparent"' "$repo_root/plugins/araneadev.bar/BarWindow.qml"
+grep -Fq 'surfaceFormat.opaque: false' "$repo_root/plugins/araneadev.bar/BarWindow.qml"
 
 for qml_file in "${qml_files[@]}"; do
   [[ -f "$qml_file" ]] || {
@@ -71,15 +71,15 @@ if grep -Fq 'Bar profile' "$repo_root/scripts/aranea-about"; then
   exit 1
 fi
 grep -Fq 'setRequestedTransparency(BarModel.barTransparent(config))' "$bar_qml"
-# CenterModules (gestures + hover) fills the horizontal bar under the side lists, as stock
-horizontal="$(awk '/id: horizontalBar/ { on = 1 } on { print } on && /^    }$/ { exit }' "$bar_qml")"
-grep -Fq 'CenterModules {' <<<"$horizontal"
+# BarCenterModules (gestures + hover) fills the horizontal bar under the side lists, as stock
+horizontal="$(awk '/id: horizontalBar/ { on = 1 } on { print } on && /^    }$/ { exit }' "${bar_qml%/*}/BarSections.qml")"
+grep -Fq 'BarCenterModules {' <<<"$horizontal"
 if grep -Eq 'Style\.space\(190\)|id: (left|right|center)Surface' <<<"$horizontal"; then
   echo "the center gesture strip and invisible surfaces must be gone" >&2
   exit 1
 fi
-[[ "$(grep -n 'CenterModules {' <<<"$horizontal" | head -1 | cut -d: -f1)" -lt "$(grep -n 'LeftModules {' <<<"$horizontal" | cut -d: -f1)" ]] || {
-  echo "CenterModules must come first so the side modules sit above it" >&2
+[[ "$(grep -n 'BarCenterModules {' <<<"$horizontal" | head -1 | cut -d: -f1)" -lt "$(grep -n 'BarModuleList {' <<<"$horizontal" | head -1 | cut -d: -f1)" ]] || {
+  echo "BarCenterModules must come first so the side modules sit above it" >&2
   exit 1
 }
 

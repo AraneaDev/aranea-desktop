@@ -7,7 +7,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=tools/lib/render-capture.sh
 source "$repo_root/tools/lib/render-capture.sh"
-output="" background="$repo_root/backgrounds/variants/silken-vault.png"
+output="" background="$repo_root/backgrounds/variants/silken-vault.jpg"
 fixture=wide
 requested_width="" requested_height=""
 while (($#)); do
@@ -79,6 +79,7 @@ cleanup() {
     kill -- "-$qs_pid" 2>/dev/null || true
     wait "$qs_pid" 2>/dev/null || true
   fi
+  render_capture_stop_display
   rm -rf -- "$work"
   [[ -z "$staged" ]] || rm -f -- "$staged"
 }
@@ -101,10 +102,11 @@ if [[ "$fixture" == workspaces ]]; then
   # A fixed local URL avoids interpreting spaces, quotes, # or ? in input paths.
   cp -- "$background" "$work/cfg/background.png"
 fi
+render_capture_start_display "$work"
 (cd "$work" && exec setsid env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u HYPRLAND_INSTANCE_SIGNATURE \
   -u QT_QPA_PLATFORMTHEME -u QT_STYLE_OVERRIDE -u QT_SCREEN_SCALE_FACTORS -u QT_AUTO_SCREEN_SCALE_FACTOR \
   PATH="$work/traps:$PATH" ARANEA_CAPTURE_EXECUTION_LOG="$work/execution.log" \
-  QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1 ARANEA_REDUCED_MOTION=1 \
+  "${render_display[@]}" QT_SCALE_FACTOR=1 ARANEA_REDUCED_MOTION=1 \
   HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" XDG_DATA_HOME="$work/home/.local/share" XDG_RUNTIME_DIR="$work/run" XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state" \
   ARANEA_SETTINGS_RENDER_ROOT="$repo_root" ARANEA_SETTINGS_RENDER_FIXTURE="$fixture" \
   ARANEA_SETTINGS_RENDER_SCREENSAVERS="$(cat "$repo_root/branding/screensavers/catalog.json")" \

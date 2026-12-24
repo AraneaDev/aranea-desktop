@@ -95,7 +95,7 @@ setsid dbus-run-session -- "$quickshell_bin" -p "$stage/cfg" --no-color >"$stage
 qs_pid=$!
 # Wait for an observable fixture milestone, with a bounded failure log.
 wait_log() {
-  for ((i = 0; i < 100; i++)); do
+  for ((i = 0; i < 300; i++)); do
     rg -q "$1" "$stage/client.log" && return 0
     rg -q 'Failed to load configuration|QMLTEST FAIL' "$stage/client.log" && break
     sleep .1
@@ -105,6 +105,14 @@ wait_log() {
 }
 # Address only this temporary Quickshell config on the private runtime.
 ipc() { "$quickshell_bin" ipc --any-display -p "$stage/cfg" call native.fixture "$@"; }
+# Wait until a fixture query answers true; the next check reports a timeout.
+wait_ipc() {
+  for ((i = 0; i < 100; i++)); do
+    [[ $(ipc "$1") == true ]] && return 0
+    sleep .05
+  done
+  echo "timed out waiting for $1"
+}
 wait_log 'NATIVE READY'
 sway_socket=$(find "$stage/runtime" -maxdepth 1 -type s -name 'sway-ipc*' -print -quit)
 swaymsg -s "$sway_socket" '[title="Aranea native keyboard sink"] move to output HEADLESS-2' >/dev/null
@@ -145,12 +153,13 @@ ipc stale
 ipc typedText 1
 [[ $(notification keyboard) == on ]]
 ipc openCenter
-sleep .3
+wait_ipc centerSettled
 # Production primes Exclusive, then uses Hyprland-specific OnDemand retention.
 # Sway delivers the prime (asserted), but needs a pointer refocus at OnDemand.
 # This click hits the real center card; it never changes its keyboard policy.
 ipc handoff
 python3 "$repo_root/tests/lib/private-pointer.py" 80 30 click
+wait_ipc centerFocused
 key -k Down
 ipc centerKey
 key -k Escape

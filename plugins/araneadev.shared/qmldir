@@ -25,6 +25,7 @@ FilamentPulse 1.0 FilamentPulse.qml
 NodeDeviceRow 1.0 NodeDeviceRow.qml
 DropdownHeader 1.0 DropdownHeader.qml
 FilamentPill 1.0 FilamentPill.qml
+PanelHint 1.0 PanelHint.qml
 FocusFrame 1.0 FocusFrame.qml
 BarGroupIcon 1.0 BarGroupIcon.qml
 ForgetButton 1.0 ForgetButton.qml
@@ -50,3 +51,5 @@ StraylightSlab 1.0 StraylightSlab.qml
 StraylightLabel 1.0 StraylightLabel.qml
 StraylightSelection 1.0 StraylightSelection.qml
 WebDivider 1.0 WebDivider.qml
+WebCorner 1.0 WebCorner.qml
+CutPlate 1.0 CutPlate.qml

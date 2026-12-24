@@ -515,16 +515,14 @@ Panel {
   }
 
   // Marks resolve by convention, so a new agent's data file needs nothing
-  // from this panel: assets/<id>.svg if it ships one, the module's bar glyph
-  // if it doesn't.
+  // from this panel: assets/<id>.svg here, else Omarchy's own, else the
+  // module's bar glyph.
   function iconCandidatesForProvider(p, surfaceColor) {
     if (!p)
       return []
-    var candidates = []
-    if (colorLuminance(surfaceColor || Commons.Color.background) >= 0.5)
-      candidates.push(Qt.resolvedUrl("assets/" + p.providerId + "-light.svg"))
-    candidates.push(Qt.resolvedUrl("assets/" + p.providerId + ".svg"))
-    return candidates
+    var light = colorLuminance(surfaceColor || Commons.Color.background) >= 0.5
+    var omarchy = "file://" + (Aranea.RuntimePaths.omarchyPath || "/usr/share/omarchy") + "/shell/plugins/agents/assets/";
+    return AgentsLogic.markCandidates(p.iconId || p.providerId, light, [String(Qt.resolvedUrl("assets/")), omarchy])
   }
 
   // ------------------------------------------------------------------ view
@@ -983,7 +981,7 @@ Panel {
     // pointer input, so every click still reaches the button.
     AgentsRing {
       anchors.centerIn: parent
-      width: Math.min(Style.space(22), button.width, button.height)
+      width: Math.min(Style.space(18), button.width, button.height)
       height: width
       fraction: root.ringFraction
       tone: root.ringTone

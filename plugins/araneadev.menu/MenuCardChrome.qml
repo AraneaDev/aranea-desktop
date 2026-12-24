@@ -111,13 +111,12 @@ Item {
       readonly property bool expanded: chrome.fullRootHeader && !chrome.compactDeck
       readonly property int emblemSize: chrome.fullRootHeader ? Style.space(expanded ? 84 : 54) : Style.space(24)
 
-      Rectangle {
+      Aranea.CutPlate {
         visible: chrome.fullRootHeader
         anchors.fill: parent
-        radius: Aranea.DesignTokens.cornerRadius
+        cut: Style.space(10)
         color: Util.alpha(chrome.foreground, 0.025)
-        border.width: 1
-        border.color: Util.alpha(chrome.foreground, 0.08)
+        borderColor: Util.alpha(chrome.selectedText, 0.18)
       }
 
       Item {
@@ -162,7 +161,7 @@ Item {
           text: "COMMAND DECK"
           color: chrome.selectedText
           font.family: Aranea.Typography.technicalFamily
-          font.pixelSize: chrome.scaled(Style.font.caption)
+          font.pixelSize: chrome.scaled(Style.font.bodySmall)
           font.letterSpacing: 2.2
         }
         Text {
@@ -210,7 +209,7 @@ Item {
             text: (chrome.fullRootHeader ? "›  " : "") + (chrome.rootSearchHint || chrome.hint)
             color: chrome.fullRootHeader ? chrome.foreground : chrome.contextText
             font.family: Aranea.Typography.technicalFamily
-            font.pixelSize: chrome.scaled(Style.font.caption)
+            font.pixelSize: chrome.scaled(Style.font.bodySmall)
             elide: Text.ElideRight
           }
         }
@@ -236,7 +235,7 @@ Item {
         text: "Search everywhere · ^F"
         color: chrome.selectedText
         font.family: chrome.fontFamily
-        font.pixelSize: chrome.scaled(Style.font.caption)
+        font.pixelSize: chrome.scaled(Style.font.bodySmall)
         MouseArea {
           id: searchArea
           anchors.fill: parent
@@ -278,29 +277,29 @@ Item {
         text: "◈"
         color: selectedText
         font.family: Aranea.Typography.iconFamily
-        font.pixelSize: scaled(Style.font.caption)
+        font.pixelSize: scaled(Style.font.bodySmall)
         anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: workspaceContext
         color: contextText
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: scaled(Style.font.caption)
-        verticalAlignment: Text.AlignVCenter
+        font.pixelSize: scaled(Style.font.bodySmall)
+        anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: "System ready"
         color: contextText
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: scaled(Style.font.caption)
-        verticalAlignment: Text.AlignVCenter
+        font.pixelSize: scaled(Style.font.bodySmall)
+        anchors.verticalCenter: parent.verticalCenter
       }
       Text {
         text: clockContext
         color: contextText
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: scaled(Style.font.caption)
-        verticalAlignment: Text.AlignVCenter
+        font.pixelSize: scaled(Style.font.bodySmall)
+        anchors.verticalCenter: parent.verticalCenter
       }
     }
 
@@ -352,9 +351,9 @@ Item {
         anchors.bottom: parent.bottom
         text: Aranea.BrandConfig.shortName
         color: selectedText
-        opacity: 0.7
+        opacity: Aranea.DesignTokens.secondaryOpacity
         font.family: fontFamily
-        font.pixelSize: scaled(Style.font.caption)
+        font.pixelSize: scaled(Style.font.bodySmall)
       }
     }
   }

@@ -36,7 +36,7 @@ Item {
   // Normalized workspace rows rendered by the panel.
   property var workspaceStates: []
   // Size of the secondary line under a row.
-  readonly property real captionFontSize: Style.font.caption
+  readonly property real captionFontSize: Style.font.bodySmall
   // Row index of the keyboard cursor, -1 for none (the host passes -1
   // while the pointer drives, so the outline is keyboard only).
   property int cursorIndex: -1
@@ -160,7 +160,7 @@ Item {
       surfaceLabel: "GRID // WORKSPACES"
       refined: true
       Layout.fillWidth: true
-      glyph: String.fromCodePoint(0x283f)
+      glyph: String.fromCodePoint(0xf0bca)
       title: "Workspaces"
       caption: WorkspaceModel.openCaption(panel.workspaceStates.length)
     }
@@ -257,7 +257,7 @@ Item {
               width: Math.max(0, rowWrap.width - x)
               text: rowWrap.titles
               elide: Text.ElideRight
-              color: Util.alpha(Aranea.DesignTokens.foreground, 0.5)
+              color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
               font.family: Aranea.Typography.uiFamily
               font.pixelSize: panel.captionFontSize
             }

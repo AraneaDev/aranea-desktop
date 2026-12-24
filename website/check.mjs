@@ -38,6 +38,11 @@ if (!fs.existsSync(dist)) {
   process.exit(2)
 }
 
+const installer = path.join(dist, "install.sh")
+if (!fs.existsSync(installer) || !fs.readFileSync(installer, "utf8").startsWith("#!")) {
+  fail("the site does not serve install.sh, which the install guide runs")
+}
+
 const html = new Map(
   htmlFilesUnder(dist).map((file) => [
     path.relative(dist, file).split(path.sep).join("/"),

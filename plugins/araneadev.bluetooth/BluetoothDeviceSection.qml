@@ -10,7 +10,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -70,18 +69,18 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       text: section.caption
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-      font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.family: Aranea.Typography.technicalFamily
+      font.pixelSize: Style.font.bodySmall
       font.bold: true
-      font.letterSpacing: 0
+      font.letterSpacing: Aranea.Typography.captionTracking
     }
     Text {
       anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
+      anchors.baseline: captionText.baseline
       text: section.countText
       color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.body
+      font.pixelSize: Style.font.bodySmall
     }
   }
   // The model is the row count, not the array: a pending action arrives as
@@ -146,8 +145,7 @@ Column {
       }
       // The row's Connect/Disconnect/Pair tooltip, hidden while the forget
       // button's own tooltip is showing instead.
-      PanelToolTip {
-        fontFamily: Aranea.Typography.uiFamily
+      Aranea.PanelHint {
         visible: devRow.hovered && !forgetBtn.hovered && section.rowTooltip !== ""
         text: section.rowTooltip
       }

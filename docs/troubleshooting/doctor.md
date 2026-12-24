@@ -1,8 +1,8 @@
 # Start with the doctor
 
 The doctor tells you which part of Aranea needs attention. Start here, then open
-the page that matches what you see. The `scripts/` commands run from your
-checkout.
+the page that matches what you see. The `scripts/` commands run from
+the installed theme: `cd ~/.config/omarchy/themes/aranea` first.
 
 ## Run the doctor
 

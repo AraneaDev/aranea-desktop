@@ -113,9 +113,9 @@ test ! -e "$ARANEA_SYSTEMD_USER_DIR"
 jq -e '.ok and .state.motion.configured == "off" and .state.motion.applied == "off"' "$sandbox_root/result.json" >/dev/null
 "$ctl" set wallpaper day --json >"$sandbox_root/result.json"
 jq -e '.ok and .state.wallpaper.activeId == "day"' "$sandbox_root/result.json" >/dev/null
-grep -Fxq "$repo_root/backgrounds/background-day.png" "$sandbox_root/applier.log"
+grep -Fxq "$repo_root/backgrounds/background-day.jpg" "$sandbox_root/applier.log"
 # External changes read the authoritative symlink, including custom images.
-ln -sfn "$repo_root/backgrounds/variants/dusk.png" "$HOME/.local/state/omarchy/current/background"
+ln -sfn "$repo_root/backgrounds/variants/dusk.jpg" "$HOME/.local/state/omarchy/current/background"
 "$ctl" status --json | jq -e '.state.wallpaper.activeId == "dusk"' >/dev/null
 printf custom >"$sandbox_root/custom.png"
 ln -sfn "$sandbox_root/custom.png" "$HOME/.local/state/omarchy/current/background"

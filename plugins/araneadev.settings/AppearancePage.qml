@@ -99,7 +99,7 @@ ColumnLayout {
         Layout.preferredWidth: Math.min(Style.space(224), parent.width)
         Layout.preferredHeight: Style.space(126)
         color: Util.alpha(Commons.Color.foreground, 0.04)
-        radius: Style.space(3)
+        radius: 0
         clip: true
         Image {
           anchors.fill: parent
@@ -122,7 +122,7 @@ ColumnLayout {
         }
         SettingsLabel {
           text: 'Current wallpaper'
-          opacity: 0.75
+          opacity: Aranea.DesignTokens.secondaryOpacity
         }
         SettingsButton {
           objectName: 'wallpaperChoose'
@@ -219,7 +219,7 @@ ColumnLayout {
       Layout.fillWidth: true
       visible: !!page.backendState.schedule && page.backendState.schedule.enabled === true
       text: 'Schedule enabled · your wallpaper may change at the next scheduled time.'
-      opacity: 0.75
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     SettingsLabel {
       Layout.fillWidth: true
@@ -252,7 +252,7 @@ ColumnLayout {
     SettingsLabel {
       Layout.fillWidth: true
       text: page.pendingKey === 'motion' ? 'Applying…' : page.results.motion || (page.backendState.motion && page.backendState.motion.availability === 'available' ? page.backendState.motion.application === 'deferred' ? 'Saved · application deferred' : page.backendState.motion.application === 'unavailable' ? 'Live motion state unavailable' : 'Use desktop and panel animations.' : 'Motion: Unavailable')
-      opacity: 0.75
+      opacity: Aranea.DesignTokens.secondaryOpacity
     }
     SettingsLabel {
       Layout.fillWidth: true

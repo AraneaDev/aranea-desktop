@@ -80,11 +80,11 @@ function emptyState(state) {
   /** @type {{[key: string]: *}} */
   var s = state || {}
   var filter = String(s.filter || "")
-  if (filter)
-    return { icon: String.fromCodePoint(0xf0209), text: "No matches for “" + filter + "”" }
+  // No glyph: the surface hangs the spider there instead.
+  if (filter) return { icon: "", text: "No matches for “" + filter + "”" }
   if (s.loading) return { icon: String.fromCodePoint(0xf0450), text: "Loading…" }
   if (s.error) return { icon: String.fromCodePoint(0xf0026), text: "Couldn’t load this list" }
-  return { icon: String.fromCodePoint(0xf0209), text: "Nothing here yet" }
+  return { icon: "", text: "Nothing here yet" }
 }
 
 /**
@@ -464,6 +464,8 @@ function searchScore(items, entry, query) {
 
   if (entry.kind === "menu" || entry.kind === "link") score -= 2
   if (entry.kind === "app") score -= 5
+  // An important entry wins ties with equal matches, never a better match.
+  if (entry.important) score -= 1
 
   return score * 1000 + searchDepthFor(items, entry.id) * 25 + entry.order
 }
@@ -853,7 +855,8 @@ function normalizeItem(id, raw) {
     provider: textValue(value.provider, ""),
     aliases: aliases,
     when: textValue(value.when, ""),
-    checked: textValue(value.checked, "")
+    checked: textValue(value.checked, ""),
+    important: value.important === true
   }
 }
 

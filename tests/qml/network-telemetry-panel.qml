@@ -122,11 +122,11 @@ ShellRoot {
     t.check(!network.statsView.lossy, "hidden loss is not highlighted")
     network.open()
     network.activePage = "network"
-    network.focusSection = "header"
-    network.setHeaderCursor(network.portalHeaderIndex)
-    network.chooseCursorRow("header")
-    network.cursorActive = true
-    network.keyboardCursor = true
+    network.cursorModel.focusSection = "header"
+    network.cursorModel.setHeaderCursor(network.headerRows.length - 1)
+    network.cursorModel.chooseCursorRow("header")
+    network.cursorModel.cursorActive = true
+    network.cursorModel.keyboardCursor = true
     network.keyCatcher.forceActiveFocus()
     keys.keyPress(Qt.Key_Return)
     t.waitFor(function () {
@@ -134,11 +134,11 @@ ShellRoot {
     }, 1500, "portal helper executes", function () {
       t.equal(fixture.state.portalArgv, ["http://ping.omacom.io/nm-check.txt"], "portal helper receives fixed HTTP URL as one argv")
       NetworkBoundary.Networking.connectivity = NetworkConnectivity.Full
-      t.equal(network.headerCursorKey, "", "vanished selected portal clears its cursor identity")
-      t.check(!network.keyboardCursor, "vanished selected portal hides the outline instead of highlighting another action")
-      t.check(!network.cursorRowConfirmed("header"), "vanished portal never confirms a replacement header action")
+      t.equal(network.cursorModel.headerCursorKey, "", "vanished selected portal clears its cursor identity")
+      t.check(!network.cursorModel.keyboardCursor, "vanished selected portal hides the outline instead of highlighting another action")
+      t.check(!network.cursorModel.cursorRowConfirmed("header"), "vanished portal never confirms a replacement header action")
       keys.keyRelease(Qt.Key_Return)
-      t.check(!network.keyboardCursor && network.headerCursorKey === "", "releasing the old portal key cannot adopt or activate another action")
+      t.check(!network.cursorModel.keyboardCursor && network.cursorModel.headerCursorKey === "", "releasing the old portal key cannot adopt or activate another action")
       NetworkBoundary.Networking.connectivity = NetworkConnectivity.Limited
       t.equal(network.statsView.ping, "--", "limited link hides latency")
       t.equal(network.statsView.loss, "--", "limited link hides loss")
@@ -146,7 +146,7 @@ ShellRoot {
       t.equal(network.statsView.loss, "--", "offline link hides loss")
       NetworkBoundary.Networking.connectivity = NetworkConnectivity.Full
       t.check(!network.hasCaptivePortal, "full link removes sign-in")
-      t.equal(network.headerKeyRows().filter(function (row) {
+      t.equal(network.headerRows.filter(function (row) {
         return row.key === "portal"
       }).length, 0, "portal keyboard action disappears with state")
       network.open()

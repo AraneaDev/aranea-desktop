@@ -16,5 +16,5 @@ for file in MenuWindow ClipboardWindow PolkitWindow SettingsWindow; do
 done
 rg -q '!surfaceMotion.running' "$repo_root/plugins/araneadev.settings/SettingsWindow.qml"
 # Tooltip native windows use the same passive, whole-bubble presentation.
-rg -q 'id: tooltipMotion' "$repo_root/plugins/araneadev.bar/Bar.qml"
-rg -q 'visible: tooltipMotion.present' "$repo_root/plugins/araneadev.bar/Bar.qml"
+rg -q 'id: tooltipMotion' "$repo_root/plugins/araneadev.bar/BarTooltipWindow.qml"
+rg -q 'visible: tooltipMotion.present' "$repo_root/plugins/araneadev.bar/BarTooltipWindow.qml"

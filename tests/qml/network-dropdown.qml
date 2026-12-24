@@ -23,6 +23,7 @@
 // hover; row actions carry their row's key; the key hint says what Enter
 // does in the cursor's section; a running Wi-Fi action dims the rows and
 // hides forget; and a Saved profile being forgotten breathes.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell
@@ -506,7 +507,7 @@ ShellRoot {
         t.check(!t.findChild(bare, "uplinkLabel").visible, "no uplink label without one")
         var dividers = shown(full, "separator")
         t.check(dividers.length > 0 && dividers.every(function (d) {
-          return d.arcCount > 0
+          return d.webLength > 0
         }), "sections are divided by web threads")
         t.equal(t.findChild(full, "keyHint").font.family, Aranea.Typography.technicalFamily, "the key hint is a mono label")
         t.check(!t.findChild(full, "keyHint").truncated, "the key hint fits the dropdown unelided")
@@ -604,6 +605,18 @@ ShellRoot {
         var trailing = [["header", t.findChild(full, "headerTrailing")], ["Automatic", t.findChild(full, "autoSwitch")], ["last band pill", bandPills[bandPills.length - 1]], ["last DNS pill", dnsPills[dnsPills.length - 1]], ["Wi-Fi forget", shown(wifi, "forgetButton")[0]], ["Wi-Fi lock", t.findChild(rows[2], "wifiLock")]]
         for (var j = 0; j < trailing.length; j++)
           t.check(trailing[j][1] && Math.abs(rightEdge(trailing[j][1], full) - edge) < 0.5, trailing[j][0] + " ends on the content edge")
+        var detailRows = t.findChildren(full, "interfaceRow").concat(t.findChildren(full, "savedRow"))
+        for (var d = 0; d < detailRows.length; d++)
+          t.check(Math.abs(rightEdge(t.findChild(detailRows[d], "detailText"), full) - edge) < 0.5, "row detail " + d + " ends on the content edge")
+        t.equal(t.findChild(full, "savedCount").font.pixelSize, t.findChild(full, "savedCaption").font.pixelSize, "a section's count is as large as its caption")
+        t.check(Math.abs(t.findChild(full, "savedCount").y + t.findChild(full, "savedCount").baselineOffset - t.findChild(full, "savedCaption").y - t.findChild(full, "savedCaption").baselineOffset) < 0.5, "and shares its baseline")
+
+        var pillText = t.childrenOf(bandPills[1]).reduce(function (all, child) {
+          return all.concat(child, t.childrenOf(child))
+        }, []).find(function (child) {
+          return child.text === bandPills[1].text
+        })
+        t.check(pillText && Math.abs(pillText.mapToItem(bandPills[1], 0, pillText.height / 2).y - bandPills[1].height / 2) <= 0.5, "a pill's label sits in its middle")
 
         // ---------- Pill identity across a selection change ----------
         pillsBefore = bandPills.concat(dnsPills)

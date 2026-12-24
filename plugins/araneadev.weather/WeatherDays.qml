@@ -28,11 +28,9 @@ Row {
       width: days.cellWidth
       implicitHeight: content.implicitHeight + Style.space(12)
 
-      Rectangle {
+      Aranea.CutPlate {
         anchors.fill: parent
-        color: "transparent"
-        border.width: 1
-        border.color: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
+        borderColor: Util.alpha(Aranea.DesignTokens.foreground, 0.08)
       }
       Column {
         id: content

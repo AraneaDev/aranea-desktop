@@ -13,6 +13,8 @@ Item {
   property bool motionEnabled: Aranea.MotionState.motionEnabled
   // Whether a health service with metrics is published.
   property bool available: false
+  // Host-owned page: "overview" or "issues".
+  property string page: "overview"
   // Existing health severity from the service.
   property string status: "healthy"
   // All actionable problems in service order.
@@ -35,6 +37,8 @@ Item {
   readonly property color statusColor: !available ? Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity) : status === "critical" ? Aranea.DesignTokens.urgent : status === "attention" ? root.amber : Aranea.DesignTokens.ceremony
   // Reports a settled, keyed problem activation.
   signal problemActivated(int index, string key)
+  // Requests a host-owned page change.
+  signal pageRequested(string page)
   // Requests a host-owned Resource details toggle.
   signal resourcesToggleRequested
   // Requests a host-owned Processes toggle.
@@ -45,7 +49,7 @@ Item {
   // Host-owned content budget excludes the popup's padding and borders.
   property real maxContentHeight: Infinity
   // Fixed identity, decision and hint budget, including section spacing.
-  readonly property real fixedContentHeight: header.implicitHeight + (decision.visible ? decision.implicitHeight : 0) + keyHint.implicitHeight + Style.space(12) * (decision.visible ? 3 : 2)
+  readonly property real fixedContentHeight: header.implicitHeight + tabs.implicitHeight + (decision.visible ? decision.implicitHeight : 0) + keyHint.implicitHeight + Style.space(12) * (decision.visible ? 4 : 3)
   // Height left for problems, compact resources and optional details.
   readonly property real maxScrollHeight: Math.max(0, root.maxContentHeight - root.fixedContentHeight)
   // The capped body viewport, used by the host to reset scroll on close.
@@ -90,6 +94,10 @@ Item {
   onCursorKeyChanged: Qt.callLater(root.ensureCursorVisible)
   onKeyboardCursorChanged: Qt.callLater(root.ensureCursorVisible)
 
+  onPageChanged: {
+    bodyScroll.contentY = 0
+    root.noteLayoutChange()
+  }
   onResourcesExpandedChanged: {
     root.noteLayoutChange()
     Qt.callLater(root.ensureCursorVisible)
@@ -118,17 +126,28 @@ Item {
       caption: root.metrics && root.metrics.uptime ? root.metrics.uptime : ""
     }
 
+    HealthTabs {
+      id: tabs
+      Layout.fillWidth: true
+      page: root.page
+      issueCount: root.problems.length
+      issueColor: root.statusColor
+      onPageRequested: function (page) {
+        root.pageRequested(page)
+      }
+    }
+
     Text {
       id: decision
       objectName: "healthDecision"
       Layout.fillWidth: true
-      visible: root.problems.length === 0
+      visible: root.page === "overview" || !root.available
       text: SummaryLogic.summaryFor(root.available, root.status, root.problems).label
       color: root.statusColor
       // Host font tokens are dynamic QObject properties.
       // qmllint disable missing-property
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       // qmllint enable missing-property
       elide: Text.ElideRight
     }
@@ -160,7 +179,7 @@ Item {
 
         HealthProblemsSection {
           id: problemsSection
-          visible: root.problems.length > 0
+          visible: root.available && root.page === "issues"
           Layout.fillWidth: true
           problems: root.problems
           hostContentHeight: content.implicitHeight
@@ -173,7 +192,7 @@ Item {
 
         HealthSummary {
           Layout.fillWidth: true
-          visible: !root.resourcesExpanded
+          visible: root.page === "overview" && !root.resourcesExpanded
           available: root.available
           metrics: root.metrics
           showHealth: false
@@ -181,6 +200,7 @@ Item {
 
         Aranea.DisclosureSection {
           id: resourcesDetails
+          visible: root.page === "overview"
           Layout.fillWidth: true
           title: "Resource details"
           motionEnabled: root.motionEnabled
@@ -199,6 +219,7 @@ Item {
 
         Aranea.DisclosureSection {
           id: processesDetails
+          visible: root.page === "overview"
           Layout.fillWidth: true
           title: "Processes"
           motionEnabled: root.motionEnabled
@@ -221,9 +242,7 @@ Item {
       id: keyHint
       objectName: "keyHint"
       Layout.fillWidth: true
-      text: "↑↓ move · enter open / expand"
-      // qmllint disable missing-property
-      // qmllint enable missing-property
+      text: HealthLogic.keyHint()
     }
   }
 }

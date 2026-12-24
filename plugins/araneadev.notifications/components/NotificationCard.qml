@@ -151,7 +151,7 @@ BorderSurface {
   // Shared accent for action buttons and selected keyboard choices.
   readonly property color actionColor: Commons.Color.notifications.countdown
   // Shared caption size used by action labels and relative time.
-  readonly property real captionFontSize: Style.font.caption
+  readonly property real captionFontSize: Style.font.bodySmall
 
   // Muted text color: time label, close button, low-urgency accent.
   readonly property color dimColor: Qt.darker(root.textColor, 1.4)

@@ -66,7 +66,7 @@ Item {
       textFormat: Text.PlainText
       text: zone.row.abbrev || ""
       anchors.baseline: parent.children[0].baseline
-      color: Util.alpha(Aranea.DesignTokens.foreground, 0.45)
+      color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
       font.family: Aranea.Typography.technicalFamily
       font.pixelSize: zone.fontSizes.caption
     }

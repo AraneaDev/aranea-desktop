@@ -1,7 +1,7 @@
 // Menu sources: JSONC parsing, item normalization, merging the default and
 // user files, and swapping provider rows into the items.
 
-/** @typedef {{id: string, label: string, kind?: string, parent?: string, icon?: string, iconFont?: string, title?: string, target?: string, description?: string, action?: string, provider?: string, aliases?: Array<*>, when?: string, checked?: string, providerMenu?: string, [key: string]: *}} MenuItem */
+/** @typedef {{id: string, label: string, kind?: string, parent?: string, icon?: string, iconFont?: string, title?: string, target?: string, description?: string, action?: string, provider?: string, aliases?: Array<*>, when?: string, checked?: string, important?: boolean, providerMenu?: string, [key: string]: *}} MenuItem */
 /** @typedef {{[key: string]: MenuItem}} ItemMap */
 /**
  * Strips whole-line `//` comments and trailing commas so JSONC parses as JSON.
@@ -103,7 +103,8 @@ function normalizeItem(id, raw) {
     provider: textValue(value.provider, ""),
     aliases: aliases,
     when: textValue(value.when, ""),
-    checked: textValue(value.checked, "")
+    checked: textValue(value.checked, ""),
+    important: value.important === true
   }
 }
 

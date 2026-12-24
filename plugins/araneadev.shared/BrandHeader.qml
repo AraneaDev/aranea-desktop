@@ -31,7 +31,7 @@ RowLayout {
   // Heading font size.
   property int titleSize: Style.font.title
   // Subtitle font size.
-  property int subtitleSize: Style.font.caption
+  property int subtitleSize: Style.font.bodySmall
 
   spacing: Style.space(10)
 
@@ -56,7 +56,7 @@ RowLayout {
       font.family: header.fontFamily
       font.pixelSize: header.titleSize
       font.weight: Font.DemiBold
-      font.letterSpacing: header.refined ? 0.8 : header.letterSpacing
+      font.letterSpacing: header.refined ? 1.6 : header.letterSpacing
       elide: Text.ElideRight
     }
 
@@ -65,10 +65,10 @@ RowLayout {
       textFormat: Text.PlainText
       text: header.subtitle
       color: Util.alpha(header.foreground, header.refined ? DesignTokens.secondaryOpacity : 0.58)
-      font.family: header.fontFamily
+      font.family: header.refined ? Typography.technicalFamily : header.fontFamily
       font.pixelSize: header.subtitleSize
-      font.weight: Font.Medium
-      font.letterSpacing: header.letterSpacing
+      font.weight: header.refined ? Font.Normal : Font.Medium
+      font.letterSpacing: header.refined ? 0.4 : header.letterSpacing
       elide: Text.ElideRight
     }
   }

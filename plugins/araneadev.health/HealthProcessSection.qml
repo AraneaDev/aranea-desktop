@@ -83,7 +83,7 @@ Item {
       text: cell.name
       color: cell.dim ? Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity) : Aranea.DesignTokens.foreground
       font.family: Aranea.Typography.uiFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       Layout.fillWidth: true
       elide: Text.ElideRight
     }
@@ -91,7 +91,7 @@ Item {
       text: cell.value
       color: cell.dim ? Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity) : Aranea.DesignTokens.foreground
       font.family: Aranea.Typography.technicalFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       horizontalAlignment: Text.AlignRight
     }
   }

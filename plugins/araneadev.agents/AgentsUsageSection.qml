@@ -13,7 +13,6 @@ pragma ComponentBehavior: Bound
 // qmllint disable missing-property
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -47,10 +46,10 @@ Column {
     visible: section.caption !== ""
     text: section.caption
     color: Util.alpha(Aranea.DesignTokens.foreground, Aranea.DesignTokens.secondaryOpacity)
-    font.family: Aranea.Typography.uiFamily
-    font.pixelSize: Style.font.caption
+    font.family: Aranea.Typography.technicalFamily
+    font.pixelSize: Style.font.bodySmall
     font.bold: true
-    font.letterSpacing: 0
+    font.letterSpacing: Aranea.Typography.captionTracking
   }
 
   Repeater {
@@ -94,7 +93,7 @@ Column {
         elide: Text.ElideRight
         color: usageRow.textColor
         font.family: Aranea.Typography.uiFamily
-        font.pixelSize: section.stacked ? Style.font.body : Style.font.caption
+        font.pixelSize: section.stacked ? Style.font.body : Style.font.bodySmall
         font.bold: usageRow.today
       }
       Text {
@@ -109,7 +108,7 @@ Column {
         text: usageRow.row.value || ""
         color: usageRow.textColor
         font.family: Aranea.Typography.technicalFamily
-        font.pixelSize: section.stacked ? Style.font.body : Style.font.caption
+        font.pixelSize: section.stacked ? Style.font.body : Style.font.bodySmall
         font.bold: usageRow.today || section.stacked
       }
       Aranea.FilamentBar {
@@ -130,8 +129,7 @@ Column {
         }))
           section.rowHovered(usageRow.index)
       }
-      PanelToolTip {
-        fontFamily: Aranea.Typography.uiFamily
+      Aranea.PanelHint {
         objectName: "usageTip"
         visible: usageRow.detailShown
         text: String(usageRow.row.detail || "")

@@ -102,9 +102,11 @@ Item {
   }
 
   // Applies a request (OsdModel.stateForShow), opens the card and
-  // (re)starts the hide timer, or stops it for duration 0.
-  function show(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration) {
-    var next = OsdModel.stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration)
+  // (re)starts the hide timer, or stops it for duration 0. AUDIOSINK names
+  // the output a volume level belongs to; without it, the default output.
+  function show(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration, audioSink) {
+    var port = audioSink ? PulseAudio.ports[audioSink] : PulseAudio.defaultPort
+    var next = OsdModel.stateForShow(iconName, rawMessage, rawValue, rawMax, rawProgressText, rawDuration, port)
     root.icon = next.icon
     root.message = next.message
     root.value = next.value
@@ -119,12 +121,15 @@ Item {
   }
 
   // Parses a JSON payload {icon, message, value, max, progressText,
-  // duration} and shows it; invalid JSON is ignored.
-  function open(payloadJson: string): void {
+  // duration, audioSink} and shows it; returns false for an invalid payload.
+  function open(payloadJson: string): bool {
     try {
       let payload = JSON.parse(payloadJson || "{}")
-      root.show(payload.icon || "", payload.message || "", payload.value === undefined ? "" : String(payload.value), payload.max === undefined ? "100" : String(payload.max), payload.progressText || "", payload.duration === undefined ? "1200" : String(payload.duration))
-    } catch (error) {}
+      root.show(payload.icon || "", payload.message || "", payload.value === undefined ? "" : String(payload.value), payload.max === undefined ? "100" : String(payload.max), payload.progressText || "", payload.duration === undefined ? "1200" : String(payload.duration), payload.audioSink)
+      return true
+    } catch (error) {
+      return false
+    }
   }
 
   // Hides the card.
@@ -176,8 +181,7 @@ Item {
   IpcHandler {
     target: "osd"
     function show(payloadJson: string): string {
-      root.open(payloadJson)
-      return "ok"
+      return root.open(payloadJson) ? "ok" : "invalid payload: " + payloadJson
     }
     function close(): string {
       root.close()

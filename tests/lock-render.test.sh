@@ -18,7 +18,10 @@ if code_grep "$renderer" 'WlSessionLock' || code_grep "$renderer" 'omarchy-shell
   echo "render-lock-preview must not use the session lock or the running shell" >&2
   exit 1
 fi
-code_grep "$renderer" 'QT_QPA_PLATFORM=offscreen'
+# It draws on its own display, never on the live one.
+code_grep "$renderer" 'render_capture_start_display'
+code_grep "$renderer" 'env -u WAYLAND_DISPLAY -u DISPLAY'
+code_grep "$repo_root/tools/lib/render-capture.sh" 'env -u WAYLAND_DISPLAY -u WAYLAND_SOCKET -u DISPLAY'
 code_grep "$repo_root/scripts/capture-screenshots" 'tools/render-lock-preview'
 # The stand-in date uses LockView's own format: editing one without the
 # other fails here.
@@ -61,7 +64,7 @@ fi
 # The sandbox home's current theme is this repository, as after an install.
 mkdir -p "$HOME/.local/state/omarchy/current"
 ln -s "$repo_root" "$HOME/.local/state/omarchy/current/theme"
-ln -s "$repo_root/backgrounds/background-night.png" "$HOME/.local/state/omarchy/current/background"
+ln -s "$repo_root/backgrounds/background-night.jpg" "$HOME/.local/state/omarchy/current/background"
 
 "$renderer" --output "$out/lock.png" --shell-dir "$shell_dir" --quickshell "$quickshell_bin" >/dev/null
 test "$(magick identify -format '%wx%h' "$out/lock.png")" = 3840x2160

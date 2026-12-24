@@ -4,7 +4,6 @@
 // under it. Pure view: plain inputs in, signals out.
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -154,8 +153,7 @@ Column {
         }
         onPointerEntered: if (!header.pointerGate)
           header.hoverAction(header.qrIndex)
-        PanelToolTip {
-          fontFamily: Aranea.Typography.uiFamily
+        Aranea.PanelHint {
           objectName: "qrTip"
           visible: qrAction.hovered
           text: "Show QR code"
@@ -175,8 +173,7 @@ Column {
         }
         onPointerEntered: if (!header.pointerGate)
           header.hoverAction(header.speedIndex)
-        PanelToolTip {
-          fontFamily: Aranea.Typography.uiFamily
+        Aranea.PanelHint {
           objectName: "speedTip"
           visible: speedAction.hovered
           text: "Run a speed test"
@@ -185,6 +182,7 @@ Column {
       Aranea.FilamentSwitch {
         id: wifiSwitch
         objectName: "wifiSwitch"
+        Accessible.name: "Wi-Fi"
         anchors.verticalCenter: parent.verticalCenter
         visible: header.canToggle
         checked: header.wifiOn
@@ -196,8 +194,7 @@ Column {
           onHoveredChanged: if (hovered && !header.pointerGate)
             header.hoverAction(header.toggleIndex)
         }
-        PanelToolTip {
-          fontFamily: Aranea.Typography.uiFamily
+        Aranea.PanelHint {
           objectName: "toggleTip"
           visible: switchHover.hovered && header.toggleHint !== ""
           text: header.toggleHint
@@ -217,8 +214,7 @@ Column {
         }
         onPointerEntered: if (!header.pointerGate)
           header.hoverAction(header.portalIndex)
-        PanelToolTip {
-          fontFamily: Aranea.Typography.uiFamily
+        Aranea.PanelHint {
           visible: portalAction.hovered
           text: "Sign in to network"
         }

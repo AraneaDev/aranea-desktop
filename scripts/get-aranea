@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Downloads the latest Aranea Desktop release bundle and starts its installer.
+# The documentation site serves this file as install.sh:
+#
+#   curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash
+#
+# Run it again to update. Arguments skip the guided installer and go to
+# scripts/install.sh, for example: ... | bash -s -- --profile full --yes
+#
+# Usage: scripts/get-aranea [install.sh options]
+set -euo pipefail
+
+# Prints where the newest release that has the bundle keeps its files. A
+# release is published a few minutes before its bundle is attached.
+complete_release() {
+  curl -fsSL "${ARANEA_RELEASES_URL:-https://api.github.com/repos/AraneaDev/aranea-desktop/releases}" |
+    jq -er --arg name "$1" 'first(.[]
+      | [.assets[] | select(.name == $name or .name == $name + ".sha256") | .browser_download_url]
+      | select(length == 2)[0] | sub("/[^/]*$"; ""))'
+}
+
+# Everything runs from main on the last line, so a download that was cut off
+# runs nothing.
+main() {
+  local release="${ARANEA_BUNDLE_URL:-https://github.com/AraneaDev/aranea-desktop/releases/latest/download}"
+  local name=aranea-desktop.tar.gz command theme status=0
+
+  for command in omarchy curl tar gzip sha256sum gum jq; do
+    command -v "$command" >/dev/null 2>&1 || {
+      echo "Aranea needs $command, which was not found. Aranea runs on Omarchy: https://omarchy.org" >&2
+      return 4
+    }
+  done
+
+  # Global, so the EXIT trap still sees it.
+  download="$(mktemp -d "${TMPDIR:-/tmp}/aranea-download.XXXXXX")"
+  trap 'rm -rf -- "$download"' EXIT
+
+  echo 'Downloading Aranea Desktop...' >&2
+  if ! curl -fsSL --retry 2 -o "$download/$name.sha256" "$release/$name.sha256" 2>/dev/null; then
+    release="$(complete_release "$name" 2>/dev/null)" || release=""
+  fi
+  if [[ -z "$release" ]] ||
+    ! curl -fsSL --retry 2 -o "$download/$name.sha256" "$release/$name.sha256" ||
+    ! curl -fL --retry 2 --progress-bar -o "$download/$name" "$release/$name"; then
+    echo 'The download failed. Check the connection and try again.' >&2
+    return 1
+  fi
+  (cd "$download" && sha256sum --check --status "$name.sha256") || {
+    echo 'The download is damaged (its checksum does not match). Nothing was installed; try again.' >&2
+    return 1
+  }
+  tar -xzf "$download/$name" -C "$download" --no-same-owner
+  theme="$download/aranea-desktop"
+  export ARANEA_THEME_SOURCE="$theme"
+
+  if (($#)); then
+    "$theme/scripts/install.sh" "$@" || status=$?
+  elif { : </dev/tty; } 2>/dev/null; then
+    # Standard input is the pipe this script came through.
+    "$theme/installer" </dev/tty || status=$?
+  else
+    echo 'No terminal for the guided installer; pass options instead, for example: --profile full --yes' >&2
+    status=2
+  fi
+  return "$status"
+}
+
+main "$@"

@@ -3,7 +3,7 @@
 With the command center you open apps, windows, settings and quick actions by
 typing. Click the spider on the bar to open it.
 
-![The command center open over the desktop](../../screenshots/menu.png)
+![The command center open over the desktop](../../screenshots/menu.webp)
 
 **Files** and **Terminal** sit above the list. **Apps** holds your favorites and
 recent applications, **Software** installs, removes and updates, and desktop
@@ -25,6 +25,16 @@ settings and quick actions. A prefix narrows it down:
 A submenu searches its own entries. **Search everywhere** or **Ctrl+F** goes back
 to the root and keeps what you typed. A search shows at most 50 matches, so add a
 word when the one you want is missing.
+
+## Browse every application
+
+**Apps** in the list, or **Super+Alt+Space**, opens every installed application on
+one grid. Type to narrow it, move with the arrows and press **Enter** to open one.
+**Delete** uninstalls the selected application after asking. Right-click an
+application to open it, uninstall it or, while the [dock](more-surfaces.md) is on,
+keep it in the dock.
+
+![Every application on one grid](../../screenshots/apps.webp)
 
 ## Keep favorites
 

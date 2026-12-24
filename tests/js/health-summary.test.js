@@ -69,18 +69,26 @@ test("unknown resource values stay null and the fullest valid disk wins", () => 
   assert.equal(logic.resourceSummary({ mem: { memUsed: 5, memTotal: 0 } }).memory, null)
 })
 
-test("keyed stops keep problems ahead of disclosures and first press only reveals", () => {
+test("each page walks its own stops and the first press only reveals", () => {
   const logic = loadPragma("plugins/araneadev.health/HealthSummaryLogic.js")
   const health = require("../../plugins/araneadev.health/HealthLogic.js")
-  const stops = logic.keyboardStops([{ key: "disk:/" }, { key: "unit:web" }])
-  assert.deepEqual(
-    plain(stops).map((row) => row.key),
-    ["disk:/", "unit:web", "details:resources", "details:processes"]
-  )
+  const problems = [{ key: "disk:/" }, { key: "unit:web" }]
+  const keys = (page) => plain(logic.keyboardStops(problems, page)).map((row) => row.key)
+  assert.deepEqual(keys("issues"), ["disk:/", "unit:web"])
+  assert.deepEqual(keys("overview"), ["details:resources", "details:processes"])
+  assert.deepEqual(plain(logic.keyboardStops(null, "issues")), [])
+  const stops = logic.keyboardStops(problems, "overview")
   assert.equal(health.cursorPress(stops, "", false).row, null)
-  assert.equal(health.cursorMove(stops, "unit:web", true, 1).key, "details:resources")
+  assert.equal(health.cursorPress(stops, "", false).key, "details:resources")
   assert.equal(health.cursorMove(stops, "details:resources", true, 1).key, "details:processes")
-  const empty = logic.keyboardStops([])
-  assert.equal(health.cursorPress(empty, "", false).key, "details:resources")
-  assert.equal(health.cursorPress(empty, "details:resources", true).row.key, "details:resources")
+  assert.equal(health.cursorPress(stops, "details:resources", true).row.key, "details:resources")
+})
+
+test("left and right lead to a page and stop at the ends", () => {
+  const logic = loadPragma("plugins/araneadev.health/HealthSummaryLogic.js")
+  assert.equal(logic.pageFor("overview", 1), "issues")
+  assert.equal(logic.pageFor("issues", 1), "issues")
+  assert.equal(logic.pageFor("issues", -1), "overview")
+  assert.equal(logic.pageFor("overview", -1), "overview")
+  assert.equal(logic.pageFor("issues", 0), "issues")
 })

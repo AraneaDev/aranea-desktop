@@ -37,6 +37,10 @@ Item {
   property int imageSize: Style.space(28)
   // Opacity of imageSource.
   property real imageOpacity: 0.6
+  // Whether imageSource hangs from a thread, as the spider does.
+  property bool thread: false
+  // Length of that thread.
+  readonly property real threadLength: thread ? Style.space(26) : 0
 
   implicitWidth: column.implicitWidth
   implicitHeight: column.implicitHeight
@@ -60,8 +64,26 @@ Item {
     Item {
       visible: empty.imageSource.toString().length > 0
       width: Math.max(0, Math.min(empty.contentWidth, empty.width))
-      height: empty.imageSize
+      height: empty.imageSize + empty.threadLength
+      Rectangle {
+        objectName: "emptyThread"
+        visible: empty.thread
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 1
+        height: empty.threadLength + empty.imageSize * 0.2
+        gradient: Gradient {
+          GradientStop {
+            position: 0
+            color: "transparent"
+          }
+          GradientStop {
+            position: 1
+            color: Qt.alpha(DesignTokens.accent, 0.6)
+          }
+        }
+      }
       Image {
+        y: empty.threadLength
         anchors.horizontalCenter: parent.horizontalCenter
         width: empty.imageSize
         height: empty.imageSize
@@ -78,7 +100,7 @@ Item {
       text: empty.message
       elide: Text.ElideRight
       color: empty.foreground
-      opacity: 0.7
+      opacity: DesignTokens.secondaryOpacity
       font.family: empty.fontFamily
       font.pixelSize: empty.messageSize
       horizontalAlignment: Text.AlignHCenter

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "araneadev.wifiqr",
+  "name": "Aranea Wi-Fi sharing",
+  "version": "1.0.0",
+  "author": "AraneaDev",
+  "description": "Share the connected Wi-Fi network as a QR code",
+  "kinds": ["panel"],
+  "entryPoints": {
+    "panel": "WifiQr.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.wifiqr"
+  }
+}

@@ -60,10 +60,31 @@ Item {
   // Throughput samples for the Link graph, oldest first: [{iface, rx, tx}].
   property var linkHistory: []
 
+  // Interface reporting a captive portal in the last read, or "".
+  property string portalIface: ""
+  // Bumped whenever the links change; a read started before that is stale.
+  property int linkGeneration: 0
+  // linkGeneration when the read in flight started, -1 before the first.
+  property int readGeneration: -1
+
   // A direct refresh is allowed while closed; never overlap an existing read.
   function refresh() {
-    if (!detailsProc.running)
-      detailsProc.running = true
+    if (detailsProc.running)
+      return
+    readGeneration = linkGeneration
+    detailsProc.running = true
+  }
+
+  // Forgets the portal once links or reachability change, and keeps a read
+  // already in flight from bringing it back.
+  function invalidatePortal() {
+    linkGeneration++
+    var generation = linkGeneration
+    // Deferred: callers react to the state this feeds.
+    Qt.callLater(function () {
+      if (root.linkGeneration === generation)
+        root.portalIface = ""
+    })
   }
 
   // The host invokes this at the original close-handler position.
@@ -87,6 +108,8 @@ Item {
   // Applies a freshly parsed `omarchy-network-status --verbose` sample.
   function updateDetails(raw) {
     var next = Model.parseKeyValue(raw)
+    if (readGeneration === linkGeneration)
+      portalIface = next.portal_iface || ""
 
     // A band change tears the link down and brings it back, and the status
     // command reports nothing at all while there is no route. Publishing that
@@ -165,7 +188,6 @@ Item {
     interval: 1500
     repeat: true
     running: root.pollingEnabled
-    onTriggered: if (!detailsProc.running)
-      detailsProc.running = true
+    onTriggered: root.refresh()
   }
 }

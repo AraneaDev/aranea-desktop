@@ -5,7 +5,8 @@ touches nothing on your desktop.
 
 ## Showcase captures
 
-The public batch produces 48 surface PNGs and a 33-frame hero GIF. It mixes live
+The public batch publishes 48 surface stills and a 33-frame hero GIF. Stills are
+WebP, 2560 pixels wide; a single `--surface` capture stays a full-size PNG. It mixes live
 shell captures with production QML rendered in isolated hosts; lock and boot
 previews never lock or reboot the active machine.
 
@@ -36,7 +37,7 @@ showcase. Audio transport is refused while its showcase fixture is active. Wi-Fi
 
 The Apps capture closes the native app grid before the next view. Favorites,
 Recent and OSD captures also verify that grid is absent before grabbing a frame.
-A failed surface restores its previous PNG, fails the batch, and prevents a new
+A failed surface keeps its previous still, fails the batch, and prevents a new
 GIF. Rebuild only the GIF from existing stills with:
 
 ```bash
@@ -73,6 +74,12 @@ scripts/capture-screenshots --surface workspaces --output /tmp/aranea-previews
 Settings renderers accept `ARANEA_SETTINGS_RENDER_WIDTH`,
 `ARANEA_SETTINGS_RENDER_HEIGHT`, and `ARANEA_SETTINGS_RENDER_FONT_SCALE`.
 
+The menu, settings, workspace and lock previews draw inside a private headless
+`sway` when it is installed, because glass, gradients and blur need a GPU scene
+graph. Without `sway` they use Qt's offscreen platform and leave those parts
+out, which is enough for the geometry checks in CI but not for a published
+still. `ARANEA_RENDER_SOFTWARE=1` forces that route.
+
 ## Isolated screenshot sessions
 
 Select an intentionally empty workspace 2 before the public batch:
@@ -84,18 +91,18 @@ scripts/capture-screenshots --all --output screenshots
 Workspace 2 stays pinned. The script parks/restores the notification inbox,
 stages device names, and returns to workspace 1 after capture. See [Showcase captures](#showcase-captures) for what happens to notifications.
 
-The batch includes all nine screensaver scenes as `screensaver-ID.png`, while
+The batch includes all nine screensaver scenes as `screensaver-ID.webp`, while
 keeping the hero loop at 30 frames. Capture one scene with:
 
 ```bash
-scripts/capture-screenshots --surface screensaver-neon-weaver --output screenshots
+scripts/capture-screenshots --surface screensaver-neon-weaver --output /tmp/aranea-previews
 ```
 
 The native preview helper refuses a locked desktop or an existing screensaver
 session, waits for the requested scene to be ready in its owned fullscreen
 window, and stops only that preview. The owner restores focus and the workspace;
 saved scene selection and idle settings stay unchanged. A failed capture keeps
-the previous PNG. `ARANEA_CAPTURE_SURFACE_COMMAND` still replaces every batch
+the previous still. `ARANEA_CAPTURE_SURFACE_COMMAND` still replaces every batch
 child capture, including the nine screensaver scenes.
 
 For a separately staged shell, run both shell and capture commands through:

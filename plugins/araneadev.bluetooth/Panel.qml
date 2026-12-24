@@ -1147,7 +1147,8 @@ Panel {
       key: dev ? dev.address : "",
       label: deviceLabel(dev) || "Device",
       glyph: BluetoothLogic.deviceGlyph(device ? device.icon : "", !!(dev && dev.connected)),
-      detail: rowStatusText(dev, section),
+      // Same-named devices in range are told apart by address.
+      detail: rowStatusText(dev, section) || (dev && section === "discovered" && Model.sharesLabel(discoveredDevices, dev) ? dev.address : ""),
       busy: !!dev && (pendingAction(dev.address || "") !== "" || state === 2 || state === 3 || dev.pairing === true),
       forgettable: section !== "discovered"
     }
@@ -1187,7 +1188,8 @@ Panel {
 
   // Everything the Aranea view draws (BluetoothDropdown.view).
   readonly property var bluetoothView: ({
-      glyph: icon,
+      // The bar hides its button without an adapter; the header keeps a glyph.
+      glyph: icon || String.fromCodePoint(0xf00b2),
       caption: heroStatusText,
       enabled: !!adapter && adapter.enabled,
       hasAdapter: !!adapter,
