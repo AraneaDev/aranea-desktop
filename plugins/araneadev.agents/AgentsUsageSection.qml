@@ -13,7 +13,6 @@ pragma ComponentBehavior: Bound
 // qmllint disable missing-property
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -130,8 +129,7 @@ Column {
         }))
           section.rowHovered(usageRow.index)
       }
-      PanelToolTip {
-        fontFamily: Aranea.Typography.uiFamily
+      Aranea.PanelHint {
         objectName: "usageTip"
         visible: usageRow.detailShown
         text: String(usageRow.row.detail || "")

@@ -6,7 +6,6 @@
 // moved onto it since.
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -83,9 +82,8 @@ Aranea.DropdownHeader {
           header.entered()
         }
       }
-      PanelToolTip {
+      Aranea.PanelHint {
         id: tip
-        fontFamily: Aranea.Typography.uiFamily
         visible: switchHover.hovered && header.hint !== ""
         text: header.hint
       }

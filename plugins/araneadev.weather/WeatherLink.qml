@@ -10,7 +10,6 @@
 // (araneadev.shared), adapted to plain text.
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -146,8 +145,7 @@ Item {
       link.hoveredMoved()
     }
   }
-  PanelToolTip {
-    fontFamily: Aranea.Typography.uiFamily
+  Aranea.PanelHint {
     visible: link.hot && link.tooltipText !== ""
     text: link.tooltipText
   }

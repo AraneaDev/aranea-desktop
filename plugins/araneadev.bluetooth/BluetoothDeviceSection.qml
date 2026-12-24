@@ -10,7 +10,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
 Column {
@@ -146,8 +145,7 @@ Column {
       }
       // The row's Connect/Disconnect/Pair tooltip, hidden while the forget
       // button's own tooltip is showing instead.
-      PanelToolTip {
-        fontFamily: Aranea.Typography.uiFamily
+      Aranea.PanelHint {
         visible: devRow.hovered && !forgetBtn.hovered && section.rowTooltip !== ""
         text: section.rowTooltip
       }

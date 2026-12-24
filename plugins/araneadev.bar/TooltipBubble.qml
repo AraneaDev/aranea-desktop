@@ -3,10 +3,9 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 
-BorderSurface {
+Item {
   id: bubble
 
   // Plain-text tooltip content supplied by the bar root.
@@ -22,9 +21,14 @@ BorderSurface {
 
   implicitWidth: label.implicitWidth + Style.space(20)
   implicitHeight: label.implicitHeight + Style.space(14)
-  color: bubble.backgroundColor
-  borderSpec: Border.surfaceSpec("tooltip", "border", bubble.borderColor, 1)
-  radius: Style.cornerRadius
+
+  Aranea.CutPlate {
+    objectName: "tooltipPlate"
+    anchors.fill: parent
+    cut: Math.min(Aranea.Straylight.smallCut, height / 4)
+    color: bubble.backgroundColor
+    borderColor: bubble.borderColor
+  }
 
   Text {
     id: label

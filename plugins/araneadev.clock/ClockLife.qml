@@ -171,8 +171,7 @@ Column {
       onDoubleClicked: if (strand.clickSettled())
         strand.doubleClicked()
     }
-    PanelToolTip {
-      fontFamily: Aranea.Typography.uiFamily
+    Aranea.PanelHint {
       visible: strand.hot && strand.tooltipText !== ""
       text: strand.tooltipText
     }

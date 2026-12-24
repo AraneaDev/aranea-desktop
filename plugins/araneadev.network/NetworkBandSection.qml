@@ -8,7 +8,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -117,8 +116,7 @@ Column {
             section.pillHovered(true, -1)
           }
         }
-        PanelToolTip {
-          fontFamily: Aranea.Typography.uiFamily
+        Aranea.PanelHint {
           objectName: "autoTip"
           visible: autoHover.hovered
           text: section.auto ? "Stay on " + section.currentLabel : "Let Wi-Fi pick the band"
