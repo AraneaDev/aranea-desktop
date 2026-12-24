@@ -131,7 +131,9 @@ Item {
       root.close()
       event.accepted = true
     } else if (event.key === Qt.Key_PageDown || event.key === Qt.Key_PageUp) {
-      scrollTo(scroller.contentY + (event.key === Qt.Key_PageDown ? 1 : -1) * Math.max(Style.space(36), scroller.height * 0.9))
+      // Keeps about three lines in view, so no short text is cut at every stop.
+      let page = Math.max(Style.space(36), Math.min(scroller.height * 0.9, scroller.height - Style.space(48)))
+      scrollTo(scroller.contentY + (event.key === Qt.Key_PageDown ? 1 : -1) * page)
       event.accepted = true
     }
   }
