@@ -19,6 +19,7 @@
 // and exactly one with it; every trailing element ends on one right
 // content edge; ensureVisible scrolls Available; and a row sliding under a
 // still pointer emits no hover.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

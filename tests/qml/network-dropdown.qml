@@ -23,6 +23,7 @@
 // hover; row actions carry their row's key; the key hint says what Enter
 // does in the cursor's section; a running Wi-Fi action dims the rows and
 // hides forget; and a Saved profile being forgotten breathes.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

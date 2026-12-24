@@ -9,6 +9,7 @@
 // within 300 ms of a stamp and accept them after; a row sliding under a
 // still pointer emits no hover and takes no click; and the progress bar is
 // lit as the strand gradient (mint to violet).
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell

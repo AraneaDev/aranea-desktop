@@ -15,6 +15,7 @@
 // cursor.active and exactly one with it; controls moved under a still
 // pointer emit no hover; and every trailing element ends on one right
 // content edge.
+// qmltest: serial (clicks inside a real 300 ms window fail on a loaded machine)
 import QtQuick
 import QtTest
 import Quickshell
