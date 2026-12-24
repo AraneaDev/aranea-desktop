@@ -103,11 +103,9 @@ ColumnLayout {
     }
   }
 
-  // A web thread between groups, its arcs evenly clear of both.
+  // A web thread between groups.
   component Divider: Aranea.WebDivider {
     Layout.fillWidth: true
-    Layout.topMargin: Style.space(4)
-    Layout.bottomMargin: -Style.space(2)
   }
 
   // A name, a slider and its value; the slider sits under them when tall.
