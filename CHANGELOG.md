@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.6.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.5.0...v6.6.0) (2026-12-24)
+
+
+### Features
+
+* cut the corners of every tooltip ([#325](https://github.com/AraneaDev/aranea-desktop/issues/325)) ([f42ce25](https://github.com/AraneaDev/aranea-desktop/commit/f42ce25dc44a63c0575b7348bd245d26ed810372))
+
 ## [6.5.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.4.0...v6.5.0) (2026-12-24)
 
 
