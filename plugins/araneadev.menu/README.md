@@ -35,6 +35,14 @@ modules own history, search, and tree traversal.
   mark) bash guard evaluation into one process per (re)load.
 - `MenuDmenu.qml` serves dmenu-style select/input requests: it holds the
   request, turns options into rows, and writes the answer.
+- `AppGrid.qml` is the grid of every app, with `AppGridWindow.qml`,
+  `AppGridCell.qml`, `AppGridMenu.qml` (right-click) and the pure
+  `AppGridLogic.js`. It answers `omarchy.dock apps` (Super+Alt+Space and the
+  menu's Apps row) in place of Omarchy's grid by putting its handler first in
+  `IpcRegistry`, and passes `refresh` on to the dock. The dock stays
+  Omarchy's: its own apps button still opens Omarchy's grid, and dragging an
+  app from the grid to the dock is replaced by "Keep in dock". `Menu.qml`
+  performs the launches and uninstalls.
 - `MenuLayout.js` is the pure layout math for the menu card: running
   row-list heights, the space the card can give its rows, the fold that
   ends mid-row when the rows do not fit, the scroll position that keeps the
@@ -116,7 +124,7 @@ Shared keyboard and panel behavior comes from `araneadev.shared`.
 ## Validation
 
 Run `tests/qml-behaviour.test.sh menu menu-root menu-style menu-sources
-menu-guards menu-app-history menu-providers menu-dmenu menu-components
+menu-guards app-grid menu-app-history menu-providers menu-dmenu menu-components
 menu-window-components menu-pointer menu-desktop-search menu-desktop-guards desktop-search-sources menu-quick-actions desktop-actions desktop-wallpaper-actions desktop-wallpaper-watch` and the menu JS suites.
 
 Capture the actual production card without contacting the desktop:
