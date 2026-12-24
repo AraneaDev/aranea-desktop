@@ -8,7 +8,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Commons
-import qs.Ui
 import "../araneadev.shared" as Aranea
 import "../araneadev.shared/ClickSettle.js" as ClickSettle
 
@@ -105,10 +104,9 @@ Column {
           section.rowHovered(-1)
         }
       }
-      PanelToolTip {
+      Aranea.PanelHint {
         visible: muteHover.hovered
         text: section.channel.muted ? "Unmute microphone" : "Mute microphone"
-        fontFamily: Aranea.Typography.uiFamily
       }
     }
     Text {
