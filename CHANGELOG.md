@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.7.1](https://github.com/AraneaDev/aranea-desktop/compare/v6.7.0...v6.7.1) (2026-12-24)
+
+
+### Fixes
+
+* **bluetooth:** never act on another device when the selected one disappears ([#329](https://github.com/AraneaDev/aranea-desktop/issues/329)) ([728aa2c](https://github.com/AraneaDev/aranea-desktop/commit/728aa2cb3f615c3425e9de8d54a48e844f0b0497))
+
 ## [6.7.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.6.0...v6.7.0) (2026-12-24)
 
 
