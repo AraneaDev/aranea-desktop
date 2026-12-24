@@ -10,6 +10,15 @@
 # Usage: scripts/get-aranea [install.sh options]
 set -euo pipefail
 
+# Prints where the newest release that has the bundle keeps its files. A
+# release is published a few minutes before its bundle is attached.
+complete_release() {
+  curl -fsSL "${ARANEA_RELEASES_URL:-https://api.github.com/repos/AraneaDev/aranea-desktop/releases}" |
+    jq -er --arg name "$1" 'first(.[]
+      | [.assets[] | select(.name == $name or .name == $name + ".sha256") | .browser_download_url]
+      | select(length == 2)[0] | sub("/[^/]*$"; ""))'
+}
+
 # Everything runs from main on the last line, so a download that was cut off
 # runs nothing.
 main() {
@@ -28,9 +37,13 @@ main() {
   trap 'rm -rf -- "$download"' EXIT
 
   echo 'Downloading Aranea Desktop...' >&2
-  if ! curl -fsSL --retry 2 -o "$download/$name.sha256" "$release/$name.sha256" ||
+  if ! curl -fsSL --retry 2 -o "$download/$name.sha256" "$release/$name.sha256" 2>/dev/null; then
+    release="$(complete_release "$name" 2>/dev/null)" || release=""
+  fi
+  if [[ -z "$release" ]] ||
+    ! curl -fsSL --retry 2 -o "$download/$name.sha256" "$release/$name.sha256" ||
     ! curl -fL --retry 2 --progress-bar -o "$download/$name" "$release/$name"; then
-    echo 'The download failed. A release that was just published can need a few minutes; try again then.' >&2
+    echo 'The download failed. Check the connection and try again.' >&2
     return 1
   fi
   (cd "$download" && sha256sum --check --status "$name.sha256") || {

@@ -97,9 +97,23 @@ adopt_installed_theme() {
   mv "$themes_dir/$name" "$themes_dir/aranea"
 }
 
-# True for an unpacked release bundle: a folder that is not a git checkout.
+# True for an unpacked release bundle, which tools/build-bundle marks. Any
+# other source is git's to judge, so a wrong folder never replaces the theme.
 is_bundle() {
-  [[ -d "$1" && ! -e "$1/.git" ]]
+  [[ -f "$1/.bundle" ]]
+}
+
+# Shows wallpaper $1 again after an update: Omarchy moves on to the next one
+# when the theme that is already active is set. A picture that became a JPEG
+# since is found under its new name.
+restore_wallpaper() {
+  local wallpaper
+  for wallpaper in "$1" "${1%.png}.jpg"; do
+    [[ -f "$wallpaper" ]] || continue
+    [[ "$(readlink -- "$HOME/.local/state/omarchy/current/background" || true)" != "$wallpaper" ]] || return 0
+    run omarchy theme bg set "$wallpaper" || say "could not restore the wallpaper: $wallpaper" >&2
+    return 0
+  done
 }
 
 # Puts the unpacked bundle SOURCE in place as the `aranea` theme. The copy is
@@ -266,6 +280,10 @@ if ((dry_run)); then
   fi
 else
   previous_theme="$(omarchy theme current 2>/dev/null || true)"
+  previous_wallpaper=""
+  if [[ "${previous_theme,,}" == aranea ]]; then
+    previous_wallpaper="$(readlink -- "$HOME/.local/state/omarchy/current/background" || true)"
+  fi
   # EXIT trap: on failure, tells the user how to restore the previous theme.
   install_failure_handler() {
     local status=$?
@@ -315,6 +333,7 @@ else
   ((json_mode)) && json_step install ok install-hooks 'theme hooks installed'
   ((json_mode)) && json_step install running activate-theme 'activate aranea theme'
   run omarchy theme set aranea
+  [[ -z "$previous_wallpaper" ]] || restore_wallpaper "$previous_wallpaper"
   ((json_mode)) && json_step install ok activate-theme 'aranea theme activated'
   if [[ "$profile" == full || "$profile" == no_apps ]]; then
     # Link integrations from the stable installed theme, which survives theme

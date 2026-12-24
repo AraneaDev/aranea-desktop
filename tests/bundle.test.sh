@@ -51,6 +51,13 @@ mkdir -p "$TMPDIR/bin"
 cat >"$TMPDIR/bin/omarchy" <<'SH'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$HOME/omarchy-calls"
+current="$HOME/.local/state/omarchy/current/background"
+case "$*" in
+  "theme current") cat "$HOME/current-theme" 2>/dev/null || true ;;
+  # Like Omarchy, setting the active theme again shows its next wallpaper.
+  "theme set aranea") mkdir -p "${current%/*}" && ln -nsf /next/wallpaper.jpg "$current" ;;
+  "theme bg set "*) ln -nsf "$4" "$current" ;;
+esac
 SH
 printf '#!/usr/bin/env bash\nexit 1\n' >"$TMPDIR/bin/gum"
 # The sandbox has no network: "downloads" by copying a file:// address.
@@ -61,7 +68,7 @@ while (($#)); do
   address="$1"
   shift
 done
-cp -- "${address#file://}" "$output"
+if [[ -n "${output:-}" ]]; then cp -- "${address#file://}" "$output"; else cat -- "${address#file://}"; fi
 SH
 chmod +x "$TMPDIR/bin/"*
 export PATH="$TMPDIR/bin:$PATH" ARANEA_BUNDLE_URL="file://$release"
@@ -83,6 +90,30 @@ printf 'old\n' >"$themes/aranea/stale-file"
 "$themes/aranea/scripts/install.sh" --json --yes --profile minimal </dev/null 2>/dev/null | grep '^{' |
   jq -es 'last.event == "completed" and last.status == "ok"' >/dev/null || fail 'the installed copy could not update'
 [[ ! -e "$themes/aranea/stale-file" ]] || fail 'the update did not fetch the bundle'
+
+# An update keeps the wallpaper, also when the picture became a JPEG.
+wallpaper="$HOME/.local/state/omarchy/current/background"
+printf 'Aranea\n' >"$HOME/current-theme"
+ln -nsf "$themes/aranea/backgrounds/background-night.png" "$wallpaper"
+bash "$repo_root/scripts/get-aranea" --yes --profile minimal >/dev/null 2>&1 || fail 'the update failed'
+[[ "$(readlink "$wallpaper")" == "$themes/aranea/backgrounds/background-night.jpg" ]] || fail 'the update changed the wallpaper'
+
+# Before the newest release has its bundle, the one before it is used.
+jq -n --arg base "file://$release" '[
+  {assets: [{name: "aranea-desktop.tar.gz", browser_download_url: "file:///half/aranea-desktop.tar.gz"}]},
+  {assets: ["", ".sha256"] | map("aranea-desktop.tar.gz" + . | {name: ., browser_download_url: ($base + "/" + .)})}
+]' >"$TMPDIR/releases.json"
+rm "$themes/aranea/.bundle"
+ARANEA_BUNDLE_URL="file:///missing" ARANEA_RELEASES_URL="file://$TMPDIR/releases.json" \
+  bash "$repo_root/scripts/get-aranea" --yes --profile minimal >/dev/null 2>&1 || fail 'no older release was used'
+[[ -f "$themes/aranea/.bundle" ]] || fail 'the older release was not installed'
+
+# A folder that is no bundle never replaces the theme.
+mkdir "$TMPDIR/not-a-theme"
+if "$repo_root/scripts/install.sh" --source "$TMPDIR/not-a-theme" --yes --profile minimal >/dev/null 2>&1; then
+  grep -Fq "theme install $TMPDIR/not-a-theme" "$HOME/omarchy-calls" || fail 'took a plain folder for a bundle'
+fi
+[[ -f "$themes/aranea/.bundle" ]] || fail 'a plain folder replaced the theme'
 
 # A damaged download changes nothing.
 printf 'x' >>"$release/aranea-desktop.tar.gz"

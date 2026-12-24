@@ -128,7 +128,11 @@ jobs:
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
           tools/build-bundle "$RUNNER_TEMP/bundle"
-          gh release upload "$TAG" "$RUNNER_TEMP"/bundle/* --repo "$GITHUB_REPOSITORY" --clobber
+          for wait in 10 60 0; do
+            gh release upload "$TAG" "$RUNNER_TEMP"/bundle/* --repo "$GITHUB_REPOSITORY" --clobber && exit 0
+            sleep "$wait"
+          done
+          exit 1
 
   # Starts the Documentation site workflow for the new release. The build and the
   # deploy run there, and a failure here or there never fails the release.
