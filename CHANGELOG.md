@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.7.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.6.0...v6.7.0) (2026-12-24)
+
+
+### Features
+
+* restyle the dock, fingerprint setup, status icons and login screen ([#327](https://github.com/AraneaDev/aranea-desktop/issues/327)) ([9c99b0e](https://github.com/AraneaDev/aranea-desktop/commit/9c99b0e9583e34e77e0b4200debcdadf8cab611a))
+
 ## [6.6.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.5.0...v6.6.0) (2026-12-24)
 
 
