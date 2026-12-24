@@ -1,6 +1,6 @@
 // Aranea app grid: every app on one card. Takes over the `omarchy.dock apps`
-// call (Super+Alt+Space) from Omarchy's own grid; the dock itself stays
-// Omarchy's. Holds state and keys; AppGridWindow.qml draws it on-screen.
+// call (Super+Alt+Space) from the dock; Aranea's dock also reaches it through
+// `araneadev.apps`. Holds state and keys; AppGridWindow.qml draws it on-screen.
 // Menu.qml owns one and performs its launches and uninstalls.
 import QtQuick
 import Quickshell.Io
@@ -239,7 +239,7 @@ Item {
     return true
   }
 
-  // Omarchy's own handlers for this target, behind ours.
+  // The dock's own handlers for this target, behind ours.
   function dockHandlers(): var {
     return Commons.IpcRegistry.handlers.filter(function (handler) {
       return handler && handler !== appsIpc && handler.target === appsIpc.target
@@ -294,6 +294,35 @@ Item {
     // Opens or closes the grid.
     function apps(): void {
       root.toggle()
+    }
+  }
+
+  // What the grid offers Aranea's dock (araneadev.dock). The host gives its app
+  // library to menus only, and plugins no other way to reach each other.
+  Commons.ShellIpc {
+    target: "araneadev.apps"
+
+    // Opens the grid.
+    function open(): void {
+      root.open()
+    }
+    // Closes the grid.
+    function close(): void {
+      if (root.opened)
+        root.close()
+    }
+    // Opens or closes the grid.
+    function toggle(): void {
+      root.toggle()
+    }
+    // Launches an app by desktop id, with Omarchy's launch feedback.
+    function launch(appId: string, label: string): void {
+      if (root.appLibrary)
+        root.appLibrary.launch(appId, label)
+    }
+    // Icon URL for the first name found in a JSON list of them.
+    function icon(names: string): string {
+      return root.appLibrary ? root.appLibrary.iconSource(JSON.parse(names)) : ""
     }
   }
 

@@ -8,6 +8,10 @@ Aranea also styles the parts of the desktop you meet less often. Pick them with 
   motion), two-step armed **Suspend / Power off** corner controls, and the
   [boot splash colours](../get-started/first-look.md#use-the-boot-splash).
 - **Reminders** and the **Image picker** carousel for themes and wallpapers.
+- **Dock** for pinned and running apps, on the bottom, left or right edge. The
+  spider opens every application; right-click it for position, layout, visibility
+  and background. It follows Omarchy's dock settings, so it stays away while the
+  dock is turned off there.
 - **Wi-Fi sharing** shows the connected network as a QR code; `Enter` shows the
   password and `C` copies it.
 - **Speed test** for the internet and the disk on one card, drawn as a spider web.
