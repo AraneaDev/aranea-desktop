@@ -54,6 +54,10 @@ run_test() {
   local test_file="$1" name plugin waited=0 status=0
   local state_home="$XDG_STATE_HOME" fixture_home="$HOME"
   name="$(basename "$test_file" .qml)"
+  # Its fake commands keep their state here; tests running at the same time
+  # must never answer each other.
+  local test_box="$ARANEA_TEST_SANDBOX/$name"
+  mkdir -p "$test_box"
   # Short path: the quickshell IPC socket path is limited to 108 bytes.
   run_dir="$(mktemp -d /tmp/aranea-qt.XXXXXX)"
   mkdir -p "$run_dir/cfg/plugins" "$run_dir/run"
@@ -249,7 +253,7 @@ PYIDLE
   done
   if [[ ("$name" == clock-embedded-controllers || "$name" == unified-clock || "$name" == clock-production-loader) ]]; then
     # Record only controller commands; Commons Style has unrelated startup probes.
-    : >"${ARANEA_TEST_SANDBOX:?}/clock-calls.log"
+    : >"$test_box/clock-calls.log"
     cat >"$run_dir/display-bin/clock-command" <<'CLOCKCOMMAND'
 #!/usr/bin/env bash
 printf '%s\n' "$(basename "$0")${*:+ $*}" >>"${ARANEA_TEST_SANDBOX:?}/clock-calls.log"
@@ -267,8 +271,6 @@ CLOCKCOMMAND
   fi
   if [[ "$name" == network-telemetry-panel || "$name" == network-telemetry || "$name" == network-panel ]]; then
     # Fake only command I/O; production telemetry and host lifecycle remain real.
-    # Each test starts from an empty fixture, whatever ran before it.
-    rm -rf "${ARANEA_TEST_SANDBOX:?}/network-fixture"
     for display_command in network-fixture omarchy-network-captive-portal omarchy-network-status omarchy-network-band omarchy-dns nmcli ip busctl; do
       ln -s "$repo_root/tests/qml/fixtures/network-command.py" "$run_dir/display-bin/$display_command"
     done
@@ -284,7 +286,7 @@ CLOCKCOMMAND
     done
   fi
   if [[ "$name" == screensaver-idle ]]; then
-    : >"${ARANEA_TEST_SANDBOX:?}/idle-effects"
+    : >"$test_box/idle-effects"
     # Login-shell setup is an external boundary; preserve Process commands and
     # route their fixed actions into this private PATH, never the host session.
     cat >"$run_dir/display-bin/bash" <<'IDLEBASH'
@@ -334,11 +336,11 @@ LOCKACTION
       ln -sf "$run_dir/display-bin/lock-action" "$run_dir/display-bin/$display_command"
     done
     for display_command in delayed.mp4 other.webm recover.mp4; do
-      cp "$repo_root/branding/3d/live/preview.png" "${ARANEA_TEST_SANDBOX:?}/poster-$display_command.png"
+      cp "$repo_root/branding/3d/live/preview.png" "$test_box/poster-$display_command.png"
     done
     mkdir -p "$fixture_home/.local/state/omarchy/current"
-    touch "${ARANEA_TEST_SANDBOX:?}/recover.mp4"
-    ln -s "$ARANEA_TEST_SANDBOX/recover.mp4" "$fixture_home/.local/state/omarchy/current/background"
+    touch "$test_box/recover.mp4"
+    ln -s "$test_box/recover.mp4" "$fixture_home/.local/state/omarchy/current/background"
   fi
   if [[ "$name" == agents-provider-protocol ]]; then
     if ! python3 -c 'from compression import zstd' 2>/dev/null; then
@@ -346,7 +348,7 @@ LOCKACTION
       [[ "$require_all" == 1 ]] && return 1
       return 0
     fi
-    python3 "$repo_root/tests/lib/agent-provider-fixtures.py" "${shell_dir%/shell}" "$ARANEA_TEST_SANDBOX/provider-fixtures.json"
+    python3 "$repo_root/tests/lib/agent-provider-fixtures.py" "${shell_dir%/shell}" "$test_box/provider-fixtures.json"
   fi
   if [[ "$name" == lock-poster-pruning ]]; then
     # Run the exact host helper, including cache pruning. Only thumbnail decoding
@@ -370,8 +372,8 @@ if source.name == "B.mp4":
 shutil.copyfile(root / "still.png", args[args.index("-o") + 1])
 THUMBNAIL
     chmod +x "$run_dir/display-bin/ffmpegthumbnailer"
-    cp "$repo_root/branding/3d/live/preview.png" "$ARANEA_TEST_SANDBOX/still.png"
-    touch "$ARANEA_TEST_SANDBOX/A.mp4" "$ARANEA_TEST_SANDBOX/B.mp4" "$ARANEA_TEST_SANDBOX/C.mp4"
+    cp "$repo_root/branding/3d/live/preview.png" "$test_box/still.png"
+    touch "$test_box/A.mp4" "$test_box/B.mp4" "$test_box/C.mp4"
   fi
   # Replace the entire native sudo helper; never execute a grant or policy command.
   mkdir -p "$run_dir/sudo-bin" "$run_dir/sudo-state"
@@ -387,6 +389,7 @@ THUMBNAIL
   # cleanup also stops the commands a test started.
   (cd "$run_dir" && exec setsid env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u HYPRLAND_INSTANCE_SIGNATURE \
     -u QT_QPA_PLATFORMTHEME -u QT_STYLE_OVERRIDE QT_QPA_PLATFORM=offscreen \
+    ARANEA_TEST_SANDBOX="$test_box" \
     PATH="$run_dir/sudo-bin:$run_dir/display-bin:$PATH" OMARCHY_PATH="${shell_dir%/shell}" ARANEA_SUDO_FIXTURE_ROOT="$run_dir/sudo-state" ARANEA_DISPLAY_FIXTURE_ROOT="$run_dir/display-state" \
     HOME="$fixture_home" ARANEA_CLOCK_TEST_PLUGIN_ROOT="$run_dir/external/plugins" XDG_RUNTIME_DIR="$run_dir/run" XDG_CACHE_HOME="$run_dir/cache" XDG_STATE_HOME="$state_home" \
     "$quickshell_bin" -p "$run_dir/cfg") >"$run_dir/log" 2>&1 &
