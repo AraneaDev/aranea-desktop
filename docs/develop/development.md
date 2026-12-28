@@ -120,8 +120,10 @@ fix to a page without a release, run the **Documentation site** workflow from
 gh workflow run docs-site.yml --ref master -f ref=master
 ```
 
-Run `npm --prefix website run og-image` when the desktop capture, the spider mark
-or the tagline changes. It redraws the card that link previews show.
+The banner, the marked parts of `README.md`, `website/kit/` and the card that link
+previews show come from the [doc-kit](https://ui-kit.aranea.dev/doc-kit) in
+`aranea-marketplace`. Change them there and sync again; `node scripts/check-doc-kit.mjs`
+fails when one was edited here, or when a text breaks a writing rule.
 
 ## Tracking upstream
 

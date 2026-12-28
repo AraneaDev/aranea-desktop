@@ -23,6 +23,7 @@ plugins/araneadev.notifications/components/NotificationCard.qml
 plugins/araneadev.polkit/PolkitAgent.qml
 plugins/araneadev.polkit/PolkitLogic.js
 scripts/aranea-integrations
+scripts/check-doc-kit.mjs
 scripts/release-shell-config
 tests/integration-controller.test.sh
 tests/qml/health-panel-components.qml

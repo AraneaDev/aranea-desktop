@@ -20,6 +20,8 @@ on:
       - "branding/marks/**"
       - "theme-manifest.toml"
       - "scripts/get-aranea"
+      - "scripts/check-doc-kit.mjs"
+      - ".github/doc-kit.json"
       - ".github/actions/docs-site/**"
       - ".github/workflows/docs-site.yml"
   workflow_dispatch:

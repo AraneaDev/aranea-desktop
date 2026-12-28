@@ -16,19 +16,19 @@ hero:
       link: /desktop/gallery
 ---
 
-<div class="ar-frame">
+<div class="kn-frame">
 
 ![The Aranea desktop: the bar with its spider mark over the Silken Vault wallpaper](../screenshots/desktop.webp)
 
 </div>
 
-Aranea gives [Omarchy](https://omarchy.org) one look and one set of controls, from the bar and its panels to the lock screen and the terminal. It installs from a checkout, and removes itself the same way.
+Aranea gives [Omarchy](https://omarchy.org) one look and one set of controls, from the bar and its panels to the lock screen and the terminal. One line installs the latest release, and the same installer takes it off again.
 
 ## Tour the desktop
 
-<div class="ar-tiles">
-<div class="ar-tile">
-<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">◎</span>Command center</h3>
+<div class="kn-tiles">
+<div class="kn-tile">
+<h3 class="kn-tile-title"><span class="glyph" aria-hidden="true">◎</span>Command center</h3>
 
 ![The command center open over the desktop](../screenshots/menu.webp)
 
@@ -37,8 +37,8 @@ Press the spider to launch apps, find windows and reach every setting.
 [The command center →](desktop/command-center.md)
 
 </div>
-<div class="ar-tile">
-<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">≡</span>Bar controls</h3>
+<div class="kn-tile">
+<h3 class="kn-tile-title"><span class="glyph" aria-hidden="true">≡</span>Bar controls</h3>
 
 ![The audio panel open under the bar](../screenshots/audio.webp)
 
@@ -47,8 +47,8 @@ Network, audio and health, each one press away.
 [Network, audio and health →](desktop/network-audio-system.md)
 
 </div>
-<div class="ar-tile">
-<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">◇</span>Wallpapers</h3>
+<div class="kn-tile">
+<h3 class="kn-tile-title"><span class="glyph" aria-hidden="true">◇</span>Wallpapers</h3>
 
 ![The Orbital Sigil wallpaper](../backgrounds/variants/orbital-sigil.jpg)
 
@@ -57,8 +57,8 @@ Thirty scenes, picked by hand or changed through the day on a schedule.
 [Wallpapers →](desktop/gallery.md#wallpapers)
 
 </div>
-<div class="ar-tile">
-<h3 class="ar-tile-title"><span class="glyph" aria-hidden="true">✦</span>Screensavers</h3>
+<div class="kn-tile">
+<h3 class="kn-tile-title"><span class="glyph" aria-hidden="true">✦</span>Screensavers</h3>
 
 ![The Neon Weaver screensaver](../screenshots/screensaver-neon-weaver.webp)
 
@@ -75,7 +75,7 @@ Nine animated scenes that start when the desktop is idle.
 - **no_apps** adds the cursor, icons and artwork while leaving application integrations alone.
 - **full** includes supported integrations for applications you already have.
 
-On Omarchy, check that Git, `gum` and `jq` are available. Then open the guided installer.
+On Omarchy, check that `gum` and `jq` are available. Then open the guided installer:
 
 ```bash
 curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash

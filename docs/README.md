@@ -86,9 +86,8 @@ The [bundled fonts](../fonts/README.md) have their own page in the repository.
 
 ## Where to run commands
 
-Install the project from a Git checkout with `./installer`. The `scripts/`
-helpers can be run from that checkout or from
-`~/.config/omarchy/themes/aranea/scripts/` after installation.
+After [installation](get-started/installation.md) the `scripts/` helpers are in
+`~/.config/omarchy/themes/aranea/scripts/`. In a Git checkout, run them from there.
 
 Use [Automation](automation/scripts.md) for exact command syntax, JSON
 contracts, and exit codes. The process exit code determines whether an operation

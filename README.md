@@ -1,27 +1,26 @@
+<!-- aranea-top:start -->
 <div align="center">
 
-# Aranea Desktop
+<h1><picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-light.svg">
+  <img src="docs/images/banner.svg" alt="Aranea Desktop: A cyberpunk desktop for Omarchy." width="100%">
+</picture></h1>
 
-**A cyberpunk desktop for Omarchy.**
+[Install](#install) · [Documentation](https://aranea-desktop.aranea.dev) · [Tool page](https://aranea.dev/desktop)
 
-Launch apps, control your system, and customize your desktop from one
-coordinated look. A command center, grouped system controls, and application
-integrations share an obsidian, mint, and violet palette.
-
-[![Release](https://img.shields.io/github/v/release/AraneaDev/aranea-desktop?label=release)](https://github.com/AraneaDev/aranea-desktop/releases)
-[![Desktop page](https://img.shields.io/badge/desktop%20page-aranea.dev-0b7285)](https://aranea.dev/desktop)
-[![CI](https://img.shields.io/github/actions/workflow/status/AraneaDev/aranea-desktop/ci.yml?label=CI)](https://github.com/AraneaDev/aranea-desktop/actions/workflows/ci.yml)
-[![Language](https://img.shields.io/github/languages/top/AraneaDev/aranea-desktop)](https://github.com/AraneaDev/aranea-desktop)
-[![Last commit](https://img.shields.io/github/last-commit/AraneaDev/aranea-desktop?label=last%20commit)](https://github.com/AraneaDev/aranea-desktop/commits/master)
-[![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
-
-[Omarchy](https://omarchy.org) · [AraneaDev](https://aranea.dev)
+[![Release](https://img.shields.io/github/v/release/AraneaDev/aranea-desktop?label=release&labelColor=191d26&color=00744a)](https://github.com/AraneaDev/aranea-desktop/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/AraneaDev/aranea-desktop/ci.yml?branch=master&label=CI&labelColor=191d26)](https://github.com/AraneaDev/aranea-desktop/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/AraneaDev/aranea-desktop?label=license&labelColor=191d26&color=5b3fe0)](LICENSE)
 
 </div>
+<!-- aranea-top:end -->
+
+Aranea Desktop gives [Omarchy](https://omarchy.org) one look and one set of controls, from the
+bar and its panels to the lock screen and the terminal. Open apps, find windows and change
+settings from the command center, and let the applications you already use follow the same
+obsidian, mint and violet palette.
 
 ![Aranea desktop showcase](screenshots/hero-showcase.gif)
-
-[Install](#install) · [Explore](#explore-the-desktop) · [Screensavers](#screensavers) · [Gallery](https://aranea-desktop.aranea.dev/desktop/gallery) · [Documentation](#documentation)
 
 ## Install
 
@@ -47,7 +46,7 @@ Run the same line again to update. To install without the menu:
 curl -fsSL https://aranea-desktop.aranea.dev/install.sh | bash -s -- --profile full --yes
 ```
 
-To update, run the installer again with your selected profile. See
+See
 [Get started](https://aranea-desktop.aranea.dev/get-started/installation) for activation, local development
 sources, the boot splash, and removal.
 
@@ -169,3 +168,13 @@ Code is released under the [MIT License](LICENSE). Bundled fonts use the
 [SIL Open Font License 1.1](fonts/README.md), with license texts in each family
 directory. Check upstream project and asset licenses before redistributing
 artwork.
+
+<!-- aranea-end:start -->
+
+---
+
+[Documentation](https://aranea-desktop.aranea.dev) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [License](LICENSE)
+
+See the other [Aranea tools](https://aranea.dev/tools).
+
+<!-- aranea-end:end -->
