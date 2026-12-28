@@ -3,6 +3,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitepress"
 
+import { toolsTitle } from "../kit/define-docs.mjs"
 import { llms, markdownOf } from "../kit/pages.mjs"
 import { prepareImages, smallImages } from "./images.mjs"
 import { REPOSITORY, repositoryLinks } from "./links.mjs"
@@ -178,6 +179,7 @@ export default defineConfig({
   lastUpdated: false,
   vite: {
     plugins: [resolveFromSite],
+    resolve: { alias: [toolsTitle] },
     // The root package's lint tools bring another entities into reach of docs/,
     // without the default export that Vue's compiler imports. Bundle this one.
     ssr: { noExternal: [/^entities(\/|$)/] }
