@@ -140,6 +140,25 @@ class ScreensaverCapture(unittest.TestCase):
         self.assertEqual(self.owner.stopped, ["ours"])
         self.assertEqual((self.owner.prefs, self.owner.idle), before)
 
+    def test_the_loading_text_has_faded_before_the_screenshot(self):
+        waits = []
+
+        def grab(monitor, output):
+            waits.append("grab")
+            self.grab(monitor, output)
+
+        capture_module.capture(
+            "neon-weaver",
+            self.output,
+            self.owner,
+            self.desktop,
+            grab,
+            clock=self.clock,
+            wait=waits.append,
+        )
+        # branding/3d/live/index.html fades it for a second once a scene is ready.
+        self.assertGreater(sum(waits[: waits.index("grab")]), 1)
+
     def test_preexisting_session_is_never_started_or_stopped(self):
         self.owner.session = {"running": True, "sessionId": "user"}
         with self.assertRaises(ValueError):
