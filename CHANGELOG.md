@@ -5,62 +5,62 @@
 
 ### Fixes
 
-* **bluetooth:** never act on another device when the selected one disappears ([#329](https://github.com/AraneaDev/aranea-desktop/issues/329)) ([728aa2c](https://github.com/AraneaDev/aranea-desktop/commit/728aa2cb3f615c3425e9de8d54a48e844f0b0497))
+* **bluetooth:** never act on another device when the selected one disappears ([#329](https://github.com/AraneaDev/aranea-desktop/issues/329)) ([16be699](https://github.com/AraneaDev/aranea-desktop/commit/16be6995f311b43dbeb19d725f4856a5344f8b92))
 
 ## [6.7.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.6.0...v6.7.0) (2026-12-24)
 
 
 ### Features
 
-* restyle the dock, fingerprint setup, status icons and login screen ([#327](https://github.com/AraneaDev/aranea-desktop/issues/327)) ([9c99b0e](https://github.com/AraneaDev/aranea-desktop/commit/9c99b0e9583e34e77e0b4200debcdadf8cab611a))
+* restyle the dock, fingerprint setup, status icons and login screen ([#327](https://github.com/AraneaDev/aranea-desktop/issues/327)) ([64e1dca](https://github.com/AraneaDev/aranea-desktop/commit/64e1dca2d2fac02e619e70a30d47973d6dfc50b4))
 
 ## [6.6.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.5.0...v6.6.0) (2026-12-24)
 
 
 ### Features
 
-* cut the corners of every tooltip ([#325](https://github.com/AraneaDev/aranea-desktop/issues/325)) ([f42ce25](https://github.com/AraneaDev/aranea-desktop/commit/f42ce25dc44a63c0575b7348bd245d26ed810372))
+* cut the corners of every tooltip ([#325](https://github.com/AraneaDev/aranea-desktop/issues/325)) ([af18a94](https://github.com/AraneaDev/aranea-desktop/commit/af18a946dec7073723684f584f92d1710b5ec3bd))
 
 ## [6.5.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.4.0...v6.5.0) (2026-12-24)
 
 
 ### Features
 
-* finish the web look on pills, dialogs, previews and stills ([#321](https://github.com/AraneaDev/aranea-desktop/issues/321)) ([813a9b8](https://github.com/AraneaDev/aranea-desktop/commit/813a9b8d8e9d80e8ccb59a218a706424e74bfa67))
-* **health:** open on an overview, with only current issues on their own tab ([#324](https://github.com/AraneaDev/aranea-desktop/issues/324)) ([3f38a3f](https://github.com/AraneaDev/aranea-desktop/commit/3f38a3fd0925dd0a8d68a24cc93c501902a70800))
-* **menu:** open every app on an Aranea grid ([#323](https://github.com/AraneaDev/aranea-desktop/issues/323)) ([7aea2df](https://github.com/AraneaDev/aranea-desktop/commit/7aea2df00dc5005bd941cf43f17eb357c3c72e54))
+* finish the web look on pills, dialogs, previews and stills ([#321](https://github.com/AraneaDev/aranea-desktop/issues/321)) ([41b8bcd](https://github.com/AraneaDev/aranea-desktop/commit/41b8bcded6c3ff86c76f953fce1a717c7f430c75))
+* **health:** open on an overview, with only current issues on their own tab ([#324](https://github.com/AraneaDev/aranea-desktop/issues/324)) ([32e6290](https://github.com/AraneaDev/aranea-desktop/commit/32e6290b9869c11929f07ac2c7a584b985f6bada))
+* **menu:** open every app on an Aranea grid ([#323](https://github.com/AraneaDev/aranea-desktop/issues/323)) ([34892f3](https://github.com/AraneaDev/aranea-desktop/commit/34892f33d13bc58dfa4778f430b45f53ca9bb253))
 
 ## [6.4.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.3.0...v6.4.0) (2026-12-24)
 
 
 ### Features
 
-* spin the spider's web through panels, lock, terminal and new tab ([#319](https://github.com/AraneaDev/aranea-desktop/issues/319)) ([f46cc19](https://github.com/AraneaDev/aranea-desktop/commit/f46cc195cee77a0b1ab05f08e7b91a22a316e389))
+* spin the spider's web through panels, lock, terminal and new tab ([#319](https://github.com/AraneaDev/aranea-desktop/issues/319)) ([ebc4179](https://github.com/AraneaDev/aranea-desktop/commit/ebc4179ce7778daebd5c2dae7a52963416821139))
 
 ## [6.3.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.2.0...v6.3.0) (2026-12-24)
 
 
 ### Features
 
-* Aranea panels for Wi-Fi sharing, speed tests and the MV7+, and a one-line installer ([#318](https://github.com/AraneaDev/aranea-desktop/issues/318)) ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
-* **install:** one-line installer with a release bundle that only holds what a desktop needs ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* Aranea panels for Wi-Fi sharing, speed tests and the MV7+, and a one-line installer ([#318](https://github.com/AraneaDev/aranea-desktop/issues/318)) ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
+* **install:** one-line installer with a release bundle that only holds what a desktop needs ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
 * port Omarchy 4.6.2 changes and move the pin ([#316](https://github.com/AraneaDev/aranea-desktop/issues/316)) ([0c50176](https://github.com/AraneaDev/aranea-desktop/commit/0c501760790b19cee15e98d6675ded4f0caced1a))
-* **tools:** say which upstream changes matter to Aranea ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **tools:** say which upstream changes matter to Aranea ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
 
 
 ### Fixes
 
-* **agents:** a smaller usage ring and no missing provider icons ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **agents:** a smaller usage ring and no missing provider icons ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
 * **bar:** keep hidden indicators revealed while the bar is hovered ([#315](https://github.com/AraneaDev/aranea-desktop/issues/315)) ([4a2ed0b](https://github.com/AraneaDev/aranea-desktop/commit/4a2ed0baa82bed34d4cf241cdb94b671787471be))
-* **image-picker:** show proper wallpaper names ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
-* **integrations:** recognise Aranea's own cursor aliases and branding link ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
-* **settings:** keep a few lines in view on Page Down ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
-* **shell:** readable small text on the theme's muted colour, with panels and web dividers lined up ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **image-picker:** show proper wallpaper names ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
+* **integrations:** recognise Aranea's own cursor aliases and branding link ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
+* **settings:** keep a few lines in view on Page Down ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
+* **shell:** readable small text on the theme's muted colour, with panels and web dividers lined up ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
 
 
 ### Performance
 
-* **wallpapers:** smaller wallpapers and screenshots ([890c061](https://github.com/AraneaDev/aranea-desktop/commit/890c0617be2777300f432acb0b7c10ceea8f60ef))
+* **wallpapers:** smaller wallpapers and screenshots ([aad9a04](https://github.com/AraneaDev/aranea-desktop/commit/aad9a04d29fa1aa0f4ac2e520cc8a46d0d30e0b0))
 
 ## [6.2.0](https://github.com/AraneaDev/aranea-desktop/compare/v6.1.1...v6.2.0) (2026-12-08)
 
