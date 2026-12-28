@@ -3,6 +3,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitepress"
 
+import { llms, markdownOf } from "../kit/pages.mjs"
 import { prepareImages, smallImages } from "./images.mjs"
 import { REPOSITORY, repositoryLinks } from "./links.mjs"
 import {
@@ -16,6 +17,7 @@ import {
 } from "./meta.mjs"
 import {
   SCRATCH_DIRECTORIES,
+  allPages,
   brokenIndexLinks,
   readIndex,
   routeOf,
@@ -106,6 +108,34 @@ function descriptionOf({ frontmatter, filePath, title }) {
   return describe(source) || `${title}. ${SITE_DESCRIPTION}`
 }
 
+/** The site as the doc-kit describes it: name, promise and addresses. */
+const kitSite = JSON.parse(
+  fs.readFileSync(path.join(repositoryRoot, "website/kit/site.json"), "utf8")
+)
+
+/** Writes each page as Markdown, which the copy button and agents read, and the index in llms.txt. */
+function writeForAgents(outDir) {
+  const sourceOf = (page) => fs.readFileSync(path.join(docsDir, page), "utf8")
+  for (const page of allPages(docsDir)) {
+    const file = path.join(outDir, page)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, markdownOf(sourceOf(page), page, kitSite))
+  }
+  const sections = groups
+    .map(({ title, items }) => ({
+      title,
+      items: items
+        .filter(({ page }) => page !== null)
+        .map(({ text, page }) => ({
+          text,
+          page: page.replace(/\.md$/, ""),
+          description: describe(sourceOf(page))
+        }))
+    }))
+    .filter(({ items }) => items.length > 0)
+  fs.writeFileSync(path.join(outDir, "llms.txt"), llms(kitSite, sections))
+}
+
 /** The tags that tell search engines and link previews what a page is. */
 function headOf({ pageData, title, description }) {
   if (pageData.isNotFound || pageData.relativePath === "404.md") {
@@ -116,6 +146,7 @@ function headOf({ pageData, title, description }) {
     // VitePress writes this tag unescaped when the head has none of its own.
     ["meta", { name: "description", content: description }],
     ["link", { rel: "canonical", href: url }],
+    ["link", { rel: "alternate", type: "text/markdown", href: absoluteUrl(pageData.filePath) }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: SITE_NAME }],
     ["meta", { property: "og:title", content: title }],
@@ -149,18 +180,19 @@ export default defineConfig({
     plugins: [resolveFromSite],
     // The root package's lint tools bring another entities into reach of docs/,
     // without the default export that Vue's compiler imports. Bundle this one.
-    ssr: { noExternal: [/^entities(\/|$)/] },
-    publicDir: path.join(repositoryRoot, "website/public")
+    ssr: { noExternal: [/^entities(\/|$)/] }
   },
   sitemap: { hostname: SITE_URL },
   transformPageData: (pageData) => ({ description: descriptionOf(pageData) }),
   transformHead: headOf,
   // The one-line installer, published from the script the bundle also carries.
-  buildEnd: ({ outDir }) =>
+  buildEnd: ({ outDir }) => {
     fs.copyFileSync(
       path.join(repositoryRoot, "scripts/get-aranea"),
       path.join(outDir, "install.sh")
-    ),
+    )
+    writeForAgents(outDir)
+  },
   // Dark first, as the desktop: a reader's own choice in the switch still wins.
   appearance: "dark",
   head: [

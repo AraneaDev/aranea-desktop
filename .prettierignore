@@ -21,3 +21,9 @@ branding/3d/live/vendor/
 website/.vitepress/dist/
 website/.vitepress/cache/
 website/.vitepress/images/
+
+# The shared doc-kit, copied from aranea-marketplace and checked with
+# scripts/check-doc-kit.mjs.
+website/kit/
+scripts/check-doc-kit.mjs
+.github/doc-kit.json

@@ -27,6 +27,7 @@ scripts
 :!scripts/capture-screenshots
 :!scripts/lib/capture-notifications.sh
 :!scripts/generate-*
+:!scripts/check-doc-kit.mjs
 
 tools/screensaver
 tools/spider/preview.py

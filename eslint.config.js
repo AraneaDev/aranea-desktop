@@ -36,6 +36,9 @@ module.exports = [
       "docs/superpowers/**",
       "branding/3d/live/vendor/**",
       "website/node_modules/**",
+      // Copied from aranea-marketplace; scripts/check-doc-kit.mjs keeps them unchanged.
+      "website/kit/**",
+      "scripts/check-doc-kit.mjs",
       "website/.vitepress/{dist,cache,images}/**"
     ]
   },
