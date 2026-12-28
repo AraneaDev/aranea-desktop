@@ -1528,8 +1528,9 @@ SH
     exit 0
     ;;
   image-picker)
-    # Aranea's own backgrounds, so no personal pictures appear.
-    capture_popup_surface omarchy.image-picker "$(jq -cn --arg dirs "$repo_root/backgrounds" '{imageDirs: $dirs, showLabels: true}')"
+    # Aranea's own backgrounds, so no personal pictures appear. Opened from the
+    # active theme: the picker only knows a wallpaper's name there.
+    capture_popup_surface omarchy.image-picker "$(jq -cn --arg dirs "$(xdg_state_home)/omarchy/current/theme/backgrounds" '{imageDirs: $dirs, showLabels: true}')"
     exit 0
     ;;
   file-manager)

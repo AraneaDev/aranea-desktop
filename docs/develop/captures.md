@@ -100,7 +100,7 @@ scripts/capture-screenshots --surface screensaver-neon-weaver --output /tmp/aran
 
 The native preview helper refuses a locked desktop or an existing screensaver
 session, waits for the requested scene to be ready in its owned fullscreen
-window, and stops only that preview. The owner restores focus and the workspace;
+window and for its loading text to fade, and stops only that preview. The owner restores focus and the workspace;
 saved scene selection and idle settings stay unchanged. A failed capture keeps
 the previous still. `ARANEA_CAPTURE_SURFACE_COMMAND` still replaces every batch
 child capture, including the nine screensaver scenes.

@@ -28,6 +28,9 @@ SCENES = (
     "crystal-bloom",
 )
 
+# Longer than the fade of #status in branding/3d/live/index.html.
+FADE_SECONDS = 1.5
+
 
 class Owner:
     """Own the same accepted-FD supervisor worker used by preview-scene."""
@@ -174,6 +177,8 @@ def capture(scene, output, owner, hypr, grab, *, clock=time.monotonic, wait=time
                 wait(0.1)
             else:
                 raise ValueError("Native preview did not become ready")
+            # The loading text fades out for a second after a scene is ready.
+            wait(FADE_SECONDS)
             clients = [
                 client
                 for client in hypr.clients()
