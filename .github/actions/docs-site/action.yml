@@ -23,6 +23,10 @@ runs:
         node-version-file: .nvmrc
     # --ignore-scripts: nothing here needs an install script, and a dependency of
     # the docs build has no business running one.
+    # Fails when a shared part was edited here, or a text breaks a writing rule.
+    - name: Check the shared doc-kit
+      shell: bash
+      run: node scripts/check-doc-kit.mjs
     - name: Install the site's dependencies
       shell: bash
       run: npm --prefix website ci --ignore-scripts

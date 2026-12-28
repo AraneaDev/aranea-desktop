@@ -8,13 +8,13 @@ export const SITE_URL = "https://aranea-desktop.aranea.dev/"
 
 export const SITE_NAME = "Aranea Desktop"
 
-// The social card, rendered by og-image.mjs into public/ and served from the
+// The social card, made by the doc-kit in docs/public/ and served from the
 // site's root.
 export const OG_IMAGE = {
   path: "og-image.png",
   width: 1200,
   height: 630,
-  alt: "The Aranea spider mark and name beside the Aranea desktop with its bar and wallpaper."
+  alt: "Aranea Desktop: A cyberpunk desktop for Omarchy."
 }
 
 // The browser chrome colour, per appearance, as the site's own background.
